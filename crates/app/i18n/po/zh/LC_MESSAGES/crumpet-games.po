@@ -1,0 +1,671 @@
+msgid ""
+msgstr ""
+"Language: zh\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "SafetyRows"
+msgid "A protection"
+msgstr "一项保护"
+
+msgctxt "SafetyRows"
+msgid "A risk"
+msgstr "一项风险"
+
+msgctxt "SafetyRows"
+msgid "Access"
+msgstr "访问权限"
+
+msgctxt "PlayPage"
+msgid "Another one"
+msgstr "换一个"
+
+msgctxt "SettingsPage"
+msgid "Appearance"
+msgstr "外观"
+
+msgctxt "SettingsPage"
+msgid "Automatic"
+msgstr "自动"
+
+msgctxt "GamePage"
+msgid "Back"
+msgstr "返回"
+
+msgctxt "TvGame"
+msgid "Back"
+msgstr "返回"
+
+msgctxt "LibraryPage"
+msgid "By name"
+msgstr "按名称"
+
+msgctxt "TvLibrary"
+msgid "By name"
+msgstr "按名称"
+
+msgctxt "SearchField"
+msgid "Clear search"
+msgstr "清除搜索"
+
+msgctxt "GogCard"
+msgid "Confirm signing out of GOG"
+msgstr "确认退出 GOG"
+
+msgctxt "SteamCard"
+msgid "Confirm signing out of Steam"
+msgstr "确认退出 Steam"
+
+msgctxt "SettingsPage"
+msgid "Dark"
+msgstr "深色"
+
+msgctxt "SettingsPage"
+msgid "Desktop"
+msgstr "桌面"
+
+msgctxt "SafetyRows"
+msgid "Download check"
+msgstr "下载检查"
+
+msgctxt "SettingsPage"
+msgid "Family mode"
+msgstr "家庭模式"
+
+msgctxt "SettingsPage"
+msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
+msgstr "家庭模式已开启，对所有 Crumpet 应用生效。可在 Crumpet Market 的设置中更改。"
+
+msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "找一款游戏"
+
+msgctxt "TvPlay"
+msgid "Find a game"
+msgstr "找一款游戏"
+
+msgctxt "SettingsPage"
+msgid "Game controller"
+msgstr "游戏手柄"
+
+msgctxt "SettingsPage"
+msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
+msgstr "游戏手柄：方向键或摇杆用于移动，下方按键是确定，右侧按键是返回。如果每次按键都被算作两次，请关闭此项；当其他程序（例如 Steam）已经把手柄转换成按键时会出现这种情况。"
+
+msgctxt "AppWindow"
+msgid "Games"
+msgstr "游戏"
+
+msgctxt "PlayPage"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "从 Steam、GOG 或 Flathub 安装的游戏会显示在这里。"
+
+msgctxt "TvPlay"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "从 Steam、GOG 或 Flathub 安装的游戏会显示在这里。"
+
+msgctxt "SafetyRows"
+msgid "How it is built"
+msgstr "构建方式"
+
+msgctxt "GamePage"
+msgid "Install with Steam"
+msgstr "用 Steam 安装"
+
+msgctxt "Start"
+msgid "Install with Steam"
+msgstr "用 Steam 安装"
+
+msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "已安装"
+
+msgctxt "TvLibrary"
+msgid "Installed"
+msgstr "已安装"
+
+msgctxt "PlayPage"
+msgid "Installed here"
+msgstr "已安装在本机"
+
+msgctxt "TvPlay"
+msgid "Installed here"
+msgstr "已安装在本机"
+
+msgctxt "LastWords"
+msgid "Keep playing"
+msgstr "继续玩"
+
+msgctxt "TvPlay"
+msgid "Keep playing"
+msgstr "继续玩"
+
+msgctxt "SettingsPage"
+msgid "Language"
+msgstr "语言"
+
+msgctxt "SettingsPage"
+msgid "Layout"
+msgstr "布局"
+
+msgctxt "ProblemLine"
+msgid "Less info"
+msgstr "收起信息"
+
+msgctxt "AppWindow"
+msgid "Library"
+msgstr "应用库"
+
+msgctxt "LibraryPage"
+msgid "Library"
+msgstr "应用库"
+
+msgctxt "Tv"
+msgid "Library"
+msgstr "应用库"
+
+msgctxt "SettingsPage"
+msgid "Light"
+msgstr "浅色"
+
+msgctxt "ProblemLine"
+msgid "More info"
+msgstr "更多信息"
+
+msgctxt "StorePage"
+msgid "No game found"
+msgstr "未找到游戏"
+
+msgctxt "TvStore"
+msgid "No game found"
+msgstr "未找到游戏"
+
+msgctxt "LibraryPage"
+msgid "No games found yet"
+msgstr "还没有找到游戏"
+
+msgctxt "TvLibrary"
+msgid "No games found yet"
+msgstr "还没有找到游戏"
+
+msgctxt "SettingsPage"
+msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
+msgstr "此系统上未找到密钥环，因此 Crumpet Games 将您的登录信息保存在只有您能读取的私有文件中。密钥环会加密保存它们，并在您登录系统时打开。"
+
+msgctxt "LibraryPage"
+msgid "None of your games fit"
+msgstr "没有符合条件的游戏"
+
+msgctxt "TvLibrary"
+msgid "None of your games fit"
+msgstr "没有符合条件的游戏"
+
+msgctxt "GamePage"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "未安装。可以用 Crumpet Market 安装。"
+
+msgctxt "Start"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "未安装。可以用 Crumpet Market 安装。"
+
+msgctxt "PlayPage"
+msgid "Nothing installed yet"
+msgstr "还没有安装任何游戏"
+
+msgctxt "TvPlay"
+msgid "Nothing installed yet"
+msgstr "还没有安装任何游戏"
+
+msgctxt "PlayPage"
+msgid "One of the games you have installed, picked for you."
+msgstr "从已安装的游戏中为你挑一款。"
+
+msgctxt "LibraryPage"
+msgid "One player"
+msgstr "单人"
+
+msgctxt "TvLibrary"
+msgid "One player"
+msgstr "单人"
+
+msgctxt "StorePage"
+msgid "Only games that run on this computer are shown."
+msgstr "只显示能在这台电脑上运行的游戏。"
+
+msgctxt "TvStore"
+msgid "Only games that run on this computer are shown."
+msgstr "只显示能在这台电脑上运行的游戏。"
+
+msgctxt "LibraryPage"
+msgid "Open settings"
+msgstr "打开设置"
+
+msgctxt "TvLibrary"
+msgid "Open settings"
+msgstr "打开设置"
+
+msgctxt "PlayPage"
+msgid "Open the library"
+msgstr "打开游戏库"
+
+msgctxt "TvPlay"
+msgid "Open the library"
+msgstr "打开游戏库"
+
+msgctxt "SafetyRows"
+msgid "Permissions it asks for"
+msgstr "它申请的权限"
+
+msgctxt "PlayPage"
+msgid "Pick for me"
+msgstr "帮我选"
+
+msgctxt "TvPlay"
+msgid "Pick for me"
+msgstr "帮我选"
+
+msgctxt "AppWindow"
+msgid "Play"
+msgstr "开始游戏"
+
+msgctxt "GamePage"
+msgid "Play"
+msgstr "开始游戏"
+
+msgctxt "Get"
+msgid "Play"
+msgstr "开始游戏"
+
+msgctxt "LastWords"
+msgid "Play"
+msgstr "开始游戏"
+
+msgctxt "PlayPage"
+msgid "Play"
+msgstr "开始游戏"
+
+msgctxt "Start"
+msgid "Play"
+msgstr "开始游戏"
+
+msgctxt "Tv"
+msgid "Play"
+msgstr "开始游戏"
+
+msgctxt "Get"
+msgid "Play {}"
+msgstr "开始玩 {}"
+
+msgctxt "LastWords"
+msgid "Play {}"
+msgstr "开始玩 {}"
+
+msgctxt "PlayPage"
+msgid "Play {}"
+msgstr "开始玩 {}"
+
+msgctxt "Start"
+msgid "Play {}"
+msgstr "开始玩 {}"
+
+msgctxt "LibraryPage"
+msgid "Played last"
+msgstr "最近玩过"
+
+msgctxt "TvLibrary"
+msgid "Played last"
+msgstr "最近玩过"
+
+msgctxt "LibraryPage"
+msgid "Played longest"
+msgstr "玩得最久"
+
+msgctxt "TvLibrary"
+msgid "Played longest"
+msgstr "玩得最久"
+
+msgctxt "StorePage"
+msgid "Popular now"
+msgstr "当前热门"
+
+msgctxt "TvStore"
+msgid "Popular now"
+msgstr "当前热门"
+
+msgctxt "GogCard"
+msgid "Press again to sign out"
+msgstr "再按一次以退出登录"
+
+msgctxt "SteamCard"
+msgid "Press again to sign out"
+msgstr "再按一次以退出登录"
+
+msgctxt "SafetyRows"
+msgid "Publisher"
+msgstr "发布者"
+
+msgctxt "SteamCard"
+msgid "QR code to scan with the Steam app"
+msgstr "供 Steam 应用扫描的二维码"
+
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "查看更多"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "阅读更多内容"
+
+msgctxt "PlayPage"
+msgid "Ready to play"
+msgstr "随时可玩"
+
+msgctxt "TvPlay"
+msgid "Ready to play"
+msgstr "随时可玩"
+
+msgctxt "SafetyRows"
+msgid "Review process"
+msgstr "审核流程"
+
+msgctxt "SettingsPage"
+msgid "Same as the system"
+msgstr "与系统相同"
+
+msgctxt "LibraryPage"
+msgid "Same screen"
+msgstr "同屏"
+
+msgctxt "TvLibrary"
+msgid "Same screen"
+msgstr "同屏"
+
+msgctxt "SteamCard"
+msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
+msgstr "用手机上的 Steam 应用扫描代码，无需输入。Steam 会给 Crumpet Games 一个你账户的密钥，Crumpet Games 只用它读取一次你拥有的游戏和游玩时长，然后丢弃。要更新时长，请重新登录。"
+
+msgctxt "SteamCard"
+msgid "Scan this with the Steam app on your phone and approve the sign-in there."
+msgstr "用手机上的 Steam 应用扫描此码，并在应用中批准登录。"
+
+msgctxt "SteamCard"
+msgid "Scanned. Approve it in the Steam app."
+msgstr "已扫描。请在 Steam 应用中批准。"
+
+msgctxt "Keys"
+msgid "Search"
+msgstr "搜索"
+
+msgctxt "SearchField"
+msgid "Search"
+msgstr "搜索"
+
+msgctxt "TvLibrary"
+msgid "Search"
+msgstr "搜索"
+
+msgctxt "TvStore"
+msgid "Search"
+msgstr "搜索"
+
+msgctxt "StorePage"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "搜索 Steam、GOG 和 Flathub 上的游戏"
+
+msgctxt "TvStore"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "搜索 Steam、GOG 和 Flathub 上的游戏"
+
+msgctxt "SearchField"
+msgid "Search apps"
+msgstr "搜索应用"
+
+msgctxt "LibraryPage"
+msgid "Search your games"
+msgstr "搜索你的游戏"
+
+msgctxt "Get"
+msgid "See its page"
+msgstr "查看页面"
+
+msgctxt "Get"
+msgid "See the page of {}"
+msgstr "查看 {} 的页面"
+
+msgctxt "AppWindow"
+msgid "Settings"
+msgstr "设置"
+
+msgctxt "SettingsPage"
+msgid "Settings"
+msgstr "设置"
+
+msgctxt "Tv"
+msgid "Settings"
+msgstr "设置"
+
+msgctxt "SteamCard"
+msgid "Sign in in a browser"
+msgstr "在浏览器中登录"
+
+msgctxt "GogCard"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "在打开的窗口中的 GOG 页面上登录。关闭窗口即可停止。"
+
+msgctxt "SteamCard"
+msgid "Sign in on Steam's page in the window that opened. Close it to stop."
+msgstr "在打开的窗口中的 Steam 页面上登录。关闭窗口即可停止。"
+
+msgctxt "GogCard"
+msgid "Sign in to GOG"
+msgstr "登录 GOG"
+
+msgctxt "LimitBanner"
+msgid "Sign in to GitHub"
+msgstr "登录 GitHub"
+
+msgctxt "SteamCard"
+msgid "Sign in to Steam in a browser"
+msgstr "在浏览器中登录 Steam"
+
+msgctxt "LibraryPage"
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "登录 Steam 或 GOG，你拥有的游戏也会显示在这里。"
+
+msgctxt "TvLibrary"
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "登录 Steam 或 GOG，你拥有的游戏也会显示在这里。"
+
+msgctxt "SteamCard"
+msgid "Sign in to Steam with a QR code"
+msgstr "用二维码登录 Steam"
+
+msgctxt "GogCard"
+msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
+msgstr "登录以查看您已拥有哪些 GOG 游戏。GOG 自己的登录页面会在一个小窗口中打开。Crumpet Games 会把 GOG 给它的密钥与您的其他登录信息保存在同一处，以便获取您的游戏；退出登录会将其删除。"
+
+msgctxt "SteamCard"
+msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device. Choose how:"
+msgstr "登录以查看你已拥有哪些 Steam 游戏以及各玩了多久。Crumpet Games 将该列表保存在此设备上。选择方式："
+
+msgctxt "SteamCard"
+msgid "Sign in with a QR code"
+msgstr "用二维码登录"
+
+msgctxt "GogCard"
+msgid "Sign out"
+msgstr "退出登录"
+
+msgctxt "SteamCard"
+msgid "Sign out"
+msgstr "退出登录"
+
+msgctxt "GogCard"
+msgid "Sign out of GOG"
+msgstr "退出 GOG"
+
+msgctxt "SteamCard"
+msgid "Sign out of Steam"
+msgstr "退出 Steam"
+
+msgctxt "GogCard"
+msgid "Signed in. Crumpet Games knows {} in your GOG library."
+msgstr "已登录。Crumpet Games 已知你的 GOG 库中有 {}。"
+
+msgctxt "SteamCard"
+msgid "Signed in. Crumpet Games knows {} in your Steam library, and how long you have played them."
+msgstr "已登录。Crumpet Games 已知你的 Steam 库中有 {}，以及你玩了多久。"
+
+msgctxt "SettingsPage"
+msgid "Signing in or out here counts in Crumpet Market too: your library is the same in both."
+msgstr "在这里登录或退出登录，在 Crumpet Market 中同样生效：两者使用同一个库。"
+
+msgctxt "SteamCard"
+msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
+msgstr "Steam 自己的登录页面会在一个小窗口中打开。该窗口自己向 Steam 询问你拥有的游戏和时长：Crumpet Games 从不会拿到你的 Steam 登录。"
+
+msgctxt "GogCard"
+msgid "Stop waiting"
+msgstr "停止等待"
+
+msgctxt "SteamCard"
+msgid "Stop waiting"
+msgstr "停止等待"
+
+msgctxt "GogCard"
+msgid "Stop waiting for GOG"
+msgstr "停止等待 GOG"
+
+msgctxt "SteamCard"
+msgid "Stop waiting for Steam"
+msgstr "停止等待 Steam"
+
+msgctxt "AppWindow"
+msgid "Store"
+msgstr "商店"
+
+msgctxt "StorePage"
+msgid "Store"
+msgstr "商店"
+
+msgctxt "Tv"
+msgid "Store"
+msgstr "商店"
+
+msgctxt "LibraryPage"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "关闭上面的某个选项可以看到更多。商店未说明游玩人数的游戏不会列出。"
+
+msgctxt "TvLibrary"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "关闭上面的某个选项可以看到更多。商店未说明游玩人数的游戏不会列出。"
+
+msgctxt "SettingsPage"
+msgid "TV"
+msgstr "电视"
+
+msgctxt "SteamCard"
+msgid "The code refreshes by itself."
+msgstr "二维码会自动刷新。"
+
+msgctxt "StorePage"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "先列出各商店榜单的第一名，再列第二名，依此类推"
+
+msgctxt "TvStore"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "先列出各商店榜单的第一名，再列第二名，依此类推"
+
+msgctxt "LibraryPage"
+msgid "Together"
+msgstr "合作"
+
+msgctxt "TvLibrary"
+msgid "Together"
+msgstr "合作"
+
+msgctxt "SafetyRows"
+msgid "Updates"
+msgstr "更新"
+
+msgctxt "SteamCard"
+msgid "Waiting for the Steam app…"
+msgstr "正在等待 Steam 应用…"
+
+msgctxt "PlayPage"
+msgid "What shall I play?"
+msgstr "玩什么好？"
+
+msgctxt "SettingsPage"
+msgid "Where sign-ins are kept"
+msgstr "登录信息保存在哪里"
+
+msgctxt "Busy"
+msgid "Working"
+msgstr "处理中"
+
+msgctxt "SafetyRows"
+msgid "Worth knowing"
+msgstr "值得了解"
+
+msgctxt "Costs"
+msgid "You have it"
+msgstr "你已拥有"
+
+msgctxt "SettingsPage"
+msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
+msgstr "您的登录信息加密保存在系统的密钥环中，而不在 Crumpet Games 自己的文件里。"
+
+msgctxt "SettingsPage"
+msgid "Your system's keyring is locked or did not answer. Unlock it and start Crumpet Games again to use the sign-ins kept there."
+msgstr "系统的密钥环已锁定或没有响应。请解锁后重新启动 Crumpet Games，以使用保存在其中的登录信息。"
+
+msgctxt "GamePage"
+msgid "last played"
+msgstr "上次游玩"
+
+msgctxt "TvGame"
+msgid "last played"
+msgstr "上次游玩"
+
+msgctxt "GamePage"
+msgid "time played"
+msgstr "游戏时长"
+
+msgctxt "TvGame"
+msgid "time played"
+msgstr "游戏时长"
+
+msgctxt "Costs"
+msgid "was {}"
+msgstr "原价 {}"
+
+msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} 款游戏"
+
+msgctxt "TvLibrary"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} 款游戏"
+
+msgctxt "SafetyTally"
+msgid "{n} protection"
+msgid_plural "{n} protections"
+msgstr[0] "{n} 项保护"
+
+msgctxt "SafetyTally"
+msgid "{n} risk"
+msgid_plural "{n} risks"
+msgstr[0] "{n} 项风险"
+
+msgctxt "SafetyTally"
+msgid "{n} thing worth knowing"
+msgid_plural "{n} things worth knowing"
+msgstr[0] "{n} 项须知"
+
+msgctxt "SafetyTally"
+msgid "{n} to know"
+msgid_plural "{n} to know"
+msgstr[0] "{n} 项须知"

@@ -1,0 +1,396 @@
+//! The games the person has, as cards: on Play, in the library, and on a page each.
+
+use crate::pictures::Order as PictureOrder;
+use crate::{i18n, App, AppWindow, GameCard, Page, Store, StoreMark, STORES};
+use crumpet_fetch::games::{self, Game, Order, Wanted, Who};
+use crumpet_fetch::icons::app_key;
+use crumpet_fetch::library::now_unix;
+use crumpet_fetch::model::{AppId, SourceKind};
+use crumpet_fetch::source::steam;
+use crumpet_fetch::steam_titles::Players;
+use crumpet_fetch_accounts::my_games;
+use slint::{ComponentHandle, Model, ModelNotify, ModelRc, ModelTracker, VecModel};
+use std::sync::{Arc, Weak};
+
+/// The library's choices, by the numbers the page has for them.
+pub(crate) fn who(number: i32) -> Option<Who> {
+    [Who::Alone, Who::Together, Who::SameScreen].get(usize::try_from(number - 1).ok()?).copied()
+}
+pub(crate) fn order(number: i32) -> Order {
+    match number {
+        1 => Order::Recent,
+        2 => Order::Longest,
+        _ => Order::Name,
+    }
+}
+
+/// A store's place in the theme's list of colours (`source-hues` in Crumpet Kit).
+fn hue(store: SourceKind) -> i32 {
+    match store {
+        SourceKind::Flathub => 2,
+        SourceKind::Steam => 15,
+        SourceKind::Gog => 18,
+        _ => 0,
+    }
+}
+
+pub(crate) fn marks(stores: impl IntoIterator<Item = SourceKind>) -> ModelRc<StoreMark> {
+    let mut seen: Vec<SourceKind> = Vec::new();
+    for store in stores {
+        if !seen.contains(&store) {
+            seen.push(store);
+        }
+    }
+    let marks: Vec<StoreMark> =
+        seen.iter().map(|store| StoreMark { name: store.label().into(), hue: hue(*store) }).collect();
+    ModelRc::new(VecModel::from(marks))
+}
+
+/// "41 hours", "25 minutes"; nothing for less than a minute.
+pub(crate) fn long(seconds: u64) -> String {
+    match seconds / 60 {
+        0 => String::new(),
+        minutes @ 1..=119 => i18n::trn("{n} minute", "{n} minutes", minutes as usize),
+        minutes => i18n::trn("{n} hour", "{n} hours", (minutes / 60) as usize),
+    }
+}
+
+/// "today", "3 days ago"; nothing where it is not known.
+pub(crate) fn ago(when: u64, now: u64) -> String {
+    match (when, now.saturating_sub(when) / 86_400) {
+        (0, _) => String::new(),
+        (_, 0) => i18n::tr("Less than a day ago"),
+        (_, days @ 1..=59) => i18n::trn("{n} day ago", "{n} days ago", days as usize),
+        (_, days @ 60..=729) => i18n::trn("{n} month ago", "{n} months ago", (days / 30) as usize),
+        (_, days) => i18n::trn("{n} year ago", "{n} years ago", (days / 365) as usize),
+    }
+}
+
+/// The line under a game's name. Among games of which some are here and some are not,
+/// it says which.
+fn note(game: &Game, all_here: bool) -> String {
+    let played = match long(game.played()) {
+        played if played.is_empty() => played,
+        played => i18n::tr(&format!("{played} played")),
+    };
+    match (game.installed(), played.is_empty()) {
+        (true, true) => i18n::tr("Not played yet"),
+        (true, false) if !all_here => format!("{} · {played}", i18n::tr("Installed")),
+        (false, true) => i18n::tr("Not installed"),
+        _ => played,
+    }
+}
+
+/// Who can play it, in a line.
+fn who_plays(players: Players) -> String {
+    let said = [
+        (players.alone, "One player"),
+        (players.same_screen, "Same screen"),
+        (players.together, "Together"),
+        // (Against others is said only where nothing better is known.)
+        (players.others && !players.together && !players.same_screen, "With others"),
+    ];
+    said.into_iter()
+        .filter(|(true_of_it, _)| *true_of_it)
+        .map(|(_, words)| i18n::tr(words))
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
+/// Games as a page's cards, each made when it is shown: of a library of thousands only
+/// those on screen, with their pictures, are ever made.
+struct Cards {
+    app: Weak<App>,
+    games: Vec<Game>,
+    /// Every one of them is installed.
+    all_here: bool,
+    changed: ModelNotify,
+}
+
+impl Model for Cards {
+    type Data = GameCard;
+    fn row_count(&self) -> usize {
+        self.games.len()
+    }
+    fn row_data(&self, row: usize) -> Option<GameCard> {
+        Some(self.app.upgrade()?.card(self.games.get(row)?, self.all_here))
+    }
+    fn model_tracker(&self) -> &dyn ModelTracker {
+        &self.changed
+    }
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+}
+
+impl App {
+    fn card(self: &Arc<Self>, game: &Game, all_here: bool) -> GameCard {
+        let (address, tall) = game.picture();
+        let kind = if tall { "cover" } else { "logo" };
+        let scale = self.ui.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
+        let order = PictureOrder::tile(address, format!("{}-games-{kind}", app_key(&game.first().id)), scale);
+        // (GOG names a game's cover only when asked for that one game.)
+        let of = Some(&game.first().id).filter(|id| !tall && id.source == SourceKind::Gog).cloned();
+        let pixels = self.picture(PictureOrder { exactly: tall, of, ..order });
+        GameCard {
+            id: game.first().id.to_string().into(),
+            name: game.name().into(),
+            note: note(game, all_here).into(),
+            installed: game.installed(),
+            has_picture: pixels.is_some(),
+            tall: pixels.as_ref().is_some_and(|picture| picture.height() > picture.width()),
+            picture: pixels.map(slint::Image::from_rgba8).unwrap_or_default(),
+            stores: marks(game.copies.iter().map(|copy| copy.id.source)),
+        }
+    }
+
+    fn cards(self: &Arc<Self>, games: Vec<&Game>, all_here: bool) -> ModelRc<GameCard> {
+        let games = games.into_iter().cloned().collect();
+        ModelRc::new(Cards { app: Arc::downgrade(self), games, all_here, changed: ModelNotify::default() })
+    }
+
+    /// Find out which games the person has: what is known already at once, then what the
+    /// stores have to be asked.
+    pub(crate) fn look(self: &Arc<Self>) {
+        if let Some(ui) = self.ui.upgrade() {
+            ui.global::<Store>().set_looking(true);
+            ui.global::<Store>().set_stores(marks(STORES));
+        }
+        self.job(
+            |app| {
+                let known = app.all_games(&|| false);
+                app.show(move |app, ui| app.have(ui, known));
+                app.all_games(&|| true)
+            },
+            |app, ui, all| {
+                app.have(ui, all);
+                ui.global::<Store>().set_looked(true);
+                ui.global::<Store>().set_looking(false);
+            },
+        );
+    }
+
+    fn all_games(&self, going: &dyn Fn() -> bool) -> Vec<Game> {
+        if self.demo {
+            return games::joined(crate::demo::copies(now_unix()));
+        }
+        self.catch_up();
+        let library = self.library.lock().unwrap().0.clone();
+        let os = self.platform.os;
+        let places = my_games::Places {
+            steam: library.steam.as_ref(),
+            gog: library.gog.as_ref(),
+            library: &library.library,
+            flatpak_roots: &self.dirs.flatpak_roots,
+            steam_roots: &steam::roots(os),
+            steam_libraries: &steam::default_libraries(os),
+            steam_played: &self.played_file(),
+            cache: &self.dirs.cache,
+        };
+        games::joined(my_games::copies(&places, self.catalog.http().as_ref(), going))
+    }
+
+    fn have(self: &Arc<Self>, ui: &AppWindow, all: Vec<Game>) {
+        *self.games.lock().unwrap() = all;
+        self.show_games(ui);
+    }
+
+    /// Play's and the library's cards, made again.
+    pub(crate) fn show_games(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let all = self.games.lock().unwrap().clone();
+        let ready = games::shown(&all, &Wanted { installed: true, ..Wanted::default() }, Order::Recent);
+        store.set_ready(self.cards(ready.clone(), true));
+        let last = ready.first().filter(|game| game.last() > 0);
+        store.set_has_last(last.is_some());
+        if let Some(last) = last {
+            store.set_last(self.card(last, true));
+            let shown = last.first().id.to_string();
+            self.wide_picture(last, move |ui, picture| {
+                let store = ui.global::<Store>();
+                // (Another game may have been played since.)
+                if store.get_last().id != shown.as_str() {
+                    return;
+                }
+                store.set_last_has_wide(picture.is_some());
+                store.set_last_wide(picture.unwrap_or_default());
+            });
+        }
+        store.set_total(all.len() as i32);
+        self.show_library(ui, &all);
+        let open = store.get_game();
+        if let Some(game) = all.iter().find(|game| store.get_game_open() && has(game, &open.id)) {
+            self.show_game(ui, game);
+        }
+        self.peek_first(ui);
+    }
+
+    fn show_library(self: &Arc<Self>, ui: &AppWindow, all: &[Game]) {
+        let store = ui.global::<Store>();
+        let (wanted, order) = self.wanted.lock().unwrap().clone();
+        store.set_games(self.cards(games::shown(all, &wanted, order), false));
+        store.set_only_installed(wanted.installed);
+        store.set_store(wanted.source.and_then(|of| STORES.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
+        store.set_who(match wanted.players {
+            None => 0,
+            Some(Who::Alone) => 1,
+            Some(Who::Together) => 2,
+            Some(Who::SameScreen) => 3,
+        });
+        store.set_order(order as i32);
+    }
+
+    pub(crate) fn narrow(self: &Arc<Self>, change: impl FnOnce(&mut Wanted, &mut Order)) {
+        {
+            let mut now = self.wanted.lock().unwrap();
+            let (wanted, order) = &mut *now;
+            change(wanted, order);
+        }
+        let all = self.games.lock().unwrap().clone();
+        if let Some(ui) = self.ui.upgrade() {
+            // Other games, or in another order: from the top.
+            ui.global::<Store>().set_library_y(0.0);
+            ui.global::<Store>().set_library_at(0);
+            self.show_library(&ui, &all);
+        }
+    }
+
+    /// Tell the cards a picture is for that it has come.
+    pub(crate) fn picture_came(self: &Arc<Self>, ui: &AppWindow, address: &str) {
+        let store = ui.global::<Store>();
+        for cards in [store.get_ready(), store.get_games()] {
+            let Some(cards) = cards.as_any().downcast_ref::<Cards>() else { continue };
+            for (row, _) in cards.games.iter().enumerate().filter(|(_, game)| game.picture().0 == address) {
+                cards.changed.row_changed(row);
+            }
+        }
+        // (Those that stand alone.)
+        let games = self.games.lock().unwrap().clone();
+        for game in games.iter().filter(|game| game.picture().0 == address) {
+            let id = game.first().id.to_string();
+            if store.get_last().id == id.as_str() {
+                store.set_last(self.card(game, true));
+            }
+            if store.get_picked().id == id.as_str() {
+                store.set_picked(self.card(game, true));
+            }
+            if store.get_game().id == id.as_str() {
+                store.set_game(self.card(game, true));
+            }
+        }
+        self.found_picture_came(ui, address);
+    }
+
+    /// The store's wide picture of a game, now or when it is here; none where no store
+    /// of it has one.
+    fn wide_picture(self: &Arc<Self>, game: &Game, show: impl Fn(&AppWindow, Option<slint::Image>) + Send + 'static) {
+        let ids: Vec<AppId> = game.copies.iter().map(|copy| copy.id.clone()).collect();
+        self.job(
+            move |app| {
+                ids.iter().find_map(|id| {
+                    let address = match app.demo {
+                        true => crate::demo::wide(id),
+                        false => app.catalog.page_art(id).hero,
+                    }?;
+                    if let Some(kept) = app.pictures.get(&address) {
+                        return Some(kept);
+                    }
+                    let got = app.picture_now(&PictureOrder::wide(&address, format!("{}-games-wide", app_key(id))));
+                    app.pictures.put(&address, got.clone());
+                    got
+                })
+            },
+            move |_, ui, pixels| show(ui, pixels.map(slint::Image::from_rgba8)),
+        );
+    }
+
+    pub(crate) fn turn_to(self: &Arc<Self>, page: Page) {
+        if let Some(ui) = self.ui.upgrade() {
+            ui.global::<Store>().set_game_open(false);
+            ui.global::<Store>().set_page(page);
+            ui.global::<Store>().set_back_on_shelf(false);
+            match page {
+                Page::Store => self.open_store(),
+                Page::Settings => {
+                    // (Another Crumpet app may have signed in, or out.)
+                    self.catch_up();
+                    self.show_settings(&ui);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// One of the installed games, and not the one offered just before.
+    pub(crate) fn pick(self: &Arc<Self>) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        let store = ui.global::<Store>();
+        let ready: Vec<GameCard> = store.get_ready().iter().collect();
+        let before = store.get_picked().id;
+        let others: Vec<&GameCard> = ready
+            .iter()
+            .filter(|card| card.id != before && (card.id != store.get_last().id || ready.len() < 3))
+            .collect();
+        // (The clock is chance enough for this.)
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.subsec_nanos());
+        if let Some(card) = others.get((now / 1000) as usize % others.len().max(1)) {
+            store.set_picked((*card).clone());
+            store.set_has_picked(true);
+        }
+    }
+
+    pub(crate) fn game(&self, id: &str) -> Option<Game> {
+        self.games.lock().unwrap().iter().find(|game| has(game, id)).cloned()
+    }
+
+    pub(crate) fn open(self: &Arc<Self>, id: &str) {
+        let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else {
+            // Asked for at the start, before the games are known: once they are.
+            if self.games.lock().unwrap().is_empty() {
+                let id = id.to_string();
+                let app = self.clone();
+                slint::Timer::single_shot(std::time::Duration::from_millis(100), move || app.open(&id));
+            }
+            return;
+        };
+        let store = ui.global::<Store>();
+        // (Shown already in the TV layout, where the page was opened from.)
+        store.set_game_has_wide(store.get_game().id == id && store.get_game_has_wide());
+        store.set_game_open(true);
+        self.show_game(&ui, &game);
+        self.show_wide(&game);
+    }
+
+    /// The game's wide picture, once it is here.
+    pub(crate) fn show_wide(self: &Arc<Self>, game: &Game) {
+        let shown = game.first().id.to_string();
+        self.wide_picture(game, move |ui, picture| {
+            let store = ui.global::<Store>();
+            // (Another game's page may be open by now.)
+            if store.get_game().id == shown.as_str() {
+                store.set_game_has_wide(picture.is_some());
+                store.set_game_wide(picture.unwrap_or_default());
+            }
+        });
+    }
+
+    pub(crate) fn show_game(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
+        let store = ui.global::<Store>();
+        store.set_game(self.card(game, true));
+        store.set_game_who(who_plays(game.players()).into());
+        store.set_game_played(long(game.played()).into());
+        store.set_game_last(ago(game.last(), now_unix()).into());
+        store.set_can_install(game.copies.iter().any(|copy| copy.id.source == SourceKind::Steam));
+    }
+
+    pub(crate) fn close(self: &Arc<Self>) {
+        if let Some(ui) = self.ui.upgrade() {
+            ui.global::<Store>().set_game_open(false);
+        }
+    }
+}
+
+/// Is this the game one of whose copies has this id?
+pub(crate) fn has(game: &Game, id: &str) -> bool {
+    game.copies.iter().any(|copy| copy.id.to_string().eq_ignore_ascii_case(id))
+}

@@ -1,0 +1,683 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgctxt "SafetyRows"
+msgid "A protection"
+msgstr "Защита"
+
+msgctxt "SafetyRows"
+msgid "A risk"
+msgstr "Риск"
+
+msgctxt "SafetyRows"
+msgid "Access"
+msgstr "Доступ"
+
+msgctxt "PlayPage"
+msgid "Another one"
+msgstr "Другую"
+
+msgctxt "SettingsPage"
+msgid "Appearance"
+msgstr "Оформление"
+
+msgctxt "SettingsPage"
+msgid "Automatic"
+msgstr "Автоматически"
+
+msgctxt "GamePage"
+msgid "Back"
+msgstr "Назад"
+
+msgctxt "TvGame"
+msgid "Back"
+msgstr "Назад"
+
+msgctxt "LibraryPage"
+msgid "By name"
+msgstr "По названию"
+
+msgctxt "TvLibrary"
+msgid "By name"
+msgstr "По названию"
+
+msgctxt "SearchField"
+msgid "Clear search"
+msgstr "Очистить поиск"
+
+msgctxt "GogCard"
+msgid "Confirm signing out of GOG"
+msgstr "Подтвердить выход из GOG"
+
+msgctxt "SteamCard"
+msgid "Confirm signing out of Steam"
+msgstr "Подтвердить выход из Steam"
+
+msgctxt "SettingsPage"
+msgid "Dark"
+msgstr "Тёмная"
+
+msgctxt "SettingsPage"
+msgid "Desktop"
+msgstr "Компьютер"
+
+msgctxt "SafetyRows"
+msgid "Download check"
+msgstr "Проверка загрузки"
+
+msgctxt "SettingsPage"
+msgid "Family mode"
+msgstr "Семейный режим"
+
+msgctxt "SettingsPage"
+msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
+msgstr "Семейный режим включён для всех приложений Crumpet. Он меняется в настройках Crumpet Market."
+
+msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "Найти игру"
+
+msgctxt "TvPlay"
+msgid "Find a game"
+msgstr "Найти игру"
+
+msgctxt "SettingsPage"
+msgid "Game controller"
+msgstr "Игровой контроллер"
+
+msgctxt "SettingsPage"
+msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
+msgstr "Игровой контроллер: крестовина или стик перемещают, нижняя кнопка — ОК, правая — Назад. Отключите, если каждое нажатие считается дважды: так бывает, когда что-то ещё (например, Steam) уже превращает контроллер в нажатия клавиш."
+
+msgctxt "AppWindow"
+msgid "Games"
+msgstr "Игры"
+
+msgctxt "PlayPage"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "Здесь появятся игры, установленные из Steam, GOG или Flathub."
+
+msgctxt "TvPlay"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "Здесь появятся игры, установленные из Steam, GOG или Flathub."
+
+msgctxt "SafetyRows"
+msgid "How it is built"
+msgstr "Как оно собирается"
+
+msgctxt "GamePage"
+msgid "Install with Steam"
+msgstr "Установить через Steam"
+
+msgctxt "Start"
+msgid "Install with Steam"
+msgstr "Установить через Steam"
+
+msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "Установлено"
+
+msgctxt "TvLibrary"
+msgid "Installed"
+msgstr "Установлено"
+
+msgctxt "PlayPage"
+msgid "Installed here"
+msgstr "Установлены здесь"
+
+msgctxt "TvPlay"
+msgid "Installed here"
+msgstr "Установлены здесь"
+
+msgctxt "LastWords"
+msgid "Keep playing"
+msgstr "Продолжить игру"
+
+msgctxt "TvPlay"
+msgid "Keep playing"
+msgstr "Продолжить игру"
+
+msgctxt "SettingsPage"
+msgid "Language"
+msgstr "Язык"
+
+msgctxt "SettingsPage"
+msgid "Layout"
+msgstr "Интерфейс"
+
+msgctxt "ProblemLine"
+msgid "Less info"
+msgstr "Свернуть"
+
+msgctxt "AppWindow"
+msgid "Library"
+msgstr "Библиотека"
+
+msgctxt "LibraryPage"
+msgid "Library"
+msgstr "Библиотека"
+
+msgctxt "Tv"
+msgid "Library"
+msgstr "Библиотека"
+
+msgctxt "SettingsPage"
+msgid "Light"
+msgstr "Светлая"
+
+msgctxt "ProblemLine"
+msgid "More info"
+msgstr "Подробнее"
+
+msgctxt "StorePage"
+msgid "No game found"
+msgstr "Игры не найдены"
+
+msgctxt "TvStore"
+msgid "No game found"
+msgstr "Игры не найдены"
+
+msgctxt "LibraryPage"
+msgid "No games found yet"
+msgstr "Игр пока не найдено"
+
+msgctxt "TvLibrary"
+msgid "No games found yet"
+msgstr "Игр пока не найдено"
+
+msgctxt "SettingsPage"
+msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
+msgstr "В этой системе не найдена связка ключей, поэтому Crumpet Games хранит данные входа в личном файле, который можете прочитать только вы. Связка ключей хранит их зашифрованными и открывается при входе в систему."
+
+msgctxt "LibraryPage"
+msgid "None of your games fit"
+msgstr "Ни одна из ваших игр не подходит"
+
+msgctxt "TvLibrary"
+msgid "None of your games fit"
+msgstr "Ни одна из ваших игр не подходит"
+
+msgctxt "GamePage"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "Не установлена. Её может установить Crumpet Market."
+
+msgctxt "Start"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "Не установлена. Её может установить Crumpet Market."
+
+msgctxt "PlayPage"
+msgid "Nothing installed yet"
+msgstr "Пока ничего не установлено"
+
+msgctxt "TvPlay"
+msgid "Nothing installed yet"
+msgstr "Пока ничего не установлено"
+
+msgctxt "PlayPage"
+msgid "One of the games you have installed, picked for you."
+msgstr "Одна из установленных у вас игр, выбранная для вас."
+
+msgctxt "LibraryPage"
+msgid "One player"
+msgstr "Один игрок"
+
+msgctxt "TvLibrary"
+msgid "One player"
+msgstr "Один игрок"
+
+msgctxt "StorePage"
+msgid "Only games that run on this computer are shown."
+msgstr "Показаны только игры, которые работают на этом компьютере."
+
+msgctxt "TvStore"
+msgid "Only games that run on this computer are shown."
+msgstr "Показаны только игры, которые работают на этом компьютере."
+
+msgctxt "LibraryPage"
+msgid "Open settings"
+msgstr "Открыть настройки"
+
+msgctxt "TvLibrary"
+msgid "Open settings"
+msgstr "Открыть настройки"
+
+msgctxt "PlayPage"
+msgid "Open the library"
+msgstr "Открыть библиотеку"
+
+msgctxt "TvPlay"
+msgid "Open the library"
+msgstr "Открыть библиотеку"
+
+msgctxt "SafetyRows"
+msgid "Permissions it asks for"
+msgstr "Запрашиваемые разрешения"
+
+msgctxt "PlayPage"
+msgid "Pick for me"
+msgstr "Выбрать за меня"
+
+msgctxt "TvPlay"
+msgid "Pick for me"
+msgstr "Выбрать за меня"
+
+msgctxt "AppWindow"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "GamePage"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "Get"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "LastWords"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "PlayPage"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "Start"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "Tv"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "Get"
+msgid "Play {}"
+msgstr "Играть в {}"
+
+msgctxt "LastWords"
+msgid "Play {}"
+msgstr "Играть в {}"
+
+msgctxt "PlayPage"
+msgid "Play {}"
+msgstr "Играть в {}"
+
+msgctxt "Start"
+msgid "Play {}"
+msgstr "Играть в {}"
+
+msgctxt "LibraryPage"
+msgid "Played last"
+msgstr "Недавние"
+
+msgctxt "TvLibrary"
+msgid "Played last"
+msgstr "Недавние"
+
+msgctxt "LibraryPage"
+msgid "Played longest"
+msgstr "Больше всего времени"
+
+msgctxt "TvLibrary"
+msgid "Played longest"
+msgstr "Больше всего времени"
+
+msgctxt "StorePage"
+msgid "Popular now"
+msgstr "Сейчас популярно"
+
+msgctxt "TvStore"
+msgid "Popular now"
+msgstr "Сейчас популярно"
+
+msgctxt "GogCard"
+msgid "Press again to sign out"
+msgstr "Нажмите ещё раз, чтобы выйти"
+
+msgctxt "SteamCard"
+msgid "Press again to sign out"
+msgstr "Нажмите ещё раз, чтобы выйти"
+
+msgctxt "SafetyRows"
+msgid "Publisher"
+msgstr "Издатель"
+
+msgctxt "SteamCard"
+msgid "QR code to scan with the Steam app"
+msgstr "QR-код для сканирования в приложении Steam"
+
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "Читать далее"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "Подробнее о том, что это"
+
+msgctxt "PlayPage"
+msgid "Ready to play"
+msgstr "Можно играть"
+
+msgctxt "TvPlay"
+msgid "Ready to play"
+msgstr "Можно играть"
+
+msgctxt "SafetyRows"
+msgid "Review process"
+msgstr "Процедура проверки"
+
+msgctxt "SettingsPage"
+msgid "Same as the system"
+msgstr "Как в системе"
+
+msgctxt "LibraryPage"
+msgid "Same screen"
+msgstr "На одном экране"
+
+msgctxt "TvLibrary"
+msgid "Same screen"
+msgstr "На одном экране"
+
+msgctxt "SteamCard"
+msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
+msgstr "Отсканируйте код приложением Steam на телефоне. Ничего вводить не нужно. Steam даёт Crumpet Games ключ к вашему аккаунту, которым Crumpet Games один раз читает, что у вас есть и сколько вы играли, а затем выбрасывает. Чтобы обновить часы, войдите снова."
+
+msgctxt "SteamCard"
+msgid "Scan this with the Steam app on your phone and approve the sign-in there."
+msgstr "Отсканируйте это приложением Steam на телефоне и подтвердите вход."
+
+msgctxt "SteamCard"
+msgid "Scanned. Approve it in the Steam app."
+msgstr "Отсканировано. Подтвердите вход в приложении Steam."
+
+msgctxt "Keys"
+msgid "Search"
+msgstr "Поиск"
+
+msgctxt "SearchField"
+msgid "Search"
+msgstr "Поиск"
+
+msgctxt "TvLibrary"
+msgid "Search"
+msgstr "Поиск"
+
+msgctxt "TvStore"
+msgid "Search"
+msgstr "Поиск"
+
+msgctxt "StorePage"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "Поиск игр в Steam, GOG и Flathub"
+
+msgctxt "TvStore"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "Поиск игр в Steam, GOG и Flathub"
+
+msgctxt "SearchField"
+msgid "Search apps"
+msgstr "Поиск приложений"
+
+msgctxt "LibraryPage"
+msgid "Search your games"
+msgstr "Поиск по вашим играм"
+
+msgctxt "Get"
+msgid "See its page"
+msgstr "Открыть страницу"
+
+msgctxt "Get"
+msgid "See the page of {}"
+msgstr "Открыть страницу {}"
+
+msgctxt "AppWindow"
+msgid "Settings"
+msgstr "Настройки"
+
+msgctxt "SettingsPage"
+msgid "Settings"
+msgstr "Настройки"
+
+msgctxt "Tv"
+msgid "Settings"
+msgstr "Настройки"
+
+msgctxt "SteamCard"
+msgid "Sign in in a browser"
+msgstr "Войти через браузер"
+
+msgctxt "GogCard"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "Войдите на странице GOG в открывшемся окне. Закройте его, чтобы остановить."
+
+msgctxt "SteamCard"
+msgid "Sign in on Steam's page in the window that opened. Close it to stop."
+msgstr "Войдите на странице Steam в открывшемся окне. Закройте его, чтобы остановить."
+
+msgctxt "GogCard"
+msgid "Sign in to GOG"
+msgstr "Войти в GOG"
+
+msgctxt "LimitBanner"
+msgid "Sign in to GitHub"
+msgstr "Войти в GitHub"
+
+msgctxt "SteamCard"
+msgid "Sign in to Steam in a browser"
+msgstr "Войти в Steam через браузер"
+
+msgctxt "LibraryPage"
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "Войдите в Steam или GOG, и здесь появятся и купленные вами игры."
+
+msgctxt "TvLibrary"
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "Войдите в Steam или GOG, и здесь появятся и купленные вами игры."
+
+msgctxt "SteamCard"
+msgid "Sign in to Steam with a QR code"
+msgstr "Войти в Steam по QR-коду"
+
+msgctxt "GogCard"
+msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
+msgstr "Войдите, чтобы увидеть, какие игры GOG у вас уже есть. Страница входа GOG откроется в небольшом окне. Crumpet Games хранит ключ, который выдаёт GOG, там же, где и другие ваши данные входа, чтобы получать ваши игры; при выходе он удаляется."
+
+msgctxt "SteamCard"
+msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device. Choose how:"
+msgstr "Войдите, чтобы увидеть, какие игры Steam у вас уже есть и сколько вы в них играли. Crumpet Games хранит этот список на этом устройстве. Выберите способ:"
+
+msgctxt "SteamCard"
+msgid "Sign in with a QR code"
+msgstr "Войти по QR-коду"
+
+msgctxt "GogCard"
+msgid "Sign out"
+msgstr "Выйти"
+
+msgctxt "SteamCard"
+msgid "Sign out"
+msgstr "Выйти"
+
+msgctxt "GogCard"
+msgid "Sign out of GOG"
+msgstr "Выйти из GOG"
+
+msgctxt "SteamCard"
+msgid "Sign out of Steam"
+msgstr "Выйти из Steam"
+
+msgctxt "GogCard"
+msgid "Signed in. Crumpet Games knows {} in your GOG library."
+msgstr "Вход выполнен. Crumpet Games знает, что в вашей библиотеке GOG — {}."
+
+msgctxt "SteamCard"
+msgid "Signed in. Crumpet Games knows {} in your Steam library, and how long you have played them."
+msgstr "Вход выполнен. Crumpet Games знает, что в вашей библиотеке Steam — {}, и сколько вы в них играли."
+
+msgctxt "SettingsPage"
+msgid "Signing in or out here counts in Crumpet Market too: your library is the same in both."
+msgstr "Вход и выход здесь действуют и в Crumpet Market: библиотека у них общая."
+
+msgctxt "SteamCard"
+msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
+msgstr "Страница входа Steam открывается в небольшом окне. Окно само запрашивает у Steam, что у вас есть и сколько вы играли: Crumpet Games никогда не получает ваш вход в Steam."
+
+msgctxt "GogCard"
+msgid "Stop waiting"
+msgstr "Не ждать"
+
+msgctxt "SteamCard"
+msgid "Stop waiting"
+msgstr "Не ждать"
+
+msgctxt "GogCard"
+msgid "Stop waiting for GOG"
+msgstr "Не ждать GOG"
+
+msgctxt "SteamCard"
+msgid "Stop waiting for Steam"
+msgstr "Не ждать Steam"
+
+msgctxt "AppWindow"
+msgid "Store"
+msgstr "Магазин"
+
+msgctxt "StorePage"
+msgid "Store"
+msgstr "Магазин"
+
+msgctxt "Tv"
+msgid "Store"
+msgstr "Магазин"
+
+msgctxt "LibraryPage"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "Отключите один из фильтров выше, чтобы увидеть больше. Игры, для которых магазин не указал число игроков, не показаны."
+
+msgctxt "TvLibrary"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "Отключите один из фильтров выше, чтобы увидеть больше. Игры, для которых магазин не указал число игроков, не показаны."
+
+msgctxt "SettingsPage"
+msgid "TV"
+msgstr "ТВ"
+
+msgctxt "SteamCard"
+msgid "The code refreshes by itself."
+msgstr "Код обновляется сам."
+
+msgctxt "StorePage"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "Сначала первые места из списков каждого магазина, затем вторые и так далее"
+
+msgctxt "TvStore"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "Сначала первые места из списков каждого магазина, затем вторые и так далее"
+
+msgctxt "LibraryPage"
+msgid "Together"
+msgstr "Вместе"
+
+msgctxt "TvLibrary"
+msgid "Together"
+msgstr "Вместе"
+
+msgctxt "SafetyRows"
+msgid "Updates"
+msgstr "Обновления"
+
+msgctxt "SteamCard"
+msgid "Waiting for the Steam app…"
+msgstr "Ожидание приложения Steam…"
+
+msgctxt "PlayPage"
+msgid "What shall I play?"
+msgstr "Во что поиграть?"
+
+msgctxt "SettingsPage"
+msgid "Where sign-ins are kept"
+msgstr "Где хранятся данные входа"
+
+msgctxt "Busy"
+msgid "Working"
+msgstr "Выполняется"
+
+msgctxt "SafetyRows"
+msgid "Worth knowing"
+msgstr "Стоит знать"
+
+msgctxt "Costs"
+msgid "You have it"
+msgstr "У вас есть"
+
+msgctxt "SettingsPage"
+msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
+msgstr "Данные входа хранятся в связке ключей вашей системы, в зашифрованном виде, а не в файлах Crumpet Games."
+
+msgctxt "SettingsPage"
+msgid "Your system's keyring is locked or did not answer. Unlock it and start Crumpet Games again to use the sign-ins kept there."
+msgstr "Связка ключей вашей системы заблокирована или не ответила. Разблокируйте её и запустите Crumpet Games снова, чтобы использовать хранящиеся в ней данные входа."
+
+msgctxt "GamePage"
+msgid "last played"
+msgstr "последний запуск"
+
+msgctxt "TvGame"
+msgid "last played"
+msgstr "последний запуск"
+
+msgctxt "GamePage"
+msgid "time played"
+msgstr "время в игре"
+
+msgctxt "TvGame"
+msgid "time played"
+msgstr "время в игре"
+
+msgctxt "Costs"
+msgid "was {}"
+msgstr "раньше {}"
+
+msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} игра"
+msgstr[1] "{n} игры"
+msgstr[2] "{n} игр"
+
+msgctxt "TvLibrary"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} игра"
+msgstr[1] "{n} игры"
+msgstr[2] "{n} игр"
+
+msgctxt "SafetyTally"
+msgid "{n} protection"
+msgid_plural "{n} protections"
+msgstr[0] "{n} защита"
+msgstr[1] "{n} защиты"
+msgstr[2] "{n} защит"
+
+msgctxt "SafetyTally"
+msgid "{n} risk"
+msgid_plural "{n} risks"
+msgstr[0] "{n} риск"
+msgstr[1] "{n} риска"
+msgstr[2] "{n} рисков"
+
+msgctxt "SafetyTally"
+msgid "{n} thing worth knowing"
+msgid_plural "{n} things worth knowing"
+msgstr[0] "{n} сведение"
+msgstr[1] "{n} сведения"
+msgstr[2] "{n} сведений"
+
+msgctxt "SafetyTally"
+msgid "{n} to know"
+msgid_plural "{n} to know"
+msgstr[0] "{n} к сведению"
+msgstr[1] "{n} к сведению"
+msgstr[2] "{n} к сведению"

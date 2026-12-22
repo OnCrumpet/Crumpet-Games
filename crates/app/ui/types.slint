@@ -1,0 +1,192 @@
+// What the Rust side and the pages share. Pages read the global `Store` and call its
+// callbacks; they decide nothing.
+
+export enum Page { play, library, store, settings }
+
+export enum Layout { desk, tv }
+
+// A key of the on-screen keyboard, as wide as `span` halves of a letter's; one row of them.
+export struct KeyCap {
+    label: string,
+    span: int,
+    // The one that is pressed when all is typed.
+    finishes: bool,
+}
+export struct KeyRow { caps: [KeyCap] }
+
+// A store a game is from: its name, and its colour, a place in `Theme.source-hues`.
+export struct StoreMark {
+    name: string,
+    hue: int,
+}
+
+// A game, as a tile or a row shows it.
+export struct GameCard {
+    // The copy that Play starts: "steam:620".
+    id: string,
+    name: string,
+    // Under the name: how long it was played, or that it is not installed.
+    note: string,
+    installed: bool,
+    // Its picture, once it is here; and whether that is a tall cover, or a logo or an
+    // icon to be shown whole on a plain ground.
+    picture: image,
+    has-picture: bool,
+    tall: bool,
+    // The stores it is from.
+    stores: [StoreMark],
+}
+
+// What the store page says of one game.
+export struct StoreRow {
+    id: string,
+    name: string,
+    summary: string,
+    // "94%", or stars, with how many said so; "" where nobody has.
+    rating: string,
+    price: string,
+    was: string,
+    owned: bool,
+    installed: bool,
+    // Whether it runs here, in a few words, and whether that is a plain yes.
+    runs: string,
+    runs-well: bool,
+    // Why it is here where nothing was searched for: "Top sellers on Steam".
+    why: string,
+    picture: image,
+    has-picture: bool,
+    stores: [StoreMark],
+}
+
+export global Store {
+    in-out property <Page> page;
+    callback go(Page);
+    // The page was come to by the keyboard, a remote or a controller: its first control
+    // is where that is then, and shows it.
+    in-out property <bool> by-keys;
+    // Back from a game's page leads to the game it was opened from.
+    in-out property <bool> back-on-shelf;
+    // An arrow nothing on the page took goes to the nearest control up, down, left or
+    // right (0 to 3); to the first there is, where the keyboard is on nothing yet.
+    callback move-to(int, bool);
+    in property <Layout> layout;
+    // How large it is drawn is settled: pages made before that keep words of the old size.
+    in property <bool> fitted: true;
+    // The window became another size.
+    callback resized();
+
+    // Play.
+    // The game played last: its card, and its store's wide picture, shown whole.
+    in property <bool> has-last;
+    in property <GameCard> last;
+    in property <image> last-wide;
+    in property <bool> last-has-wide;
+    in property <[GameCard]> ready;
+    in property <GameCard> picked;
+    in property <bool> has-picked;
+    callback pick();
+    callback play(string);
+
+    // Library.
+    in property <[GameCard]> games;
+    // How far down the library is scrolled, and which game the keyboard is on: kept while a
+    // game's page is open.
+    in-out property <length> library-y;
+    in-out property <int> library-at;
+    in-out property <int> ready-at;
+    in property <int> total;
+    // Whether anything at all is known to be the person's.
+    in property <bool> looked;
+    in property <bool> looking;
+    in-out property <string> words;
+    in property <bool> only-installed;
+    // 0 anyone, 1 one player, 2 together, 3 on one screen.
+    in property <int> who;
+    // 0 by name, 1 played last, 2 played longest.
+    in property <int> order;
+    // Which store's games: a place in `stores`, or -1.
+    in property <int> store;
+    in property <[StoreMark]> stores;
+    callback narrow(string);
+    callback set-installed(bool);
+    callback set-who(int);
+    callback set-order(int);
+    callback set-store(int);
+
+    // One game.
+    in property <bool> game-open;
+    in property <GameCard> game;
+    in property <string> game-who;
+    in property <string> game-played;
+    in property <string> game-last;
+    in property <bool> can-install;
+    in property <image> game-wide;
+    in property <bool> game-has-wide;
+    callback open(string);
+    // Show what is known of a game without opening its page.
+    callback peek(string);
+    callback close();
+    callback install(string);
+
+    // Store.
+    in-out property <string> query;
+    in property <[StoreRow]> results;
+    in property <bool> searching;
+    in property <bool> searched;
+    // The results are what is popular now, shown until something is searched for.
+    in property <bool> popular;
+    in property <string> trouble;
+    callback search(string);
+    callback open-in-store(string);
+
+    // Settings. For each store: whether the person is signed in, what is known of there
+    // ("798 games"), and how a sign-in stands: 0 none, 1 in the window beside this one,
+    // 2 by the code below.
+    in property <bool> steam-in;
+    in property <string> steam-has;
+    in property <int> steam-state;
+    in property <image> steam-code;
+    in property <bool> steam-scanned;
+    in property <bool> gog-in;
+    in property <string> gog-has;
+    in property <int> gog-state;
+    // Where sign-ins are kept: 0 the keyring, 1 a file, 2 a keyring that does not answer.
+    in property <int> keys-place;
+    // 0 as the system, 1 light, 2 dark.
+    in property <int> look;
+    in property <[string]> languages;
+    in property <int> language;
+    in property <bool> family-mode;
+    // With a code to scan, or else in a window.
+    callback steam-sign-in(bool);
+    callback steam-stop();
+    callback steam-sign-out();
+    callback gog-sign-in();
+    callback gog-stop();
+    callback gog-sign-out();
+    callback set-look(int);
+    callback speak(int);
+
+    // 0 as the device is, 1 for a desk, 2 for a TV.
+    in property <int> laid-out;
+    callback lay-out(int);
+    in property <bool> gamepad;
+    callback set-gamepad(bool);
+
+    // The on-screen keyboard: open or not, what is typed, its keys, and the one the remote
+    // is on. `type` opens it for the library's search (true) or the store's.
+    in-out property <bool> typing;
+    in property <string> typed;
+    in property <[KeyRow]> keys;
+    in property <int> key-line;
+    in property <int> key-at;
+    callback type(bool);
+    callback key-move(int);
+    callback key-press(int, int);
+    // From a real keyboard: what to add, or "" to take the last away.
+    callback key-type(string);
+
+    // A line at the bottom that goes by itself.
+    in property <string> notice;
+    in property <bool> notice-bad;
+}

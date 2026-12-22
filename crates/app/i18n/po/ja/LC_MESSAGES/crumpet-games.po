@@ -1,0 +1,671 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "SafetyRows"
+msgid "A protection"
+msgstr "保護"
+
+msgctxt "SafetyRows"
+msgid "A risk"
+msgstr "リスク"
+
+msgctxt "SafetyRows"
+msgid "Access"
+msgstr "アクセス"
+
+msgctxt "PlayPage"
+msgid "Another one"
+msgstr "別のゲーム"
+
+msgctxt "SettingsPage"
+msgid "Appearance"
+msgstr "外観"
+
+msgctxt "SettingsPage"
+msgid "Automatic"
+msgstr "自動"
+
+msgctxt "GamePage"
+msgid "Back"
+msgstr "戻る"
+
+msgctxt "TvGame"
+msgid "Back"
+msgstr "戻る"
+
+msgctxt "LibraryPage"
+msgid "By name"
+msgstr "名前順"
+
+msgctxt "TvLibrary"
+msgid "By name"
+msgstr "名前順"
+
+msgctxt "SearchField"
+msgid "Clear search"
+msgstr "検索を消去"
+
+msgctxt "GogCard"
+msgid "Confirm signing out of GOG"
+msgstr "GOG からのサインアウトを確認"
+
+msgctxt "SteamCard"
+msgid "Confirm signing out of Steam"
+msgstr "Steam からのサインアウトを確認"
+
+msgctxt "SettingsPage"
+msgid "Dark"
+msgstr "ダーク"
+
+msgctxt "SettingsPage"
+msgid "Desktop"
+msgstr "デスクトップ"
+
+msgctxt "SafetyRows"
+msgid "Download check"
+msgstr "ダウンロードの確認"
+
+msgctxt "SettingsPage"
+msgid "Family mode"
+msgstr "ファミリーモード"
+
+msgctxt "SettingsPage"
+msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
+msgstr "ファミリーモードは、すべての Crumpet アプリでオンになっています。変更は Crumpet Market の設定で行います。"
+
+msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "ゲームを探す"
+
+msgctxt "TvPlay"
+msgid "Find a game"
+msgstr "ゲームを探す"
+
+msgctxt "SettingsPage"
+msgid "Game controller"
+msgstr "ゲームコントローラー"
+
+msgctxt "SettingsPage"
+msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
+msgstr "ゲームコントローラー：十字キーまたはスティックで移動し、下のボタンが決定、右のボタンが戻るです。1 回の操作が 2 回分になる場合はオフにしてください。ほかのもの（たとえば Steam）がすでにコントローラーをキー入力に変換していると起こります。"
+
+msgctxt "AppWindow"
+msgid "Games"
+msgstr "ゲーム"
+
+msgctxt "PlayPage"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "Steam、GOG、Flathub からインストールしたゲームがここに表示されます。"
+
+msgctxt "TvPlay"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "Steam、GOG、Flathub からインストールしたゲームがここに表示されます。"
+
+msgctxt "SafetyRows"
+msgid "How it is built"
+msgstr "ビルド方法"
+
+msgctxt "GamePage"
+msgid "Install with Steam"
+msgstr "Steam でインストール"
+
+msgctxt "Start"
+msgid "Install with Steam"
+msgstr "Steam でインストール"
+
+msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "TvLibrary"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "PlayPage"
+msgid "Installed here"
+msgstr "このデバイスにインストール済み"
+
+msgctxt "TvPlay"
+msgid "Installed here"
+msgstr "このデバイスにインストール済み"
+
+msgctxt "LastWords"
+msgid "Keep playing"
+msgstr "続きをプレイ"
+
+msgctxt "TvPlay"
+msgid "Keep playing"
+msgstr "続きをプレイ"
+
+msgctxt "SettingsPage"
+msgid "Language"
+msgstr "言語"
+
+msgctxt "SettingsPage"
+msgid "Layout"
+msgstr "レイアウト"
+
+msgctxt "ProblemLine"
+msgid "Less info"
+msgstr "詳細を隠す"
+
+msgctxt "AppWindow"
+msgid "Library"
+msgstr "ライブラリ"
+
+msgctxt "LibraryPage"
+msgid "Library"
+msgstr "ライブラリ"
+
+msgctxt "Tv"
+msgid "Library"
+msgstr "ライブラリ"
+
+msgctxt "SettingsPage"
+msgid "Light"
+msgstr "ライト"
+
+msgctxt "ProblemLine"
+msgid "More info"
+msgstr "詳細を表示"
+
+msgctxt "StorePage"
+msgid "No game found"
+msgstr "ゲームが見つかりません"
+
+msgctxt "TvStore"
+msgid "No game found"
+msgstr "ゲームが見つかりません"
+
+msgctxt "LibraryPage"
+msgid "No games found yet"
+msgstr "まだゲームが見つかっていません"
+
+msgctxt "TvLibrary"
+msgid "No games found yet"
+msgstr "まだゲームが見つかっていません"
+
+msgctxt "SettingsPage"
+msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
+msgstr "このシステムにはキーリングが見つからなかったため、Crumpet Games はサインイン情報をあなただけが読める非公開ファイルに保存します。キーリングなら暗号化して保存され、ログイン時に開きます。"
+
+msgctxt "LibraryPage"
+msgid "None of your games fit"
+msgstr "条件に合うゲームがありません"
+
+msgctxt "TvLibrary"
+msgid "None of your games fit"
+msgstr "条件に合うゲームがありません"
+
+msgctxt "GamePage"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "インストールされていません。Crumpet Market でインストールできます。"
+
+msgctxt "Start"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "インストールされていません。Crumpet Market でインストールできます。"
+
+msgctxt "PlayPage"
+msgid "Nothing installed yet"
+msgstr "まだ何もインストールされていません"
+
+msgctxt "TvPlay"
+msgid "Nothing installed yet"
+msgstr "まだ何もインストールされていません"
+
+msgctxt "PlayPage"
+msgid "One of the games you have installed, picked for you."
+msgstr "インストール済みのゲームから 1 本を選びます。"
+
+msgctxt "LibraryPage"
+msgid "One player"
+msgstr "1 人プレイ"
+
+msgctxt "TvLibrary"
+msgid "One player"
+msgstr "1 人プレイ"
+
+msgctxt "StorePage"
+msgid "Only games that run on this computer are shown."
+msgstr "このパソコンで動くゲームだけが表示されます。"
+
+msgctxt "TvStore"
+msgid "Only games that run on this computer are shown."
+msgstr "このパソコンで動くゲームだけが表示されます。"
+
+msgctxt "LibraryPage"
+msgid "Open settings"
+msgstr "設定を開く"
+
+msgctxt "TvLibrary"
+msgid "Open settings"
+msgstr "設定を開く"
+
+msgctxt "PlayPage"
+msgid "Open the library"
+msgstr "ライブラリを開く"
+
+msgctxt "TvPlay"
+msgid "Open the library"
+msgstr "ライブラリを開く"
+
+msgctxt "SafetyRows"
+msgid "Permissions it asks for"
+msgstr "要求している権限"
+
+msgctxt "PlayPage"
+msgid "Pick for me"
+msgstr "おまかせで選ぶ"
+
+msgctxt "TvPlay"
+msgid "Pick for me"
+msgstr "おまかせで選ぶ"
+
+msgctxt "AppWindow"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "GamePage"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "Get"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "LastWords"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "PlayPage"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "Start"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "Tv"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "Get"
+msgid "Play {}"
+msgstr "{} をプレイ"
+
+msgctxt "LastWords"
+msgid "Play {}"
+msgstr "{} をプレイ"
+
+msgctxt "PlayPage"
+msgid "Play {}"
+msgstr "{} をプレイ"
+
+msgctxt "Start"
+msgid "Play {}"
+msgstr "{} をプレイ"
+
+msgctxt "LibraryPage"
+msgid "Played last"
+msgstr "最近プレイした順"
+
+msgctxt "TvLibrary"
+msgid "Played last"
+msgstr "最近プレイした順"
+
+msgctxt "LibraryPage"
+msgid "Played longest"
+msgstr "プレイ時間順"
+
+msgctxt "TvLibrary"
+msgid "Played longest"
+msgstr "プレイ時間順"
+
+msgctxt "StorePage"
+msgid "Popular now"
+msgstr "いま人気"
+
+msgctxt "TvStore"
+msgid "Popular now"
+msgstr "いま人気"
+
+msgctxt "GogCard"
+msgid "Press again to sign out"
+msgstr "もう一度押すとサインアウトします"
+
+msgctxt "SteamCard"
+msgid "Press again to sign out"
+msgstr "もう一度押すとサインアウトします"
+
+msgctxt "SafetyRows"
+msgid "Publisher"
+msgstr "公開元"
+
+msgctxt "SteamCard"
+msgid "QR code to scan with the Steam app"
+msgstr "Steam アプリで読み取る QR コード"
+
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "続きを読む"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "これが何かをもっと読む"
+
+msgctxt "PlayPage"
+msgid "Ready to play"
+msgstr "すぐに遊べる"
+
+msgctxt "TvPlay"
+msgid "Ready to play"
+msgstr "すぐに遊べる"
+
+msgctxt "SafetyRows"
+msgid "Review process"
+msgstr "審査の仕組み"
+
+msgctxt "SettingsPage"
+msgid "Same as the system"
+msgstr "システムと同じ"
+
+msgctxt "LibraryPage"
+msgid "Same screen"
+msgstr "同じ画面"
+
+msgctxt "TvLibrary"
+msgid "Same screen"
+msgstr "同じ画面"
+
+msgctxt "SteamCard"
+msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
+msgstr "スマートフォンの Steam アプリでコードをスキャンします。入力は不要です。Steam はアカウントの鍵を Crumpet Games に渡し、Crumpet Games は所有ゲームとプレイ時間を一度読むのに使ってから破棄します。時間を更新するには、もう一度サインインしてください。"
+
+msgctxt "SteamCard"
+msgid "Scan this with the Steam app on your phone and approve the sign-in there."
+msgstr "スマートフォンの Steam アプリでこれを読み取り、サインインを承認してください。"
+
+msgctxt "SteamCard"
+msgid "Scanned. Approve it in the Steam app."
+msgstr "読み取りました。Steam アプリで承認してください。"
+
+msgctxt "Keys"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "SearchField"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "TvLibrary"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "TvStore"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "StorePage"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "Steam、GOG、Flathub のゲームを検索"
+
+msgctxt "TvStore"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "Steam、GOG、Flathub のゲームを検索"
+
+msgctxt "SearchField"
+msgid "Search apps"
+msgstr "アプリを検索"
+
+msgctxt "LibraryPage"
+msgid "Search your games"
+msgstr "自分のゲームを検索"
+
+msgctxt "Get"
+msgid "See its page"
+msgstr "ページを見る"
+
+msgctxt "Get"
+msgid "See the page of {}"
+msgstr "{} のページを見る"
+
+msgctxt "AppWindow"
+msgid "Settings"
+msgstr "設定"
+
+msgctxt "SettingsPage"
+msgid "Settings"
+msgstr "設定"
+
+msgctxt "Tv"
+msgid "Settings"
+msgstr "設定"
+
+msgctxt "SteamCard"
+msgid "Sign in in a browser"
+msgstr "ブラウザーでサインイン"
+
+msgctxt "GogCard"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "開いたウィンドウで GOG のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
+msgctxt "SteamCard"
+msgid "Sign in on Steam's page in the window that opened. Close it to stop."
+msgstr "開いたウィンドウで Steam のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
+msgctxt "GogCard"
+msgid "Sign in to GOG"
+msgstr "GOG にサインイン"
+
+msgctxt "LimitBanner"
+msgid "Sign in to GitHub"
+msgstr "GitHub にサインイン"
+
+msgctxt "SteamCard"
+msgid "Sign in to Steam in a browser"
+msgstr "ブラウザーで Steam にサインイン"
+
+msgctxt "LibraryPage"
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "Steam か GOG にサインインすると、持っているゲームもここに表示されます。"
+
+msgctxt "TvLibrary"
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "Steam か GOG にサインインすると、持っているゲームもここに表示されます。"
+
+msgctxt "SteamCard"
+msgid "Sign in to Steam with a QR code"
+msgstr "QR コードで Steam にサインイン"
+
+msgctxt "GogCard"
+msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
+msgstr "サインインすると、すでに持っている GOG のゲームがわかります。GOG のサインインページが小さなウィンドウで開きます。Crumpet Games は GOG から受け取ったキーを、ほかのサインイン情報と同じ場所に保存し、あなたのゲームを取得できるようにします。サインアウトすると削除されます。"
+
+msgctxt "SteamCard"
+msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device. Choose how:"
+msgstr "サインインすると、所有している Steam ゲームとそれぞれのプレイ時間がわかります。Crumpet Games はその一覧をこのデバイスに保存します。方法を選んでください："
+
+msgctxt "SteamCard"
+msgid "Sign in with a QR code"
+msgstr "QR コードでサインイン"
+
+msgctxt "GogCard"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "SteamCard"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "GogCard"
+msgid "Sign out of GOG"
+msgstr "GOG からサインアウト"
+
+msgctxt "SteamCard"
+msgid "Sign out of Steam"
+msgstr "Steam からサインアウト"
+
+msgctxt "GogCard"
+msgid "Signed in. Crumpet Games knows {} in your GOG library."
+msgstr "サインインしました。Crumpet Games は GOG ライブラリの {} を認識しています。"
+
+msgctxt "SteamCard"
+msgid "Signed in. Crumpet Games knows {} in your Steam library, and how long you have played them."
+msgstr "サインインしました。Crumpet Games は Steam ライブラリの {} と、そのプレイ時間を認識しています。"
+
+msgctxt "SettingsPage"
+msgid "Signing in or out here counts in Crumpet Market too: your library is the same in both."
+msgstr "ここでのサインインとサインアウトは Crumpet Market にも反映されます。ライブラリは両方で共通です。"
+
+msgctxt "SteamCard"
+msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
+msgstr "Steam 自身のサインインページが小さなウィンドウで開きます。ウィンドウ自身が所有ゲームとプレイ時間を Steam に尋ねます。Crumpet Games が Steam のサインインを受け取ることはありません。"
+
+msgctxt "GogCard"
+msgid "Stop waiting"
+msgstr "待つのをやめる"
+
+msgctxt "SteamCard"
+msgid "Stop waiting"
+msgstr "待つのをやめる"
+
+msgctxt "GogCard"
+msgid "Stop waiting for GOG"
+msgstr "GOG を待つのをやめる"
+
+msgctxt "SteamCard"
+msgid "Stop waiting for Steam"
+msgstr "Steam を待つのをやめる"
+
+msgctxt "AppWindow"
+msgid "Store"
+msgstr "ストア"
+
+msgctxt "StorePage"
+msgid "Store"
+msgstr "ストア"
+
+msgctxt "Tv"
+msgid "Store"
+msgstr "ストア"
+
+msgctxt "LibraryPage"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "上の条件をどれか外すと、さらに表示されます。遊べる人数がストアに書かれていないゲームは含まれません。"
+
+msgctxt "TvLibrary"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "上の条件をどれか外すと、さらに表示されます。遊べる人数がストアに書かれていないゲームは含まれません。"
+
+msgctxt "SettingsPage"
+msgid "TV"
+msgstr "テレビ"
+
+msgctxt "SteamCard"
+msgid "The code refreshes by itself."
+msgstr "コードは自動で更新されます。"
+
+msgctxt "StorePage"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "各ストアのランキングの 1 位、次に 2 位、という順です"
+
+msgctxt "TvStore"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "各ストアのランキングの 1 位、次に 2 位、という順です"
+
+msgctxt "LibraryPage"
+msgid "Together"
+msgstr "協力プレイ"
+
+msgctxt "TvLibrary"
+msgid "Together"
+msgstr "協力プレイ"
+
+msgctxt "SafetyRows"
+msgid "Updates"
+msgstr "アップデート"
+
+msgctxt "SteamCard"
+msgid "Waiting for the Steam app…"
+msgstr "Steam アプリを待っています…"
+
+msgctxt "PlayPage"
+msgid "What shall I play?"
+msgstr "何を遊ぶ？"
+
+msgctxt "SettingsPage"
+msgid "Where sign-ins are kept"
+msgstr "サインイン情報の保存場所"
+
+msgctxt "Busy"
+msgid "Working"
+msgstr "処理中"
+
+msgctxt "SafetyRows"
+msgid "Worth knowing"
+msgstr "知っておくとよいこと"
+
+msgctxt "Costs"
+msgid "You have it"
+msgstr "所有しています"
+
+msgctxt "SettingsPage"
+msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
+msgstr "サインイン情報はシステムのキーリングに暗号化して保存され、Crumpet Games 自身のファイルには保存されません。"
+
+msgctxt "SettingsPage"
+msgid "Your system's keyring is locked or did not answer. Unlock it and start Crumpet Games again to use the sign-ins kept there."
+msgstr "システムのキーリングがロックされているか、応答しませんでした。そこに保存されたサインイン情報を使うには、ロックを解除して Crumpet Games を起動し直してください。"
+
+msgctxt "GamePage"
+msgid "last played"
+msgstr "最後のプレイ"
+
+msgctxt "TvGame"
+msgid "last played"
+msgstr "最後のプレイ"
+
+msgctxt "GamePage"
+msgid "time played"
+msgstr "プレイ時間"
+
+msgctxt "TvGame"
+msgid "time played"
+msgstr "プレイ時間"
+
+msgctxt "Costs"
+msgid "was {}"
+msgstr "通常 {}"
+
+msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} 本のゲーム"
+
+msgctxt "TvLibrary"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} 本のゲーム"
+
+msgctxt "SafetyTally"
+msgid "{n} protection"
+msgid_plural "{n} protections"
+msgstr[0] "保護 {n} 件"
+
+msgctxt "SafetyTally"
+msgid "{n} risk"
+msgid_plural "{n} risks"
+msgstr[0] "リスク {n} 件"
+
+msgctxt "SafetyTally"
+msgid "{n} thing worth knowing"
+msgid_plural "{n} things worth knowing"
+msgstr[0] "注意点 {n} 件"
+
+msgctxt "SafetyTally"
+msgid "{n} to know"
+msgid_plural "{n} to know"
+msgstr[0] "注意点 {n} 件"

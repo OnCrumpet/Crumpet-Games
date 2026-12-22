@@ -1,0 +1,164 @@
+//! Made-up games, for trying Crumpet Games out and for pictures of it. None of them
+//! exists, and their covers are painted here.
+
+use crate::pictures::Pixels;
+use crumpet_fetch::games::Copy;
+use crumpet_fetch::model::{AppId, AppSummary, Discount, Rating, SourceKind};
+use crumpet_fetch::steam_titles::Players;
+use slint::Rgba8Pixel;
+
+const DAY: u64 = 86_400;
+const HOUR: u64 = 3_600;
+
+/// Name, stores (S, G, F: a capital where it is installed; all after a dash: not owned), hours played, days since,
+/// who can play (1 alone, 2 together, 3 on one screen as well), sky, ground, sun.
+type Made = (&'static str, &'static str, u64, u64, u8, u32, u32, u32);
+const GAMES: [Made; 20] = [
+    ("Saltwick Station", "S", 41, 0, 1, 0x234a73, 0xb9543a, 0xf3e6c4),
+    ("Kite Harbour", "Sg", 12, 3, 3, 0x8fd0dc, 0x2c7567, 0xf6c453),
+    ("Orbit Post", "G", 5, 9, 2, 0x2a1d52, 0xef8354, 0xf4e9ff),
+    ("Moss & Lantern", "F", 2, 20, 1, 0x1f3d31, 0xd4573f, 0xf6e7c8),
+    ("Pocket Rally", "S", 0, 0, 3, 0x3a2f8f, 0x2f8f5b, 0xffd84d),
+    ("Paper Comet", "s", 0, 0, 1, 0xf0dfbf, 0xd9482b, 0xf6b65f),
+    ("Hollow Ferry", "g", 0, 0, 1, 0x86a09a, 0x1f3230, 0xffd36b),
+    ("Dune Courier", "s", 63, 210, 2, 0xf0ad55, 0x7f3520, 0xfbe3ae),
+    ("Night Allotment", "sg", 8, 90, 3, 0x17304a, 0x4f7a35, 0xeef0d8),
+    ("Brass Lion", "s", 0, 0, 1, 0x0f5552, 0xb9792c, 0xf0d49a),
+    ("Glass Orchard", "g", 19, 400, 1, 0xe4d3ee, 0x7a5aa8, 0xfff4d6),
+    ("Snow Signal", "s", 0, 0, 2, 0x3f6f94, 0xb9d0dd, 0xff5d4a),
+    ("Copper Reef", "f", 0, 0, 1, 0x0c5c74, 0xe07a4a, 0xf2b056),
+    ("Velvet Cipher", "s", 27, 45, 2, 0x5b1f45, 0xa5587f, 0xe9b9c9),
+    ("Tin Meridian", "g", 0, 0, 0, 0xcf4d35, 0x22384a, 0xf3dcb8),
+    // Not the person's: these are only sold.
+    ("Lighthouse Relay", "-s", 0, 0, 2, 0x274b6d, 0x16384a, 0xffe08a),
+    ("Wren & Cog", "-g", 0, 0, 1, 0xd8c7a0, 0x5d6b3a, 0xc4552d),
+    ("Tidal Clock", "-s", 0, 0, 1, 0x3b8f94, 0x1d4a55, 0xf7e2b0),
+    ("Cinder Post", "-s", 0, 0, 3, 0x4a2430, 0x9c3a2e, 0xffb36b),
+    ("Marrow Lane", "-f", 0, 0, 1, 0xb7c9a3, 0x4e6b4a, 0xfff1c9),
+];
+
+pub(crate) fn copies(now: u64) -> Vec<Copy> {
+    let mut found = Vec::new();
+    for (at, (name, stores, hours, days, who, ..)) in
+        GAMES.iter().enumerate().filter(|(_, game)| !game.1.starts_with('-'))
+    {
+        for store in stores.chars() {
+            let (source, key) = match store.to_ascii_lowercase() {
+                's' => (SourceKind::Steam, (9_000_000 + at).to_string()),
+                'g' => (SourceKind::Gog, (8_000_000 + at).to_string()),
+                _ => (SourceKind::Flathub, format!("org.example.Game{at}")), // (not shown)
+            };
+            let first = found.last().is_none_or(|copy: &Copy| copy.name != *name);
+            // As the real stores do: Steam has tall covers, the others a square picture.
+            let cover = if source == SourceKind::Steam { format!("cover:{at}") } else { String::new() };
+            found.push(Copy {
+                installed: store.is_ascii_uppercase(),
+                cover,
+                icon: if at == 14 { String::new() } else { format!("logo:{at}") },
+                players: Players { alone: *who > 0, others: *who > 1, together: *who > 1, same_screen: *who > 2 },
+                played: if first { hours * HOUR } else { 0 },
+                last: if first && *hours > 0 { now - days * DAY - HOUR } else { 0 },
+                ..Copy::new(source, key, *name)
+            });
+        }
+    }
+    found
+}
+
+/// The made-up stores' own list: a line about it, share of people who like it, how many
+/// said so, price, usual price (0: the same), runs through Proton.
+type Sold = (usize, &'static str, u32, u32, u32, u32, bool);
+const SOLD: [Sold; 9] = [
+    (15, "Two lookouts, one coast, and a radio that nearly works.", 96, 41_000, 1249, 2499, true),
+    (16, "Mend clockwork birds and let them go.", 91, 2_310, 1499, 0, false),
+    (19, "Look after a crooked street, one front garden at a time.", 90, 1_150, 0, 0, false),
+    (0, "Run a railway station at the end of the line.", 97, 88_000, 2499, 0, false),
+    (17, "The sea comes in every six minutes. Plan around it.", 88, 6_120, 1999, 0, false),
+    (10, "Grow trees of glass, and take care where you walk.", 91, 3_300, 1499, 0, false),
+    (18, "A post office inside a volcano, four on one sofa.", 73, 540, 599, 1199, true),
+    (4, "Racing the length of a kitchen table.", 85, 9_700, 899, 0, false),
+    (13, "Crack codes at a masked ball before the music stops.", 82, 12_400, 899, 1799, true),
+];
+
+/// What they answer to these words; with none, their most popular.
+pub(crate) fn store(words: &str) -> Vec<(AppSummary, String)> {
+    let words = words.to_lowercase();
+    let price = |cents: u32| format!("${}.{:02}", cents / 100, cents % 100);
+    let mut found = Vec::new();
+    for (at, about, liked, said, now, usual, proton) in SOLD {
+        let (name, stores, ..) = GAMES[at];
+        if !words.split_whitespace().all(|word| name.to_lowercase().contains(word)) {
+            continue;
+        }
+        let (source, key) = match stores.trim_start_matches('-').to_lowercase().chars().next() {
+            Some('s') => (SourceKind::Steam, (9_000_000 + at).to_string()),
+            Some('g') => (SourceKind::Gog, (8_000_000 + at).to_string()),
+            _ => (SourceKind::Flathub, format!("org.example.Game{at}")), // (not shown)
+        };
+        let why = match source {
+            SourceKind::Steam => "Top sellers on Steam",
+            SourceKind::Gog => "Best sellers on GOG",
+            _ => "Most installed on Flathub",
+        };
+        let game = AppSummary {
+            summary: about.into(),
+            rating: Some(Rating { stars: liked as f32 / 20.0, count: said, spread: [0; 5] }),
+            price: (source != SourceKind::Flathub).then(|| price(now)),
+            discount: (usual > 0).then(|| Discount { percent: (100 - now * 100 / usual) as u8, was: price(usual) }),
+            categories: vec!["games"],
+            through_proton: proton,
+            icon_url: Some(format!("wide:{at}")),
+            ..AppSummary::new(AppId::new(source, key), name)
+        };
+        found.push((game, if words.is_empty() { why.to_string() } else { String::new() }));
+    }
+    found
+}
+
+/// Where the made-up store has a wide picture of it: Steam and GOG do.
+pub(crate) fn wide(id: &AppId) -> Option<String> {
+    let at = id.key.parse::<usize>().ok()? % 1_000_000;
+    (at < GAMES.len() && at != 14).then(|| format!("wide:{at}"))
+}
+
+/// Paint one of its pictures, in the shape a store has it in.
+pub(crate) fn picture(address: &str) -> Option<Pixels> {
+    let (shape, at) = address.split_once(':')?;
+    let (_, _, _, _, _, sky, ground, sun) = *GAMES.get(at.parse::<usize>().ok()?)?;
+    let at = at.parse::<f32>().ok()?;
+    let (width, height) = match shape {
+        "cover" => (300u32, 450u32),
+        "wide" => (1440, 465),
+        _ => (220, 220),
+    };
+    let part = |colour: u32| [16, 8, 0].map(|by| (colour >> by & 0xff) as f32);
+    let (sky, ground, sun) = (part(sky), part(ground), part(sun));
+    let mut pixels = Pixels::new(width, height);
+    let (w, h) = (width as f32, height as f32);
+    let size = w.min(h);
+    let centre = (w * (0.3 + 0.4 * (at * 0.37).fract()), h * 0.34);
+    for (n, pixel) in pixels.make_mut_slice().iter_mut().enumerate() {
+        let (x, y) = ((n as u32 % width) as f32, (n as u32 / width) as f32);
+        // Hills, nearer ones darker, under a sky that lightens towards them.
+        let hill = |k: f32| {
+            let along = x / size * (2.2 + k) + at * 1.7 + k * 2.0;
+            h * (0.56 + 0.13 * k) + size * 0.07 * (along.sin() + 0.5 * (along * 2.3 + k).sin())
+        };
+        let mut colour = sky.map(|c| c + (255.0 - c) * 0.35 * (y / h));
+        // (An edge is a pixel wide, not a step.)
+        let mut lay = |over: [f32; 3], much: f32| {
+            let much = much.clamp(0.0, 1.0);
+            for (c, o) in colour.iter_mut().zip(over) {
+                *c += (o - *c) * much;
+            }
+        };
+        lay(sun, size * 0.15 - (x - centre.0).hypot(y - centre.1));
+        for k in 0..3 {
+            let shade = 1.0 - 0.26 * k as f32;
+            lay(ground.map(|c| c * shade), y - hill(k as f32));
+        }
+        let [r, g, b] = colour.map(|c| c.round() as u8);
+        *pixel = Rgba8Pixel { r, g, b, a: 255 };
+    }
+    Some(pixels)
+}

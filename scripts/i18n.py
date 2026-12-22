@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""The translations of Crumpet Games.
+
+    python3 scripts/i18n.py          gather the English into i18n/en.json and write the
+                                     .po files Slint reads
+    python3 scripts/i18n.py --check  the same, but fail if anything would change or
+                                     any translation is missing, left over or broken
+
+How, and what the files hold: see words.py in Crumpet Kit, which this uses, as it does
+the kit's translations of what is shared.
+"""
+import glob
+import os
+import sys
+
+from crates import folder
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+APP = os.path.join(ROOT, "crates", "app")
+sys.path.insert(0, os.path.join(folder("crumpet-kit"), "scripts"))
+import words  # noqa: E402
+
+# One-word texts of the Rust side, which are not told from names and marks by themselves.
+ONE_WORD = ["Together", "Free"]
+# What Crumpet Fetch calls each store's own list of what is popular.
+LISTS = ["Top sellers on Steam", "Best sellers on GOG", "Most installed on Flathub"]
+
+if __name__ == "__main__":
+    slint = sorted(glob.glob(os.path.join(APP, "ui", "*.slint")))
+    # (The made-up games keep their names in every language.)
+    rust = [path for path in sorted(glob.glob(os.path.join(APP, "src", "*.rs"))) if not path.endswith(("demo.rs", "tests.rs"))]
+    messages = words.rust_strings(rust) + ONE_WORD + LISTS
+    words.gather(ROOT, os.path.join(APP, "i18n"), slint, messages, words.rust_counted(rust), "crumpet-games", words.shared())

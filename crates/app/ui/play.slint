@@ -1,0 +1,130 @@
+import { Theme, Button, EmptyState } from "@CrumpetKit";
+import { Store, Page } from "types.slint";
+import { Heading, Picture, Shelf, StoreMarks, Scrolled } from "pieces.slint";
+
+// What is said of the game played last, and its Play button.
+component LastWords inherits VerticalLayout {
+    // A narrow column beside the picture: the button goes under the words.
+    in property <bool> tall;
+    alignment: center;
+    HorizontalLayout {
+        padding: 20px;
+        spacing: 20px;
+        if !Store.last-has-wide : Picture { game: Store.last; width: 120px; height: 180px; }
+        VerticalLayout {
+            alignment: center;
+            spacing: 6px;
+            horizontal-stretch: 1;
+            Text { text: @tr("Keep playing"); color: Theme.text-dim; font-size: Theme.text-label; font-weight: 600; }
+            Text { text: Store.last.name; color: Theme.text; font-size: 30px; font-weight: 800; wrap: word-wrap; }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 14px;
+                StoreMarks { stores: Store.last.stores; font-size: Theme.text-label; }
+                Text { text: Store.last.note; color: Theme.text-dim; font-size: Theme.text-label; }
+            }
+            if root.tall : HorizontalLayout {
+                alignment: start;
+                padding-top: 14px;
+                Button { text: @tr("Play"); accessible-label: @tr("Play {}", Store.last.name); primary: true; clicked => { Store.play(Store.last.id); } }
+            }
+        }
+        if !root.tall : VerticalLayout {
+            alignment: center;
+            Button { text: @tr("Play"); accessible-label: @tr("Play {}", Store.last.name); primary: true; clicked => { Store.play(Store.last.id); } }
+        }
+    }
+}
+
+// What to play now: the game played last, one picked for the person, and everything
+// that can be started at once.
+export component PlayPage inherits Scrolled {
+    // How many times as wide as it is tall the picture is.
+    property <float> shape: Store.last-has-wide ? max(1, Store.last-wide.width / max(1, Store.last-wide.height)) : 3;
+    property <bool> beside: Store.last-has-wide && self.width - (2 * root.edge + 2px) > 420px * shape + 300px;
+    VerticalLayout {
+        alignment: start;
+        padding: root.edge;
+        spacing: 28px;
+        if Store.has-last : Rectangle {
+            border-radius: 16px;
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.stroke;
+            clip: true;
+            // (What is only there sometimes gives no size to a plain rectangle.)
+            VerticalLayout {
+                if !root.beside : VerticalLayout {
+                    // The store's own wide picture, in the shape the store gave it.
+                    if Store.last-has-wide : Image {
+                        source: Store.last-wide;
+                        image-fit: contain;
+                        height: (root.width - (2 * root.edge + 2px)) / root.shape;
+                        accessible-role: none;
+                    }
+                    LastWords { tall: root.compact; }
+                }
+                // Where there is room, the words go beside the picture, not under it.
+                if root.beside : HorizontalLayout {
+                    Image {
+                        source: Store.last-wide;
+                        image-fit: contain;
+                        height: 420px;
+                        width: 420px * root.shape;
+                        accessible-role: none;
+                    }
+                    LastWords { tall: true; }
+                }
+            }
+        }
+        if Store.ready.length > 1 : Rectangle {
+            border-radius: 16px;
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.stroke;
+            HorizontalLayout {
+                padding: 20px;
+                spacing: 20px;
+                if Store.has-picked : Picture { game: Store.picked; width: 80px; height: 120px; }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 5px;
+                    horizontal-stretch: 1;
+                    Text { text: @tr("What shall I play?"); color: Theme.text; font-size: 20px; font-weight: 700; }
+                    Text {
+                        text: Store.has-picked ? Store.picked.name : @tr("One of the games you have installed, picked for you.");
+                        color: Theme.text-dim;
+                        font-size: Theme.text-label;
+                        wrap: word-wrap;
+                    }
+                }
+                if Store.has-picked : VerticalLayout {
+                    alignment: center;
+                    Button { text: @tr("Play"); accessible-label: @tr("Play {}", Store.picked.name); primary: true; clicked => { Store.play(Store.picked.id); } }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Button { text: Store.has-picked ? @tr("Another one") : @tr("Pick for me"); clicked => { Store.pick(); } }
+                }
+            }
+        }
+        if Store.ready.length > 0 : VerticalLayout {
+            spacing: 14px;
+            Heading { text: @tr("Ready to play"); note: @tr("Installed here"); }
+            Shelf {
+                games: Store.ready;
+                least: root.compact ? 96px : 148px;
+                at <=> Store.ready-at;
+                init => { if (Store.by-keys && Store.back-on-shelf) { self.focus(); } }
+                view-y: root.absolute-position.y;
+                view-height: root.height;
+            }
+        }
+        if Store.looked && Store.ready.length == 0 : EmptyState {
+            title: @tr("Nothing installed yet");
+            body: @tr("Games you install from Steam, GOG or Flathub show here.");
+            action: Store.total > 0 ? @tr("Open the library") : @tr("Find a game");
+            acted => { Store.go(Store.total > 0 ? Page.library : Page.store); }
+        }
+    }
+}

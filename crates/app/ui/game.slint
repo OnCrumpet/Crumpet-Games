@@ -1,0 +1,62 @@
+import { Theme, Button } from "@CrumpetKit";
+import { Store } from "types.slint";
+import { Scrolled, Picture, StoreMarks } from "pieces.slint";
+
+component Said inherits VerticalLayout {
+    in property <string> value;
+    in property <string> about;
+    spacing: 3px;
+    Text { text: root.value; color: Theme.text; font-size: 20px; font-weight: 700; }
+    Text { text: root.about; color: Theme.text-dim; font-size: Theme.text-body; }
+}
+
+// One game the person has.
+export component GamePage inherits Scrolled {
+    VerticalLayout {
+        alignment: start;
+        if Store.game-has-wide : Image {
+            source: Store.game-wide;
+            image-fit: contain;
+            height: min(root.height * 0.6, root.width * self.source.height / max(1, self.source.width));
+            accessible-role: none;
+        }
+        VerticalLayout {
+            padding: root.edge;
+            spacing: 24px;
+            HorizontalLayout {
+                alignment: start;
+                Button { text: @tr("Back"); init => { if (Store.by-keys && !Store.game.installed && !Store.can-install) { self.focus(); } } clicked => { Store.close(); } }
+            }
+            HorizontalLayout {
+                spacing: 24px;
+                if !Store.game-has-wide : Picture { game: Store.game; width: 200px; height: 300px; }
+                VerticalLayout {
+                    alignment: start;
+                    spacing: 14px;
+                    horizontal-stretch: 1;
+                    Text { text: Store.game.name; color: Theme.text; font-size: 38px; font-weight: 800; wrap: word-wrap; }
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 16px;
+                        StoreMarks { stores: Store.game.stores; font-size: Theme.text-label; }
+                        if Store.game-who != "" : Text { text: Store.game-who; color: Theme.text-dim; font-size: Theme.text-label; }
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 12px;
+                        if Store.game.installed : Button { text: @tr("Play"); primary: true; init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.play(Store.game.id); } }
+                        if !Store.game.installed && Store.can-install : Button { text: @tr("Install with Steam"); primary: true; init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.install(Store.game.id); } }
+                        if !Store.game.installed && !Store.can-install : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-label; vertical-alignment: center; wrap: word-wrap; }
+                    }
+                    if Store.game-played != "" : HorizontalLayout {
+                        alignment: start;
+                        spacing: 36px;
+                        padding-top: 10px;
+                        Said { value: Store.game-played; about: @tr("time played"); }
+                        if Store.game-last != "" : Said { value: Store.game-last; about: @tr("last played"); }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,109 @@
+import { Theme, SearchField, EmptyState, Busy, Button } from "@CrumpetKit";
+import { Store, StoreRow } from "types.slint";
+import { Head, Scrolled, Heading, StoreMarks } from "pieces.slint";
+
+// What it costs, or that it is the person's already.
+component Costs inherits HorizontalLayout {
+    in property <StoreRow> game;
+    spacing: 8px;
+    if root.game.owned : Text { text: @tr("You have it"); color: Theme.ok; font-size: Theme.text-label; font-weight: 700; vertical-alignment: center; }
+    if !root.game.owned && root.game.was != "" : Text { text: @tr("was {}", root.game.was); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+    if !root.game.owned : Text { text: root.game.price; color: root.game.was != "" ? Theme.ok : Theme.text; font-size: Theme.text-heading; font-weight: 700; vertical-alignment: center; }
+}
+
+component Get inherits Button {
+    in property <StoreRow> game;
+    text: root.game.installed ? @tr("Play") : @tr("See its page");
+    accessible-label: root.game.installed ? @tr("Play {}", root.game.name) : @tr("See the page of {}", root.game.name);
+    primary: root.game.installed;
+    clicked => { if (root.game.installed) { Store.play(root.game.id); } else { Store.open-in-store(root.game.id); } }
+}
+
+export component Result inherits Rectangle {
+    in property <StoreRow> game;
+    // In a narrow window the picture is smaller, for the words to have room; on a phone
+    // the price and the button are under them.
+    in property <bool> small;
+    in property <bool> narrow;
+    border-radius: Theme.corner-large;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    accessible-role: groupbox;
+    accessible-label: root.game.name;
+    VerticalLayout {
+        padding: 14px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: root.small ? 12px : 16px;
+            VerticalLayout {
+                alignment: center;
+                // (Whole, in a frame of the shape Steam's pictures have.)
+                Rectangle {
+                    width: root.small ? 128px : 200px;
+                    height: self.width * 0.47;
+                    border-radius: 8px;
+                    clip: true;
+                    background: Theme.surface-2;
+                    if root.game.has-picture : Image { width: 100%; height: 100%; source: root.game.picture; image-fit: contain; accessible-role: none; }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 6px;
+                horizontal-stretch: 1;
+                Text { text: root.game.name; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; overflow: elide; }
+                if root.game.summary != "" && !root.narrow : Text { text: root.game.summary; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; max-height: 36px; overflow: elide; }
+                HorizontalLayout {
+                    spacing: 14px;
+                    StoreMarks { stores: root.game.stores; horizontal-stretch: 0; }
+                    Text { text: root.game.rating; color: Theme.text; font-size: Theme.text-body; font-weight: 600; overflow: elide; horizontal-stretch: 1; }
+                }
+                if root.game.runs != "" && root.narrow : Text { text: root.game.runs; color: root.game.runs-well ? Theme.ok : Theme.warn; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+                if (root.game.runs != "" || root.game.why != "") && !root.narrow : HorizontalLayout {
+                    spacing: 14px;
+                    if root.game.runs != "" : Text { text: root.game.runs; color: root.game.runs-well ? Theme.ok : Theme.warn; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
+                    Text { text: root.game.why; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; horizontal-stretch: 1; }
+                }
+            }
+            if !root.narrow : VerticalLayout {
+                alignment: center;
+                spacing: 8px;
+                HorizontalLayout { alignment: end; Costs { game: root.game; } }
+                Get { game: root.game; }
+            }
+        }
+        if root.game.summary != "" && root.narrow : Text { text: root.game.summary; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+        if root.game.why != "" && root.narrow : Text { text: root.game.why; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+        if root.narrow : HorizontalLayout {
+            alignment: space-between;
+            Costs { game: root.game; }
+            Get { game: root.game; }
+        }
+    }
+}
+
+// Games to get, one entry for each whichever stores sell it.
+export component StorePage inherits Scrolled {
+    VerticalLayout {
+        alignment: start;
+        padding: root.edge;
+        spacing: 18px;
+        Head { text: @tr("Store"); compact: root.compact; SearchField {
+            placeholder: @tr("Search Steam, GOG and Flathub games");
+            text <=> Store.query;
+            leave(on) => { Store.move-to(on ? 1 : 0, false); }
+            accepted(words) => { Store.search(words); }
+            // (Emptied: back to what is popular.)
+            edited(words) => { if (words == "") { Store.search(""); } }
+        } }
+        if Store.searching : Busy { }
+        if Store.trouble != "" : Text { text: Store.trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
+        if Store.popular && Store.results.length > 0 : Heading { text: @tr("Popular now"); note: root.compact ? "" : @tr("The first of each store's own list, then the second of each, and so on"); }
+        for found in Store.results : Result { game: found; small: root.width < 720px; narrow: root.compact; }
+        if Store.searched && !Store.searching && Store.results.length == 0 : EmptyState {
+            title: @tr("No game found");
+            body: @tr("Only games that run on this computer are shown.");
+        }
+    }
+}
