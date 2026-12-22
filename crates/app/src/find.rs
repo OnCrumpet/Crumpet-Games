@@ -3,6 +3,7 @@
 use crate::pictures::Order as PictureOrder;
 use crate::shelf::marks;
 use crate::{i18n, App, AppWindow, Store, StoreRow, STORES};
+use crumpet_fetch::catalog::Catalog;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 use std::sync::atomic::Ordering::SeqCst;
@@ -35,12 +36,16 @@ fn is_a_game(app: &AppSummary) -> bool {
 }
 
 impl App {
-    fn row(&self, app: &AppSummary, why: &str) -> StoreRow {
+    fn row(self: &Arc<Self>, app: &AppSummary, why: &str) -> StoreRow {
         let copies: Vec<AppSummary> = self.catalog.elsewhere(app);
         let ids: Vec<String> = std::iter::once(app).chain(&copies).map(|copy| copy.id.to_string()).collect();
         let mine = ids.iter().find_map(|id| self.game(id));
         let installed = mine.as_ref().is_some_and(|game| game.installed());
-        let pixels = app.icon_url.as_deref().and_then(|address| self.pictures.get(address));
+        let scale = self.ui.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
+        let pixels = app.icon_url.as_deref().and_then(|address| {
+            let key = format!("{}-games-row", crumpet_fetch::icons::app_key(&app.id));
+            self.picture(PictureOrder::tile(address, key, scale))
+        });
         let through_proton = app.through_proton;
         StoreRow {
             // (Play starts the copy that is here, whichever store's it is.)
@@ -96,7 +101,7 @@ impl App {
                     return (crate::demo::store(&words), Vec::new());
                 }
                 if popular {
-                    return (app.catalog.top_this_week(30), Vec::new());
+                    return (app.popular(), Vec::new());
                 }
                 let found = app.catalog.search(&words);
                 let games = found.apps.into_iter().filter(is_a_game).take(40);
@@ -111,6 +116,26 @@ impl App {
         );
     }
 
+    /// The first of each store's own list of what is popular, then the second of each, and
+    /// so on: their numbers (sales, installs) cannot be weighed against each other.
+    ///
+    /// \[Flathub's own list of games was, on 2026-12-22, launchers and emulators for its first
+    /// fourteen places: what does not say which kind of game it is, is left out.\]
+    fn popular(&self) -> Vec<(AppSummary, String)> {
+        const EACH: usize = 12;
+        let mut lists = self.catalog.category_lists("Games", EACH); // (not shown)
+        lists.retain(|list| list.title != Catalog::PICKS);
+        let mut seen = std::collections::HashSet::new();
+        let turns =
+            (0..EACH).flat_map(|at| lists.iter().filter_map(move |list| Some((list.apps.get(at)?, &list.title))));
+        turns
+            // (Flathub lists what helps games run among them. A game says what kind it is.)
+            .filter(|(game, _)| game.id.source != SourceKind::Flathub || game.game_kind.is_some())
+            .filter(|(game, _)| seen.insert(crumpet_fetch::meta::plain_name(&game.name).to_lowercase()))
+            .map(|(game, why)| (game.clone(), why.clone()))
+            .collect()
+    }
+
     fn show_found(self: &Arc<Self>, ui: &AppWindow, found: Vec<(AppSummary, String)>, errors: Vec<String>) {
         let store = ui.global::<Store>();
         let rows: Vec<StoreRow> = found.iter().map(|(game, why)| self.row(game, why)).collect();
@@ -118,26 +143,18 @@ impl App {
         store.set_trouble(errors.iter().map(|e| i18n::tr(e)).collect::<Vec<_>>().join("\n").into());
         store.set_searched(true);
         store.set_searching(false);
-        let orders = found
-            .iter()
-            .filter_map(|(game, _)| {
-                let key = format!("{}-games-row", crumpet_fetch::icons::app_key(&game.id));
-                Some(PictureOrder::tile(game.icon_url.as_deref()?, key))
-            })
-            .collect();
         *self.found.lock().unwrap() = found;
-        self.fetch(orders, |app, address| {
-            let address = address.to_string();
-            app.show(move |app, ui| {
-                let rows = ui.global::<Store>().get_results();
-                let found = app.found.lock().unwrap().clone();
-                for (at, (game, why)) in found.iter().enumerate() {
-                    if game.icon_url.as_deref() == Some(&address) && at < rows.row_count() {
-                        rows.set_row_data(at, app.row(game, why));
-                    }
-                }
-            });
-        });
+    }
+
+    /// A picture that may be of something on the store page.
+    pub(crate) fn found_picture_came(self: &Arc<Self>, ui: &AppWindow, address: &str) {
+        let rows = ui.global::<Store>().get_results();
+        let found = self.found.lock().unwrap().clone();
+        for (at, (game, why)) in found.iter().enumerate().take(rows.row_count()) {
+            if game.icon_url.as_deref() == Some(address) {
+                rows.set_row_data(at, self.row(game, why));
+            }
+        }
     }
 
     /// The game's own page at its store, in the browser, until Crumpet Games has one.

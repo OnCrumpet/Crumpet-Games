@@ -2,6 +2,7 @@
 
 use crumpet_games::{open, AppWindow, Options, Page, Store};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
+use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, Model};
 
 fn window(page: &str) -> AppWindow {
@@ -45,6 +46,38 @@ fn the_library_is_narrowed_and_ordered_by_its_chips() {
     assert_eq!(names(&ui)[..2], ["Dune Courier", "Saltwick Station"]);
     ui.global::<Store>().invoke_narrow("glass".into());
     assert_eq!(names(&ui), ["Glass Orchard"]);
+}
+
+#[test]
+fn the_arrows_go_from_game_to_game_and_return_opens_one() {
+    let ui = window("library");
+    ui.window().set_size(slint::LogicalSize::new(1000.0, 560.0));
+    let store = ui.global::<Store>();
+    let key = |key: Key| {
+        let text: slint::SharedString = key.into();
+        ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+        ui.window().dispatch_event(WindowEvent::KeyReleased { text });
+    };
+    // The games are one stop on the way round the page, however many there are.
+    let mut stops = 0;
+    while store.get_library_at() == 0 {
+        assert!(stops < 30, "Tab never came to the games");
+        key(Key::Tab);
+        key(Key::RightArrow);
+        stops += 1;
+    }
+    assert_eq!(store.get_library_at(), 1);
+    key(Key::End);
+    assert_eq!(store.get_library_at(), 14);
+    assert!(store.get_library_y() < 0.0, "scrolled to where the last game is");
+    let there = store.get_library_y();
+    key(Key::Return);
+    assert_eq!(store.get_game().name, names(&ui)[14]);
+    press(&ui, "Back");
+    assert_eq!((store.get_library_at(), store.get_library_y()), (14, there), "as it was left");
+    // Narrowed to other games: from the top.
+    store.invoke_narrow("a".into());
+    assert_eq!((store.get_library_at(), store.get_library_y()), (0, 0.0));
 }
 
 #[test]

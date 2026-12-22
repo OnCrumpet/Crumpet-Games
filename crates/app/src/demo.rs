@@ -98,7 +98,7 @@ pub(crate) fn store(words: &str) -> Vec<(AppSummary, String)> {
         let why = match source {
             SourceKind::Steam => "Top sellers on Steam",
             SourceKind::Gog => "Best sellers on GOG",
-            _ => "Trending on Flathub",
+            _ => "Most installed on Flathub",
         };
         let game = AppSummary {
             summary: about.into(),

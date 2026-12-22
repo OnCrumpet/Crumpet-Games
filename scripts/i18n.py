@@ -23,7 +23,7 @@ import words  # noqa: E402
 # One-word texts of the Rust side, which are not told from names and marks by themselves.
 ONE_WORD = ["Together", "Free"]
 # What Crumpet Fetch calls each store's own list of what is popular.
-LISTS = ["Top sellers on Steam", "Best sellers on GOG", "Trending on Flathub"]
+LISTS = ["Top sellers on Steam", "Best sellers on GOG", "Most installed on Flathub"]
 
 if __name__ == "__main__":
     slint = sorted(glob.glob(os.path.join(APP, "ui", "*.slint")))

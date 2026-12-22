@@ -9,8 +9,8 @@ use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::source::steam;
 use crumpet_fetch::steam_titles::Players;
 use crumpet_fetch_accounts::my_games;
-use slint::{ComponentHandle, Model, ModelRc, VecModel};
-use std::sync::Arc;
+use slint::{ComponentHandle, Model, ModelNotify, ModelRc, ModelTracker, VecModel};
+use std::sync::{Arc, Weak};
 
 /// The library's choices, by the numbers the page has for them.
 pub(crate) fn who(number: i32) -> Option<Who> {
@@ -66,12 +66,18 @@ pub(crate) fn ago(when: u64, now: u64) -> String {
     }
 }
 
-/// The line under a game's name.
-fn note(game: &Game) -> String {
-    match (game.installed(), long(game.played())) {
-        (_, played) if !played.is_empty() => i18n::tr(&format!("{played} played")),
-        (true, _) => i18n::tr("Not played yet"),
-        (false, _) => i18n::tr("Not installed"),
+/// The line under a game's name. Among games of which some are here and some are not,
+/// it says which.
+fn note(game: &Game, all_here: bool) -> String {
+    let played = match long(game.played()) {
+        played if played.is_empty() => played,
+        played => i18n::tr(&format!("{played} played")),
+    };
+    match (game.installed(), played.is_empty()) {
+        (true, true) => i18n::tr("Not played yet"),
+        (true, false) if !all_here => format!("{} · {played}", i18n::tr("Installed")),
+        (false, true) => i18n::tr("Not installed"),
+        _ => played,
     }
 }
 
@@ -91,24 +97,56 @@ fn who_plays(players: Players) -> String {
         .join(" · ")
 }
 
+/// Games as a page's cards, each made when it is shown: of a library of thousands only
+/// those on screen, with their pictures, are ever made.
+struct Cards {
+    app: Weak<App>,
+    games: Vec<Game>,
+    /// Every one of them is installed.
+    all_here: bool,
+    changed: ModelNotify,
+}
+
+impl Model for Cards {
+    type Data = GameCard;
+    fn row_count(&self) -> usize {
+        self.games.len()
+    }
+    fn row_data(&self, row: usize) -> Option<GameCard> {
+        Some(self.app.upgrade()?.card(self.games.get(row)?, self.all_here))
+    }
+    fn model_tracker(&self) -> &dyn ModelTracker {
+        &self.changed
+    }
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+}
+
 impl App {
-    fn card(&self, game: &Game) -> GameCard {
+    fn card(self: &Arc<Self>, game: &Game, all_here: bool) -> GameCard {
         let (address, tall) = game.picture();
-        let pixels = self.pictures.get(address);
+        let kind = if tall { "cover" } else { "logo" };
+        let scale = self.ui.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
+        let order = PictureOrder::tile(address, format!("{}-games-{kind}", app_key(&game.first().id)), scale);
+        // (GOG names a game's cover only when asked for that one game.)
+        let of = Some(&game.first().id).filter(|id| !tall && id.source == SourceKind::Gog).cloned();
+        let pixels = self.picture(PictureOrder { exactly: tall, of, ..order });
         GameCard {
             id: game.first().id.to_string().into(),
             name: game.name().into(),
-            note: note(game).into(),
+            note: note(game, all_here).into(),
             installed: game.installed(),
             has_picture: pixels.is_some(),
+            tall: pixels.as_ref().is_some_and(|picture| picture.height() > picture.width()),
             picture: pixels.map(slint::Image::from_rgba8).unwrap_or_default(),
-            tall,
             stores: marks(game.copies.iter().map(|copy| copy.id.source)),
         }
     }
 
-    fn cards<'a>(&self, games: impl IntoIterator<Item = &'a Game>) -> ModelRc<GameCard> {
-        ModelRc::new(VecModel::from(games.into_iter().map(|game| self.card(game)).collect::<Vec<_>>()))
+    fn cards(self: &Arc<Self>, games: Vec<&Game>, all_here: bool) -> ModelRc<GameCard> {
+        let games = games.into_iter().cloned().collect();
+        ModelRc::new(Cards { app: Arc::downgrade(self), games, all_here, changed: ModelNotify::default() })
     }
 
     /// Find out which games the person has: what is known already at once, then what the
@@ -153,20 +191,8 @@ impl App {
     }
 
     fn have(self: &Arc<Self>, ui: &AppWindow, all: Vec<Game>) {
-        let orders = all
-            .iter()
-            .map(|game| {
-                let (address, tall) = game.picture();
-                let kind = if tall { "cover" } else { "logo" };
-                PictureOrder::tile(address, format!("{}-games-{kind}", app_key(&game.first().id)))
-            })
-            .collect();
         *self.games.lock().unwrap() = all;
         self.show_games(ui);
-        self.fetch(orders, |app, address| {
-            let address = address.to_string();
-            app.show(move |app, ui| app.picture_came(ui, &address));
-        });
     }
 
     /// Play's and the library's cards, made again.
@@ -174,11 +200,11 @@ impl App {
         let store = ui.global::<Store>();
         let all = self.games.lock().unwrap().clone();
         let ready = games::shown(&all, &Wanted { installed: true, ..Wanted::default() }, Order::Recent);
-        store.set_ready(self.cards(ready.iter().copied()));
+        store.set_ready(self.cards(ready.clone(), true));
         let last = ready.first().filter(|game| game.last() > 0);
         store.set_has_last(last.is_some());
         if let Some(last) = last {
-            store.set_last(self.card(last));
+            store.set_last(self.card(last, true));
             let shown = last.first().id.to_string();
             self.wide_picture(last, move |ui, picture| {
                 let store = ui.global::<Store>();
@@ -198,10 +224,10 @@ impl App {
         }
     }
 
-    fn show_library(&self, ui: &AppWindow, all: &[Game]) {
+    fn show_library(self: &Arc<Self>, ui: &AppWindow, all: &[Game]) {
         let store = ui.global::<Store>();
         let (wanted, order) = self.wanted.lock().unwrap().clone();
-        store.set_games(self.cards(games::shown(all, &wanted, order)));
+        store.set_games(self.cards(games::shown(all, &wanted, order), false));
         store.set_only_installed(wanted.installed);
         store.set_store(wanted.source.and_then(|of| STORES.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
         store.set_who(match wanted.players {
@@ -221,31 +247,37 @@ impl App {
         }
         let all = self.games.lock().unwrap().clone();
         if let Some(ui) = self.ui.upgrade() {
+            // Other games, or in another order: from the top.
+            ui.global::<Store>().set_library_y(0.0);
+            ui.global::<Store>().set_library_at(0);
             self.show_library(&ui, &all);
         }
     }
 
-    /// Put a picture that has come on the cards it is for, leaving the rest as they are.
-    fn picture_came(&self, ui: &AppWindow, address: &str) {
+    /// Tell the cards a picture is for that it has come.
+    pub(crate) fn picture_came(self: &Arc<Self>, ui: &AppWindow, address: &str) {
         let store = ui.global::<Store>();
+        for cards in [store.get_ready(), store.get_games()] {
+            let Some(cards) = cards.as_any().downcast_ref::<Cards>() else { continue };
+            for (row, _) in cards.games.iter().enumerate().filter(|(_, game)| game.picture().0 == address) {
+                cards.changed.row_changed(row);
+            }
+        }
+        // (Those that stand alone.)
         let games = self.games.lock().unwrap().clone();
         for game in games.iter().filter(|game| game.picture().0 == address) {
             let id = game.first().id.to_string();
-            for cards in [store.get_ready(), store.get_games()] {
-                if let Some(at) = cards.iter().position(|card| card.id == id.as_str()) {
-                    cards.set_row_data(at, self.card(game));
-                }
-            }
             if store.get_last().id == id.as_str() {
-                store.set_last(self.card(game));
+                store.set_last(self.card(game, true));
             }
             if store.get_picked().id == id.as_str() {
-                store.set_picked(self.card(game));
+                store.set_picked(self.card(game, true));
             }
             if store.get_game().id == id.as_str() {
-                store.set_game(self.card(game));
+                store.set_game(self.card(game, true));
             }
         }
+        self.found_picture_came(ui, address);
     }
 
     /// The store's wide picture of a game, now or when it is here; none where no store
@@ -328,9 +360,9 @@ impl App {
         });
     }
 
-    fn show_game(&self, ui: &AppWindow, game: &Game) {
+    fn show_game(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
         let store = ui.global::<Store>();
-        store.set_game(self.card(game));
+        store.set_game(self.card(game, true));
         store.set_game_who(who_plays(game.players()).into());
         store.set_game_played(long(game.played()).into());
         store.set_game_last(ago(game.last(), now_unix()).into());

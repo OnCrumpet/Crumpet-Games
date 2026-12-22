@@ -1,6 +1,6 @@
 // What more than one page draws.
 
-import { Theme, Press } from "@CrumpetKit";
+import { Theme } from "@CrumpetKit";
 import { Store, GameCard, StoreMark } from "types.slint";
 
 // The stores a game is from: a dot in each one's colour, and its name.
@@ -19,71 +19,146 @@ export component StoreMarks inherits HorizontalLayout {
     }
 }
 
-// A game's picture, whole whatever its shape: a tall cover fills its tile, anything
-// else sits on a plain ground; with none, the game's name stands there.
+// A game's picture, whole whatever its shape: a tall cover in its own shape, standing at
+// the foot of its place (the stores' differ a little); anything else on a plain ground;
+// with none, the game's name stands there.
 export component Picture inherits Rectangle {
     in property <GameCard> game;
-    border-radius: Theme.corner;
-    clip: true;
-    background: Theme.surface-2;
-    if root.game.has-picture : Image {
-        x: root.game.tall ? 0px : root.width * 0.12;
-        width: root.game.tall ? root.width : root.width * 0.76;
-        height: root.height;
-        source: root.game.picture;
-        image-fit: contain;
-        image-rendering: smooth;
-        accessible-role: none;
-    }
-    if !root.game.has-picture : Text {
-        x: 10px;
-        width: root.width - 20px;
-        height: root.height;
-        text: root.game.name;
-        color: Theme.text;
-        font-size: Theme.text-heading;
-        font-weight: 700;
-        wrap: word-wrap;
-        overflow: elide;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-        accessible-role: none;
+    property <bool> cover: root.game.has-picture && root.game.tall;
+    Rectangle {
+        width: root.cover ? min(root.width, root.height * root.game.picture.width / max(1, root.game.picture.height)) : root.width;
+        height: root.cover ? min(root.height, root.width * root.game.picture.height / max(1, root.game.picture.width)) : root.height;
+        y: root.height - self.height;
+        border-radius: Theme.corner;
+        clip: true;
+        background: root.cover ? transparent : Theme.surface-2;
+        if root.game.has-picture : Image {
+            x: root.cover ? 0px : parent.width * 0.12;
+            width: root.cover ? parent.width : parent.width * 0.76;
+            height: parent.height;
+            source: root.game.picture;
+            image-fit: contain;
+            image-rendering: smooth;
+            accessible-role: none;
+        }
+        if !root.game.has-picture : Text {
+            x: 10px;
+            width: parent.width - 20px;
+            height: parent.height;
+            text: root.game.name;
+            color: Theme.text;
+            font-size: Theme.text-heading;
+            font-weight: 700;
+            wrap: word-wrap;
+            overflow: elide;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
     }
 }
 
-// A game among others: its cover, its name, and one line about it.
-export component GameTile inherits Press {
+// A game among others: its cover, its name, and one line about it. (The keyboard is
+// the shelf's, which says with `here` that it is on this one.)
+export component GameTile inherits Rectangle {
     in property <GameCard> game;
-    ring-radius: Theme.corner;
+    in property <bool> here;
+    callback clicked();
     accessible-role: button;
     accessible-label: root.game.name;
     accessible-description: root.game.note;
     accessible-action-default => { root.clicked(); }
-    clicked => { Store.open(root.game.id); }
+    if root.here : Rectangle {
+        x: -5px;
+        y: -5px;
+        width: root.width + 10px;
+        height: root.height + 10px;
+        border-width: 2px;
+        border-color: Theme.focus;
+        border-radius: Theme.corner + 5px;
+    }
+    TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
     VerticalLayout {
         alignment: start;
         spacing: 6px;
-        Picture { game: root.game; height: self.width * 1.5; opacity: root.game.installed ? 1 : 0.75; }
+        Picture { game: root.game; height: self.width * 1.5; }
         Text { text: root.game.name; color: Theme.text; font-size: Theme.text-label; font-weight: 600; overflow: elide; accessible-role: none; }
         Text { text: root.game.note; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; accessible-role: none; }
         StoreMarks { stores: root.game.stores; }
     }
 }
 
-// Tiles in as many columns as there is room for.
+// Where to scroll to, for something to be in view.
+export global Within {
+    // `y` is how far the page is scrolled now (below zero, as it is drawn), `from` and `to`
+    // where the thing is, from the top of what is in view.
+    public pure function reach(y: length, height: length, from: length, to: length) -> length {
+        if (from < 16px) { return min(0px, y - from + 16px); }
+        if (to > height - 16px) { return y - (to - height + 16px); }
+        return y;
+    }
+}
+
+// Tiles in as many columns as there is room for. Only the rows in view, and one each way,
+// are made: a library of thousands would otherwise take seconds to open and a gigabyte to
+// hold. Tab reaches the shelf once, and the arrows go from game to game.
 export component Shelf inherits Rectangle {
     in property <[GameCard]> games;
     in property <length> least: 148px;
+    // Which game the keyboard is on.
+    in-out property <int> at;
+    // What of the window the page is seen through: where it begins, and how high it is.
+    in property <length> view-y;
+    in property <length> view-height;
+    // The game the keyboard went to should be in view: where its tile begins and ends,
+    // from the top of the view.
+    callback bring(length, length);
     property <length> gap: 18px;
     property <int> columns: max(2, floor((root.width + gap) / (least + gap)));
     property <length> tile: (root.width - (columns - 1) * gap) / columns;
     property <length> tall: tile * 1.5 + 74px;
+    property <length> step: tall + gap;
     property <int> rows: ceil(root.games.length / columns);
+    // How far above the view the shelf begins (below zero: how far down in it).
+    property <length> above: root.view-y - root.absolute-position.y;
+    property <int> made: min(root.games.length, (ceil(root.view-height / root.step) + 3) * root.columns);
+    property <int> first: clamp((floor(root.above / root.step) - 1) * root.columns, 0, root.games.length - root.made);
     height: rows * tall + max(0, rows - 1) * gap;
-    for game[at] in root.games : GameTile {
-        game: game;
-        x: mod(at, root.columns) * (root.tile + root.gap);
-        y: floor(at / root.columns) * (root.tall + root.gap);
+
+    function go(to: int) {
+        root.at = clamp(to, 0, root.games.length - 1);
+        root.show-it();
+    }
+    function show-it() {
+        root.bring(floor(root.at / root.columns) * root.step - root.above, floor(root.at / root.columns) * root.step - root.above + root.tall);
+    }
+
+    forward-focus: keys;
+    keys := FocusScope {
+        focus-on-click: false;
+        focus-gained => { root.go(root.at); }
+        key-pressed(event) => {
+            if (event.text == Key.RightArrow && root.at < root.games.length - 1) { root.go(root.at + 1); return accept; }
+            if (event.text == Key.LeftArrow && root.at > 0) { root.go(root.at - 1); return accept; }
+            if (event.text == Key.DownArrow && floor(root.at / root.columns) < root.rows - 1) { root.go(root.at + root.columns); return accept; }
+            if (event.text == Key.UpArrow && root.at >= root.columns) { root.go(root.at - root.columns); return accept; }
+            if (event.text == Key.PageDown) { root.go(root.at + root.columns * max(1, floor(root.view-height / root.step))); return accept; }
+            if (event.text == Key.PageUp) { root.go(root.at - root.columns * max(1, floor(root.view-height / root.step))); return accept; }
+            if (event.text == Key.Home) { root.go(0); return accept; }
+            if (event.text == Key.End) { root.go(root.games.length - 1); return accept; }
+            if ((event.text == Key.Return || event.text == " ") && root.at < root.games.length) { Store.open(root.games[root.at].id); return accept; }
+            reject
+        }
+    }
+    // (A tile keeps its game for as long as that is in view, so nothing is made again but
+    // the row that comes in.)
+    for slot in root.made : GameTile {
+        property <int> n: root.first + mod(slot - root.first, max(1, root.made));
+        game: root.games[self.n];
+        here: keys.has-focus && root.at == self.n;
+        clicked => { root.at = self.n; Store.open(root.games[self.n].id); }
+        x: mod(self.n, root.columns) * (root.tile + root.gap);
+        y: floor(self.n / root.columns) * root.step;
         width: root.tile;
         height: root.tall;
     }

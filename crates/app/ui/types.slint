@@ -65,6 +65,10 @@ export global Store {
 
     // Library.
     in property <[GameCard]> games;
+    // How far down the library is scrolled, and which game the keyboard is on: kept while a
+    // game's page is open.
+    in-out property <length> library-y;
+    in-out property <int> library-at;
     in property <int> total;
     // Whether anything at all is known to be the person's.
     in property <bool> looked;
