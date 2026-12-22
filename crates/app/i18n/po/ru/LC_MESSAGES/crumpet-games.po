@@ -272,15 +272,15 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "Играть"
 
+msgctxt "Get"
+msgid "Play"
+msgstr "Играть"
+
 msgctxt "LastWords"
 msgid "Play"
 msgstr "Играть"
 
 msgctxt "PlayPage"
-msgid "Play"
-msgstr "Играть"
-
-msgctxt "Result"
 msgid "Play"
 msgstr "Играть"
 
@@ -292,15 +292,15 @@ msgctxt "Tv"
 msgid "Play"
 msgstr "Играть"
 
+msgctxt "Get"
+msgid "Play {}"
+msgstr "Играть в {}"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "Играть в {}"
 
 msgctxt "PlayPage"
-msgid "Play {}"
-msgstr "Играть в {}"
-
-msgctxt "Result"
 msgid "Play {}"
 msgstr "Играть в {}"
 
@@ -424,11 +424,11 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "Поиск по вашим играм"
 
-msgctxt "Result"
+msgctxt "Get"
 msgid "See its page"
 msgstr "Открыть страницу"
 
-msgctxt "Result"
+msgctxt "Get"
 msgid "See the page of {}"
 msgstr "Открыть страницу {}"
 
@@ -608,7 +608,7 @@ msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "Стоит знать"
 
-msgctxt "Result"
+msgctxt "Costs"
 msgid "You have it"
 msgstr "У вас есть"
 
@@ -636,7 +636,7 @@ msgctxt "TvGame"
 msgid "time played"
 msgstr "время в игре"
 
-msgctxt "Result"
+msgctxt "Costs"
 msgid "was {}"
 msgstr "раньше {}"
 

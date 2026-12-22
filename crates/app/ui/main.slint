@@ -36,13 +36,47 @@ component Way inherits Press {
     }
 }
 
+// A page's name at the foot of a phone.
+component Foot inherits Press {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> here;
+    horizontal-stretch: 1;
+    ring-inside: true;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-checkable: true;
+    accessible-checked: root.here;
+    accessible-action-default => { root.clicked(); }
+    VerticalLayout {
+        alignment: center;
+        spacing: 4px;
+        HorizontalLayout {
+            alignment: center;
+            Image { width: 22px; height: 22px; source: root.icon; colorize: root.here ? Theme.accent : Theme.text-dim; accessible-role: none; }
+        }
+        Text { text: root.text; color: root.here ? Theme.text : Theme.text-dim; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: center; overflow: elide; accessible-role: none; }
+    }
+}
+
+component Pages inherits Rectangle {
+    if Store.page == Page.play && !Store.game-open : PlayPage { width: 100%; height: 100%; }
+    if Store.page == Page.library && !Store.game-open : LibraryPage { width: 100%; height: 100%; }
+    if Store.page == Page.store && !Store.game-open : StorePage { width: 100%; height: 100%; }
+    if Store.page == Page.settings && !Store.game-open : SettingsPage { width: 100%; height: 100%; }
+    if Store.game-open : GamePage { width: 100%; height: 100%; }
+}
+
 export component AppWindow inherits Window {
     title: "Crumpet Games";
     icon: @image-url("icons/logo.svg");
     preferred-width: 1280px;
     preferred-height: 820px;
-    min-width: 760px;
+    min-width: 340px;
     min-height: 480px;
+    // As narrow as a phone held upright: the pages' names go to the foot of the window,
+    // where a thumb is.
+    property <bool> narrow: root.width < 700px;
     background: Theme.bg;
     default-font-size: Theme.text-body;
     // Arrows reach everything, for a remote and a controller, which have no Tab: a page
@@ -70,7 +104,7 @@ export component AppWindow inherits Window {
             reject
         }
         if Store.layout == Layout.tv && Store.fitted : Tv { width: 100%; height: 100%; }
-        if Store.layout == Layout.desk && Store.fitted : HorizontalLayout {
+        if Store.layout == Layout.desk && !root.narrow && Store.fitted : HorizontalLayout {
             Rectangle {
                 width: 210px;
                 background: Theme.surface;
@@ -92,18 +126,24 @@ export component AppWindow inherits Window {
                     Way { text: @tr("Settings"); icon: @image-url("icons/settings.svg"); here: Store.page == Page.settings; clicked => { Store.go(Page.settings); } }
                 }
             }
+            Pages { horizontal-stretch: 1; }
+        }
+        if Store.layout == Layout.desk && root.narrow && Store.fitted : VerticalLayout {
+            Pages { vertical-stretch: 1; }
             Rectangle {
-                horizontal-stretch: 1;
-                if Store.page == Page.play && !Store.game-open : PlayPage { width: 100%; height: 100%; }
-                if Store.page == Page.library && !Store.game-open : LibraryPage { width: 100%; height: 100%; }
-                if Store.page == Page.store && !Store.game-open : StorePage { width: 100%; height: 100%; }
-                if Store.page == Page.settings && !Store.game-open : SettingsPage { width: 100%; height: 100%; }
-                if Store.game-open : GamePage { width: 100%; height: 100%; }
+                height: 60px;
+                background: Theme.surface;
+                HorizontalLayout {
+                    Foot { text: @tr("Play"); icon: @image-url("icons/play.svg"); here: Store.page == Page.play; clicked => { Store.go(Page.play); } }
+                    Foot { text: @tr("Library"); icon: @image-url("icons/library.svg"); here: Store.page == Page.library; clicked => { Store.go(Page.library); } }
+                    Foot { text: @tr("Store"); icon: @image-url("icons/search.svg"); here: Store.page == Page.store; clicked => { Store.go(Page.store); } }
+                    Foot { text: @tr("Settings"); icon: @image-url("icons/settings.svg"); here: Store.page == Page.settings; clicked => { Store.go(Page.settings); } }
+                }
             }
         }
         if Store.notice != "" : Rectangle {
             x: (parent.width - self.width) / 2;
-            y: parent.height - self.height - 24px;
+            y: parent.height - self.height - (root.narrow ? 72px : 24px);
             width: min(parent.width - 48px, words.preferred-width + 36px);
             height: words.preferred-height + 24px;
             border-radius: Theme.corner-large;
@@ -113,7 +153,7 @@ export component AppWindow inherits Window {
             accessible-role: text;
             accessible-label: Store.notice;
             accessible-live-region: polite;
-            words := Text { width: min(root.width - 300px, self.preferred-width); text: Store.notice; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
+            words := Text { width: min(root.width - (root.narrow ? 84px : 300px), self.preferred-width); text: Store.notice; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
         }
     }
 }

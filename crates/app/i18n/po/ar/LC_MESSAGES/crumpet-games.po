@@ -272,15 +272,15 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "العب"
 
+msgctxt "Get"
+msgid "Play"
+msgstr "العب"
+
 msgctxt "LastWords"
 msgid "Play"
 msgstr "العب"
 
 msgctxt "PlayPage"
-msgid "Play"
-msgstr "العب"
-
-msgctxt "Result"
 msgid "Play"
 msgstr "العب"
 
@@ -292,15 +292,15 @@ msgctxt "Tv"
 msgid "Play"
 msgstr "العب"
 
+msgctxt "Get"
+msgid "Play {}"
+msgstr "العب {}"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "العب {}"
 
 msgctxt "PlayPage"
-msgid "Play {}"
-msgstr "العب {}"
-
-msgctxt "Result"
 msgid "Play {}"
 msgstr "العب {}"
 
@@ -424,11 +424,11 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "ابحث في ألعابك"
 
-msgctxt "Result"
+msgctxt "Get"
 msgid "See its page"
 msgstr "اعرض صفحتها"
 
-msgctxt "Result"
+msgctxt "Get"
 msgid "See the page of {}"
 msgstr "اعرض صفحة {}"
 
@@ -608,7 +608,7 @@ msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "يجدر معرفته"
 
-msgctxt "Result"
+msgctxt "Costs"
 msgid "You have it"
 msgstr "لديك"
 
@@ -636,7 +636,7 @@ msgctxt "TvGame"
 msgid "time played"
 msgstr "وقت اللعب"
 
-msgctxt "Result"
+msgctxt "Costs"
 msgid "was {}"
 msgstr "كان {}"
 

@@ -272,15 +272,15 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "プレイ"
 
+msgctxt "Get"
+msgid "Play"
+msgstr "プレイ"
+
 msgctxt "LastWords"
 msgid "Play"
 msgstr "プレイ"
 
 msgctxt "PlayPage"
-msgid "Play"
-msgstr "プレイ"
-
-msgctxt "Result"
 msgid "Play"
 msgstr "プレイ"
 
@@ -292,15 +292,15 @@ msgctxt "Tv"
 msgid "Play"
 msgstr "プレイ"
 
+msgctxt "Get"
+msgid "Play {}"
+msgstr "{} をプレイ"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "{} をプレイ"
 
 msgctxt "PlayPage"
-msgid "Play {}"
-msgstr "{} をプレイ"
-
-msgctxt "Result"
 msgid "Play {}"
 msgstr "{} をプレイ"
 
@@ -424,11 +424,11 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "自分のゲームを検索"
 
-msgctxt "Result"
+msgctxt "Get"
 msgid "See its page"
 msgstr "ページを見る"
 
-msgctxt "Result"
+msgctxt "Get"
 msgid "See the page of {}"
 msgstr "{} のページを見る"
 
@@ -608,7 +608,7 @@ msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "知っておくとよいこと"
 
-msgctxt "Result"
+msgctxt "Costs"
 msgid "You have it"
 msgstr "所有しています"
 
@@ -636,7 +636,7 @@ msgctxt "TvGame"
 msgid "time played"
 msgstr "プレイ時間"
 
-msgctxt "Result"
+msgctxt "Costs"
 msgid "was {}"
 msgstr "通常 {}"
 

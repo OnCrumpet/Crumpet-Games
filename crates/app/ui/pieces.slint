@@ -90,8 +90,26 @@ export component GameTile inherits Rectangle {
     }
 }
 
+// A page's name, and beside it (on a phone under it) its search.
+export component Head inherits Rectangle {
+    in property <string> text;
+    in property <bool> compact;
+    height: root.compact ? 86px : 42px;
+    name := Text { x: 0px; y: root.compact ? 0px : (parent.height - self.height) / 2; text: root.text; color: Theme.text; font-size: root.compact ? 26px : 30px; font-weight: 800; }
+    Rectangle {
+        x: root.compact ? 0px : name.width + 20px;
+        y: parent.height - self.height;
+        width: parent.width - self.x;
+        height: 42px;
+        @children
+    }
+}
+
 // A page: as wide as its place, and scrolled to whatever the keyboard is on.
 export component Scrolled inherits ScrollView {
+    // As narrow as a phone held upright.
+    out property <bool> compact: root.width < 600px;
+    out property <length> edge: root.compact ? 16px : 28px;
     content-width: self.width;
     mouse-drag-pan-enabled: true;
     public function show(from: length, until: length) {

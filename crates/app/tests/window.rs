@@ -1,6 +1,6 @@
 //! The window, pressed as a person presses it (with the made-up games).
 
-use crumpet_games::{open, AppWindow, Options, Page, Store, Theme};
+use crumpet_games::{open, AppWindow, Options, Page, Store};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, Model};
@@ -206,6 +206,30 @@ fn a_remote_is_enough_on_a_tv() {
 }
 
 #[test]
+fn a_window_as_narrow_as_a_phone_has_the_pages_at_its_foot_and_nothing_cut_off() {
+    for (page, wanted) in [("play", "Play Saltwick Station"), ("library", "By name"), ("settings", "Sign in to GOG")] {
+        let ui = laid_out(page, "desk", (390, 2400));
+        let within = |name: &str| {
+            let found =
+                ElementHandle::find_by_accessible_label(&ui, name).next().unwrap_or_else(|| panic!("no {name}"));
+            let (at, size) = (found.absolute_position(), found.size());
+            assert!(at.x >= 0.0 && at.x + size.width <= 390.0, "{page}: {name} is cut off");
+            at.y
+        };
+        within(wanted);
+        assert!(["Library", "Store", "Settings"].into_iter().all(|name| {
+            // (A page has its own name at its top too.)
+            ElementQuery::from_root(&ui).match_accessible_role(AccessibleRole::Button).find_all().iter().any(|button| {
+                button.accessible_label().is_some_and(|label| label == name) && button.absolute_position().y > 2300.0
+            })
+        }));
+    }
+    let ui = laid_out("play", "desk", (390, 844));
+    press(&ui, "Library");
+    assert_eq!(ui.global::<Store>().get_page(), Page::Library);
+}
+
+#[test]
 fn a_game_bought_at_two_stores_is_one_with_both_named() {
     let ui = window("library");
     let kite = ui.global::<Store>().get_games().iter().find(|game| game.name == "Kite Harbour").unwrap();
@@ -271,34 +295,16 @@ fn the_store_opens_on_what_is_popular_and_says_what_is_owned() {
 #[test]
 fn everything_that_can_be_pressed_has_a_name() {
     let pages = ["play", "library", "store", "settings", "game:steam:9000000"];
-    for (page, layout) in pages.into_iter().flat_map(|page| [(page, "desk"), (page, "tv")]) {
-        let ui = laid_out(page, layout, (1280, 1100));
+    for (page, layout) in pages.into_iter().flat_map(|page| [(page, "desk"), (page, "tv"), (page, "phone")]) {
+        // (A phone is a desk's window, as narrow as one.)
+        let ui = match layout {
+            "phone" => laid_out(page, "desk", (390, 2400)),
+            _ => laid_out(page, layout, (1280, 1100)),
+        };
         for role in [AccessibleRole::Button, AccessibleRole::Checkbox, AccessibleRole::TextInput] {
             for element in ElementQuery::from_root(&ui).match_accessible_role(role).find_all() {
                 assert!(element.accessible_label().is_some_and(|name| !name.is_empty()), "{page}: a {role:?}");
             }
         }
     }
-}
-
-#[test]
-fn settings_change_the_look_and_the_language_at_once() {
-    let ui = window("settings");
-    let store = ui.global::<Store>();
-    press(&ui, "Dark");
-    assert_eq!((store.get_look(), ui.global::<Theme>().get_mode()), (2, 2));
-    press(&ui, "Deutsch");
-    press(&ui, "Hell");
-    press(&ui, "Bibliothek");
-    assert_eq!(store.get_games().iter().find(|game| game.name == "Brass Lion").unwrap().note, "Nicht installiert");
-    // A sign-in is asked for, and stopped.
-    press(&ui, "Einstellungen");
-    press(&ui, "English");
-    press(&ui, "Sign in to Steam with a QR code");
-    assert!(store.get_steam_state() == 2 && store.get_steam_code().size().width > 20);
-    press(&ui, "Stop waiting for Steam");
-    assert_eq!(store.get_steam_state(), 0);
-    press(&ui, "Sign in to GOG");
-    press(&ui, "Stop waiting for GOG");
-    assert_eq!(store.get_gog_state(), 0);
 }

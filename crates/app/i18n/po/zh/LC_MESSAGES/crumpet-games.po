@@ -272,15 +272,15 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "开始游戏"
 
+msgctxt "Get"
+msgid "Play"
+msgstr "开始游戏"
+
 msgctxt "LastWords"
 msgid "Play"
 msgstr "开始游戏"
 
 msgctxt "PlayPage"
-msgid "Play"
-msgstr "开始游戏"
-
-msgctxt "Result"
 msgid "Play"
 msgstr "开始游戏"
 
@@ -292,15 +292,15 @@ msgctxt "Tv"
 msgid "Play"
 msgstr "开始游戏"
 
+msgctxt "Get"
+msgid "Play {}"
+msgstr "开始玩 {}"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "开始玩 {}"
 
 msgctxt "PlayPage"
-msgid "Play {}"
-msgstr "开始玩 {}"
-
-msgctxt "Result"
 msgid "Play {}"
 msgstr "开始玩 {}"
 
@@ -424,11 +424,11 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "搜索你的游戏"
 
-msgctxt "Result"
+msgctxt "Get"
 msgid "See its page"
 msgstr "查看页面"
 
-msgctxt "Result"
+msgctxt "Get"
 msgid "See the page of {}"
 msgstr "查看 {} 的页面"
 
@@ -608,7 +608,7 @@ msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "值得了解"
 
-msgctxt "Result"
+msgctxt "Costs"
 msgid "You have it"
 msgstr "你已拥有"
 
@@ -636,7 +636,7 @@ msgctxt "TvGame"
 msgid "time played"
 msgstr "游戏时长"
 
-msgctxt "Result"
+msgctxt "Costs"
 msgid "was {}"
 msgstr "原价 {}"
 

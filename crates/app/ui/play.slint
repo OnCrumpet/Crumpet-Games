@@ -41,10 +41,10 @@ component LastWords inherits VerticalLayout {
 export component PlayPage inherits Scrolled {
     // How many times as wide as it is tall the picture is.
     property <float> shape: Store.last-has-wide ? max(1, Store.last-wide.width / max(1, Store.last-wide.height)) : 3;
-    property <bool> beside: Store.last-has-wide && self.width - 58px > 420px * shape + 300px;
+    property <bool> beside: Store.last-has-wide && self.width - (2 * root.edge + 2px) > 420px * shape + 300px;
     VerticalLayout {
         alignment: start;
-        padding: 28px;
+        padding: root.edge;
         spacing: 28px;
         if Store.has-last : Rectangle {
             border-radius: 16px;
@@ -59,10 +59,10 @@ export component PlayPage inherits Scrolled {
                     if Store.last-has-wide : Image {
                         source: Store.last-wide;
                         image-fit: contain;
-                        height: (root.width - 58px) / root.shape;
+                        height: (root.width - (2 * root.edge + 2px)) / root.shape;
                         accessible-role: none;
                     }
-                    LastWords { }
+                    LastWords { tall: root.compact; }
                 }
                 // Where there is room, the words go beside the picture, not under it.
                 if root.beside : HorizontalLayout {
@@ -113,6 +113,7 @@ export component PlayPage inherits Scrolled {
             Heading { text: @tr("Ready to play"); note: @tr("Installed here"); }
             Shelf {
                 games: Store.ready;
+                least: root.compact ? 96px : 148px;
                 at <=> Store.ready-at;
                 init => { if (Store.by-keys && Store.back-on-shelf) { self.focus(); } }
                 view-y: root.absolute-position.y;

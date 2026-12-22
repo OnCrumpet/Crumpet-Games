@@ -1,4 +1,4 @@
-import { Theme, Button, ConfirmButton, ChoiceChip, ToggleRow, Busy } from "@CrumpetKit";
+import { Theme, Button, ConfirmButton, ChoiceChip, ChipRow, ToggleRow, Busy } from "@CrumpetKit";
 import { Store } from "types.slint";
 import { Scrolled } from "pieces.slint";
 
@@ -23,18 +23,31 @@ component Words inherits Text {
 }
 
 // A way to sign in, and what it means to choose it.
-component Way inherits HorizontalLayout {
+component Way inherits Rectangle {
     in property <string> title;
     in property <string> name;
     in property <string> about;
     in property <bool> primary;
+    // On a phone what it means goes under the button.
+    property <bool> under: root.width < 500px;
     callback clicked();
-    spacing: 14px;
-    VerticalLayout {
-        alignment: center;
-        Button { text: root.title; accessible-label: root.name; primary: root.primary; min-width: 210px; clicked => { root.clicked(); } }
+    height: root.under ? button.height + 8px + words.height : max(button.height, words.height);
+    button := Button {
+        x: 0px;
+        y: root.under ? 0px : (parent.height - self.height) / 2;
+        width: root.under ? parent.width : max(210px, self.preferred-width);
+        text: root.title;
+        accessible-label: root.name;
+        primary: root.primary;
+        clicked => { root.clicked(); }
     }
-    Words { horizontal-stretch: 1; text: root.about; vertical-alignment: center; }
+    words := Words {
+        x: root.under ? 0px : button.width + 14px;
+        y: root.under ? button.height + 8px : (parent.height - self.height) / 2;
+        width: parent.width - self.x;
+        height: self.preferred-height;
+        text: root.about;
+    }
 }
 
 component SteamCard inherits Card {
@@ -117,7 +130,7 @@ component Languages inherits Rectangle {
 export component SettingsPage inherits Scrolled {
     VerticalLayout {
         alignment: start;
-        padding: 28px;
+        padding: root.edge;
         spacing: 18px;
         Text { text: @tr("Settings"); color: Theme.text; font-size: 30px; font-weight: 800; }
         Words { text: @tr("Signing in or out here counts in Crumpet Market too: your library is the same in both."); font-size: Theme.text-label; }
@@ -134,9 +147,9 @@ export component SettingsPage inherits Scrolled {
         }
         Card {
             title: @tr("Appearance");
-            HorizontalLayout {
-                alignment: start;
-                spacing: 8px;
+            ChipRow {
+                height: 32px;
+                under: Theme.surface;
                 ChoiceChip { text: @tr("Same as the system"); selected: Store.look == 0; clicked => { Store.set-look(0); } }
                 ChoiceChip { text: @tr("Light"); selected: Store.look == 1; clicked => { Store.set-look(1); } }
                 ChoiceChip { text: @tr("Dark"); selected: Store.look == 2; clicked => { Store.set-look(2); } }
@@ -144,9 +157,9 @@ export component SettingsPage inherits Scrolled {
         }
         Card {
             title: @tr("Layout");
-            HorizontalLayout {
-                alignment: start;
-                spacing: 8px;
+            ChipRow {
+                height: 32px;
+                under: Theme.surface;
                 ChoiceChip { text: @tr("Automatic"); selected: Store.laid-out == 0; clicked => { Store.lay-out(0); } }
                 ChoiceChip { text: @tr("Desktop"); selected: Store.laid-out == 1; clicked => { Store.lay-out(1); } }
                 ChoiceChip { text: @tr("TV"); selected: Store.laid-out == 2; clicked => { Store.lay-out(2); } }

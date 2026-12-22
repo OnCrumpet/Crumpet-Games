@@ -272,15 +272,15 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "खेलें"
 
+msgctxt "Get"
+msgid "Play"
+msgstr "खेलें"
+
 msgctxt "LastWords"
 msgid "Play"
 msgstr "खेलें"
 
 msgctxt "PlayPage"
-msgid "Play"
-msgstr "खेलें"
-
-msgctxt "Result"
 msgid "Play"
 msgstr "खेलें"
 
@@ -292,15 +292,15 @@ msgctxt "Tv"
 msgid "Play"
 msgstr "खेलें"
 
+msgctxt "Get"
+msgid "Play {}"
+msgstr "{} खेलें"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "{} खेलें"
 
 msgctxt "PlayPage"
-msgid "Play {}"
-msgstr "{} खेलें"
-
-msgctxt "Result"
 msgid "Play {}"
 msgstr "{} खेलें"
 
@@ -424,11 +424,11 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "अपने गेम में खोजें"
 
-msgctxt "Result"
+msgctxt "Get"
 msgid "See its page"
 msgstr "पेज देखें"
 
-msgctxt "Result"
+msgctxt "Get"
 msgid "See the page of {}"
 msgstr "{} का पेज देखें"
 
@@ -608,7 +608,7 @@ msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "जानने लायक"
 
-msgctxt "Result"
+msgctxt "Costs"
 msgid "You have it"
 msgstr "आपके पास है"
 
@@ -636,7 +636,7 @@ msgctxt "TvGame"
 msgid "time played"
 msgstr "खेलने का समय"
 
-msgctxt "Result"
+msgctxt "Costs"
 msgid "was {}"
 msgstr "पहले {}"
 

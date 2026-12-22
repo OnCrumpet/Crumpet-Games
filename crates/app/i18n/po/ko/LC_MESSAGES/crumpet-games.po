@@ -272,15 +272,15 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "플레이"
 
+msgctxt "Get"
+msgid "Play"
+msgstr "플레이"
+
 msgctxt "LastWords"
 msgid "Play"
 msgstr "플레이"
 
 msgctxt "PlayPage"
-msgid "Play"
-msgstr "플레이"
-
-msgctxt "Result"
 msgid "Play"
 msgstr "플레이"
 
@@ -292,15 +292,15 @@ msgctxt "Tv"
 msgid "Play"
 msgstr "플레이"
 
+msgctxt "Get"
+msgid "Play {}"
+msgstr "{} 플레이"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "{} 플레이"
 
 msgctxt "PlayPage"
-msgid "Play {}"
-msgstr "{} 플레이"
-
-msgctxt "Result"
 msgid "Play {}"
 msgstr "{} 플레이"
 
@@ -424,11 +424,11 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "내 게임 검색"
 
-msgctxt "Result"
+msgctxt "Get"
 msgid "See its page"
 msgstr "페이지 보기"
 
-msgctxt "Result"
+msgctxt "Get"
 msgid "See the page of {}"
 msgstr "{} 페이지 보기"
 
@@ -608,7 +608,7 @@ msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "알아 둘 점"
 
-msgctxt "Result"
+msgctxt "Costs"
 msgid "You have it"
 msgstr "보유 중"
 
@@ -636,7 +636,7 @@ msgctxt "TvGame"
 msgid "time played"
 msgstr "플레이 시간"
 
-msgctxt "Result"
+msgctxt "Costs"
 msgid "was {}"
 msgstr "정가 {}"
 
