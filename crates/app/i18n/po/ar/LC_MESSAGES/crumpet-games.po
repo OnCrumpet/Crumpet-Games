@@ -24,11 +24,23 @@ msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "المظهر"
 
+msgctxt "SettingsPage"
+msgid "Automatic"
+msgstr "تلقائي"
+
 msgctxt "GamePage"
 msgid "Back"
 msgstr "رجوع"
 
+msgctxt "TvGame"
+msgid "Back"
+msgstr "رجوع"
+
 msgctxt "LibraryPage"
+msgid "By name"
+msgstr "حسب الاسم"
+
+msgctxt "TvLibrary"
 msgid "By name"
 msgstr "حسب الاسم"
 
@@ -48,6 +60,10 @@ msgctxt "SettingsPage"
 msgid "Dark"
 msgstr "داكن"
 
+msgctxt "SettingsPage"
+msgid "Desktop"
+msgstr "سطح المكتب"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "فحص التنزيل"
@@ -64,11 +80,27 @@ msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "ابحث عن لعبة"
 
+msgctxt "TvPlay"
+msgid "Find a game"
+msgstr "ابحث عن لعبة"
+
+msgctxt "SettingsPage"
+msgid "Game controller"
+msgstr "يد التحكم"
+
+msgctxt "SettingsPage"
+msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
+msgstr "يد التحكم: الأسهم أو العصا للتنقل، والزر السفلي للموافقة والأيمن للرجوع. أوقف هذا إذا احتُسبت كل ضغطة مرتين، ويحدث ذلك عندما يحوّل شيء آخر (مثل Steam) يد التحكم إلى ضغطات مفاتيح."
+
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "الألعاب"
 
 msgctxt "PlayPage"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "تظهر هنا الألعاب التي تثبّتها من Steam أو GOG أو Flathub."
+
+msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "تظهر هنا الألعاب التي تثبّتها من Steam أو GOG أو Flathub."
 
@@ -80,7 +112,15 @@ msgctxt "GamePage"
 msgid "Install with Steam"
 msgstr "التثبيت عبر Steam"
 
+msgctxt "Start"
+msgid "Install with Steam"
+msgstr "التثبيت عبر Steam"
+
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "مثبّت"
+
+msgctxt "TvLibrary"
 msgid "Installed"
 msgstr "مثبّت"
 
@@ -88,13 +128,25 @@ msgctxt "PlayPage"
 msgid "Installed here"
 msgstr "مثبّتة هنا"
 
+msgctxt "TvPlay"
+msgid "Installed here"
+msgstr "مثبّتة هنا"
+
 msgctxt "LastWords"
+msgid "Keep playing"
+msgstr "واصل اللعب"
+
+msgctxt "TvPlay"
 msgid "Keep playing"
 msgstr "واصل اللعب"
 
 msgctxt "SettingsPage"
 msgid "Language"
 msgstr "اللغة"
+
+msgctxt "SettingsPage"
+msgid "Layout"
+msgstr "التخطيط"
 
 msgctxt "ProblemLine"
 msgid "Less info"
@@ -105,6 +157,10 @@ msgid "Library"
 msgstr "المكتبة"
 
 msgctxt "LibraryPage"
+msgid "Library"
+msgstr "المكتبة"
+
+msgctxt "Tv"
 msgid "Library"
 msgstr "المكتبة"
 
@@ -120,7 +176,15 @@ msgctxt "StorePage"
 msgid "No game found"
 msgstr "لم يُعثر على أي لعبة"
 
+msgctxt "TvStore"
+msgid "No game found"
+msgstr "لم يُعثر على أي لعبة"
+
 msgctxt "LibraryPage"
+msgid "No games found yet"
+msgstr "لم يُعثر على ألعاب بعد"
+
+msgctxt "TvLibrary"
 msgid "No games found yet"
 msgstr "لم يُعثر على ألعاب بعد"
 
@@ -132,11 +196,23 @@ msgctxt "LibraryPage"
 msgid "None of your games fit"
 msgstr "لا توجد لعبة مطابقة لديك"
 
+msgctxt "TvLibrary"
+msgid "None of your games fit"
+msgstr "لا توجد لعبة مطابقة لديك"
+
 msgctxt "GamePage"
 msgid "Not installed. Crumpet Market can install it."
 msgstr "غير مثبّتة. يمكن لـ Crumpet Market تثبيتها."
 
+msgctxt "Start"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "غير مثبّتة. يمكن لـ Crumpet Market تثبيتها."
+
 msgctxt "PlayPage"
+msgid "Nothing installed yet"
+msgstr "لا شيء مثبّت بعد"
+
+msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "لا شيء مثبّت بعد"
 
@@ -148,7 +224,15 @@ msgctxt "LibraryPage"
 msgid "One player"
 msgstr "لاعب واحد"
 
+msgctxt "TvLibrary"
+msgid "One player"
+msgstr "لاعب واحد"
+
 msgctxt "StorePage"
+msgid "Only games that run on this computer are shown."
+msgstr "تظهر فقط الألعاب التي تعمل على هذا الحاسوب."
+
+msgctxt "TvStore"
 msgid "Only games that run on this computer are shown."
 msgstr "تظهر فقط الألعاب التي تعمل على هذا الحاسوب."
 
@@ -156,7 +240,15 @@ msgctxt "LibraryPage"
 msgid "Open settings"
 msgstr "فتح الإعدادات"
 
+msgctxt "TvLibrary"
+msgid "Open settings"
+msgstr "فتح الإعدادات"
+
 msgctxt "PlayPage"
+msgid "Open the library"
+msgstr "افتح المكتبة"
+
+msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "افتح المكتبة"
 
@@ -165,6 +257,10 @@ msgid "Permissions it asks for"
 msgstr "الأذونات التي يطلبها"
 
 msgctxt "PlayPage"
+msgid "Pick for me"
+msgstr "اختر لي"
+
+msgctxt "TvPlay"
 msgid "Pick for me"
 msgstr "اختر لي"
 
@@ -188,6 +284,14 @@ msgctxt "Result"
 msgid "Play"
 msgstr "العب"
 
+msgctxt "Start"
+msgid "Play"
+msgstr "العب"
+
+msgctxt "Tv"
+msgid "Play"
+msgstr "العب"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "العب {}"
@@ -200,7 +304,15 @@ msgctxt "Result"
 msgid "Play {}"
 msgstr "العب {}"
 
+msgctxt "Start"
+msgid "Play {}"
+msgstr "العب {}"
+
 msgctxt "LibraryPage"
+msgid "Played last"
+msgstr "الأحدث لعبًا"
+
+msgctxt "TvLibrary"
 msgid "Played last"
 msgstr "الأحدث لعبًا"
 
@@ -208,7 +320,15 @@ msgctxt "LibraryPage"
 msgid "Played longest"
 msgstr "الأطول لعبًا"
 
+msgctxt "TvLibrary"
+msgid "Played longest"
+msgstr "الأطول لعبًا"
+
 msgctxt "StorePage"
+msgid "Popular now"
+msgstr "الرائج الآن"
+
+msgctxt "TvStore"
 msgid "Popular now"
 msgstr "الرائج الآن"
 
@@ -240,6 +360,10 @@ msgctxt "PlayPage"
 msgid "Ready to play"
 msgstr "جاهزة للعب"
 
+msgctxt "TvPlay"
+msgid "Ready to play"
+msgstr "جاهزة للعب"
+
 msgctxt "SafetyRows"
 msgid "Review process"
 msgstr "إجراء المراجعة"
@@ -249,6 +373,10 @@ msgid "Same as the system"
 msgstr "مثل النظام"
 
 msgctxt "LibraryPage"
+msgid "Same screen"
+msgstr "على الشاشة نفسها"
+
+msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "على الشاشة نفسها"
 
@@ -264,11 +392,27 @@ msgctxt "SteamCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "تم المسح. وافق عليه في تطبيق Steam."
 
+msgctxt "Keys"
+msgid "Search"
+msgstr "بحث"
+
 msgctxt "SearchField"
 msgid "Search"
 msgstr "بحث"
 
+msgctxt "TvLibrary"
+msgid "Search"
+msgstr "بحث"
+
+msgctxt "TvStore"
+msgid "Search"
+msgstr "بحث"
+
 msgctxt "StorePage"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "ابحث في ألعاب Steam وGOG وFlathub"
+
+msgctxt "TvStore"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "ابحث في ألعاب Steam وGOG وFlathub"
 
@@ -293,6 +437,10 @@ msgid "Settings"
 msgstr "الإعدادات"
 
 msgctxt "SettingsPage"
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgctxt "Tv"
 msgid "Settings"
 msgstr "الإعدادات"
 
@@ -321,6 +469,10 @@ msgid "Sign in to Steam in a browser"
 msgstr "تسجيل الدخول إلى Steam في متصفح"
 
 msgctxt "LibraryPage"
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "سجّل الدخول إلى Steam أو GOG لتظهر هنا أيضًا الألعاب التي تملكها."
+
+msgctxt "TvLibrary"
 msgid "Sign in to Steam or GOG, and the games you own show here too."
 msgstr "سجّل الدخول إلى Steam أو GOG لتظهر هنا أيضًا الألعاب التي تملكها."
 
@@ -396,9 +548,21 @@ msgctxt "StorePage"
 msgid "Store"
 msgstr "المتجر"
 
+msgctxt "Tv"
+msgid "Store"
+msgstr "المتجر"
+
 msgctxt "LibraryPage"
 msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
 msgstr "أوقف أحد الخيارات أعلاه لترى المزيد. لا تظهر الألعاب التي لا يذكر متجرها من يمكنه لعبها."
+
+msgctxt "TvLibrary"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "أوقف أحد الخيارات أعلاه لترى المزيد. لا تظهر الألعاب التي لا يذكر متجرها من يمكنه لعبها."
+
+msgctxt "SettingsPage"
+msgid "TV"
+msgstr "التلفاز"
 
 msgctxt "SteamCard"
 msgid "The code refreshes by itself."
@@ -408,7 +572,15 @@ msgctxt "StorePage"
 msgid "The first of each store's own list, then the second of each, and so on"
 msgstr "الأول من قائمة كل متجر، ثم الثاني من كل منها، وهكذا"
 
+msgctxt "TvStore"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "الأول من قائمة كل متجر، ثم الثاني من كل منها، وهكذا"
+
 msgctxt "LibraryPage"
+msgid "Together"
+msgstr "معًا"
+
+msgctxt "TvLibrary"
 msgid "Together"
 msgstr "معًا"
 
@@ -452,7 +624,15 @@ msgctxt "GamePage"
 msgid "last played"
 msgstr "آخر لعب"
 
+msgctxt "TvGame"
+msgid "last played"
+msgstr "آخر لعب"
+
 msgctxt "GamePage"
+msgid "time played"
+msgstr "وقت اللعب"
+
+msgctxt "TvGame"
 msgid "time played"
 msgstr "وقت اللعب"
 
@@ -461,6 +641,16 @@ msgid "was {}"
 msgstr "كان {}"
 
 msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "لا ألعاب ({n})"
+msgstr[1] "لعبة واحدة ({n})"
+msgstr[2] "لعبتان ({n})"
+msgstr[3] "{n} ألعاب"
+msgstr[4] "{n} لعبة"
+msgstr[5] "{n} لعبة"
+
+msgctxt "TvLibrary"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "لا ألعاب ({n})"

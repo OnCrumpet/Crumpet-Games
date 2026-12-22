@@ -15,10 +15,17 @@ pub(crate) struct Settings {
     pub look: String,
     /// A language's code; empty for the system's.
     pub language: String,
+    /// `desk` or `tv`; empty for what the device is.
+    pub layout: String,
+    /// Something else turns the controller into key presses already.
+    pub ignore_gamepad: bool,
 }
 
 /// The looks, in the order the page has them.
 const LOOKS: [&str; 3] = ["", "light", "dark"]; // (not shown)
+
+/// The layouts, likewise.
+pub(crate) const LAYOUTS: [&str; 3] = ["", "desk", "tv"]; // (not shown)
 
 impl Settings {
     /// As kept; as they come where there are none, or they cannot be read.
@@ -39,7 +46,7 @@ fn languages() -> Vec<(&'static str, String)> {
 }
 
 impl App {
-    fn change(self: &Arc<Self>, ui: &AppWindow, change: impl FnOnce(&mut Settings)) {
+    pub(crate) fn change(self: &Arc<Self>, ui: &AppWindow, change: impl FnOnce(&mut Settings)) {
         let kept = {
             let mut settings = self.settings.lock().unwrap();
             change(&mut settings);
@@ -57,6 +64,8 @@ impl App {
         let settings = self.settings.lock().unwrap().clone();
         let languages = languages();
         store.set_look(settings.mode());
+        store.set_laid_out(LAYOUTS.iter().position(|layout| *layout == settings.layout).unwrap_or(0) as i32);
+        store.set_gamepad(!settings.ignore_gamepad);
         store.set_language(languages.iter().position(|(code, _)| *code == settings.language).unwrap_or(0) as i32);
         let names: Vec<SharedString> = languages.into_iter().map(|(_, name)| name.into()).collect();
         store.set_languages(ModelRc::new(VecModel::from(names)));
@@ -67,7 +76,25 @@ impl App {
     pub(crate) fn set_look(self: &Arc<Self>, look: i32) {
         let (Some(ui), Some(look)) = (self.ui.upgrade(), LOOKS.get(look as usize)) else { return };
         self.change(&ui, |settings| settings.look = look.to_string());
-        ui.global::<crate::Theme>().set_mode(self.settings.lock().unwrap().mode());
+        self.show_look(&ui);
+    }
+
+    /// Light or dark, as asked for as it was started, else as chosen. With nothing chosen
+    /// a TV is dark: it is watched in the evening, and mostly by itself says "light".
+    pub(crate) fn show_look(&self, ui: &AppWindow) {
+        let chosen = self.settings.lock().unwrap().mode();
+        let mode = match self.asked_light {
+            Some(light) if chosen == 0 => {
+                if light {
+                    1
+                } else {
+                    2
+                }
+            }
+            _ if chosen == 0 && ui.global::<Store>().get_layout() == crate::Layout::Tv => 2,
+            _ => chosen,
+        };
+        ui.global::<crate::Theme>().set_mode(mode);
     }
 
     pub(crate) fn speak(self: &Arc<Self>, at: i32) {

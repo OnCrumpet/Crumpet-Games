@@ -1,12 +1,14 @@
-import { Theme, Sounds, Press } from "@CrumpetKit";
-import { Store, Page, GameCard, StoreRow, StoreMark } from "types.slint";
+import { Theme, Sounds, Press, Reach } from "@CrumpetKit";
+import { Store, Page, GameCard, StoreRow, StoreMark, Layout, KeyRow, KeyCap } from "types.slint";
 import { PlayPage } from "play.slint";
 import { LibraryPage } from "library.slint";
 import { StorePage } from "store.slint";
 import { GamePage } from "game.slint";
 import { SettingsPage } from "settings.slint";
 
-export { Theme, Sounds, Store, Page, GameCard, StoreRow, StoreMark }
+import { Tv } from "tv.slint";
+
+export { Theme, Sounds, Reach, Store, Page, GameCard, StoreRow, StoreMark, Layout, KeyRow, KeyCap }
 
 component Way inherits Press {
     in property <string> text;
@@ -43,49 +45,75 @@ export component AppWindow inherits Window {
     min-height: 480px;
     background: Theme.bg;
     default-font-size: Theme.text-body;
-    HorizontalLayout {
-        Rectangle {
-            width: 210px;
-            background: Theme.surface;
-            VerticalLayout {
-                alignment: start;
-                padding: 14px;
-                padding-top: 20px;
-                spacing: 6px;
-                HorizontalLayout {
-                    padding-left: 8px;
-                    padding-bottom: 16px;
-                    spacing: 12px;
-                    Image { width: 32px; height: 32px; source: @image-url("icons/logo.svg"); accessible-role: none; }
-                    Text { text: @tr("Games"); color: Theme.text; font-size: 19px; font-weight: 700; vertical-alignment: center; }
+    // Arrows reach everything, for a remote and a controller, which have no Tab: a page
+    // takes those it has a use for (its shelf of games), and the rest come here.
+    changed height => { Store.resized(); }
+    keys := FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        // (What had the keyboard is gone with the page it was on.)
+        property <bool> game-open: Store.game-open;
+        property <bool> typing: Store.typing;
+        changed game-open => { if (!Store.by-keys) { self.focus(); } }
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if (event.text == Key.UpArrow) { Store.move-to(0, self.has-focus); return accept; }
+            if (event.text == Key.DownArrow) { Store.move-to(1, self.has-focus); return accept; }
+            if (event.text == Key.LeftArrow) { Store.move-to(2, self.has-focus); return accept; }
+            if (event.text == Key.RightArrow) { Store.move-to(3, self.has-focus); return accept; }
+            if (event.text == Key.Escape) {
+                Store.by-keys = true;
+                if (Store.typing) { self.focus(); Store.typing = false; return accept; }
+                if (Store.game-open) { self.focus(); Store.close(); return accept; }
+                if (Store.layout == Layout.tv && Store.page != Page.play) { self.focus(); Store.go(Page.play); return accept; }
+            }
+            reject
+        }
+        if Store.layout == Layout.tv && Store.fitted : Tv { width: 100%; height: 100%; }
+        if Store.layout == Layout.desk && Store.fitted : HorizontalLayout {
+            Rectangle {
+                width: 210px;
+                background: Theme.surface;
+                VerticalLayout {
+                    alignment: start;
+                    padding: 14px;
+                    padding-top: 20px;
+                    spacing: 6px;
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        padding-bottom: 16px;
+                        spacing: 12px;
+                        Image { width: 32px; height: 32px; source: @image-url("icons/logo.svg"); accessible-role: none; }
+                        Text { text: @tr("Games"); color: Theme.text; font-size: 19px; font-weight: 700; vertical-alignment: center; }
+                    }
+                    Way { text: @tr("Play"); icon: @image-url("icons/play.svg"); here: Store.page == Page.play; clicked => { Store.go(Page.play); } }
+                    Way { text: @tr("Library"); icon: @image-url("icons/library.svg"); here: Store.page == Page.library; clicked => { Store.go(Page.library); } }
+                    Way { text: @tr("Store"); icon: @image-url("icons/search.svg"); here: Store.page == Page.store; clicked => { Store.go(Page.store); } }
+                    Way { text: @tr("Settings"); icon: @image-url("icons/settings.svg"); here: Store.page == Page.settings; clicked => { Store.go(Page.settings); } }
                 }
-                Way { text: @tr("Play"); icon: @image-url("icons/play.svg"); here: Store.page == Page.play; clicked => { Store.go(Page.play); } }
-                Way { text: @tr("Library"); icon: @image-url("icons/library.svg"); here: Store.page == Page.library; clicked => { Store.go(Page.library); } }
-                Way { text: @tr("Store"); icon: @image-url("icons/search.svg"); here: Store.page == Page.store; clicked => { Store.go(Page.store); } }
-                Way { text: @tr("Settings"); icon: @image-url("icons/settings.svg"); here: Store.page == Page.settings; clicked => { Store.go(Page.settings); } }
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+                if Store.page == Page.play && !Store.game-open : PlayPage { width: 100%; height: 100%; }
+                if Store.page == Page.library && !Store.game-open : LibraryPage { width: 100%; height: 100%; }
+                if Store.page == Page.store && !Store.game-open : StorePage { width: 100%; height: 100%; }
+                if Store.page == Page.settings && !Store.game-open : SettingsPage { width: 100%; height: 100%; }
+                if Store.game-open : GamePage { width: 100%; height: 100%; }
             }
         }
-        Rectangle {
-            horizontal-stretch: 1;
-            if Store.page == Page.play && !Store.game-open : PlayPage { width: 100%; height: 100%; }
-            if Store.page == Page.library && !Store.game-open : LibraryPage { width: 100%; height: 100%; }
-            if Store.page == Page.store && !Store.game-open : StorePage { width: 100%; height: 100%; }
-            if Store.page == Page.settings && !Store.game-open : SettingsPage { width: 100%; height: 100%; }
-            if Store.game-open : GamePage { width: 100%; height: 100%; }
-            if Store.notice != "" : Rectangle {
-                x: (parent.width - self.width) / 2;
-                y: parent.height - self.height - 24px;
-                width: min(parent.width - 48px, words.preferred-width + 36px);
-                height: words.preferred-height + 24px;
-                border-radius: Theme.corner-large;
-                background: Theme.surface-2;
-                border-width: 1px;
-                border-color: Store.notice-bad ? Theme.bad : Theme.stroke;
-                accessible-role: text;
-                accessible-label: Store.notice;
-                accessible-live-region: polite;
-                words := Text { width: min(root.width - 300px, self.preferred-width); text: Store.notice; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
-            }
+        if Store.notice != "" : Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: parent.height - self.height - 24px;
+            width: min(parent.width - 48px, words.preferred-width + 36px);
+            height: words.preferred-height + 24px;
+            border-radius: Theme.corner-large;
+            background: Theme.surface-2;
+            border-width: 1px;
+            border-color: Store.notice-bad ? Theme.bad : Theme.stroke;
+            accessible-role: text;
+            accessible-label: Store.notice;
+            accessible-live-region: polite;
+            words := Text { width: min(root.width - 300px, self.preferred-width); text: Store.notice; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
         }
     }
 }

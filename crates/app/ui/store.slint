@@ -1,9 +1,8 @@
 import { Theme, SearchField, EmptyState, Busy, Button } from "@CrumpetKit";
-import { ScrollView } from "std-widgets.slint";
 import { Store, StoreRow } from "types.slint";
-import { Heading, StoreMarks } from "pieces.slint";
+import { Scrolled, Heading, StoreMarks } from "pieces.slint";
 
-component Result inherits Rectangle {
+export component Result inherits Rectangle {
     in property <StoreRow> game;
     // In a narrow window the picture is smaller, for the words to have room.
     in property <bool> small;
@@ -66,9 +65,7 @@ component Result inherits Rectangle {
 }
 
 // Games to get, one entry for each whichever stores sell it.
-export component StorePage inherits ScrollView {
-    content-width: self.width;
-    mouse-drag-pan-enabled: true;
+export component StorePage inherits Scrolled {
     VerticalLayout {
         alignment: start;
         padding: 28px;
@@ -82,6 +79,7 @@ export component StorePage inherits ScrollView {
                 SearchField {
                     placeholder: @tr("Search Steam, GOG and Flathub games");
                     text <=> Store.query;
+                    leave(on) => { Store.move-to(on ? 1 : 0, false); }
                     accepted(words) => { Store.search(words); }
                     // (Emptied: back to what is popular.)
                     edited(words) => { if (words == "") { Store.search(""); } }

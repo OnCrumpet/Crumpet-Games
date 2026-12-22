@@ -24,11 +24,23 @@ msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "外観"
 
+msgctxt "SettingsPage"
+msgid "Automatic"
+msgstr "自動"
+
 msgctxt "GamePage"
 msgid "Back"
 msgstr "戻る"
 
+msgctxt "TvGame"
+msgid "Back"
+msgstr "戻る"
+
 msgctxt "LibraryPage"
+msgid "By name"
+msgstr "名前順"
+
+msgctxt "TvLibrary"
 msgid "By name"
 msgstr "名前順"
 
@@ -48,6 +60,10 @@ msgctxt "SettingsPage"
 msgid "Dark"
 msgstr "ダーク"
 
+msgctxt "SettingsPage"
+msgid "Desktop"
+msgstr "デスクトップ"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "ダウンロードの確認"
@@ -64,11 +80,27 @@ msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "ゲームを探す"
 
+msgctxt "TvPlay"
+msgid "Find a game"
+msgstr "ゲームを探す"
+
+msgctxt "SettingsPage"
+msgid "Game controller"
+msgstr "ゲームコントローラー"
+
+msgctxt "SettingsPage"
+msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
+msgstr "ゲームコントローラー：十字キーまたはスティックで移動し、下のボタンが決定、右のボタンが戻るです。1 回の操作が 2 回分になる場合はオフにしてください。ほかのもの（たとえば Steam）がすでにコントローラーをキー入力に変換していると起こります。"
+
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "ゲーム"
 
 msgctxt "PlayPage"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "Steam、GOG、Flathub からインストールしたゲームがここに表示されます。"
+
+msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Steam、GOG、Flathub からインストールしたゲームがここに表示されます。"
 
@@ -80,7 +112,15 @@ msgctxt "GamePage"
 msgid "Install with Steam"
 msgstr "Steam でインストール"
 
+msgctxt "Start"
+msgid "Install with Steam"
+msgstr "Steam でインストール"
+
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "TvLibrary"
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -88,13 +128,25 @@ msgctxt "PlayPage"
 msgid "Installed here"
 msgstr "このデバイスにインストール済み"
 
+msgctxt "TvPlay"
+msgid "Installed here"
+msgstr "このデバイスにインストール済み"
+
 msgctxt "LastWords"
+msgid "Keep playing"
+msgstr "続きをプレイ"
+
+msgctxt "TvPlay"
 msgid "Keep playing"
 msgstr "続きをプレイ"
 
 msgctxt "SettingsPage"
 msgid "Language"
 msgstr "言語"
+
+msgctxt "SettingsPage"
+msgid "Layout"
+msgstr "レイアウト"
 
 msgctxt "ProblemLine"
 msgid "Less info"
@@ -105,6 +157,10 @@ msgid "Library"
 msgstr "ライブラリ"
 
 msgctxt "LibraryPage"
+msgid "Library"
+msgstr "ライブラリ"
+
+msgctxt "Tv"
 msgid "Library"
 msgstr "ライブラリ"
 
@@ -120,7 +176,15 @@ msgctxt "StorePage"
 msgid "No game found"
 msgstr "ゲームが見つかりません"
 
+msgctxt "TvStore"
+msgid "No game found"
+msgstr "ゲームが見つかりません"
+
 msgctxt "LibraryPage"
+msgid "No games found yet"
+msgstr "まだゲームが見つかっていません"
+
+msgctxt "TvLibrary"
 msgid "No games found yet"
 msgstr "まだゲームが見つかっていません"
 
@@ -132,11 +196,23 @@ msgctxt "LibraryPage"
 msgid "None of your games fit"
 msgstr "条件に合うゲームがありません"
 
+msgctxt "TvLibrary"
+msgid "None of your games fit"
+msgstr "条件に合うゲームがありません"
+
 msgctxt "GamePage"
 msgid "Not installed. Crumpet Market can install it."
 msgstr "インストールされていません。Crumpet Market でインストールできます。"
 
+msgctxt "Start"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "インストールされていません。Crumpet Market でインストールできます。"
+
 msgctxt "PlayPage"
+msgid "Nothing installed yet"
+msgstr "まだ何もインストールされていません"
+
+msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "まだ何もインストールされていません"
 
@@ -148,7 +224,15 @@ msgctxt "LibraryPage"
 msgid "One player"
 msgstr "1 人プレイ"
 
+msgctxt "TvLibrary"
+msgid "One player"
+msgstr "1 人プレイ"
+
 msgctxt "StorePage"
+msgid "Only games that run on this computer are shown."
+msgstr "このパソコンで動くゲームだけが表示されます。"
+
+msgctxt "TvStore"
 msgid "Only games that run on this computer are shown."
 msgstr "このパソコンで動くゲームだけが表示されます。"
 
@@ -156,7 +240,15 @@ msgctxt "LibraryPage"
 msgid "Open settings"
 msgstr "設定を開く"
 
+msgctxt "TvLibrary"
+msgid "Open settings"
+msgstr "設定を開く"
+
 msgctxt "PlayPage"
+msgid "Open the library"
+msgstr "ライブラリを開く"
+
+msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "ライブラリを開く"
 
@@ -165,6 +257,10 @@ msgid "Permissions it asks for"
 msgstr "要求している権限"
 
 msgctxt "PlayPage"
+msgid "Pick for me"
+msgstr "おまかせで選ぶ"
+
+msgctxt "TvPlay"
 msgid "Pick for me"
 msgstr "おまかせで選ぶ"
 
@@ -188,6 +284,14 @@ msgctxt "Result"
 msgid "Play"
 msgstr "プレイ"
 
+msgctxt "Start"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "Tv"
+msgid "Play"
+msgstr "プレイ"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "{} をプレイ"
@@ -200,7 +304,15 @@ msgctxt "Result"
 msgid "Play {}"
 msgstr "{} をプレイ"
 
+msgctxt "Start"
+msgid "Play {}"
+msgstr "{} をプレイ"
+
 msgctxt "LibraryPage"
+msgid "Played last"
+msgstr "最近プレイした順"
+
+msgctxt "TvLibrary"
 msgid "Played last"
 msgstr "最近プレイした順"
 
@@ -208,7 +320,15 @@ msgctxt "LibraryPage"
 msgid "Played longest"
 msgstr "プレイ時間順"
 
+msgctxt "TvLibrary"
+msgid "Played longest"
+msgstr "プレイ時間順"
+
 msgctxt "StorePage"
+msgid "Popular now"
+msgstr "いま人気"
+
+msgctxt "TvStore"
 msgid "Popular now"
 msgstr "いま人気"
 
@@ -240,6 +360,10 @@ msgctxt "PlayPage"
 msgid "Ready to play"
 msgstr "すぐに遊べる"
 
+msgctxt "TvPlay"
+msgid "Ready to play"
+msgstr "すぐに遊べる"
+
 msgctxt "SafetyRows"
 msgid "Review process"
 msgstr "審査の仕組み"
@@ -249,6 +373,10 @@ msgid "Same as the system"
 msgstr "システムと同じ"
 
 msgctxt "LibraryPage"
+msgid "Same screen"
+msgstr "同じ画面"
+
+msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "同じ画面"
 
@@ -264,11 +392,27 @@ msgctxt "SteamCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "読み取りました。Steam アプリで承認してください。"
 
+msgctxt "Keys"
+msgid "Search"
+msgstr "検索"
+
 msgctxt "SearchField"
 msgid "Search"
 msgstr "検索"
 
+msgctxt "TvLibrary"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "TvStore"
+msgid "Search"
+msgstr "検索"
+
 msgctxt "StorePage"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "Steam、GOG、Flathub のゲームを検索"
+
+msgctxt "TvStore"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam、GOG、Flathub のゲームを検索"
 
@@ -293,6 +437,10 @@ msgid "Settings"
 msgstr "設定"
 
 msgctxt "SettingsPage"
+msgid "Settings"
+msgstr "設定"
+
+msgctxt "Tv"
 msgid "Settings"
 msgstr "設定"
 
@@ -321,6 +469,10 @@ msgid "Sign in to Steam in a browser"
 msgstr "ブラウザーで Steam にサインイン"
 
 msgctxt "LibraryPage"
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "Steam か GOG にサインインすると、持っているゲームもここに表示されます。"
+
+msgctxt "TvLibrary"
 msgid "Sign in to Steam or GOG, and the games you own show here too."
 msgstr "Steam か GOG にサインインすると、持っているゲームもここに表示されます。"
 
@@ -396,9 +548,21 @@ msgctxt "StorePage"
 msgid "Store"
 msgstr "ストア"
 
+msgctxt "Tv"
+msgid "Store"
+msgstr "ストア"
+
 msgctxt "LibraryPage"
 msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
 msgstr "上の条件をどれか外すと、さらに表示されます。遊べる人数がストアに書かれていないゲームは含まれません。"
+
+msgctxt "TvLibrary"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "上の条件をどれか外すと、さらに表示されます。遊べる人数がストアに書かれていないゲームは含まれません。"
+
+msgctxt "SettingsPage"
+msgid "TV"
+msgstr "テレビ"
 
 msgctxt "SteamCard"
 msgid "The code refreshes by itself."
@@ -408,7 +572,15 @@ msgctxt "StorePage"
 msgid "The first of each store's own list, then the second of each, and so on"
 msgstr "各ストアのランキングの 1 位、次に 2 位、という順です"
 
+msgctxt "TvStore"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "各ストアのランキングの 1 位、次に 2 位、という順です"
+
 msgctxt "LibraryPage"
+msgid "Together"
+msgstr "協力プレイ"
+
+msgctxt "TvLibrary"
 msgid "Together"
 msgstr "協力プレイ"
 
@@ -452,7 +624,15 @@ msgctxt "GamePage"
 msgid "last played"
 msgstr "最後のプレイ"
 
+msgctxt "TvGame"
+msgid "last played"
+msgstr "最後のプレイ"
+
 msgctxt "GamePage"
+msgid "time played"
+msgstr "プレイ時間"
+
+msgctxt "TvGame"
 msgid "time played"
 msgstr "プレイ時間"
 
@@ -461,6 +641,11 @@ msgid "was {}"
 msgstr "通常 {}"
 
 msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} 本のゲーム"
+
+msgctxt "TvLibrary"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} 本のゲーム"

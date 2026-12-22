@@ -24,11 +24,23 @@ msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "दिखावट"
 
+msgctxt "SettingsPage"
+msgid "Automatic"
+msgstr "अपने-आप"
+
 msgctxt "GamePage"
 msgid "Back"
 msgstr "वापस"
 
+msgctxt "TvGame"
+msgid "Back"
+msgstr "वापस"
+
 msgctxt "LibraryPage"
+msgid "By name"
+msgstr "नाम से"
+
+msgctxt "TvLibrary"
 msgid "By name"
 msgstr "नाम से"
 
@@ -48,6 +60,10 @@ msgctxt "SettingsPage"
 msgid "Dark"
 msgstr "गहरा"
 
+msgctxt "SettingsPage"
+msgid "Desktop"
+msgstr "डेस्कटॉप"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "डाउनलोड की जाँच"
@@ -64,11 +80,27 @@ msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "गेम ढूँढें"
 
+msgctxt "TvPlay"
+msgid "Find a game"
+msgstr "गेम ढूँढें"
+
+msgctxt "SettingsPage"
+msgid "Game controller"
+msgstr "गेम कंट्रोलर"
+
+msgctxt "SettingsPage"
+msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
+msgstr "गेम कंट्रोलर: इसका डी-पैड या स्टिक घुमाता है, नीचे का बटन OK है और दायाँ बटन वापस। अगर हर दबाव दो बार गिना जाए तो इसे बंद करें; ऐसा तब होता है जब कोई और चीज़ (जैसे Steam) पहले से कंट्रोलर को कुंजी दबाव में बदल रही हो।"
+
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "गेम"
 
 msgctxt "PlayPage"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "Steam, GOG या Flathub से इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
+
+msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Steam, GOG या Flathub से इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
 
@@ -80,7 +112,15 @@ msgctxt "GamePage"
 msgid "Install with Steam"
 msgstr "Steam से इंस्टॉल करें"
 
+msgctxt "Start"
+msgid "Install with Steam"
+msgstr "Steam से इंस्टॉल करें"
+
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "इंस्टॉल है"
+
+msgctxt "TvLibrary"
 msgid "Installed"
 msgstr "इंस्टॉल है"
 
@@ -88,13 +128,25 @@ msgctxt "PlayPage"
 msgid "Installed here"
 msgstr "यहाँ इंस्टॉल हैं"
 
+msgctxt "TvPlay"
+msgid "Installed here"
+msgstr "यहाँ इंस्टॉल हैं"
+
 msgctxt "LastWords"
+msgid "Keep playing"
+msgstr "खेलना जारी रखें"
+
+msgctxt "TvPlay"
 msgid "Keep playing"
 msgstr "खेलना जारी रखें"
 
 msgctxt "SettingsPage"
 msgid "Language"
 msgstr "भाषा"
+
+msgctxt "SettingsPage"
+msgid "Layout"
+msgstr "लेआउट"
 
 msgctxt "ProblemLine"
 msgid "Less info"
@@ -105,6 +157,10 @@ msgid "Library"
 msgstr "लाइब्रेरी"
 
 msgctxt "LibraryPage"
+msgid "Library"
+msgstr "लाइब्रेरी"
+
+msgctxt "Tv"
 msgid "Library"
 msgstr "लाइब्रेरी"
 
@@ -120,7 +176,15 @@ msgctxt "StorePage"
 msgid "No game found"
 msgstr "कोई गेम नहीं मिला"
 
+msgctxt "TvStore"
+msgid "No game found"
+msgstr "कोई गेम नहीं मिला"
+
 msgctxt "LibraryPage"
+msgid "No games found yet"
+msgstr "अभी तक कोई गेम नहीं मिला"
+
+msgctxt "TvLibrary"
 msgid "No games found yet"
 msgstr "अभी तक कोई गेम नहीं मिला"
 
@@ -132,11 +196,23 @@ msgctxt "LibraryPage"
 msgid "None of your games fit"
 msgstr "आपका कोई गेम मेल नहीं खाता"
 
+msgctxt "TvLibrary"
+msgid "None of your games fit"
+msgstr "आपका कोई गेम मेल नहीं खाता"
+
 msgctxt "GamePage"
 msgid "Not installed. Crumpet Market can install it."
 msgstr "इंस्टॉल नहीं है। Crumpet Market इसे इंस्टॉल कर सकता है।"
 
+msgctxt "Start"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "इंस्टॉल नहीं है। Crumpet Market इसे इंस्टॉल कर सकता है।"
+
 msgctxt "PlayPage"
+msgid "Nothing installed yet"
+msgstr "अभी तक कुछ इंस्टॉल नहीं है"
+
+msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "अभी तक कुछ इंस्टॉल नहीं है"
 
@@ -148,7 +224,15 @@ msgctxt "LibraryPage"
 msgid "One player"
 msgstr "एक खिलाड़ी"
 
+msgctxt "TvLibrary"
+msgid "One player"
+msgstr "एक खिलाड़ी"
+
 msgctxt "StorePage"
+msgid "Only games that run on this computer are shown."
+msgstr "केवल वही गेम दिखते हैं जो इस कंप्यूटर पर चलते हैं।"
+
+msgctxt "TvStore"
 msgid "Only games that run on this computer are shown."
 msgstr "केवल वही गेम दिखते हैं जो इस कंप्यूटर पर चलते हैं।"
 
@@ -156,7 +240,15 @@ msgctxt "LibraryPage"
 msgid "Open settings"
 msgstr "सेटिंग खोलें"
 
+msgctxt "TvLibrary"
+msgid "Open settings"
+msgstr "सेटिंग खोलें"
+
 msgctxt "PlayPage"
+msgid "Open the library"
+msgstr "लाइब्रेरी खोलें"
+
+msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "लाइब्रेरी खोलें"
 
@@ -165,6 +257,10 @@ msgid "Permissions it asks for"
 msgstr "यह जो अनुमतियाँ माँगता है"
 
 msgctxt "PlayPage"
+msgid "Pick for me"
+msgstr "मेरे लिए चुनें"
+
+msgctxt "TvPlay"
 msgid "Pick for me"
 msgstr "मेरे लिए चुनें"
 
@@ -188,6 +284,14 @@ msgctxt "Result"
 msgid "Play"
 msgstr "खेलें"
 
+msgctxt "Start"
+msgid "Play"
+msgstr "खेलें"
+
+msgctxt "Tv"
+msgid "Play"
+msgstr "खेलें"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "{} खेलें"
@@ -200,7 +304,15 @@ msgctxt "Result"
 msgid "Play {}"
 msgstr "{} खेलें"
 
+msgctxt "Start"
+msgid "Play {}"
+msgstr "{} खेलें"
+
 msgctxt "LibraryPage"
+msgid "Played last"
+msgstr "हाल में खेले गए"
+
+msgctxt "TvLibrary"
 msgid "Played last"
 msgstr "हाल में खेले गए"
 
@@ -208,7 +320,15 @@ msgctxt "LibraryPage"
 msgid "Played longest"
 msgstr "सबसे ज़्यादा खेले गए"
 
+msgctxt "TvLibrary"
+msgid "Played longest"
+msgstr "सबसे ज़्यादा खेले गए"
+
 msgctxt "StorePage"
+msgid "Popular now"
+msgstr "अभी लोकप्रिय"
+
+msgctxt "TvStore"
 msgid "Popular now"
 msgstr "अभी लोकप्रिय"
 
@@ -240,6 +360,10 @@ msgctxt "PlayPage"
 msgid "Ready to play"
 msgstr "खेलने के लिए तैयार"
 
+msgctxt "TvPlay"
+msgid "Ready to play"
+msgstr "खेलने के लिए तैयार"
+
 msgctxt "SafetyRows"
 msgid "Review process"
 msgstr "समीक्षा प्रक्रिया"
@@ -249,6 +373,10 @@ msgid "Same as the system"
 msgstr "सिस्टम जैसा"
 
 msgctxt "LibraryPage"
+msgid "Same screen"
+msgstr "एक ही स्क्रीन"
+
+msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "एक ही स्क्रीन"
 
@@ -264,11 +392,27 @@ msgctxt "SteamCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "स्कैन हो गया। Steam ऐप में इसे मंज़ूर करें।"
 
+msgctxt "Keys"
+msgid "Search"
+msgstr "खोजें"
+
 msgctxt "SearchField"
 msgid "Search"
 msgstr "खोजें"
 
+msgctxt "TvLibrary"
+msgid "Search"
+msgstr "खोजें"
+
+msgctxt "TvStore"
+msgid "Search"
+msgstr "खोजें"
+
 msgctxt "StorePage"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "Steam, GOG और Flathub के गेम खोजें"
+
+msgctxt "TvStore"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam, GOG और Flathub के गेम खोजें"
 
@@ -293,6 +437,10 @@ msgid "Settings"
 msgstr "सेटिंग्स"
 
 msgctxt "SettingsPage"
+msgid "Settings"
+msgstr "सेटिंग्स"
+
+msgctxt "Tv"
 msgid "Settings"
 msgstr "सेटिंग्स"
 
@@ -321,6 +469,10 @@ msgid "Sign in to Steam in a browser"
 msgstr "ब्राउज़र में Steam में साइन इन करें"
 
 msgctxt "LibraryPage"
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "Steam या GOG में साइन इन करें, और आपके अपने गेम भी यहाँ दिखेंगे।"
+
+msgctxt "TvLibrary"
 msgid "Sign in to Steam or GOG, and the games you own show here too."
 msgstr "Steam या GOG में साइन इन करें, और आपके अपने गेम भी यहाँ दिखेंगे।"
 
@@ -396,9 +548,21 @@ msgctxt "StorePage"
 msgid "Store"
 msgstr "स्टोर"
 
+msgctxt "Tv"
+msgid "Store"
+msgstr "स्टोर"
+
 msgctxt "LibraryPage"
 msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
 msgstr "और देखने के लिए ऊपर का कोई विकल्प बंद करें। जिस गेम का स्टोर नहीं बताता कि उसे कौन खेल सकता है, वह नहीं दिखता।"
+
+msgctxt "TvLibrary"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "और देखने के लिए ऊपर का कोई विकल्प बंद करें। जिस गेम का स्टोर नहीं बताता कि उसे कौन खेल सकता है, वह नहीं दिखता।"
+
+msgctxt "SettingsPage"
+msgid "TV"
+msgstr "TV"
 
 msgctxt "SteamCard"
 msgid "The code refreshes by itself."
@@ -408,7 +572,15 @@ msgctxt "StorePage"
 msgid "The first of each store's own list, then the second of each, and so on"
 msgstr "हर स्टोर की अपनी सूची का पहला, फिर हर एक का दूसरा, और इसी तरह आगे"
 
+msgctxt "TvStore"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "हर स्टोर की अपनी सूची का पहला, फिर हर एक का दूसरा, और इसी तरह आगे"
+
 msgctxt "LibraryPage"
+msgid "Together"
+msgstr "साथ में"
+
+msgctxt "TvLibrary"
 msgid "Together"
 msgstr "साथ में"
 
@@ -452,7 +624,15 @@ msgctxt "GamePage"
 msgid "last played"
 msgstr "आख़िरी बार खेला"
 
+msgctxt "TvGame"
+msgid "last played"
+msgstr "आख़िरी बार खेला"
+
 msgctxt "GamePage"
+msgid "time played"
+msgstr "खेलने का समय"
+
+msgctxt "TvGame"
 msgid "time played"
 msgstr "खेलने का समय"
 
@@ -461,6 +641,12 @@ msgid "was {}"
 msgstr "पहले {}"
 
 msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} गेम"
+msgstr[1] "{n} गेम"
+
+msgctxt "TvLibrary"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} गेम"

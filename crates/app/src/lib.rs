@@ -27,6 +27,7 @@ mod pictures;
 mod play;
 mod settings;
 mod shelf;
+mod sofa;
 
 /// The stores games are looked for in.
 pub(crate) const STORES: [SourceKind; 3] = [SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub];
@@ -36,14 +37,16 @@ pub(crate) const STORES: [SourceKind; 3] = [SourceKind::Steam, SourceKind::Gog, 
 pub struct Options {
     /// Made-up games and stores: nothing of this device is read or written.
     pub demo: bool,
-    /// Where to open: `play`, `library`, `store`, `settings`, `store:words to look for`, or
-    /// `game:steam:620`.
+    /// Where to open: `play`, `library`, `store`, `settings`, `store:words to look for`,
+    /// `game:steam:620`, or `type:` for the TV's keyboard.
     pub page: String,
     pub size: Option<(u32, u32)>,
     /// Take a picture of the window here, once it has settled, and end.
     pub screenshot: Option<PathBuf>,
     pub light: Option<bool>,
     pub language: Option<String>,
+    /// `desk` or `tv`, whatever the device is and Settings say.
+    pub layout: Option<String>,
     /// Do everything on one thread, one thing after another, so that a test sees what
     /// each press led to.
     pub inline: bool,
@@ -60,6 +63,7 @@ impl Options {
                 "--light" => options.light = Some(true),
                 "--dark" => options.light = Some(false),
                 "--page" => options.page = value()?,
+                "--layout" => options.layout = Some(value()?),
                 "--lang" => options.language = Some(value()?),
                 "--screenshot" => options.screenshot = Some(value()?.into()),
                 "--size" => {
@@ -93,6 +97,13 @@ pub(crate) struct App {
     window: crumpet_fetch_accounts::window::SignInWindow,
     /// Counts sign-ins to Steam, so that one stopped is let go.
     steam_asked: std::sync::atomic::AtomicUsize,
+    asked_layout: Option<String>,
+    asked_light: Option<bool>,
+    /// How large the system draws, while the TV layout is drawn its own way.
+    own_scale: Mutex<Option<f32>>,
+    /// Counts games gone past in the TV layout, so that only one rested on is shown whole.
+    peeks: std::sync::atomic::AtomicUsize,
+    typing: Mutex<sofa::Typing>,
     keeper: Keeper,
     gog_play: crumpet_fetch_install::gog_play::GogPlay,
     /// Every game the person has, by name.
@@ -110,6 +121,8 @@ pub(crate) struct App {
 
 pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     let ui = open(&options)?;
+    // A controller's arrows, OK and Back are a keyboard's: `main.slint` says where they go.
+    crumpet_kit::gamepad::listen(&ui, |ui: &AppWindow| ui.global::<Store>().get_gamepad().then_some(true));
     let timer = options.screenshot.clone().map(|path| take_picture(&ui, path));
     ui.run()?;
     drop(timer);
@@ -130,20 +143,14 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     let language = options.language.clone().unwrap_or_else(|| i18n::chosen(&settings.language));
     i18n::set_language(&language);
     let _ = slint::select_bundled_translation(i18n::language());
-    let mode = settings.mode();
     let app = App::new(&ui, options, dirs, files, settings);
     wire(&ui, &app);
-    let theme = ui.global::<Theme>();
-    theme.set_honey(true);
-    theme.set_mode(match options.light {
-        None => mode,
-        Some(true) => 1,
-        Some(false) => 2,
-    });
+    ui.global::<Theme>().set_honey(true);
     if let Some((width, height)) = options.size {
         ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
     }
     app.show_settings(&ui);
+    app.show_layout(&ui);
     app.look();
     app.go_to(&options.page);
     Ok((ui, app))
@@ -205,6 +212,11 @@ impl App {
             settings: Mutex::new(settings),
             window: Default::default(),
             steam_asked: Default::default(),
+            asked_layout: options.layout.clone(),
+            asked_light: options.light,
+            own_scale: Mutex::default(),
+            peeks: Default::default(),
+            typing: Mutex::default(),
             keeper,
             catalog,
             dirs,
@@ -283,6 +295,11 @@ impl App {
         match page {
             "library" => store.set_page(Page::Library),
             "settings" => store.set_page(Page::Settings),
+            "type" => {
+                store.set_page(Page::Store);
+                store.set_query(rest.into());
+                self.type_for(false);
+            }
             "store" => {
                 store.set_page(Page::Store);
                 store.set_query(rest.into());
@@ -306,6 +323,17 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
         }};
     }
     on!(on_go, |app, page| app.turn_to(page));
+    on!(on_move_to, |app, way, fresh| app.move_to(way, fresh));
+    on!(on_resized, |app| if let Some(ui) = app.ui.upgrade() {
+        app.fit(&ui)
+    });
+    on!(on_peek, |app, id| app.peek(&id));
+    on!(on_lay_out, |app, layout| app.lay_out(layout));
+    on!(on_set_gamepad, |app, on| app.set_gamepad(on));
+    on!(on_type, |app, library| app.type_for(library));
+    on!(on_key_move, |app, way| app.key_move(way));
+    on!(on_key_press, |app, line, at| app.key_press(line, at));
+    on!(on_key_type, |app, text| app.key_type(&text));
     on!(on_pick, |app| app.pick());
     on!(on_play, |app, id| app.play(&id));
     on!(on_install, |app, id| app.install(&id));

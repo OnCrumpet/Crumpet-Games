@@ -6,6 +6,10 @@ use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, Model};
 
 fn window(page: &str) -> AppWindow {
+    laid_out(page, "desk", (1280, 2400))
+}
+
+fn laid_out(page: &str, layout: &str, size: (u32, u32)) -> AppWindow {
     // (Once on each thread: a test may open several.)
     thread_local!(static READY: () = i_slint_backend_testing::init_no_event_loop());
     READY.with(|_| ());
@@ -13,11 +17,28 @@ fn window(page: &str) -> AppWindow {
         demo: true,
         inline: true,
         page: page.into(),
-        size: Some((1280, 2400)),
+        layout: Some(layout.into()),
+        size: Some(size),
         language: Some("en".into()),
         ..Options::default()
     };
-    open(&options).unwrap()
+    let ui = open(&options).unwrap();
+    settle();
+    ui
+}
+
+/// Press a key, and let what it led to happen.
+fn key(ui: &AppWindow, key: Key) {
+    let text: slint::SharedString = key.into();
+    ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    ui.window().dispatch_event(WindowEvent::KeyReleased { text });
+    settle();
+}
+
+fn settle() {
+    for _ in 0..3 {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(20));
+    }
 }
 
 /// Press what a screen reader calls this.
@@ -53,11 +74,7 @@ fn the_arrows_go_from_game_to_game_and_return_opens_one() {
     let ui = window("library");
     ui.window().set_size(slint::LogicalSize::new(1000.0, 560.0));
     let store = ui.global::<Store>();
-    let key = |key: Key| {
-        let text: slint::SharedString = key.into();
-        ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
-        ui.window().dispatch_event(WindowEvent::KeyReleased { text });
-    };
+    let key = |pressed: Key| key(&ui, pressed);
     // The games are one stop on the way round the page, however many there are.
     let mut stops = 0;
     while store.get_library_at() == 0 {
@@ -78,6 +95,114 @@ fn the_arrows_go_from_game_to_game_and_return_opens_one() {
     // Narrowed to other games: from the top.
     store.invoke_narrow("a".into());
     assert_eq!((store.get_library_at(), store.get_library_y()), (0, 0.0));
+}
+
+#[test]
+fn arrows_ok_and_back_are_enough() {
+    let ui = window("library");
+    ui.window().set_size(slint::LogicalSize::new(760.0, 480.0));
+    let store = ui.global::<Store>();
+    // From the pages' names into the page, and down: past the search and the chips.
+    key(&ui, Key::DownArrow);
+    key(&ui, Key::RightArrow);
+    let mut presses = 0;
+    while store.get_library_at() == 0 {
+        assert!(presses < 40, "the arrows never came to the games");
+        key(&ui, Key::DownArrow);
+        presses += 1;
+    }
+    while store.get_games().row_data(store.get_library_at() as usize).unwrap().name != "Kite Harbour" {
+        key(&ui, Key::RightArrow);
+    }
+    let at = store.get_library_at();
+    key(&ui, Key::Return);
+    assert!(store.get_game_open());
+    // On its page OK does what the page is for, and Back leads to the same game.
+    key(&ui, Key::Return);
+    assert_eq!(store.get_notice(), "Opening Kite Harbour…");
+    key(&ui, Key::Escape);
+    assert!(!store.get_game_open());
+    key(&ui, Key::UpArrow);
+    assert!(store.get_library_at() < at);
+    // What the keyboard is on is brought into view: the last thing in Settings, below.
+    let ui = window("settings");
+    ui.window().set_size(slint::LogicalSize::new(760.0, 480.0));
+    key(&ui, Key::DownArrow);
+    key(&ui, Key::RightArrow);
+    for _ in 0..20 {
+        key(&ui, Key::DownArrow);
+    }
+    // (All the way down is the last row of languages.)
+    let last = ElementHandle::find_by_accessible_label(&ui, "العربية").next().expect("not scrolled to the end");
+    let foot = last.absolute_position().y + last.size().height;
+    assert!(foot <= 480.0, "{foot}");
+    key(&ui, Key::Return);
+    assert!(ui.global::<Store>().get_language() > 9);
+}
+
+#[test]
+fn a_remote_is_enough_on_a_tv() {
+    let ui = laid_out("play", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    // It opens on the game played last, ready to be played.
+    assert_eq!(store.get_game().name, "Saltwick Station");
+    key(&ui, Key::Return);
+    assert_eq!(store.get_notice(), "Opening Saltwick Station…");
+    // Down among the others, each is shown large as the remote comes to it, and Play above
+    // them is for that one.
+    key(&ui, Key::DownArrow);
+    key(&ui, Key::RightArrow);
+    let second = store.get_game().name;
+    assert_ne!(second, "Saltwick Station");
+    key(&ui, Key::UpArrow);
+    key(&ui, Key::LeftArrow);
+    key(&ui, Key::Return);
+    assert_eq!(store.get_notice(), format!("Opening {second}…"));
+    // Up again to the pages, along to the library, and OK.
+    key(&ui, Key::UpArrow);
+    while store.get_page() != Page::Library {
+        key(&ui, Key::RightArrow);
+        key(&ui, Key::Return);
+        assert_ne!(store.get_page(), Page::Store, "gone past");
+    }
+    // The first choice there is the search, which a remote types into on screen: "kit".
+    key(&ui, Key::Return);
+    assert!(store.get_typing());
+    // (Back puts the keyboard away, and nothing else.)
+    key(&ui, Key::Escape);
+    assert!(!store.get_typing() && store.get_page() == Page::Library);
+    key(&ui, Key::Return);
+    assert!(store.get_typing());
+    let letter = |wanted: &str| {
+        let rows = store.get_keys();
+        let (line, at) = (0..rows.row_count())
+            .find_map(|line| {
+                let caps = rows.row_data(line)?.caps;
+                (0..caps.row_count()).find(|at| caps.row_data(*at).unwrap().label == wanted).map(|at| (line, at))
+            })
+            .unwrap();
+        for _ in 0..40 {
+            let (l, a) = (store.get_key_line() as usize, store.get_key_at() as usize);
+            match () {
+                _ if l < line => key(&ui, Key::DownArrow),
+                _ if l > line => key(&ui, Key::UpArrow),
+                _ if a < at => key(&ui, Key::RightArrow),
+                _ if a > at => key(&ui, Key::LeftArrow),
+                _ => return key(&ui, Key::Return),
+            }
+        }
+        panic!("never came to {wanted}");
+    };
+    ["k", "i", "t", "search"].into_iter().for_each(letter);
+    assert!(!store.get_typing());
+    assert_eq!(names(&ui), ["Kite Harbour"]);
+    key(&ui, Key::Return);
+    assert!(store.get_game_open());
+    key(&ui, Key::Escape);
+    assert!(!store.get_game_open());
+    // Back leads home, from anywhere.
+    key(&ui, Key::Escape);
+    assert_eq!(store.get_page(), Page::Play);
 }
 
 #[test]
@@ -145,8 +270,9 @@ fn the_store_opens_on_what_is_popular_and_says_what_is_owned() {
 
 #[test]
 fn everything_that_can_be_pressed_has_a_name() {
-    for page in ["play", "library", "store", "settings", "game:steam:9000000"] {
-        let ui = window(page);
+    let pages = ["play", "library", "store", "settings", "game:steam:9000000"];
+    for (page, layout) in pages.into_iter().flat_map(|page| [(page, "desk"), (page, "tv")]) {
+        let ui = laid_out(page, layout, (1280, 1100));
         for role in [AccessibleRole::Button, AccessibleRole::Checkbox, AccessibleRole::TextInput] {
             for element in ElementQuery::from_root(&ui).match_accessible_role(role).find_all() {
                 assert!(element.accessible_label().is_some_and(|name| !name.is_empty()), "{page}: a {role:?}");

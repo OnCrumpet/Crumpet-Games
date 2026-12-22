@@ -3,6 +3,17 @@
 
 export enum Page { play, library, store, settings }
 
+export enum Layout { desk, tv }
+
+// A key of the on-screen keyboard, as wide as `span` halves of a letter's; one row of them.
+export struct KeyCap {
+    label: string,
+    span: int,
+    // The one that is pressed when all is typed.
+    finishes: bool,
+}
+export struct KeyRow { caps: [KeyCap] }
+
 // A store a game is from: its name, and its colour, a place in `Theme.source-hues`.
 export struct StoreMark {
     name: string,
@@ -50,6 +61,19 @@ export struct StoreRow {
 export global Store {
     in-out property <Page> page;
     callback go(Page);
+    // The page was come to by the keyboard, a remote or a controller: its first control
+    // is where that is then, and shows it.
+    in-out property <bool> by-keys;
+    // Back from a game's page leads to the game it was opened from.
+    in-out property <bool> back-on-shelf;
+    // An arrow nothing on the page took goes to the nearest control up, down, left or
+    // right (0 to 3); to the first there is, where the keyboard is on nothing yet.
+    callback move-to(int, bool);
+    in property <Layout> layout;
+    // How large it is drawn is settled: pages made before that keep words of the old size.
+    in property <bool> fitted: true;
+    // The window became another size.
+    callback resized();
 
     // Play.
     // The game played last: its card, and its store's wide picture, shown whole.
@@ -69,6 +93,7 @@ export global Store {
     // game's page is open.
     in-out property <length> library-y;
     in-out property <int> library-at;
+    in-out property <int> ready-at;
     in property <int> total;
     // Whether anything at all is known to be the person's.
     in property <bool> looked;
@@ -98,6 +123,8 @@ export global Store {
     in property <image> game-wide;
     in property <bool> game-has-wide;
     callback open(string);
+    // Show what is known of a game without opening its page.
+    callback peek(string);
     callback close();
     callback install(string);
 
@@ -139,6 +166,25 @@ export global Store {
     callback gog-sign-out();
     callback set-look(int);
     callback speak(int);
+
+    // 0 as the device is, 1 for a desk, 2 for a TV.
+    in property <int> laid-out;
+    callback lay-out(int);
+    in property <bool> gamepad;
+    callback set-gamepad(bool);
+
+    // The on-screen keyboard: open or not, what is typed, its keys, and the one the remote
+    // is on. `type` opens it for the library's search (true) or the store's.
+    in-out property <bool> typing;
+    in property <string> typed;
+    in property <[KeyRow]> keys;
+    in property <int> key-line;
+    in property <int> key-at;
+    callback type(bool);
+    callback key-move(int);
+    callback key-press(int, int);
+    // From a real keyboard: what to add, or "" to take the last away.
+    callback key-type(string);
 
     // A line at the bottom that goes by itself.
     in property <string> notice;

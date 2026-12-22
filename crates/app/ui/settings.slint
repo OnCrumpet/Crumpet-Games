@@ -1,6 +1,6 @@
-import { Theme, Button, ConfirmButton, ChoiceChip, Busy } from "@CrumpetKit";
-import { ScrollView } from "std-widgets.slint";
+import { Theme, Button, ConfirmButton, ChoiceChip, ToggleRow, Busy } from "@CrumpetKit";
 import { Store } from "types.slint";
+import { Scrolled } from "pieces.slint";
 
 component Card inherits Rectangle {
     in property <string> title;
@@ -114,9 +114,7 @@ component Languages inherits Rectangle {
     }
 }
 
-export component SettingsPage inherits ScrollView {
-    content-width: self.width;
-    mouse-drag-pan-enabled: true;
+export component SettingsPage inherits Scrolled {
     VerticalLayout {
         alignment: start;
         padding: 28px;
@@ -142,6 +140,22 @@ export component SettingsPage inherits ScrollView {
                 ChoiceChip { text: @tr("Same as the system"); selected: Store.look == 0; clicked => { Store.set-look(0); } }
                 ChoiceChip { text: @tr("Light"); selected: Store.look == 1; clicked => { Store.set-look(1); } }
                 ChoiceChip { text: @tr("Dark"); selected: Store.look == 2; clicked => { Store.set-look(2); } }
+            }
+        }
+        Card {
+            title: @tr("Layout");
+            HorizontalLayout {
+                alignment: start;
+                spacing: 8px;
+                ChoiceChip { text: @tr("Automatic"); selected: Store.laid-out == 0; clicked => { Store.lay-out(0); } }
+                ChoiceChip { text: @tr("Desktop"); selected: Store.laid-out == 1; clicked => { Store.lay-out(1); } }
+                ChoiceChip { text: @tr("TV"); selected: Store.laid-out == 2; clicked => { Store.lay-out(2); } }
+            }
+            ToggleRow {
+                label: @tr("Game controller");
+                about: @tr("Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses.");
+                checked: Store.gamepad;
+                toggled(on) => { Store.set-gamepad(on); }
             }
         }
         Card {

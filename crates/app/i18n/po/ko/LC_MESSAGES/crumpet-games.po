@@ -24,11 +24,23 @@ msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "모양"
 
+msgctxt "SettingsPage"
+msgid "Automatic"
+msgstr "자동"
+
 msgctxt "GamePage"
 msgid "Back"
 msgstr "뒤로"
 
+msgctxt "TvGame"
+msgid "Back"
+msgstr "뒤로"
+
 msgctxt "LibraryPage"
+msgid "By name"
+msgstr "이름순"
+
+msgctxt "TvLibrary"
 msgid "By name"
 msgstr "이름순"
 
@@ -48,6 +60,10 @@ msgctxt "SettingsPage"
 msgid "Dark"
 msgstr "어둡게"
 
+msgctxt "SettingsPage"
+msgid "Desktop"
+msgstr "데스크톱"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "다운로드 확인"
@@ -64,11 +80,27 @@ msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "게임 찾기"
 
+msgctxt "TvPlay"
+msgid "Find a game"
+msgstr "게임 찾기"
+
+msgctxt "SettingsPage"
+msgid "Game controller"
+msgstr "게임 컨트롤러"
+
+msgctxt "SettingsPage"
+msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
+msgstr "게임 컨트롤러: 방향 패드나 스틱으로 이동하고, 아래 버튼은 확인, 오른쪽 버튼은 뒤로입니다. 누를 때마다 두 번씩 입력되면 끄세요. 다른 것(예: Steam)이 이미 컨트롤러를 키 입력으로 바꾸고 있을 때 생깁니다."
+
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "게임"
 
 msgctxt "PlayPage"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "Steam, GOG, Flathub에서 설치한 게임이 여기에 표시됩니다."
+
+msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Steam, GOG, Flathub에서 설치한 게임이 여기에 표시됩니다."
 
@@ -80,7 +112,15 @@ msgctxt "GamePage"
 msgid "Install with Steam"
 msgstr "Steam으로 설치"
 
+msgctxt "Start"
+msgid "Install with Steam"
+msgstr "Steam으로 설치"
+
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "설치됨"
+
+msgctxt "TvLibrary"
 msgid "Installed"
 msgstr "설치됨"
 
@@ -88,13 +128,25 @@ msgctxt "PlayPage"
 msgid "Installed here"
 msgstr "이 기기에 설치됨"
 
+msgctxt "TvPlay"
+msgid "Installed here"
+msgstr "이 기기에 설치됨"
+
 msgctxt "LastWords"
+msgid "Keep playing"
+msgstr "이어서 플레이"
+
+msgctxt "TvPlay"
 msgid "Keep playing"
 msgstr "이어서 플레이"
 
 msgctxt "SettingsPage"
 msgid "Language"
 msgstr "언어"
+
+msgctxt "SettingsPage"
+msgid "Layout"
+msgstr "레이아웃"
 
 msgctxt "ProblemLine"
 msgid "Less info"
@@ -105,6 +157,10 @@ msgid "Library"
 msgstr "라이브러리"
 
 msgctxt "LibraryPage"
+msgid "Library"
+msgstr "라이브러리"
+
+msgctxt "Tv"
 msgid "Library"
 msgstr "라이브러리"
 
@@ -120,7 +176,15 @@ msgctxt "StorePage"
 msgid "No game found"
 msgstr "게임을 찾지 못했습니다"
 
+msgctxt "TvStore"
+msgid "No game found"
+msgstr "게임을 찾지 못했습니다"
+
 msgctxt "LibraryPage"
+msgid "No games found yet"
+msgstr "아직 찾은 게임이 없습니다"
+
+msgctxt "TvLibrary"
 msgid "No games found yet"
 msgstr "아직 찾은 게임이 없습니다"
 
@@ -132,11 +196,23 @@ msgctxt "LibraryPage"
 msgid "None of your games fit"
 msgstr "조건에 맞는 게임이 없습니다"
 
+msgctxt "TvLibrary"
+msgid "None of your games fit"
+msgstr "조건에 맞는 게임이 없습니다"
+
 msgctxt "GamePage"
 msgid "Not installed. Crumpet Market can install it."
 msgstr "설치되지 않았습니다. Crumpet Market에서 설치할 수 있습니다."
 
+msgctxt "Start"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "설치되지 않았습니다. Crumpet Market에서 설치할 수 있습니다."
+
 msgctxt "PlayPage"
+msgid "Nothing installed yet"
+msgstr "아직 설치된 것이 없습니다"
+
+msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "아직 설치된 것이 없습니다"
 
@@ -148,7 +224,15 @@ msgctxt "LibraryPage"
 msgid "One player"
 msgstr "1인 플레이"
 
+msgctxt "TvLibrary"
+msgid "One player"
+msgstr "1인 플레이"
+
 msgctxt "StorePage"
+msgid "Only games that run on this computer are shown."
+msgstr "이 컴퓨터에서 실행되는 게임만 표시됩니다."
+
+msgctxt "TvStore"
 msgid "Only games that run on this computer are shown."
 msgstr "이 컴퓨터에서 실행되는 게임만 표시됩니다."
 
@@ -156,7 +240,15 @@ msgctxt "LibraryPage"
 msgid "Open settings"
 msgstr "설정 열기"
 
+msgctxt "TvLibrary"
+msgid "Open settings"
+msgstr "설정 열기"
+
 msgctxt "PlayPage"
+msgid "Open the library"
+msgstr "라이브러리 열기"
+
+msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "라이브러리 열기"
 
@@ -165,6 +257,10 @@ msgid "Permissions it asks for"
 msgstr "요청하는 권한"
 
 msgctxt "PlayPage"
+msgid "Pick for me"
+msgstr "골라 주세요"
+
+msgctxt "TvPlay"
 msgid "Pick for me"
 msgstr "골라 주세요"
 
@@ -188,6 +284,14 @@ msgctxt "Result"
 msgid "Play"
 msgstr "플레이"
 
+msgctxt "Start"
+msgid "Play"
+msgstr "플레이"
+
+msgctxt "Tv"
+msgid "Play"
+msgstr "플레이"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "{} 플레이"
@@ -200,7 +304,15 @@ msgctxt "Result"
 msgid "Play {}"
 msgstr "{} 플레이"
 
+msgctxt "Start"
+msgid "Play {}"
+msgstr "{} 플레이"
+
 msgctxt "LibraryPage"
+msgid "Played last"
+msgstr "최근 플레이순"
+
+msgctxt "TvLibrary"
 msgid "Played last"
 msgstr "최근 플레이순"
 
@@ -208,7 +320,15 @@ msgctxt "LibraryPage"
 msgid "Played longest"
 msgstr "오래 플레이한 순"
 
+msgctxt "TvLibrary"
+msgid "Played longest"
+msgstr "오래 플레이한 순"
+
 msgctxt "StorePage"
+msgid "Popular now"
+msgstr "지금 인기"
+
+msgctxt "TvStore"
 msgid "Popular now"
 msgstr "지금 인기"
 
@@ -240,6 +360,10 @@ msgctxt "PlayPage"
 msgid "Ready to play"
 msgstr "바로 플레이"
 
+msgctxt "TvPlay"
+msgid "Ready to play"
+msgstr "바로 플레이"
+
 msgctxt "SafetyRows"
 msgid "Review process"
 msgstr "검토 절차"
@@ -249,6 +373,10 @@ msgid "Same as the system"
 msgstr "시스템과 같게"
 
 msgctxt "LibraryPage"
+msgid "Same screen"
+msgstr "같은 화면"
+
+msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "같은 화면"
 
@@ -264,11 +392,27 @@ msgctxt "SteamCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "스캔했습니다. Steam 앱에서 승인하세요."
 
+msgctxt "Keys"
+msgid "Search"
+msgstr "검색"
+
 msgctxt "SearchField"
 msgid "Search"
 msgstr "검색"
 
+msgctxt "TvLibrary"
+msgid "Search"
+msgstr "검색"
+
+msgctxt "TvStore"
+msgid "Search"
+msgstr "검색"
+
 msgctxt "StorePage"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "Steam, GOG, Flathub 게임 검색"
+
+msgctxt "TvStore"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam, GOG, Flathub 게임 검색"
 
@@ -293,6 +437,10 @@ msgid "Settings"
 msgstr "설정"
 
 msgctxt "SettingsPage"
+msgid "Settings"
+msgstr "설정"
+
+msgctxt "Tv"
 msgid "Settings"
 msgstr "설정"
 
@@ -321,6 +469,10 @@ msgid "Sign in to Steam in a browser"
 msgstr "브라우저에서 Steam에 로그인"
 
 msgctxt "LibraryPage"
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "Steam이나 GOG에 로그인하면 보유한 게임도 여기에 표시됩니다."
+
+msgctxt "TvLibrary"
 msgid "Sign in to Steam or GOG, and the games you own show here too."
 msgstr "Steam이나 GOG에 로그인하면 보유한 게임도 여기에 표시됩니다."
 
@@ -396,9 +548,21 @@ msgctxt "StorePage"
 msgid "Store"
 msgstr "스토어"
 
+msgctxt "Tv"
+msgid "Store"
+msgstr "스토어"
+
 msgctxt "LibraryPage"
 msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
 msgstr "위의 선택을 하나 끄면 더 볼 수 있습니다. 스토어에 플레이 인원이 나와 있지 않은 게임은 제외됩니다."
+
+msgctxt "TvLibrary"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "위의 선택을 하나 끄면 더 볼 수 있습니다. 스토어에 플레이 인원이 나와 있지 않은 게임은 제외됩니다."
+
+msgctxt "SettingsPage"
+msgid "TV"
+msgstr "TV"
 
 msgctxt "SteamCard"
 msgid "The code refreshes by itself."
@@ -408,7 +572,15 @@ msgctxt "StorePage"
 msgid "The first of each store's own list, then the second of each, and so on"
 msgstr "각 스토어 순위의 1위, 다음으로 2위 순서로 보여 줍니다"
 
+msgctxt "TvStore"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "각 스토어 순위의 1위, 다음으로 2위 순서로 보여 줍니다"
+
 msgctxt "LibraryPage"
+msgid "Together"
+msgstr "함께"
+
+msgctxt "TvLibrary"
 msgid "Together"
 msgstr "함께"
 
@@ -452,7 +624,15 @@ msgctxt "GamePage"
 msgid "last played"
 msgstr "마지막 플레이"
 
+msgctxt "TvGame"
+msgid "last played"
+msgstr "마지막 플레이"
+
 msgctxt "GamePage"
+msgid "time played"
+msgstr "플레이 시간"
+
+msgctxt "TvGame"
 msgid "time played"
 msgstr "플레이 시간"
 
@@ -461,6 +641,11 @@ msgid "was {}"
 msgstr "정가 {}"
 
 msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "게임 {n}개"
+
+msgctxt "TvLibrary"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "게임 {n}개"

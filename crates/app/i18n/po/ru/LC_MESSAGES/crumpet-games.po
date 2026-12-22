@@ -24,11 +24,23 @@ msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "Оформление"
 
+msgctxt "SettingsPage"
+msgid "Automatic"
+msgstr "Автоматически"
+
 msgctxt "GamePage"
 msgid "Back"
 msgstr "Назад"
 
+msgctxt "TvGame"
+msgid "Back"
+msgstr "Назад"
+
 msgctxt "LibraryPage"
+msgid "By name"
+msgstr "По названию"
+
+msgctxt "TvLibrary"
 msgid "By name"
 msgstr "По названию"
 
@@ -48,6 +60,10 @@ msgctxt "SettingsPage"
 msgid "Dark"
 msgstr "Тёмная"
 
+msgctxt "SettingsPage"
+msgid "Desktop"
+msgstr "Компьютер"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "Проверка загрузки"
@@ -64,11 +80,27 @@ msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "Найти игру"
 
+msgctxt "TvPlay"
+msgid "Find a game"
+msgstr "Найти игру"
+
+msgctxt "SettingsPage"
+msgid "Game controller"
+msgstr "Игровой контроллер"
+
+msgctxt "SettingsPage"
+msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
+msgstr "Игровой контроллер: крестовина или стик перемещают, нижняя кнопка — ОК, правая — Назад. Отключите, если каждое нажатие считается дважды: так бывает, когда что-то ещё (например, Steam) уже превращает контроллер в нажатия клавиш."
+
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "Игры"
 
 msgctxt "PlayPage"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "Здесь появятся игры, установленные из Steam, GOG или Flathub."
+
+msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Здесь появятся игры, установленные из Steam, GOG или Flathub."
 
@@ -80,7 +112,15 @@ msgctxt "GamePage"
 msgid "Install with Steam"
 msgstr "Установить через Steam"
 
+msgctxt "Start"
+msgid "Install with Steam"
+msgstr "Установить через Steam"
+
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "Установлено"
+
+msgctxt "TvLibrary"
 msgid "Installed"
 msgstr "Установлено"
 
@@ -88,13 +128,25 @@ msgctxt "PlayPage"
 msgid "Installed here"
 msgstr "Установлены здесь"
 
+msgctxt "TvPlay"
+msgid "Installed here"
+msgstr "Установлены здесь"
+
 msgctxt "LastWords"
+msgid "Keep playing"
+msgstr "Продолжить игру"
+
+msgctxt "TvPlay"
 msgid "Keep playing"
 msgstr "Продолжить игру"
 
 msgctxt "SettingsPage"
 msgid "Language"
 msgstr "Язык"
+
+msgctxt "SettingsPage"
+msgid "Layout"
+msgstr "Интерфейс"
 
 msgctxt "ProblemLine"
 msgid "Less info"
@@ -105,6 +157,10 @@ msgid "Library"
 msgstr "Библиотека"
 
 msgctxt "LibraryPage"
+msgid "Library"
+msgstr "Библиотека"
+
+msgctxt "Tv"
 msgid "Library"
 msgstr "Библиотека"
 
@@ -120,7 +176,15 @@ msgctxt "StorePage"
 msgid "No game found"
 msgstr "Игры не найдены"
 
+msgctxt "TvStore"
+msgid "No game found"
+msgstr "Игры не найдены"
+
 msgctxt "LibraryPage"
+msgid "No games found yet"
+msgstr "Игр пока не найдено"
+
+msgctxt "TvLibrary"
 msgid "No games found yet"
 msgstr "Игр пока не найдено"
 
@@ -132,11 +196,23 @@ msgctxt "LibraryPage"
 msgid "None of your games fit"
 msgstr "Ни одна из ваших игр не подходит"
 
+msgctxt "TvLibrary"
+msgid "None of your games fit"
+msgstr "Ни одна из ваших игр не подходит"
+
 msgctxt "GamePage"
 msgid "Not installed. Crumpet Market can install it."
 msgstr "Не установлена. Её может установить Crumpet Market."
 
+msgctxt "Start"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "Не установлена. Её может установить Crumpet Market."
+
 msgctxt "PlayPage"
+msgid "Nothing installed yet"
+msgstr "Пока ничего не установлено"
+
+msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "Пока ничего не установлено"
 
@@ -148,7 +224,15 @@ msgctxt "LibraryPage"
 msgid "One player"
 msgstr "Один игрок"
 
+msgctxt "TvLibrary"
+msgid "One player"
+msgstr "Один игрок"
+
 msgctxt "StorePage"
+msgid "Only games that run on this computer are shown."
+msgstr "Показаны только игры, которые работают на этом компьютере."
+
+msgctxt "TvStore"
 msgid "Only games that run on this computer are shown."
 msgstr "Показаны только игры, которые работают на этом компьютере."
 
@@ -156,7 +240,15 @@ msgctxt "LibraryPage"
 msgid "Open settings"
 msgstr "Открыть настройки"
 
+msgctxt "TvLibrary"
+msgid "Open settings"
+msgstr "Открыть настройки"
+
 msgctxt "PlayPage"
+msgid "Open the library"
+msgstr "Открыть библиотеку"
+
+msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "Открыть библиотеку"
 
@@ -165,6 +257,10 @@ msgid "Permissions it asks for"
 msgstr "Запрашиваемые разрешения"
 
 msgctxt "PlayPage"
+msgid "Pick for me"
+msgstr "Выбрать за меня"
+
+msgctxt "TvPlay"
 msgid "Pick for me"
 msgstr "Выбрать за меня"
 
@@ -188,6 +284,14 @@ msgctxt "Result"
 msgid "Play"
 msgstr "Играть"
 
+msgctxt "Start"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "Tv"
+msgid "Play"
+msgstr "Играть"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "Играть в {}"
@@ -200,7 +304,15 @@ msgctxt "Result"
 msgid "Play {}"
 msgstr "Играть в {}"
 
+msgctxt "Start"
+msgid "Play {}"
+msgstr "Играть в {}"
+
 msgctxt "LibraryPage"
+msgid "Played last"
+msgstr "Недавние"
+
+msgctxt "TvLibrary"
 msgid "Played last"
 msgstr "Недавние"
 
@@ -208,7 +320,15 @@ msgctxt "LibraryPage"
 msgid "Played longest"
 msgstr "Больше всего времени"
 
+msgctxt "TvLibrary"
+msgid "Played longest"
+msgstr "Больше всего времени"
+
 msgctxt "StorePage"
+msgid "Popular now"
+msgstr "Сейчас популярно"
+
+msgctxt "TvStore"
 msgid "Popular now"
 msgstr "Сейчас популярно"
 
@@ -240,6 +360,10 @@ msgctxt "PlayPage"
 msgid "Ready to play"
 msgstr "Можно играть"
 
+msgctxt "TvPlay"
+msgid "Ready to play"
+msgstr "Можно играть"
+
 msgctxt "SafetyRows"
 msgid "Review process"
 msgstr "Процедура проверки"
@@ -249,6 +373,10 @@ msgid "Same as the system"
 msgstr "Как в системе"
 
 msgctxt "LibraryPage"
+msgid "Same screen"
+msgstr "На одном экране"
+
+msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "На одном экране"
 
@@ -264,11 +392,27 @@ msgctxt "SteamCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "Отсканировано. Подтвердите вход в приложении Steam."
 
+msgctxt "Keys"
+msgid "Search"
+msgstr "Поиск"
+
 msgctxt "SearchField"
 msgid "Search"
 msgstr "Поиск"
 
+msgctxt "TvLibrary"
+msgid "Search"
+msgstr "Поиск"
+
+msgctxt "TvStore"
+msgid "Search"
+msgstr "Поиск"
+
 msgctxt "StorePage"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "Поиск игр в Steam, GOG и Flathub"
+
+msgctxt "TvStore"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Поиск игр в Steam, GOG и Flathub"
 
@@ -293,6 +437,10 @@ msgid "Settings"
 msgstr "Настройки"
 
 msgctxt "SettingsPage"
+msgid "Settings"
+msgstr "Настройки"
+
+msgctxt "Tv"
 msgid "Settings"
 msgstr "Настройки"
 
@@ -321,6 +469,10 @@ msgid "Sign in to Steam in a browser"
 msgstr "Войти в Steam через браузер"
 
 msgctxt "LibraryPage"
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "Войдите в Steam или GOG, и здесь появятся и купленные вами игры."
+
+msgctxt "TvLibrary"
 msgid "Sign in to Steam or GOG, and the games you own show here too."
 msgstr "Войдите в Steam или GOG, и здесь появятся и купленные вами игры."
 
@@ -396,9 +548,21 @@ msgctxt "StorePage"
 msgid "Store"
 msgstr "Магазин"
 
+msgctxt "Tv"
+msgid "Store"
+msgstr "Магазин"
+
 msgctxt "LibraryPage"
 msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
 msgstr "Отключите один из фильтров выше, чтобы увидеть больше. Игры, для которых магазин не указал число игроков, не показаны."
+
+msgctxt "TvLibrary"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "Отключите один из фильтров выше, чтобы увидеть больше. Игры, для которых магазин не указал число игроков, не показаны."
+
+msgctxt "SettingsPage"
+msgid "TV"
+msgstr "ТВ"
 
 msgctxt "SteamCard"
 msgid "The code refreshes by itself."
@@ -408,7 +572,15 @@ msgctxt "StorePage"
 msgid "The first of each store's own list, then the second of each, and so on"
 msgstr "Сначала первые места из списков каждого магазина, затем вторые и так далее"
 
+msgctxt "TvStore"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "Сначала первые места из списков каждого магазина, затем вторые и так далее"
+
 msgctxt "LibraryPage"
+msgid "Together"
+msgstr "Вместе"
+
+msgctxt "TvLibrary"
 msgid "Together"
 msgstr "Вместе"
 
@@ -452,7 +624,15 @@ msgctxt "GamePage"
 msgid "last played"
 msgstr "последний запуск"
 
+msgctxt "TvGame"
+msgid "last played"
+msgstr "последний запуск"
+
 msgctxt "GamePage"
+msgid "time played"
+msgstr "время в игре"
+
+msgctxt "TvGame"
 msgid "time played"
 msgstr "время в игре"
 
@@ -461,6 +641,13 @@ msgid "was {}"
 msgstr "раньше {}"
 
 msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} игра"
+msgstr[1] "{n} игры"
+msgstr[2] "{n} игр"
+
+msgctxt "TvLibrary"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} игра"

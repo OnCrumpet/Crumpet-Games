@@ -1,7 +1,8 @@
 // What more than one page draws.
 
-import { Theme } from "@CrumpetKit";
-import { Store, GameCard, StoreMark } from "types.slint";
+import { Theme, Reach } from "@CrumpetKit";
+import { ScrollView } from "std-widgets.slint";
+import { Store, GameCard, StoreMark, Layout } from "types.slint";
 
 // The stores a game is from: a dot in each one's colour, and its name.
 export component StoreMarks inherits HorizontalLayout {
@@ -47,7 +48,7 @@ export component Picture inherits Rectangle {
             height: parent.height;
             text: root.game.name;
             color: Theme.text;
-            font-size: Theme.text-heading;
+            font-size: min(Theme.text-heading, root.width * 0.13);
             font-weight: 700;
             wrap: word-wrap;
             overflow: elide;
@@ -63,6 +64,7 @@ export component Picture inherits Rectangle {
 export component GameTile inherits Rectangle {
     in property <GameCard> game;
     in property <bool> here;
+    in property <bool> bare;
     callback clicked();
     accessible-role: button;
     accessible-label: root.game.name;
@@ -82,20 +84,25 @@ export component GameTile inherits Rectangle {
         alignment: start;
         spacing: 6px;
         Picture { game: root.game; height: self.width * 1.5; }
-        Text { text: root.game.name; color: Theme.text; font-size: Theme.text-label; font-weight: 600; overflow: elide; accessible-role: none; }
-        Text { text: root.game.note; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; accessible-role: none; }
-        StoreMarks { stores: root.game.stores; }
+        if !root.bare : Text { text: root.game.name; color: Theme.text; font-size: Theme.text-label; font-weight: 600; overflow: elide; accessible-role: none; }
+        if !root.bare : Text { text: root.game.note; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; accessible-role: none; }
+        if !root.bare : StoreMarks { stores: root.game.stores; }
     }
 }
 
-// Where to scroll to, for something to be in view.
-export global Within {
-    // `y` is how far the page is scrolled now (below zero, as it is drawn), `from` and `to`
-    // where the thing is, from the top of what is in view.
-    public pure function reach(y: length, height: length, from: length, to: length) -> length {
-        if (from < 16px) { return min(0px, y - from + 16px); }
-        if (to > height - 16px) { return y - (to - height + 16px); }
-        return y;
+// A page: as wide as its place, and scrolled to whatever the keyboard is on.
+export component Scrolled inherits ScrollView {
+    content-width: self.width;
+    mouse-drag-pan-enabled: true;
+    public function show(from: length, until: length) {
+        root.content-y = Reach.scrolled(root.content-y, root.height, from, until);
+    }
+    property <int> reached: Reach.tick;
+    changed reached => {
+        // (Not for what is beside the page.)
+        if (Reach.x >= root.absolute-position.x && Reach.height < root.height) {
+            root.show(Reach.y - root.absolute-position.y, Reach.y - root.absolute-position.y + Reach.height);
+        }
     }
 }
 
@@ -110,13 +117,14 @@ export component Shelf inherits Rectangle {
     // What of the window the page is seen through: where it begins, and how high it is.
     in property <length> view-y;
     in property <length> view-height;
-    // The game the keyboard went to should be in view: where its tile begins and ends,
-    // from the top of the view.
-    callback bring(length, length);
+    // Covers alone, where what is known of the game is shown elsewhere.
+    in property <bool> bare;
+    // The keyboard came to this game.
+    callback came-to(string);
     property <length> gap: 18px;
     property <int> columns: max(2, floor((root.width + gap) / (least + gap)));
     property <length> tile: (root.width - (columns - 1) * gap) / columns;
-    property <length> tall: tile * 1.5 + 74px;
+    property <length> tall: tile * 1.5 + (root.bare ? 0px : 74px);
     property <length> step: tall + gap;
     property <int> rows: ceil(root.games.length / columns);
     // How far above the view the shelf begins (below zero: how far down in it).
@@ -130,7 +138,8 @@ export component Shelf inherits Rectangle {
         root.show-it();
     }
     function show-it() {
-        root.bring(floor(root.at / root.columns) * root.step - root.above, floor(root.at / root.columns) * root.step - root.above + root.tall);
+        Reach.to(root.absolute-position.x + mod(root.at, root.columns) * (root.tile + root.gap), root.absolute-position.y + floor(root.at / root.columns) * root.step, root.tile, root.tall);
+        if (root.at < root.games.length) { root.came-to(root.games[root.at].id); }
     }
 
     forward-focus: keys;
@@ -138,15 +147,15 @@ export component Shelf inherits Rectangle {
         focus-on-click: false;
         focus-gained => { root.go(root.at); }
         key-pressed(event) => {
-            if (event.text == Key.RightArrow && root.at < root.games.length - 1) { root.go(root.at + 1); return accept; }
-            if (event.text == Key.LeftArrow && root.at > 0) { root.go(root.at - 1); return accept; }
+            if (event.text == Key.RightArrow && root.at < root.games.length - 1 && mod(root.at + 1, root.columns) != 0) { root.go(root.at + 1); return accept; }
+            if (event.text == Key.LeftArrow && mod(root.at, root.columns) != 0) { root.go(root.at - 1); return accept; }
             if (event.text == Key.DownArrow && floor(root.at / root.columns) < root.rows - 1) { root.go(root.at + root.columns); return accept; }
             if (event.text == Key.UpArrow && root.at >= root.columns) { root.go(root.at - root.columns); return accept; }
             if (event.text == Key.PageDown) { root.go(root.at + root.columns * max(1, floor(root.view-height / root.step))); return accept; }
             if (event.text == Key.PageUp) { root.go(root.at - root.columns * max(1, floor(root.view-height / root.step))); return accept; }
             if (event.text == Key.Home) { root.go(0); return accept; }
             if (event.text == Key.End) { root.go(root.games.length - 1); return accept; }
-            if ((event.text == Key.Return || event.text == " ") && root.at < root.games.length) { Store.open(root.games[root.at].id); return accept; }
+            if ((event.text == Key.Return || event.text == " ") && root.at < root.games.length) { Store.by-keys = true; Store.back-on-shelf = true; Store.open(root.games[root.at].id); return accept; }
             reject
         }
     }
@@ -155,8 +164,9 @@ export component Shelf inherits Rectangle {
     for slot in root.made : GameTile {
         property <int> n: root.first + mod(slot - root.first, max(1, root.made));
         game: root.games[self.n];
+        bare: root.bare;
         here: keys.has-focus && root.at == self.n;
-        clicked => { root.at = self.n; Store.open(root.games[self.n].id); }
+        clicked => { root.at = self.n; Store.by-keys = Store.layout == Layout.tv; Store.back-on-shelf = true; Store.open(root.games[self.n].id); }
         x: mod(self.n, root.columns) * (root.tile + root.gap);
         y: floor(self.n / root.columns) * root.step;
         width: root.tile;

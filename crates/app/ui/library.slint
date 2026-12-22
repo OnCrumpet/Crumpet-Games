@@ -1,13 +1,10 @@
 import { Theme, ChipRow, ChoiceChip, SearchField, EmptyState, Busy } from "@CrumpetKit";
-import { ScrollView } from "std-widgets.slint";
 import { Store, Page } from "types.slint";
-import { Shelf, Within } from "pieces.slint";
+import { Shelf, Scrolled } from "pieces.slint";
 
 // Every game the person has, from every store, narrowed to what they are looking for.
-export component LibraryPage inherits ScrollView {
-    content-width: self.width;
+export component LibraryPage inherits Scrolled {
     content-y <=> Store.library-y;
-    mouse-drag-pan-enabled: true;
     VerticalLayout {
         alignment: start;
         padding: 28px;
@@ -22,6 +19,7 @@ export component LibraryPage inherits ScrollView {
                     placeholder: @tr("Search your games");
                     text <=> Store.words;
                     edited(words) => { Store.narrow(words); }
+                    leave(on) => { Store.move-to(on ? 1 : 0, false); }
                     accepted(words) => { Store.narrow(words); }
                 }
             }
@@ -52,9 +50,9 @@ export component LibraryPage inherits ScrollView {
         if Store.games.length > 0 : Shelf {
             games: Store.games;
             at <=> Store.library-at;
+            init => { if (Store.by-keys && Store.back-on-shelf) { self.focus(); } }
             view-y: root.absolute-position.y;
             view-height: root.height;
-            bring(from, to) => { root.content-y = Within.reach(root.content-y, root.height, from, to); }
         }
         if Store.looked && Store.total == 0 : EmptyState {
             title: @tr("No games found yet");

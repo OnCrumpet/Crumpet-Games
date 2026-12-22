@@ -17,16 +17,17 @@ these stores.
 | A game's page | What was played and Play; the help with choosing is to come |
 | Starting a game | Written for Steam, Flathub and GOG (saves and time included); not yet tried with a real game |
 | Signing in to Steam or GOG | Here, and shared with Crumpet Market. The stores' sign-in pages and Steam's QR code open; nobody has signed in through them yet |
-| Settings | Accounts, light or dark, and the language |
+| Settings | Accounts, light or dark, the layout, the controller and the language |
 | Signing in on Windows and macOS | Not yet; this is a Linux app so far |
 | Installing a game | Steam's are handed to Steam; others in Crumpet Market |
-| A controller, the TV and phone layouts | Not yet |
+| A controller, and the TV layout | Built, with a keyboard on screen; tried with made-up games and scripted presses, not yet with a controller in a hand or on a television |
+| The phone layout | Not yet |
 
 ## Building
 
 Rust 1.95 or newer. `cargo run -p crumpet-games -- --demo` opens it with made-up games
-and reads nothing of yours. `--page library`, `--size 1280x820` and
-`--screenshot out.png` take a picture of a page.
+and reads nothing of yours. `--page library`, `--layout tv`,
+`--size 1920x1080` and `--screenshot out.png` take a picture of a page.
 
 The engine is [Crumpet Fetch](https://github.com/OnCrumpet/Crumpet-Fetch); the look and
 the languages are shared with [Crumpet Market](https://github.com/OnCrumpet/Crumpet-Market)

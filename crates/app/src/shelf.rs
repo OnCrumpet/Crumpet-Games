@@ -222,6 +222,7 @@ impl App {
         if let Some(game) = all.iter().find(|game| store.get_game_open() && has(game, &open.id)) {
             self.show_game(ui, game);
         }
+        self.peek_first(ui);
     }
 
     fn show_library(self: &Arc<Self>, ui: &AppWindow, all: &[Game]) {
@@ -307,6 +308,7 @@ impl App {
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_game_open(false);
             ui.global::<Store>().set_page(page);
+            ui.global::<Store>().set_back_on_shelf(false);
             match page {
                 Page::Store => self.open_store(),
                 Page::Settings => {
@@ -352,11 +354,17 @@ impl App {
             return;
         };
         let store = ui.global::<Store>();
-        store.set_game_has_wide(false);
+        // (Shown already in the TV layout, where the page was opened from.)
+        store.set_game_has_wide(store.get_game().id == id && store.get_game_has_wide());
         store.set_game_open(true);
         self.show_game(&ui, &game);
+        self.show_wide(&game);
+    }
+
+    /// The game's wide picture, once it is here.
+    pub(crate) fn show_wide(self: &Arc<Self>, game: &Game) {
         let shown = game.first().id.to_string();
-        self.wide_picture(&game, move |ui, picture| {
+        self.wide_picture(game, move |ui, picture| {
             let store = ui.global::<Store>();
             // (Another game's page may be open by now.)
             if store.get_game().id == shown.as_str() {
@@ -366,7 +374,7 @@ impl App {
         });
     }
 
-    fn show_game(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
+    pub(crate) fn show_game(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
         let store = ui.global::<Store>();
         store.set_game(self.card(game, true));
         store.set_game_who(who_plays(game.players()).into());

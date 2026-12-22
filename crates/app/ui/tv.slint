@@ -1,0 +1,313 @@
+// The TV layout: read from a sofa, and driven with arrows, OK and Back alone. It is laid
+// out for a screen 540 high (`App::fit` in Rust sets how large that is drawn), so a word of
+// 13 is 26 on a full HD television. An arrow goes to the nearest control that way: no page
+// says where its arrows lead.
+
+import { Theme, Press, Button, ChipRow, ChoiceChip, EmptyState, Busy } from "@CrumpetKit";
+import { Store, Page, GameCard } from "types.slint";
+import { Scrolled, Shelf, Picture, StoreMarks, Heading } from "pieces.slint";
+import { Result } from "store.slint";
+import { SettingsPage } from "settings.slint";
+
+component Tab inherits Press {
+    in property <string> text;
+    in property <bool> here;
+    width: words.preferred-width + 8px;
+    height: 32px;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-checkable: true;
+    accessible-checked: root.here;
+    accessible-action-default => { root.clicked(); }
+    words := Text { text: root.text; color: root.here ? Theme.text : Theme.text-dim; font-size: Theme.text-field; font-weight: 600; vertical-alignment: center; accessible-role: none; }
+    if root.here : Rectangle { x: 4px; y: parent.height - 3px; width: parent.width - 8px; height: 3px; border-radius: 1.5px; background: Theme.accent; }
+}
+
+// The game that is chosen just now, large: what is known of it on the left, its store's own
+// wide picture whole on the right.
+component Hero inherits HorizontalLayout {
+    in property <string> above;
+    in property <GameCard> game: Store.game;
+    spacing: 28px;
+    height: 208px;
+    VerticalLayout {
+        alignment: center;
+        spacing: 8px;
+        horizontal-stretch: 1;
+        if root.above != "" : Text { text: root.above; color: Theme.text-dim; font-size: Theme.text-body; font-weight: 600; }
+        Text { text: root.game.name; color: Theme.text; font-size: 32px; font-weight: 800; wrap: word-wrap; max-height: 80px; overflow: elide; }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 14px;
+            StoreMarks { stores: root.game.stores; font-size: Theme.text-body; }
+            Text { text: Store.game-who; color: Theme.text-dim; font-size: Theme.text-body; }
+        }
+        Text { text: root.game.note + (Store.game-last != "" ? " · " + Store.game-last : ""); color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
+        @children
+    }
+    Rectangle {
+        width: Store.game-has-wide ? min(root.width * 0.52, root.height * Store.game-wide.width / max(1, Store.game-wide.height)) : root.height * 2 / 3;
+        if Store.game-has-wide : Rectangle {
+            height: min(parent.height, parent.width * Store.game-wide.height / max(1, Store.game-wide.width));
+            border-radius: Theme.corner-large;
+            clip: true;
+            Image { width: 100%; height: 100%; source: Store.game-wide; image-fit: contain; image-rendering: smooth; accessible-role: none; }
+        }
+        if !Store.game-has-wide : Picture { width: 100%; height: 100%; game: root.game; }
+    }
+}
+
+// The button for the game shown above it: start it, or have its store install it.
+component Start inherits HorizontalLayout {
+    // Whether the remote goes to it as the page opens.
+    in property <bool> first: Store.by-keys;
+    alignment: start;
+    spacing: 12px;
+    if Store.game.installed : Button {
+        text: @tr("Play");
+        accessible-label: @tr("Play {}", Store.game.name);
+        primary: true;
+        init => { if (root.first) { self.focus(); } }
+        clicked => { Store.play(Store.game.id); }
+    }
+    if !Store.game.installed && Store.can-install : Button {
+        text: @tr("Install with Steam");
+        primary: true;
+        init => { if (root.first) { self.focus(); } }
+        clicked => { Store.install(Store.game.id); }
+    }
+    if !Store.game.installed && !Store.can-install : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
+    @children
+}
+
+component TvPlay inherits VerticalLayout {
+    spacing: 12px;
+    if Store.ready.length > 0 : Hero {
+        above: Store.has-last && Store.game.id == Store.last.id ? @tr("Keep playing") : "";
+        Start {
+            first: Store.by-keys && !Store.back-on-shelf;
+            if Store.ready.length > 1 : Button { text: @tr("Pick for me"); clicked => { Store.pick(); Store.peek(Store.picked.id); } }
+        }
+    }
+    if Store.ready.length > 0 : Heading { text: @tr("Ready to play"); note: @tr("Installed here"); }
+    if Store.ready.length > 0 : tiles := Scrolled {
+        vertical-stretch: 1;
+        VerticalLayout {
+            alignment: start;
+            padding: 6px;
+            Shelf {
+                bare: true;
+                least: 88px;
+                games: Store.ready;
+                view-y: tiles.absolute-position.y;
+                view-height: tiles.height;
+                came-to(id) => { Store.peek(id); }
+                at <=> Store.ready-at;
+                init => { if (Store.by-keys && Store.back-on-shelf) { self.focus(); } }
+            }
+        }
+    }
+    if Store.looked && Store.ready.length == 0 : EmptyState {
+        title: @tr("Nothing installed yet");
+        body: @tr("Games you install from Steam, GOG or Flathub show here.");
+        action: Store.total > 0 ? @tr("Open the library") : @tr("Find a game");
+        acted => { Store.go(Store.total > 0 ? Page.library : Page.store); }
+    }
+}
+
+component TvLibrary inherits VerticalLayout {
+    spacing: 12px;
+    ChipRow {
+        height: 32px;
+        ChoiceChip { text: Store.words == "" ? @tr("Search") : "“" + Store.words + "”"; selected: Store.words != ""; init => { if (Store.by-keys && !(Store.back-on-shelf && Store.games.length > 0)) { self.focus(); } } clicked => { Store.type(true); } }
+        ChoiceChip { text: Store.order == 0 ? @tr("By name") : Store.order == 1 ? @tr("Played last") : @tr("Played longest"); clicked => { Store.set-order(mod(Store.order + 1, 3)); } }
+        Rectangle { width: 6px; }
+        ChoiceChip { text: @tr("Installed"); selected: Store.only-installed; clicked => { Store.set-installed(!Store.only-installed); } }
+        for mark[at] in Store.stores : ChoiceChip { text: mark.name; selected: Store.store == at; clicked => { Store.set-store(Store.store == at ? -1 : at); } }
+        ChoiceChip { text: @tr("One player"); selected: Store.who == 1; clicked => { Store.set-who(Store.who == 1 ? 0 : 1); } }
+        ChoiceChip { text: @tr("Together"); selected: Store.who == 2; clicked => { Store.set-who(Store.who == 2 ? 0 : 2); } }
+        ChoiceChip { text: @tr("Same screen"); selected: Store.who == 3; clicked => { Store.set-who(Store.who == 3 ? 0 : 3); } }
+    }
+    if Store.games.length > 0 : tiles := Scrolled {
+        vertical-stretch: 1;
+        content-y <=> Store.library-y;
+        VerticalLayout {
+            alignment: start;
+            padding: 6px;
+            shelf := Shelf {
+                bare: true;
+                least: 88px;
+                games: Store.games;
+                at <=> Store.library-at;
+                view-y: tiles.absolute-position.y;
+                view-height: tiles.height;
+                came-to(id) => { Store.peek(id); }
+                init => { if (Store.by-keys && Store.back-on-shelf) { self.focus(); } }
+            }
+        }
+    }
+    // What the covers do not say, of the one the remote is on.
+    if Store.games.length > 0 : Rectangle {
+        height: 44px;
+        border-radius: Theme.corner-large;
+        background: Theme.surface;
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            spacing: 18px;
+            if Store.game.name != "" : Text { text: Store.game.name; color: Theme.text; font-size: Theme.text-field; font-weight: 700; vertical-alignment: center; overflow: elide; horizontal-stretch: 0; }
+            if Store.game.name != "" : StoreMarks { horizontal-stretch: 0; stores: Store.game.stores; font-size: Theme.text-body; }
+            Text { text: Store.game.name == "" ? "" : Store.game.note + (Store.game-who != "" ? " · " + Store.game-who : ""); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+            if Store.looking : Busy { width: 60px; }
+            Text { text: @tr("{n} game" | "{n} games" % Store.games.length); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+        }
+    }
+    if Store.looked && Store.total == 0 : EmptyState {
+        title: @tr("No games found yet");
+        body: @tr("Sign in to Steam or GOG, and the games you own show here too.");
+        action: @tr("Open settings");
+        acted => { Store.go(Page.settings); }
+    }
+    if Store.total > 0 && Store.games.length == 0 : EmptyState {
+        title: @tr("None of your games fit");
+        body: @tr("Switch off a choice above to see more. A game whose store does not say who can play it is left out.");
+    }
+}
+
+component TvStore inherits Scrolled {
+    VerticalLayout {
+        alignment: start;
+        padding: 6px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 14px;
+            alignment: start;
+            Button {
+                text: Store.query == "" ? @tr("Search") : "“" + Store.query + "”";
+                accessible-label: @tr("Search Steam, GOG and Flathub games");
+                init => { if (Store.by-keys) { self.focus(); } }
+                clicked => { Store.type(true); }
+            }
+            Text { text: @tr("Search Steam, GOG and Flathub games"); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; accessible-role: none; }
+        }
+        if Store.searching : Busy { }
+        if Store.trouble != "" : Text { text: Store.trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
+        if Store.popular && Store.results.length > 0 : Heading { text: @tr("Popular now"); note: @tr("The first of each store's own list, then the second of each, and so on"); }
+        for found in Store.results : Result { game: found; }
+        if Store.searched && !Store.searching && Store.results.length == 0 : EmptyState {
+            title: @tr("No game found");
+            body: @tr("Only games that run on this computer are shown.");
+        }
+    }
+}
+
+component Said inherits VerticalLayout {
+    in property <string> value;
+    in property <string> about;
+    spacing: 2px;
+    Text { text: root.value; color: Theme.text; font-size: 20px; font-weight: 700; }
+    Text { text: root.about; color: Theme.text-dim; font-size: Theme.text-body; }
+}
+
+component TvGame inherits VerticalLayout {
+    alignment: start;
+    spacing: 24px;
+    Hero {
+        Start {
+            Button {
+                text: @tr("Back");
+                init => { if (Store.by-keys && !Store.game.installed && !Store.can-install) { self.focus(); } }
+                clicked => { Store.back-on-shelf = true; Store.close(); }
+            }
+        }
+    }
+    if Store.game-played != "" : HorizontalLayout {
+        alignment: start;
+        spacing: 48px;
+        Said { value: Store.game-played; about: @tr("time played"); }
+        if Store.game-last != "" : Said { value: Store.game-last; about: @tr("last played"); }
+    }
+}
+
+// The on-screen keyboard, in place of the page it types for. A real one types too.
+component Keys inherits FocusScope {
+    property <length> half: min(26px, root.width / 24);
+    focus-on-click: false;
+    init => { self.focus(); }
+    key-pressed(event) => {
+        if (event.text == Key.UpArrow) { Store.key-move(0); return accept; }
+        if (event.text == Key.DownArrow) { Store.key-move(1); return accept; }
+        if (event.text == Key.LeftArrow) { Store.key-move(2); return accept; }
+        if (event.text == Key.RightArrow) { Store.key-move(3); return accept; }
+        if (event.text == Key.Return) { Store.key-press(Store.key-line, Store.key-at); return accept; }
+        if (event.text == Key.Backspace) { Store.key-type(""); return accept; }
+        if (event.text == Key.Escape || event.text == Key.Tab || event.modifiers.control || event.modifiers.alt) { return reject; }
+        Store.key-type(event.text);
+        accept
+    }
+    VerticalLayout {
+        alignment: center;
+        spacing: 12px;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: root.half * 24;
+                height: 46px;
+                border-radius: Theme.corner;
+                background: Theme.surface;
+                border-width: 1px;
+                border-color: Theme.edge;
+                accessible-role: text;
+                accessible-label: @tr("Search");
+                accessible-value: Store.typed;
+                Text { x: 16px; width: parent.width - 32px; height: 100%; text: Store.typed + "|"; color: Theme.text; font-size: 20px; vertical-alignment: center; overflow: elide; accessible-role: none; }
+            }
+        }
+        for row[line] in Store.keys : HorizontalLayout {
+            alignment: center;
+            height: 46px;
+            for cap[n] in row.caps : Rectangle {
+                property <bool> here: Store.key-line == line && Store.key-at == n;
+                width: cap.span * root.half;
+                accessible-role: button;
+                accessible-label: cap.label;
+                accessible-action-default => { Store.key-press(line, n); }
+                Rectangle {
+                    x: 3px;
+                    width: parent.width - 6px;
+                    border-radius: Theme.corner;
+                    background: cap.finishes ? Theme.accent : touch.pressed ? Theme.stroke : Theme.surface-2;
+                    border-width: here ? 3px : 0px;
+                    border-color: Theme.focus;
+                    Text { text: cap.label; color: cap.finishes ? Theme.on-accent : Theme.text; font-size: cap.span > 2 ? Theme.text-body : Theme.text-heading; font-weight: 600; accessible-role: none; }
+                    touch := TouchArea { clicked => { Store.key-press(line, n); } }
+                }
+            }
+        }
+    }
+}
+
+export component Tv inherits VerticalLayout {
+    padding: 27px;
+    padding-left: 48px;
+    padding-right: 48px;
+    spacing: 14px;
+    if !Store.typing : HorizontalLayout {
+        alignment: start;
+        spacing: 26px;
+        Image { width: 28px; height: 28px; y: 2px; source: @image-url("icons/logo.svg"); accessible-role: none; }
+        Tab { text: @tr("Play"); here: Store.page == Page.play; clicked => { Store.go(Page.play); } }
+        Tab { text: @tr("Library"); here: Store.page == Page.library; clicked => { Store.go(Page.library); } }
+        Tab { text: @tr("Store"); here: Store.page == Page.store; clicked => { Store.go(Page.store); } }
+        Tab { text: @tr("Settings"); here: Store.page == Page.settings; clicked => { Store.go(Page.settings); } }
+    }
+    Rectangle {
+        vertical-stretch: 1;
+        if Store.typing : Keys { width: 100%; height: 100%; }
+        if !Store.typing && Store.game-open : TvGame { width: 100%; height: 100%; }
+        if !Store.typing && !Store.game-open && Store.page == Page.play : TvPlay { width: 100%; height: 100%; }
+        if !Store.typing && !Store.game-open && Store.page == Page.library : TvLibrary { width: 100%; height: 100%; }
+        if !Store.typing && !Store.game-open && Store.page == Page.store : TvStore { width: 100%; height: 100%; }
+        if !Store.typing && !Store.game-open && Store.page == Page.settings : SettingsPage { width: 100%; height: 100%; }
+    }
+}

@@ -1,7 +1,6 @@
 import { Theme, Button, EmptyState } from "@CrumpetKit";
-import { ScrollView } from "std-widgets.slint";
 import { Store, Page } from "types.slint";
-import { Heading, Picture, Shelf, StoreMarks, Within } from "pieces.slint";
+import { Heading, Picture, Shelf, StoreMarks, Scrolled } from "pieces.slint";
 
 // What is said of the game played last, and its Play button.
 component LastWords inherits VerticalLayout {
@@ -39,12 +38,10 @@ component LastWords inherits VerticalLayout {
 
 // What to play now: the game played last, one picked for the person, and everything
 // that can be started at once.
-export component PlayPage inherits ScrollView {
+export component PlayPage inherits Scrolled {
     // How many times as wide as it is tall the picture is.
     property <float> shape: Store.last-has-wide ? max(1, Store.last-wide.width / max(1, Store.last-wide.height)) : 3;
     property <bool> beside: Store.last-has-wide && self.width - 58px > 420px * shape + 300px;
-    content-width: self.width;
-    mouse-drag-pan-enabled: true;
     VerticalLayout {
         alignment: start;
         padding: 28px;
@@ -116,9 +113,10 @@ export component PlayPage inherits ScrollView {
             Heading { text: @tr("Ready to play"); note: @tr("Installed here"); }
             Shelf {
                 games: Store.ready;
+                at <=> Store.ready-at;
+                init => { if (Store.by-keys && Store.back-on-shelf) { self.focus(); } }
                 view-y: root.absolute-position.y;
                 view-height: root.height;
-                bring(from, to) => { root.content-y = Within.reach(root.content-y, root.height, from, to); }
             }
         }
         if Store.looked && Store.ready.length == 0 : EmptyState {
