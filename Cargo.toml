@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/app"]
+members = ["crates/app", "crates/signin"]
 
 [workspace.package]
 version = "0.1.0"
@@ -19,12 +19,14 @@ publish = false
 #     crumpet-fetch = { path = "../Crumpet-Fetch/crates/fetch" }
 #     crumpet-fetch-accounts = { path = "../Crumpet-Fetch/crates/accounts" }
 #     crumpet-fetch-install = { path = "../Crumpet-Fetch/crates/install" }
+#     crumpet-fetch-signin = { path = "../Crumpet-Fetch/crates/signin" }
 #     [patch."https://github.com/OnCrumpet/Crumpet-Kit"]
 #     crumpet-kit = { path = "../Crumpet-Kit" }
 [workspace.dependencies]
 crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.3" }
 crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.3" }
 crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.3" }
+crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.3" }
 crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", tag = "v0.1.0" }
 
 [workspace.lints.rust]

@@ -1,7 +1,7 @@
 //! Crumpet Games in other languages: its own words, beside those Crumpet Kit has for
 //! what it shares. `scripts/i18n.py` gathers the English and writes the `.po` files.
 
-pub use crumpet_kit::i18n::{for_locale, language, tr, trn};
+pub use crumpet_kit::i18n::{for_locale, language, languages, tr, trn};
 
 static WORDS: crumpet_kit::i18n::Words = crumpet_kit::i18n::Words {
     languages: &[
@@ -24,4 +24,12 @@ static WORDS: crumpet_kit::i18n::Words = crumpet_kit::i18n::Words {
 pub fn set_language(code: &str) {
     crumpet_kit::i18n::speak(&WORDS);
     crumpet_kit::i18n::set_language(code);
+}
+
+/// The language of this code; for none, the system's.
+pub fn chosen(code: &str) -> String {
+    match code {
+        "" => for_locale(&sys_locale::get_locale().unwrap_or_default()).to_string(),
+        code => code.to_string(),
+    }
 }

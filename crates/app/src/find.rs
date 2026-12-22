@@ -146,6 +146,13 @@ impl App {
         *self.found.lock().unwrap() = found;
     }
 
+    /// The same games, in another language.
+    pub(crate) fn show_found_again(self: &Arc<Self>, ui: &AppWindow) {
+        let found = self.found.lock().unwrap().clone();
+        let rows: Vec<StoreRow> = found.iter().map(|(game, why)| self.row(game, why)).collect();
+        ui.global::<Store>().set_results(ModelRc::new(VecModel::from(rows)));
+    }
+
     /// A picture that may be of something on the store page.
     pub(crate) fn found_picture_came(self: &Arc<Self>, ui: &AppWindow, address: &str) {
         let rows = ui.global::<Store>().get_results();

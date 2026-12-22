@@ -8,7 +8,7 @@
 use crumpet_fetch::catalog::Catalog;
 use crumpet_fetch::dirs::Dirs;
 use crumpet_fetch::games::{Game, Order, Wanted};
-use crumpet_fetch::library::{Files, Library};
+use crumpet_fetch::library::{Files, Library, Opened};
 use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::parental::Family;
 use crumpet_fetch::platform::Platform;
@@ -19,11 +19,13 @@ use std::sync::{Arc, Mutex};
 
 slint::include_modules!();
 
+mod accounts;
 mod demo;
 mod find;
 mod i18n;
 mod pictures;
 mod play;
+mod settings;
 mod shelf;
 
 /// The stores games are looked for in.
@@ -34,7 +36,7 @@ pub(crate) const STORES: [SourceKind; 3] = [SourceKind::Steam, SourceKind::Gog, 
 pub struct Options {
     /// Made-up games and stores: nothing of this device is read or written.
     pub demo: bool,
-    /// Where to open: `play`, `library`, `store`, `store:words to look for`, or
+    /// Where to open: `play`, `library`, `store`, `settings`, `store:words to look for`, or
     /// `game:steam:620`.
     pub page: String,
     pub size: Option<(u32, u32)>,
@@ -84,6 +86,13 @@ pub(crate) struct App {
     files: Files,
     /// The library Crumpet's apps share: as it is here, and as the file last was.
     library: Mutex<(Library, Library)>,
+    /// Why the library's file could not be read, where it could not: it is then left alone.
+    unreadable: Option<String>,
+    settings: Mutex<settings::Settings>,
+    /// A store's sign-in page, while one is open.
+    window: crumpet_fetch_accounts::window::SignInWindow,
+    /// Counts sign-ins to Steam, so that one stopped is let go.
+    steam_asked: std::sync::atomic::AtomicUsize,
     keeper: Keeper,
     gog_play: crumpet_fetch_install::gog_play::GogPlay,
     /// Every game the person has, by name.
@@ -109,43 +118,60 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
 
 /// The window, ready to be shown.
 pub fn open(options: &Options) -> Result<AppWindow, Box<dyn std::error::Error>> {
+    start(options).map(|(ui, _)| ui)
+}
+
+fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error::Error>> {
     // Before the window: its texts are put in the language as it is made.
     let ui = AppWindow::new()?;
-    let system = || sys_locale::get_locale().unwrap_or_default();
-    let language = options.language.clone().unwrap_or_else(|| i18n::for_locale(&system()).to_string());
+    let dirs = App::folders(options.demo);
+    let files = Files::of(&dirs.config, "games", options.demo); // (not shown)
+    let settings = settings::Settings::open(&files.settings);
+    let language = options.language.clone().unwrap_or_else(|| i18n::chosen(&settings.language));
     i18n::set_language(&language);
     let _ = slint::select_bundled_translation(i18n::language());
-    let app = App::new(&ui, options);
+    let mode = settings.mode();
+    let app = App::new(&ui, options, dirs, files, settings);
     wire(&ui, &app);
     let theme = ui.global::<Theme>();
     theme.set_honey(true);
     theme.set_mode(match options.light {
-        None => 0,
+        None => mode,
         Some(true) => 1,
         Some(false) => 2,
     });
     if let Some((width, height)) = options.size {
         ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
     }
+    app.show_settings(&ui);
     app.look();
     app.go_to(&options.page);
-    Ok(ui)
+    Ok((ui, app))
 }
 
 impl App {
-    fn new(ui: &AppWindow, options: &Options) -> Arc<App> {
-        use crumpet_fetch_accounts::secrets;
+    /// The folders of whoever is using the device; a demonstration has its own.
+    fn folders(demo: bool) -> Dirs {
         let mut dirs = Dirs::for_current_user();
-        if options.demo {
-            // Nothing real is read: not the settings, nor the device's own Flatpaks.
-            let own = std::env::temp_dir().join("crumpet-games-demo"); // (not shown)
+        if demo {
+            // Nothing real is read: not the settings, nor the device's own Flatpaks. (And
+            // each is as the first was.)
+            let own = std::env::temp_dir().join(format!("crumpet-games-demo-{}", std::process::id())); // (not shown)
             dirs.config = own.join("config");
             dirs.cache = own.join("cache");
             dirs.flatpak_roots = Vec::new();
         }
+        dirs
+    }
+
+    fn new(ui: &AppWindow, options: &Options, dirs: Dirs, files: Files, settings: settings::Settings) -> Arc<App> {
+        use crumpet_fetch_accounts::secrets;
         let platform = Platform::detect();
-        let files = Files::of(&dirs.config, "games", options.demo); // (not shown)
-        let (library, _) = Library::open(&files.library);
+        let (library, opened) = accounts::open_library(&files.library, options.demo);
+        let unreadable = match opened {
+            Opened::Unreadable(why) => Some(why),
+            _ => None,
+        };
         let on_disk = library.clone();
         // The sign-ins made in Crumpet Market are these too: one library, one keyring.
         let vault = if options.demo || library.sign_ins.keys_id.is_empty() {
@@ -175,6 +201,10 @@ impl App {
             inline: options.inline,
             gog_play: crumpet_fetch_install::gog_play::GogPlay::new(&dirs),
             library: Mutex::new((library, on_disk)),
+            unreadable,
+            settings: Mutex::new(settings),
+            window: Default::default(),
+            steam_asked: Default::default(),
             keeper,
             catalog,
             dirs,
@@ -252,6 +282,7 @@ impl App {
         let (page, rest) = page.split_once(':').unwrap_or((page, ""));
         match page {
             "library" => store.set_page(Page::Library),
+            "settings" => store.set_page(Page::Settings),
             "store" => {
                 store.set_page(Page::Store);
                 store.set_query(rest.into());
@@ -282,6 +313,14 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_close, |app| app.close());
     on!(on_search, |app, words| app.find(&words));
     on!(on_open_in_store, |app, id| app.see_page(&id));
+    on!(on_steam_sign_in, |app, by_code| if by_code { app.steam_code() } else { app.steam_window() });
+    on!(on_steam_stop, |app| app.steam_stop());
+    on!(on_steam_sign_out, |app| app.steam_sign_out());
+    on!(on_gog_sign_in, |app| app.gog_window());
+    on!(on_gog_stop, |app| app.gog_stop());
+    on!(on_gog_sign_out, |app| app.gog_sign_out());
+    on!(on_set_look, |app, look| app.set_look(look));
+    on!(on_speak, |app, at| app.speak(at));
     on!(on_narrow, |app, words| app.narrow(|wanted, _| wanted.words = words.to_string()));
     on!(on_set_installed, |app, only| app.narrow(|wanted, _| wanted.installed = only));
     on!(on_set_who, |app, who| app.narrow(|wanted, _| wanted.players = shelf::who(who)));

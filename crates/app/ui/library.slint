@@ -1,6 +1,6 @@
 import { Theme, ChipRow, ChoiceChip, SearchField, EmptyState, Busy } from "@CrumpetKit";
 import { ScrollView } from "std-widgets.slint";
-import { Store } from "types.slint";
+import { Store, Page } from "types.slint";
 import { Shelf, Within } from "pieces.slint";
 
 // Every game the person has, from every store, narrowed to what they are looking for.
@@ -58,7 +58,9 @@ export component LibraryPage inherits ScrollView {
         }
         if Store.looked && Store.total == 0 : EmptyState {
             title: @tr("No games found yet");
-            body: @tr("Sign in to Steam or GOG in Crumpet Market, and the games you own show here too.");
+            body: @tr("Sign in to Steam or GOG, and the games you own show here too.");
+            action: @tr("Open settings");
+            acted => { Store.go(Page.settings); }
         }
         if Store.total > 0 && Store.games.length == 0 : EmptyState {
             title: @tr("None of your games fit");

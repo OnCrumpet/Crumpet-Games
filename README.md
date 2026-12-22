@@ -11,14 +11,16 @@ these stores.
 
 | What | How ready is it |
 |---|---|
-| Play: the last game, a pick, what is installed | Works with made-up games; not yet tried with a real library |
+| Play: the last game, a pick, what is installed | Tried with a list of 992 real Steam and GOG titles nobody bought; not yet with a real account |
 | Library: search, who can play, by store, in order | The same |
-| Store: what is popular, and one search across the stores | Searching Steam was tried for real; GOG and Flathub not yet |
+| Store: what is popular, and one search across the stores | Popular games and searching Steam were tried for real; searching GOG and Flathub not yet |
 | A game's page | What was played and Play; the help with choosing is to come |
 | Starting a game | Written for Steam, Flathub and GOG (saves and time included); not yet tried with a real game |
-| Signing in to Steam or GOG | In Crumpet Market, whose sign-ins are shared; not here yet |
+| Signing in to Steam or GOG | Here, and shared with Crumpet Market. The stores' sign-in pages and Steam's QR code open; nobody has signed in through them yet |
+| Settings | Accounts, light or dark, and the language |
+| Signing in on Windows and macOS | Not yet; this is a Linux app so far |
 | Installing a game | Steam's are handed to Steam; others in Crumpet Market |
-| Settings, a controller, the TV and phone layouts | Not yet |
+| A controller, the TV and phone layouts | Not yet |
 
 ## Building
 

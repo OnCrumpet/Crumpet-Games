@@ -184,7 +184,7 @@ impl App {
             flatpak_roots: &self.dirs.flatpak_roots,
             steam_roots: &steam::roots(os),
             steam_libraries: &steam::default_libraries(os),
-            steam_played: &self.dirs.config.join("steam-played.json"),
+            steam_played: &self.played_file(),
             cache: &self.dirs.cache,
         };
         games::joined(my_games::copies(&places, self.catalog.http().as_ref(), going))
@@ -307,8 +307,14 @@ impl App {
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_game_open(false);
             ui.global::<Store>().set_page(page);
-            if page == Page::Store {
-                self.open_store();
+            match page {
+                Page::Store => self.open_store(),
+                Page::Settings => {
+                    // (Another Crumpet app may have signed in, or out.)
+                    self.catch_up();
+                    self.show_settings(&ui);
+                }
+                _ => {}
             }
         }
     }

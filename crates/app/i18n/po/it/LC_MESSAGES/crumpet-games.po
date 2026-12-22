@@ -20,6 +20,10 @@ msgctxt "PlayPage"
 msgid "Another one"
 msgstr "Un altro"
 
+msgctxt "SettingsPage"
+msgid "Appearance"
+msgstr "Aspetto"
+
 msgctxt "GamePage"
 msgid "Back"
 msgstr "Indietro"
@@ -32,9 +36,29 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "Cancella ricerca"
 
+msgctxt "GogCard"
+msgid "Confirm signing out of GOG"
+msgstr "Conferma la disconnessione da GOG"
+
+msgctxt "SteamCard"
+msgid "Confirm signing out of Steam"
+msgstr "Conferma la disconnessione da Steam"
+
+msgctxt "SettingsPage"
+msgid "Dark"
+msgstr "Scuro"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "Verifica del download"
+
+msgctxt "SettingsPage"
+msgid "Family mode"
+msgstr "Modalità famiglia"
+
+msgctxt "SettingsPage"
+msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
+msgstr "La modalità famiglia è attiva in tutte le app Crumpet. Si cambia nelle impostazioni di Crumpet Market."
 
 msgctxt "PlayPage"
 msgid "Find a game"
@@ -68,6 +92,10 @@ msgctxt "LastWords"
 msgid "Keep playing"
 msgstr "Continua a giocare"
 
+msgctxt "SettingsPage"
+msgid "Language"
+msgstr "Lingua"
+
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "Meno info"
@@ -80,6 +108,10 @@ msgctxt "LibraryPage"
 msgid "Library"
 msgstr "Libreria"
 
+msgctxt "SettingsPage"
+msgid "Light"
+msgstr "Chiaro"
+
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "Più info"
@@ -91,6 +123,10 @@ msgstr "Nessun gioco trovato"
 msgctxt "LibraryPage"
 msgid "No games found yet"
 msgstr "Ancora nessun gioco trovato"
+
+msgctxt "SettingsPage"
+msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
+msgstr "Su questo sistema non è stato trovato alcun portachiavi, quindi Crumpet Games conserva i tuoi accessi in un file privato che solo tu puoi leggere. Un portachiavi li conserva cifrati e si apre con il tuo accesso al sistema."
 
 msgctxt "LibraryPage"
 msgid "None of your games fit"
@@ -115,6 +151,10 @@ msgstr "Un giocatore"
 msgctxt "StorePage"
 msgid "Only games that run on this computer are shown."
 msgstr "Vengono mostrati solo i giochi che funzionano su questo computer."
+
+msgctxt "LibraryPage"
+msgid "Open settings"
+msgstr "Apri le impostazioni"
 
 msgctxt "PlayPage"
 msgid "Open the library"
@@ -172,9 +212,21 @@ msgctxt "StorePage"
 msgid "Popular now"
 msgstr "Popolari ora"
 
+msgctxt "GogCard"
+msgid "Press again to sign out"
+msgstr "Premi di nuovo per disconnetterti"
+
+msgctxt "SteamCard"
+msgid "Press again to sign out"
+msgstr "Premi di nuovo per disconnetterti"
+
 msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "Editore"
+
+msgctxt "SteamCard"
+msgid "QR code to scan with the Steam app"
+msgstr "Codice QR da inquadrare con l'app Steam"
 
 msgctxt "SummaryLines"
 msgid "Read more"
@@ -192,9 +244,25 @@ msgctxt "SafetyRows"
 msgid "Review process"
 msgstr "Processo di revisione"
 
+msgctxt "SettingsPage"
+msgid "Same as the system"
+msgstr "Come il sistema"
+
 msgctxt "LibraryPage"
 msgid "Same screen"
 msgstr "Stesso schermo"
+
+msgctxt "SteamCard"
+msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
+msgstr "Scansiona un codice con l'app Steam sul telefono. Niente da digitare. Steam dà a Crumpet Games una chiave del tuo account, che Crumpet Games usa una volta per leggere cosa possiedi e quanto hai giocato, poi la butta. Per aggiornare le tue ore, accedi di nuovo."
+
+msgctxt "SteamCard"
+msgid "Scan this with the Steam app on your phone and approve the sign-in there."
+msgstr "Inquadralo con l'app Steam sul telefono e approva l'accesso da lì."
+
+msgctxt "SteamCard"
+msgid "Scanned. Approve it in the Steam app."
+msgstr "Codice letto. Approva nell'app Steam."
 
 msgctxt "SearchField"
 msgid "Search"
@@ -220,13 +288,105 @@ msgctxt "Result"
 msgid "See the page of {}"
 msgstr "Vedi la pagina di {}"
 
+msgctxt "AppWindow"
+msgid "Settings"
+msgstr "Impostazioni"
+
+msgctxt "SettingsPage"
+msgid "Settings"
+msgstr "Impostazioni"
+
+msgctxt "SteamCard"
+msgid "Sign in in a browser"
+msgstr "Accedi in un browser"
+
+msgctxt "GogCard"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "Accedi dalla pagina di GOG nella finestra che si è aperta. Chiudila per interrompere."
+
+msgctxt "SteamCard"
+msgid "Sign in on Steam's page in the window that opened. Close it to stop."
+msgstr "Accedi dalla pagina di Steam nella finestra che si è aperta. Chiudila per interrompere."
+
+msgctxt "GogCard"
+msgid "Sign in to GOG"
+msgstr "Accedi a GOG"
+
 msgctxt "LimitBanner"
 msgid "Sign in to GitHub"
 msgstr "Accedi a GitHub"
 
+msgctxt "SteamCard"
+msgid "Sign in to Steam in a browser"
+msgstr "Accedi a Steam in un browser"
+
 msgctxt "LibraryPage"
-msgid "Sign in to Steam or GOG in Crumpet Market, and the games you own show here too."
-msgstr "Accedi a Steam o GOG in Crumpet Market e qui compariranno anche i giochi che possiedi."
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "Accedi a Steam o GOG e qui compariranno anche i giochi che possiedi."
+
+msgctxt "SteamCard"
+msgid "Sign in to Steam with a QR code"
+msgstr "Accedi a Steam con un codice QR"
+
+msgctxt "GogCard"
+msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
+msgstr "Accedi per vedere quali giochi GOG possiedi già. La pagina di accesso di GOG si apre in una piccola finestra. Crumpet Games conserva la chiave che GOG gli dà, nello stesso posto degli altri tuoi accessi, per poter recuperare i tuoi giochi; uscendo viene rimossa."
+
+msgctxt "SteamCard"
+msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device. Choose how:"
+msgstr "Accedi per vedere quali giochi Steam possiedi già e quanto ci hai giocato. Crumpet Games tiene quell'elenco su questo dispositivo. Scegli come:"
+
+msgctxt "SteamCard"
+msgid "Sign in with a QR code"
+msgstr "Accedi con un codice QR"
+
+msgctxt "GogCard"
+msgid "Sign out"
+msgstr "Esci"
+
+msgctxt "SteamCard"
+msgid "Sign out"
+msgstr "Esci"
+
+msgctxt "GogCard"
+msgid "Sign out of GOG"
+msgstr "Esci da GOG"
+
+msgctxt "SteamCard"
+msgid "Sign out of Steam"
+msgstr "Esci da Steam"
+
+msgctxt "GogCard"
+msgid "Signed in. Crumpet Games knows {} in your GOG library."
+msgstr "Accesso effettuato. Crumpet Games conosce {} nella tua libreria GOG."
+
+msgctxt "SteamCard"
+msgid "Signed in. Crumpet Games knows {} in your Steam library, and how long you have played them."
+msgstr "Accesso effettuato. Crumpet Games conosce {} nella tua libreria Steam e quanto tempo ci hai giocato."
+
+msgctxt "SettingsPage"
+msgid "Signing in or out here counts in Crumpet Market too: your library is the same in both."
+msgstr "Accedere o uscire qui vale anche in Crumpet Market: la tua libreria è la stessa in entrambi."
+
+msgctxt "SteamCard"
+msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
+msgstr "La pagina di accesso di Steam si apre in una piccola finestra. La finestra stessa chiede a Steam cosa possiedi e le tue ore: Crumpet Games non riceve mai il tuo accesso a Steam."
+
+msgctxt "GogCard"
+msgid "Stop waiting"
+msgstr "Smetti di attendere"
+
+msgctxt "SteamCard"
+msgid "Stop waiting"
+msgstr "Smetti di attendere"
+
+msgctxt "GogCard"
+msgid "Stop waiting for GOG"
+msgstr "Smetti di attendere GOG"
+
+msgctxt "SteamCard"
+msgid "Stop waiting for Steam"
+msgstr "Smetti di attendere Steam"
 
 msgctxt "AppWindow"
 msgid "Store"
@@ -240,6 +400,10 @@ msgctxt "LibraryPage"
 msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
 msgstr "Disattiva una scelta qui sopra per vederne altri. I giochi di cui il negozio non dice chi può giocare sono esclusi."
 
+msgctxt "SteamCard"
+msgid "The code refreshes by itself."
+msgstr "Il codice si aggiorna da solo."
+
 msgctxt "StorePage"
 msgid "The first of each store's own list, then the second of each, and so on"
 msgstr "Il primo della lista di ogni negozio, poi il secondo di ciascuno, e così via"
@@ -252,9 +416,17 @@ msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Aggiornamenti"
 
+msgctxt "SteamCard"
+msgid "Waiting for the Steam app…"
+msgstr "In attesa dell'app Steam…"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "A cosa gioco?"
+
+msgctxt "SettingsPage"
+msgid "Where sign-ins are kept"
+msgstr "Dove sono conservati gli accessi"
 
 msgctxt "Busy"
 msgid "Working"
@@ -267,6 +439,14 @@ msgstr "Da sapere"
 msgctxt "Result"
 msgid "You have it"
 msgstr "Ce l'hai"
+
+msgctxt "SettingsPage"
+msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
+msgstr "I tuoi accessi sono conservati nel portachiavi del sistema, cifrati, e non nei file di Crumpet Games."
+
+msgctxt "SettingsPage"
+msgid "Your system's keyring is locked or did not answer. Unlock it and start Crumpet Games again to use the sign-ins kept there."
+msgstr "Il portachiavi del sistema è bloccato o non ha risposto. Sbloccalo e riavvia Crumpet Games per usare gli accessi conservati lì."
 
 msgctxt "GamePage"
 msgid "last played"

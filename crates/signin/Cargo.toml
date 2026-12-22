@@ -1,0 +1,20 @@
+[package]
+name = "crumpet-games-signin"
+description = "Crumpet Games's window for signing in to another store, as a program of its own on Linux"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# Named as Crumpet Fetch names it: crumpet-games looks for this file beside itself.
+[[bin]]
+name = "crumpet-fetch-signin"
+path = "src/main.rs"
+
+[dependencies]
+crumpet-fetch-signin.workspace = true

@@ -1,6 +1,6 @@
 //! The window, pressed as a person presses it (with the made-up games).
 
-use crumpet_games::{open, AppWindow, Options, Page, Store};
+use crumpet_games::{open, AppWindow, Options, Page, Store, Theme};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, Model};
@@ -145,7 +145,7 @@ fn the_store_opens_on_what_is_popular_and_says_what_is_owned() {
 
 #[test]
 fn everything_that_can_be_pressed_has_a_name() {
-    for page in ["play", "library", "store", "game:steam:9000000"] {
+    for page in ["play", "library", "store", "settings", "game:steam:9000000"] {
         let ui = window(page);
         for role in [AccessibleRole::Button, AccessibleRole::Checkbox, AccessibleRole::TextInput] {
             for element in ElementQuery::from_root(&ui).match_accessible_role(role).find_all() {
@@ -153,4 +153,26 @@ fn everything_that_can_be_pressed_has_a_name() {
             }
         }
     }
+}
+
+#[test]
+fn settings_change_the_look_and_the_language_at_once() {
+    let ui = window("settings");
+    let store = ui.global::<Store>();
+    press(&ui, "Dark");
+    assert_eq!((store.get_look(), ui.global::<Theme>().get_mode()), (2, 2));
+    press(&ui, "Deutsch");
+    press(&ui, "Hell");
+    press(&ui, "Bibliothek");
+    assert_eq!(store.get_games().iter().find(|game| game.name == "Brass Lion").unwrap().note, "Nicht installiert");
+    // A sign-in is asked for, and stopped.
+    press(&ui, "Einstellungen");
+    press(&ui, "English");
+    press(&ui, "Sign in to Steam with a QR code");
+    assert!(store.get_steam_state() == 2 && store.get_steam_code().size().width > 20);
+    press(&ui, "Stop waiting for Steam");
+    assert_eq!(store.get_steam_state(), 0);
+    press(&ui, "Sign in to GOG");
+    press(&ui, "Stop waiting for GOG");
+    assert_eq!(store.get_gog_state(), 0);
 }

@@ -20,6 +20,10 @@ msgctxt "PlayPage"
 msgid "Another one"
 msgstr "कोई और"
 
+msgctxt "SettingsPage"
+msgid "Appearance"
+msgstr "दिखावट"
+
 msgctxt "GamePage"
 msgid "Back"
 msgstr "वापस"
@@ -32,9 +36,29 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "खोज साफ़ करें"
 
+msgctxt "GogCard"
+msgid "Confirm signing out of GOG"
+msgstr "GOG से साइन आउट करने की पुष्टि करें"
+
+msgctxt "SteamCard"
+msgid "Confirm signing out of Steam"
+msgstr "Steam से साइन आउट करने की पुष्टि करें"
+
+msgctxt "SettingsPage"
+msgid "Dark"
+msgstr "गहरा"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "डाउनलोड की जाँच"
+
+msgctxt "SettingsPage"
+msgid "Family mode"
+msgstr "फ़ैमिली मोड"
+
+msgctxt "SettingsPage"
+msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
+msgstr "फ़ैमिली मोड हर Crumpet ऐप के लिए चालू है। इसे Crumpet Market की सेटिंग में बदला जाता है।"
 
 msgctxt "PlayPage"
 msgid "Find a game"
@@ -68,6 +92,10 @@ msgctxt "LastWords"
 msgid "Keep playing"
 msgstr "खेलना जारी रखें"
 
+msgctxt "SettingsPage"
+msgid "Language"
+msgstr "भाषा"
+
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "कम जानकारी"
@@ -80,6 +108,10 @@ msgctxt "LibraryPage"
 msgid "Library"
 msgstr "लाइब्रेरी"
 
+msgctxt "SettingsPage"
+msgid "Light"
+msgstr "हल्का"
+
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "और जानकारी"
@@ -91,6 +123,10 @@ msgstr "कोई गेम नहीं मिला"
 msgctxt "LibraryPage"
 msgid "No games found yet"
 msgstr "अभी तक कोई गेम नहीं मिला"
+
+msgctxt "SettingsPage"
+msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
+msgstr "इस सिस्टम पर कोई कीरिंग नहीं मिली, इसलिए Crumpet Games आपके साइन-इन एक निजी फ़ाइल में रखता है जिसे केवल आप पढ़ सकते हैं। कीरिंग उन्हें एन्क्रिप्ट करके रखती है और आपके लॉगिन के साथ खुलती है।"
 
 msgctxt "LibraryPage"
 msgid "None of your games fit"
@@ -115,6 +151,10 @@ msgstr "एक खिलाड़ी"
 msgctxt "StorePage"
 msgid "Only games that run on this computer are shown."
 msgstr "केवल वही गेम दिखते हैं जो इस कंप्यूटर पर चलते हैं।"
+
+msgctxt "LibraryPage"
+msgid "Open settings"
+msgstr "सेटिंग खोलें"
 
 msgctxt "PlayPage"
 msgid "Open the library"
@@ -172,9 +212,21 @@ msgctxt "StorePage"
 msgid "Popular now"
 msgstr "अभी लोकप्रिय"
 
+msgctxt "GogCard"
+msgid "Press again to sign out"
+msgstr "साइन आउट करने के लिए फिर से दबाएँ"
+
+msgctxt "SteamCard"
+msgid "Press again to sign out"
+msgstr "साइन आउट करने के लिए फिर से दबाएँ"
+
 msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "प्रकाशक"
+
+msgctxt "SteamCard"
+msgid "QR code to scan with the Steam app"
+msgstr "Steam ऐप से स्कैन करने के लिए QR कोड"
 
 msgctxt "SummaryLines"
 msgid "Read more"
@@ -192,9 +244,25 @@ msgctxt "SafetyRows"
 msgid "Review process"
 msgstr "समीक्षा प्रक्रिया"
 
+msgctxt "SettingsPage"
+msgid "Same as the system"
+msgstr "सिस्टम जैसा"
+
 msgctxt "LibraryPage"
 msgid "Same screen"
 msgstr "एक ही स्क्रीन"
+
+msgctxt "SteamCard"
+msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
+msgstr "अपने फ़ोन पर Steam ऐप से एक कोड स्कैन करें। कुछ टाइप नहीं करना। Steam, Crumpet Games को आपके खाते की एक कुंजी देता है, जिसे Crumpet Games एक बार यह पढ़ने के लिए इस्तेमाल करता है कि आपके पास क्या है और आपने कितनी देर खेला, फिर फेंक देता है। अपने घंटे अपडेट करने के लिए फिर से साइन इन करें।"
+
+msgctxt "SteamCard"
+msgid "Scan this with the Steam app on your phone and approve the sign-in there."
+msgstr "इसे अपने फ़ोन के Steam ऐप से स्कैन करें और वहाँ साइन इन मंज़ूर करें।"
+
+msgctxt "SteamCard"
+msgid "Scanned. Approve it in the Steam app."
+msgstr "स्कैन हो गया। Steam ऐप में इसे मंज़ूर करें।"
 
 msgctxt "SearchField"
 msgid "Search"
@@ -220,13 +288,105 @@ msgctxt "Result"
 msgid "See the page of {}"
 msgstr "{} का पेज देखें"
 
+msgctxt "AppWindow"
+msgid "Settings"
+msgstr "सेटिंग्स"
+
+msgctxt "SettingsPage"
+msgid "Settings"
+msgstr "सेटिंग्स"
+
+msgctxt "SteamCard"
+msgid "Sign in in a browser"
+msgstr "ब्राउज़र में साइन इन करें"
+
+msgctxt "GogCard"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "जो विंडो खुली है उसमें GOG के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
+
+msgctxt "SteamCard"
+msgid "Sign in on Steam's page in the window that opened. Close it to stop."
+msgstr "जो विंडो खुली है उसमें Steam के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
+
+msgctxt "GogCard"
+msgid "Sign in to GOG"
+msgstr "GOG में साइन इन करें"
+
 msgctxt "LimitBanner"
 msgid "Sign in to GitHub"
 msgstr "GitHub में साइन इन करें"
 
+msgctxt "SteamCard"
+msgid "Sign in to Steam in a browser"
+msgstr "ब्राउज़र में Steam में साइन इन करें"
+
 msgctxt "LibraryPage"
-msgid "Sign in to Steam or GOG in Crumpet Market, and the games you own show here too."
-msgstr "Crumpet Market में Steam या GOG में साइन इन करें, और आपके अपने गेम भी यहाँ दिखेंगे।"
+msgid "Sign in to Steam or GOG, and the games you own show here too."
+msgstr "Steam या GOG में साइन इन करें, और आपके अपने गेम भी यहाँ दिखेंगे।"
+
+msgctxt "SteamCard"
+msgid "Sign in to Steam with a QR code"
+msgstr "QR कोड से Steam में साइन इन करें"
+
+msgctxt "GogCard"
+msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
+msgstr "यह देखने के लिए साइन इन करें कि आपके पास पहले से कौन-से GOG गेम हैं। GOG का अपना साइन-इन पेज एक छोटी विंडो में खुलता है। Crumpet Games वह कुंजी, जो GOG उसे देता है, आपके अन्य साइन-इन वाली ही जगह पर रखता है ताकि आपके गेम ला सके; साइन आउट करने पर वह हटा दी जाती है।"
+
+msgctxt "SteamCard"
+msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device. Choose how:"
+msgstr "साइन इन करें और देखें कि आपके पास कौन-से Steam गेम पहले से हैं और आपने उन्हें कितनी देर खेला। Crumpet Games वह सूची इसी डिवाइस पर रखता है। तरीका चुनें:"
+
+msgctxt "SteamCard"
+msgid "Sign in with a QR code"
+msgstr "QR कोड से साइन इन करें"
+
+msgctxt "GogCard"
+msgid "Sign out"
+msgstr "साइन आउट करें"
+
+msgctxt "SteamCard"
+msgid "Sign out"
+msgstr "साइन आउट करें"
+
+msgctxt "GogCard"
+msgid "Sign out of GOG"
+msgstr "GOG से साइन आउट करें"
+
+msgctxt "SteamCard"
+msgid "Sign out of Steam"
+msgstr "Steam से साइन आउट करें"
+
+msgctxt "GogCard"
+msgid "Signed in. Crumpet Games knows {} in your GOG library."
+msgstr "साइन इन हो गया। Crumpet Games आपकी GOG लाइब्रेरी के {} जानता है।"
+
+msgctxt "SteamCard"
+msgid "Signed in. Crumpet Games knows {} in your Steam library, and how long you have played them."
+msgstr "साइन इन हो गया। Crumpet Games आपकी Steam लाइब्रेरी के {} जानता है, और यह भी कि आपने उन्हें कितनी देर खेला है।"
+
+msgctxt "SettingsPage"
+msgid "Signing in or out here counts in Crumpet Market too: your library is the same in both."
+msgstr "यहाँ साइन इन या साइन आउट करना Crumpet Market में भी लागू होता है: दोनों में आपकी लाइब्रेरी एक ही है।"
+
+msgctxt "SteamCard"
+msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
+msgstr "Steam का अपना साइन-इन पेज एक छोटी विंडो में खुलता है। विंडो खुद Steam से पूछती है कि आपके पास क्या है और आपके घंटे कितने हैं: Crumpet Games को आपका Steam साइन-इन कभी नहीं मिलता।"
+
+msgctxt "GogCard"
+msgid "Stop waiting"
+msgstr "इंतज़ार बंद करें"
+
+msgctxt "SteamCard"
+msgid "Stop waiting"
+msgstr "इंतज़ार बंद करें"
+
+msgctxt "GogCard"
+msgid "Stop waiting for GOG"
+msgstr "GOG का इंतज़ार बंद करें"
+
+msgctxt "SteamCard"
+msgid "Stop waiting for Steam"
+msgstr "Steam का इंतज़ार बंद करें"
 
 msgctxt "AppWindow"
 msgid "Store"
@@ -240,6 +400,10 @@ msgctxt "LibraryPage"
 msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
 msgstr "और देखने के लिए ऊपर का कोई विकल्प बंद करें। जिस गेम का स्टोर नहीं बताता कि उसे कौन खेल सकता है, वह नहीं दिखता।"
 
+msgctxt "SteamCard"
+msgid "The code refreshes by itself."
+msgstr "कोड अपने-आप रीफ़्रेश होता है।"
+
 msgctxt "StorePage"
 msgid "The first of each store's own list, then the second of each, and so on"
 msgstr "हर स्टोर की अपनी सूची का पहला, फिर हर एक का दूसरा, और इसी तरह आगे"
@@ -252,9 +416,17 @@ msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "अपडेट"
 
+msgctxt "SteamCard"
+msgid "Waiting for the Steam app…"
+msgstr "Steam ऐप का इंतज़ार है…"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "मैं क्या खेलूँ?"
+
+msgctxt "SettingsPage"
+msgid "Where sign-ins are kept"
+msgstr "साइन-इन कहाँ रखे जाते हैं"
 
 msgctxt "Busy"
 msgid "Working"
@@ -267,6 +439,14 @@ msgstr "जानने लायक"
 msgctxt "Result"
 msgid "You have it"
 msgstr "आपके पास है"
+
+msgctxt "SettingsPage"
+msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
+msgstr "आपके साइन-इन आपके सिस्टम की कीरिंग में एन्क्रिप्ट करके रखे जाते हैं, Crumpet Games की अपनी फ़ाइलों में नहीं।"
+
+msgctxt "SettingsPage"
+msgid "Your system's keyring is locked or did not answer. Unlock it and start Crumpet Games again to use the sign-ins kept there."
+msgstr "आपके सिस्टम की कीरिंग लॉक है या उसने जवाब नहीं दिया। वहाँ रखे साइन-इन इस्तेमाल करने के लिए उसे अनलॉक करें और Crumpet Games दोबारा शुरू करें।"
 
 msgctxt "GamePage"
 msgid "last played"

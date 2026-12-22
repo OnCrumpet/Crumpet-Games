@@ -4,6 +4,7 @@ import { PlayPage } from "play.slint";
 import { LibraryPage } from "library.slint";
 import { StorePage } from "store.slint";
 import { GamePage } from "game.slint";
+import { SettingsPage } from "settings.slint";
 
 export { Theme, Sounds, Store, Page, GameCard, StoreRow, StoreMark }
 
@@ -61,6 +62,7 @@ export component AppWindow inherits Window {
                 Way { text: @tr("Play"); icon: @image-url("icons/play.svg"); here: Store.page == Page.play; clicked => { Store.go(Page.play); } }
                 Way { text: @tr("Library"); icon: @image-url("icons/library.svg"); here: Store.page == Page.library; clicked => { Store.go(Page.library); } }
                 Way { text: @tr("Store"); icon: @image-url("icons/search.svg"); here: Store.page == Page.store; clicked => { Store.go(Page.store); } }
+                Way { text: @tr("Settings"); icon: @image-url("icons/settings.svg"); here: Store.page == Page.settings; clicked => { Store.go(Page.settings); } }
             }
         }
         Rectangle {
@@ -68,6 +70,7 @@ export component AppWindow inherits Window {
             if Store.page == Page.play && !Store.game-open : PlayPage { width: 100%; height: 100%; }
             if Store.page == Page.library && !Store.game-open : LibraryPage { width: 100%; height: 100%; }
             if Store.page == Page.store && !Store.game-open : StorePage { width: 100%; height: 100%; }
+            if Store.page == Page.settings && !Store.game-open : SettingsPage { width: 100%; height: 100%; }
             if Store.game-open : GamePage { width: 100%; height: 100%; }
             if Store.notice != "" : Rectangle {
                 x: (parent.width - self.width) / 2;

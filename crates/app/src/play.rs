@@ -148,14 +148,11 @@ impl App {
 
     /// Written in the library Crumpet's apps share, and shown.
     fn played(self: &Arc<Self>, ui: &AppWindow, id: &str, seconds: u64) {
-        {
-            let mut library = self.library.lock().unwrap();
-            let (mine, was) = &mut *library;
-            if mine.note_played(id, seconds, now_unix()) {
-                if let Err(e) = mine.save_beside(&self.files.library, was) {
-                    eprintln!("crumpet-games: when a game was played could not be written down: {e}");
-                }
-            }
+        let written = self.save(|library| {
+            library.note_played(id, seconds, now_unix());
+        });
+        if let Err(e) = written {
+            eprintln!("crumpet-games: when a game was played could not be written down: {e}");
         }
         for game in self.games.lock().unwrap().iter_mut() {
             for copy in game.copies.iter_mut().filter(|copy| copy.id.to_string().eq_ignore_ascii_case(id)) {

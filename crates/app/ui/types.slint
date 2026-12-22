@@ -1,7 +1,7 @@
 // What the Rust side and the pages share. Pages read the global `Store` and call its
 // callbacks; they decide nothing.
 
-export enum Page { play, library, store }
+export enum Page { play, library, store, settings }
 
 // A store a game is from: its name, and its colour, a place in `Theme.source-hues`.
 export struct StoreMark {
@@ -111,6 +111,34 @@ export global Store {
     in property <string> trouble;
     callback search(string);
     callback open-in-store(string);
+
+    // Settings. For each store: whether the person is signed in, what is known of there
+    // ("798 games"), and how a sign-in stands: 0 none, 1 in the window beside this one,
+    // 2 by the code below.
+    in property <bool> steam-in;
+    in property <string> steam-has;
+    in property <int> steam-state;
+    in property <image> steam-code;
+    in property <bool> steam-scanned;
+    in property <bool> gog-in;
+    in property <string> gog-has;
+    in property <int> gog-state;
+    // Where sign-ins are kept: 0 the keyring, 1 a file, 2 a keyring that does not answer.
+    in property <int> keys-place;
+    // 0 as the system, 1 light, 2 dark.
+    in property <int> look;
+    in property <[string]> languages;
+    in property <int> language;
+    in property <bool> family-mode;
+    // With a code to scan, or else in a window.
+    callback steam-sign-in(bool);
+    callback steam-stop();
+    callback steam-sign-out();
+    callback gog-sign-in();
+    callback gog-stop();
+    callback gog-sign-out();
+    callback set-look(int);
+    callback speak(int);
 
     // A line at the bottom that goes by itself.
     in property <string> notice;

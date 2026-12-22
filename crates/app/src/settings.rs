@@ -1,0 +1,84 @@
+//! What the person chooses in Crumpet Games: how it looks and which language it speaks.
+//! Kept in a file of its own; what every Crumpet app shares (the library, sign-ins,
+//! family mode) is not here.
+
+use crate::{i18n, App, AppWindow, Store};
+use crumpet_fetch::library::{read, write_private};
+use serde::{Deserialize, Serialize};
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use std::sync::Arc;
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub(crate) struct Settings {
+    /// `light` or `dark`; empty to go with the system.
+    pub look: String,
+    /// A language's code; empty for the system's.
+    pub language: String,
+}
+
+/// The looks, in the order the page has them.
+const LOOKS: [&str; 3] = ["", "light", "dark"]; // (not shown)
+
+impl Settings {
+    /// As kept; as they come where there are none, or they cannot be read.
+    pub fn open(file: &std::path::Path) -> Settings {
+        read(file).ok().flatten().unwrap_or_default()
+    }
+
+    /// The number the theme has for the look.
+    pub fn mode(&self) -> i32 {
+        LOOKS.iter().position(|look| *look == self.look).unwrap_or(0) as i32
+    }
+}
+
+/// The languages there are to choose, the system's own first: codes, and names.
+fn languages() -> Vec<(&'static str, String)> {
+    let named = i18n::languages().into_iter().map(|(code, name)| (code, name.to_string()));
+    std::iter::once(("", i18n::tr("Same as the system"))).chain(named).collect()
+}
+
+impl App {
+    fn change(self: &Arc<Self>, ui: &AppWindow, change: impl FnOnce(&mut Settings)) {
+        let kept = {
+            let mut settings = self.settings.lock().unwrap();
+            change(&mut settings);
+            serde_json::to_vec_pretty(&*settings).ok()
+        };
+        let written = kept.is_some_and(|text| write_private(&self.files.settings, &text).is_ok());
+        if !written {
+            self.say(ui, "Your settings could not be written down.", true);
+        }
+        self.show_settings(ui);
+    }
+
+    pub(crate) fn show_settings(&self, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let settings = self.settings.lock().unwrap().clone();
+        let languages = languages();
+        store.set_look(settings.mode());
+        store.set_language(languages.iter().position(|(code, _)| *code == settings.language).unwrap_or(0) as i32);
+        let names: Vec<SharedString> = languages.into_iter().map(|(_, name)| name.into()).collect();
+        store.set_languages(ModelRc::new(VecModel::from(names)));
+        store.set_family_mode(crumpet_fetch::parental::Family::open(&self.files.library).policy().family_mode);
+        self.show_accounts(ui);
+    }
+
+    pub(crate) fn set_look(self: &Arc<Self>, look: i32) {
+        let (Some(ui), Some(look)) = (self.ui.upgrade(), LOOKS.get(look as usize)) else { return };
+        self.change(&ui, |settings| settings.look = look.to_string());
+        ui.global::<crate::Theme>().set_mode(self.settings.lock().unwrap().mode());
+    }
+
+    pub(crate) fn speak(self: &Arc<Self>, at: i32) {
+        let languages = languages();
+        let (Some(ui), Some((code, _))) = (self.ui.upgrade(), languages.get(at as usize)) else { return };
+        i18n::set_language(&i18n::chosen(code));
+        let _ = slint::select_bundled_translation(i18n::language());
+        crumpet_fetch::source::steam::speak(i18n::language());
+        self.change(&ui, |settings| settings.language = code.to_string());
+        // What was put in words already is said again.
+        self.show_games(&ui);
+        self.show_found_again(&ui);
+    }
+}
