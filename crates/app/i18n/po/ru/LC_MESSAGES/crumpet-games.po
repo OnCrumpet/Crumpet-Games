@@ -1,0 +1,316 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgctxt "SafetyRows"
+msgid "A protection"
+msgstr "Защита"
+
+msgctxt "SafetyRows"
+msgid "A risk"
+msgstr "Риск"
+
+msgctxt "SafetyRows"
+msgid "Access"
+msgstr "Доступ"
+
+msgctxt "PlayPage"
+msgid "Another one"
+msgstr "Другую"
+
+msgctxt "GamePage"
+msgid "Back"
+msgstr "Назад"
+
+msgctxt "LibraryPage"
+msgid "By name"
+msgstr "По названию"
+
+msgctxt "SearchField"
+msgid "Clear search"
+msgstr "Очистить поиск"
+
+msgctxt "SafetyRows"
+msgid "Download check"
+msgstr "Проверка загрузки"
+
+msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "Найти игру"
+
+msgctxt "AppWindow"
+msgid "Games"
+msgstr "Игры"
+
+msgctxt "PlayPage"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "Здесь появятся игры, установленные из Steam, GOG или Flathub."
+
+msgctxt "SafetyRows"
+msgid "How it is built"
+msgstr "Как оно собирается"
+
+msgctxt "GamePage"
+msgid "Install with Steam"
+msgstr "Установить через Steam"
+
+msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "Установлено"
+
+msgctxt "PlayPage"
+msgid "Installed here"
+msgstr "Установлены здесь"
+
+msgctxt "LastWords"
+msgid "Keep playing"
+msgstr "Продолжить игру"
+
+msgctxt "ProblemLine"
+msgid "Less info"
+msgstr "Свернуть"
+
+msgctxt "AppWindow"
+msgid "Library"
+msgstr "Библиотека"
+
+msgctxt "LibraryPage"
+msgid "Library"
+msgstr "Библиотека"
+
+msgctxt "ProblemLine"
+msgid "More info"
+msgstr "Подробнее"
+
+msgctxt "StorePage"
+msgid "No game found"
+msgstr "Игры не найдены"
+
+msgctxt "LibraryPage"
+msgid "No games found yet"
+msgstr "Игр пока не найдено"
+
+msgctxt "LibraryPage"
+msgid "None of your games fit"
+msgstr "Ни одна из ваших игр не подходит"
+
+msgctxt "GamePage"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "Не установлена. Её может установить Crumpet Market."
+
+msgctxt "PlayPage"
+msgid "Nothing installed yet"
+msgstr "Пока ничего не установлено"
+
+msgctxt "PlayPage"
+msgid "One of the games you have installed, picked for you."
+msgstr "Одна из установленных у вас игр, выбранная для вас."
+
+msgctxt "LibraryPage"
+msgid "One player"
+msgstr "Один игрок"
+
+msgctxt "StorePage"
+msgid "Only games that run on this computer are shown."
+msgstr "Показаны только игры, которые работают на этом компьютере."
+
+msgctxt "PlayPage"
+msgid "Open the library"
+msgstr "Открыть библиотеку"
+
+msgctxt "SafetyRows"
+msgid "Permissions it asks for"
+msgstr "Запрашиваемые разрешения"
+
+msgctxt "PlayPage"
+msgid "Pick for me"
+msgstr "Выбрать за меня"
+
+msgctxt "AppWindow"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "GamePage"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "LastWords"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "PlayPage"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "Result"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "LastWords"
+msgid "Play {}"
+msgstr "Играть в {}"
+
+msgctxt "PlayPage"
+msgid "Play {}"
+msgstr "Играть в {}"
+
+msgctxt "Result"
+msgid "Play {}"
+msgstr "Играть в {}"
+
+msgctxt "LibraryPage"
+msgid "Played last"
+msgstr "Недавние"
+
+msgctxt "LibraryPage"
+msgid "Played longest"
+msgstr "Больше всего времени"
+
+msgctxt "StorePage"
+msgid "Popular now"
+msgstr "Сейчас популярно"
+
+msgctxt "SafetyRows"
+msgid "Publisher"
+msgstr "Издатель"
+
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "Читать далее"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "Подробнее о том, что это"
+
+msgctxt "PlayPage"
+msgid "Ready to play"
+msgstr "Можно играть"
+
+msgctxt "SafetyRows"
+msgid "Review process"
+msgstr "Процедура проверки"
+
+msgctxt "LibraryPage"
+msgid "Same screen"
+msgstr "На одном экране"
+
+msgctxt "SearchField"
+msgid "Search"
+msgstr "Поиск"
+
+msgctxt "StorePage"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "Поиск игр в Steam, GOG и Flathub"
+
+msgctxt "SearchField"
+msgid "Search apps"
+msgstr "Поиск приложений"
+
+msgctxt "LibraryPage"
+msgid "Search your games"
+msgstr "Поиск по вашим играм"
+
+msgctxt "Result"
+msgid "See its page"
+msgstr "Открыть страницу"
+
+msgctxt "Result"
+msgid "See the page of {}"
+msgstr "Открыть страницу {}"
+
+msgctxt "LimitBanner"
+msgid "Sign in to GitHub"
+msgstr "Войти в GitHub"
+
+msgctxt "LibraryPage"
+msgid "Sign in to Steam or GOG in Crumpet Market, and the games you own show here too."
+msgstr "Войдите в Steam или GOG в Crumpet Market, и здесь появятся и купленные вами игры."
+
+msgctxt "AppWindow"
+msgid "Store"
+msgstr "Магазин"
+
+msgctxt "StorePage"
+msgid "Store"
+msgstr "Магазин"
+
+msgctxt "LibraryPage"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "Отключите один из фильтров выше, чтобы увидеть больше. Игры, для которых магазин не указал число игроков, не показаны."
+
+msgctxt "StorePage"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "Сначала первые места из списков каждого магазина, затем вторые и так далее"
+
+msgctxt "LibraryPage"
+msgid "Together"
+msgstr "Вместе"
+
+msgctxt "SafetyRows"
+msgid "Updates"
+msgstr "Обновления"
+
+msgctxt "PlayPage"
+msgid "What shall I play?"
+msgstr "Во что поиграть?"
+
+msgctxt "Busy"
+msgid "Working"
+msgstr "Выполняется"
+
+msgctxt "SafetyRows"
+msgid "Worth knowing"
+msgstr "Стоит знать"
+
+msgctxt "Result"
+msgid "You have it"
+msgstr "У вас есть"
+
+msgctxt "GamePage"
+msgid "last played"
+msgstr "последний запуск"
+
+msgctxt "GamePage"
+msgid "time played"
+msgstr "время в игре"
+
+msgctxt "Result"
+msgid "was {}"
+msgstr "раньше {}"
+
+msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} игра"
+msgstr[1] "{n} игры"
+msgstr[2] "{n} игр"
+
+msgctxt "SafetyTally"
+msgid "{n} protection"
+msgid_plural "{n} protections"
+msgstr[0] "{n} защита"
+msgstr[1] "{n} защиты"
+msgstr[2] "{n} защит"
+
+msgctxt "SafetyTally"
+msgid "{n} risk"
+msgid_plural "{n} risks"
+msgstr[0] "{n} риск"
+msgstr[1] "{n} риска"
+msgstr[2] "{n} рисков"
+
+msgctxt "SafetyTally"
+msgid "{n} thing worth knowing"
+msgid_plural "{n} things worth knowing"
+msgstr[0] "{n} сведение"
+msgstr[1] "{n} сведения"
+msgstr[2] "{n} сведений"
+
+msgctxt "SafetyTally"
+msgid "{n} to know"
+msgid_plural "{n} to know"
+msgstr[0] "{n} к сведению"
+msgstr[1] "{n} к сведению"
+msgstr[2] "{n} к сведению"

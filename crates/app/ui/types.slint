@@ -1,0 +1,114 @@
+// What the Rust side and the pages share. Pages read the global `Store` and call its
+// callbacks; they decide nothing.
+
+export enum Page { play, library, store }
+
+// A store a game is from: its name, and its colour, a place in `Theme.source-hues`.
+export struct StoreMark {
+    name: string,
+    hue: int,
+}
+
+// A game, as a tile or a row shows it.
+export struct GameCard {
+    // The copy that Play starts: "steam:620".
+    id: string,
+    name: string,
+    // Under the name: how long it was played, or that it is not installed.
+    note: string,
+    installed: bool,
+    // Its picture, once it is here; and whether that is a tall cover, or a logo or an
+    // icon to be shown whole on a plain ground.
+    picture: image,
+    has-picture: bool,
+    tall: bool,
+    // The stores it is from.
+    stores: [StoreMark],
+}
+
+// What the store page says of one game.
+export struct StoreRow {
+    id: string,
+    name: string,
+    summary: string,
+    // "94%", or stars, with how many said so; "" where nobody has.
+    rating: string,
+    price: string,
+    was: string,
+    owned: bool,
+    installed: bool,
+    // Whether it runs here, in a few words, and whether that is a plain yes.
+    runs: string,
+    runs-well: bool,
+    // Why it is here where nothing was searched for: "Top sellers on Steam".
+    why: string,
+    picture: image,
+    has-picture: bool,
+    stores: [StoreMark],
+}
+
+export global Store {
+    in-out property <Page> page;
+    callback go(Page);
+
+    // Play.
+    // The game played last: its card, and its store's wide picture, shown whole.
+    in property <bool> has-last;
+    in property <GameCard> last;
+    in property <image> last-wide;
+    in property <bool> last-has-wide;
+    in property <[GameCard]> ready;
+    in property <GameCard> picked;
+    in property <bool> has-picked;
+    callback pick();
+    callback play(string);
+
+    // Library.
+    in property <[GameCard]> games;
+    in property <int> total;
+    // Whether anything at all is known to be the person's.
+    in property <bool> looked;
+    in property <bool> looking;
+    in-out property <string> words;
+    in property <bool> only-installed;
+    // 0 anyone, 1 one player, 2 together, 3 on one screen.
+    in property <int> who;
+    // 0 by name, 1 played last, 2 played longest.
+    in property <int> order;
+    // Which store's games: a place in `stores`, or -1.
+    in property <int> store;
+    in property <[StoreMark]> stores;
+    callback narrow(string);
+    callback set-installed(bool);
+    callback set-who(int);
+    callback set-order(int);
+    callback set-store(int);
+
+    // One game.
+    in property <bool> game-open;
+    in property <GameCard> game;
+    in property <string> game-who;
+    in property <string> game-played;
+    in property <string> game-last;
+    in property <bool> can-install;
+    in property <image> game-wide;
+    in property <bool> game-has-wide;
+    callback open(string);
+    callback close();
+    callback install(string);
+
+    // Store.
+    in-out property <string> query;
+    in property <[StoreRow]> results;
+    in property <bool> searching;
+    in property <bool> searched;
+    // The results are what is popular now, shown until something is searched for.
+    in property <bool> popular;
+    in property <string> trouble;
+    callback search(string);
+    callback open-in-store(string);
+
+    // A line at the bottom that goes by itself.
+    in property <string> notice;
+    in property <bool> notice-bad;
+}

@@ -1,0 +1,82 @@
+{
+ "Another one": "换一个",
+ "Back": "返回",
+ "Best sellers on GOG": "GOG 畅销榜",
+ "By name": "按名称",
+ "Couldn't open it. {}": "无法打开。{}",
+ "Couldn't open it: {}": "无法打开：{}",
+ "Find a game": "找一款游戏",
+ "Free": "免费",
+ "Free of charge": "免费",
+ "Games": "游戏",
+ "Games you install from Steam, GOG or Flathub show here.": "从 Steam、GOG 或 Flathub 安装的游戏会显示在这里。",
+ "Install with Steam": "用 Steam 安装",
+ "Installed": "已安装",
+ "Installed here": "已安装在本机",
+ "Keep playing": "继续玩",
+ "Less than a day ago": "不到一天前",
+ "Library": "应用库",
+ "No game found": "未找到游戏",
+ "No games found yet": "还没有找到游戏",
+ "None of your games fit": "没有符合条件的游戏",
+ "Not installed": "未安装",
+ "Not installed. Crumpet Market can install it.": "未安装。可以用 Crumpet Market 安装。",
+ "Not played yet": "还没玩过",
+ "Nothing installed yet": "还没有安装任何游戏",
+ "One of the games you have installed, picked for you.": "从已安装的游戏中为你挑一款。",
+ "One player": "单人",
+ "Only games that run on this computer are shown.": "只显示能在这台电脑上运行的游戏。",
+ "Open the library": "打开游戏库",
+ "Opening {}…": "正在打开 {}…",
+ "Pick for me": "帮我选",
+ "Play": "开始游戏",
+ "Play {}": "开始玩 {}",
+ "Played last": "最近玩过",
+ "Played longest": "玩得最久",
+ "Popular now": "当前热门",
+ "Ready to play": "随时可玩",
+ "Same screen": "同屏",
+ "Search Steam, GOG and Flathub games": "搜索 Steam、GOG 和 Flathub 上的游戏",
+ "Search your games": "搜索你的游戏",
+ "See its page": "查看页面",
+ "See the page of {}": "查看 {} 的页面",
+ "Sign in to Steam or GOG in Crumpet Market, and the games you own show here too.": "在 Crumpet Market 中登录 Steam 或 GOG，你拥有的游戏也会显示在这里。",
+ "Steam asks where to put it, and installs it.": "Steam 会询问安装位置，然后进行安装。",
+ "Store": "商店",
+ "Switch off a choice above to see more. A game whose store does not say who can play it is left out.": "关闭上面的某个选项可以看到更多。商店未说明游玩人数的游戏不会列出。",
+ "The first of each store's own list, then the second of each, and so on": "先列出各商店榜单的第一名，再列第二名，依此类推",
+ "This game is not where it was installed any more.": "这款游戏已不在原来的安装位置。",
+ "Together": "合作",
+ "Top sellers on Steam": "Steam 热销榜",
+ "Trending on Flathub": "Flathub 近期热门",
+ "What shall I play?": "玩什么好？",
+ "Windows game, through Proton": "Windows 游戏，通过 Proton 运行",
+ "With others": "多人",
+ "You have it": "你已拥有",
+ "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.": "自上次同步以来，本机和 GOG 云端的存档都有改动。请在 Crumpet Market 的游戏页面选择保留哪一份。",
+ "last played": "上次游玩",
+ "time played": "游戏时长",
+ "was {}": "原价 {}",
+ "{n} day ago": [
+  "{n} 天前"
+ ],
+ "{n} game": [
+  "{n} 款游戏"
+ ],
+ "{n} hour": [
+  "{n} 小时"
+ ],
+ "{n} minute": [
+  "{n} 分钟"
+ ],
+ "{n} month ago": [
+  "{n} 个月前"
+ ],
+ "{n} review": [
+  "{n} 篇评测"
+ ],
+ "{n} year ago": [
+  "{n} 年前"
+ ],
+ "{} played": "已玩 {}"
+}

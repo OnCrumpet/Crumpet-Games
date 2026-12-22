@@ -1,0 +1,88 @@
+import { Theme, Sounds, Press } from "@CrumpetKit";
+import { Store, Page, GameCard, StoreRow, StoreMark } from "types.slint";
+import { PlayPage } from "play.slint";
+import { LibraryPage } from "library.slint";
+import { StorePage } from "store.slint";
+import { GamePage } from "game.slint";
+
+export { Theme, Sounds, Store, Page, GameCard, StoreRow, StoreMark }
+
+component Way inherits Press {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> here;
+    height: 44px;
+    ring-radius: Theme.corner;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-checkable: true;
+    accessible-checked: root.here;
+    accessible-action-default => { root.clicked(); }
+    Rectangle {
+        border-radius: Theme.corner;
+        background: root.here ? Theme.surface-2 : transparent;
+        HorizontalLayout {
+            padding-left: 14px;
+            spacing: 14px;
+            VerticalLayout {
+                alignment: center;
+                Image { width: 20px; height: 20px; source: root.icon; colorize: root.here ? Theme.accent : Theme.text-dim; accessible-role: none; }
+            }
+            Text { text: root.text; color: root.here ? Theme.text : Theme.text-dim; font-size: Theme.text-field; font-weight: 600; vertical-alignment: center; accessible-role: none; }
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "Crumpet Games";
+    icon: @image-url("icons/logo.svg");
+    preferred-width: 1280px;
+    preferred-height: 820px;
+    min-width: 760px;
+    min-height: 480px;
+    background: Theme.bg;
+    default-font-size: Theme.text-body;
+    HorizontalLayout {
+        Rectangle {
+            width: 210px;
+            background: Theme.surface;
+            VerticalLayout {
+                alignment: start;
+                padding: 14px;
+                padding-top: 20px;
+                spacing: 6px;
+                HorizontalLayout {
+                    padding-left: 8px;
+                    padding-bottom: 16px;
+                    spacing: 12px;
+                    Image { width: 32px; height: 32px; source: @image-url("icons/logo.svg"); accessible-role: none; }
+                    Text { text: @tr("Games"); color: Theme.text; font-size: 19px; font-weight: 700; vertical-alignment: center; }
+                }
+                Way { text: @tr("Play"); icon: @image-url("icons/play.svg"); here: Store.page == Page.play; clicked => { Store.go(Page.play); } }
+                Way { text: @tr("Library"); icon: @image-url("icons/library.svg"); here: Store.page == Page.library; clicked => { Store.go(Page.library); } }
+                Way { text: @tr("Store"); icon: @image-url("icons/search.svg"); here: Store.page == Page.store; clicked => { Store.go(Page.store); } }
+            }
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            if Store.page == Page.play && !Store.game-open : PlayPage { width: 100%; height: 100%; }
+            if Store.page == Page.library && !Store.game-open : LibraryPage { width: 100%; height: 100%; }
+            if Store.page == Page.store && !Store.game-open : StorePage { width: 100%; height: 100%; }
+            if Store.game-open : GamePage { width: 100%; height: 100%; }
+            if Store.notice != "" : Rectangle {
+                x: (parent.width - self.width) / 2;
+                y: parent.height - self.height - 24px;
+                width: min(parent.width - 48px, words.preferred-width + 36px);
+                height: words.preferred-height + 24px;
+                border-radius: Theme.corner-large;
+                background: Theme.surface-2;
+                border-width: 1px;
+                border-color: Store.notice-bad ? Theme.bad : Theme.stroke;
+                accessible-role: text;
+                accessible-label: Store.notice;
+                accessible-live-region: polite;
+                words := Text { width: min(root.width - 300px, self.preferred-width); text: Store.notice; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
+            }
+        }
+    }
+}

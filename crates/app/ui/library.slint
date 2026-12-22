@@ -1,0 +1,61 @@
+import { Theme, ChipRow, ChoiceChip, SearchField, EmptyState, Busy } from "@CrumpetKit";
+import { ScrollView } from "std-widgets.slint";
+import { Store } from "types.slint";
+import { Shelf } from "pieces.slint";
+
+// Every game the person has, from every store, narrowed to what they are looking for.
+export component LibraryPage inherits ScrollView {
+    content-width: self.width;
+    mouse-drag-pan-enabled: true;
+    VerticalLayout {
+        alignment: start;
+        padding: 28px;
+        spacing: 18px;
+        HorizontalLayout {
+            spacing: 20px;
+            Text { text: @tr("Library"); color: Theme.text; font-size: 30px; font-weight: 800; vertical-alignment: center; }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                SearchField {
+                    placeholder: @tr("Search your games");
+                    text <=> Store.words;
+                    edited(words) => { Store.narrow(words); }
+                    accepted(words) => { Store.narrow(words); }
+                }
+            }
+        }
+        ChipRow {
+            height: 32px;
+            ChoiceChip { text: @tr("Installed"); selected: Store.only-installed; clicked => { Store.set-installed(!Store.only-installed); } }
+            for mark[at] in Store.stores : ChoiceChip { text: mark.name; selected: Store.store == at; clicked => { Store.set-store(Store.store == at ? -1 : at); } }
+            Rectangle { width: 10px; }
+            ChoiceChip { text: @tr("One player"); selected: Store.who == 1; clicked => { Store.set-who(Store.who == 1 ? 0 : 1); } }
+            ChoiceChip { text: @tr("Together"); selected: Store.who == 2; clicked => { Store.set-who(Store.who == 2 ? 0 : 2); } }
+            ChoiceChip { text: @tr("Same screen"); selected: Store.who == 3; clicked => { Store.set-who(Store.who == 3 ? 0 : 3); } }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Text {
+                text: @tr("{n} game" | "{n} games" % Store.games.length);
+                color: Theme.text-dim;
+                font-size: Theme.text-label;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            if Store.looking : Busy { width: 60px; }
+            ChoiceChip { text: @tr("By name"); selected: Store.order == 0; clicked => { Store.set-order(0); } }
+            ChoiceChip { text: @tr("Played last"); selected: Store.order == 1; clicked => { Store.set-order(1); } }
+            ChoiceChip { text: @tr("Played longest"); selected: Store.order == 2; clicked => { Store.set-order(2); } }
+        }
+        if Store.games.length > 0 : Shelf { games: Store.games; }
+        if Store.looked && Store.total == 0 : EmptyState {
+            title: @tr("No games found yet");
+            body: @tr("Sign in to Steam or GOG in Crumpet Market, and the games you own show here too.");
+        }
+        if Store.total > 0 && Store.games.length == 0 : EmptyState {
+            title: @tr("None of your games fit");
+            body: @tr("Switch off a choice above to see more. A game whose store does not say who can play it is left out.");
+        }
+    }
+}

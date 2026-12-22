@@ -1,0 +1,306 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "SafetyRows"
+msgid "A protection"
+msgstr "保護"
+
+msgctxt "SafetyRows"
+msgid "A risk"
+msgstr "リスク"
+
+msgctxt "SafetyRows"
+msgid "Access"
+msgstr "アクセス"
+
+msgctxt "PlayPage"
+msgid "Another one"
+msgstr "別のゲーム"
+
+msgctxt "GamePage"
+msgid "Back"
+msgstr "戻る"
+
+msgctxt "LibraryPage"
+msgid "By name"
+msgstr "名前順"
+
+msgctxt "SearchField"
+msgid "Clear search"
+msgstr "検索を消去"
+
+msgctxt "SafetyRows"
+msgid "Download check"
+msgstr "ダウンロードの確認"
+
+msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "ゲームを探す"
+
+msgctxt "AppWindow"
+msgid "Games"
+msgstr "ゲーム"
+
+msgctxt "PlayPage"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "Steam、GOG、Flathub からインストールしたゲームがここに表示されます。"
+
+msgctxt "SafetyRows"
+msgid "How it is built"
+msgstr "ビルド方法"
+
+msgctxt "GamePage"
+msgid "Install with Steam"
+msgstr "Steam でインストール"
+
+msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "PlayPage"
+msgid "Installed here"
+msgstr "このデバイスにインストール済み"
+
+msgctxt "LastWords"
+msgid "Keep playing"
+msgstr "続きをプレイ"
+
+msgctxt "ProblemLine"
+msgid "Less info"
+msgstr "詳細を隠す"
+
+msgctxt "AppWindow"
+msgid "Library"
+msgstr "ライブラリ"
+
+msgctxt "LibraryPage"
+msgid "Library"
+msgstr "ライブラリ"
+
+msgctxt "ProblemLine"
+msgid "More info"
+msgstr "詳細を表示"
+
+msgctxt "StorePage"
+msgid "No game found"
+msgstr "ゲームが見つかりません"
+
+msgctxt "LibraryPage"
+msgid "No games found yet"
+msgstr "まだゲームが見つかっていません"
+
+msgctxt "LibraryPage"
+msgid "None of your games fit"
+msgstr "条件に合うゲームがありません"
+
+msgctxt "GamePage"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "インストールされていません。Crumpet Market でインストールできます。"
+
+msgctxt "PlayPage"
+msgid "Nothing installed yet"
+msgstr "まだ何もインストールされていません"
+
+msgctxt "PlayPage"
+msgid "One of the games you have installed, picked for you."
+msgstr "インストール済みのゲームから 1 本を選びます。"
+
+msgctxt "LibraryPage"
+msgid "One player"
+msgstr "1 人プレイ"
+
+msgctxt "StorePage"
+msgid "Only games that run on this computer are shown."
+msgstr "このパソコンで動くゲームだけが表示されます。"
+
+msgctxt "PlayPage"
+msgid "Open the library"
+msgstr "ライブラリを開く"
+
+msgctxt "SafetyRows"
+msgid "Permissions it asks for"
+msgstr "要求している権限"
+
+msgctxt "PlayPage"
+msgid "Pick for me"
+msgstr "おまかせで選ぶ"
+
+msgctxt "AppWindow"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "GamePage"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "LastWords"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "PlayPage"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "Result"
+msgid "Play"
+msgstr "プレイ"
+
+msgctxt "LastWords"
+msgid "Play {}"
+msgstr "{} をプレイ"
+
+msgctxt "PlayPage"
+msgid "Play {}"
+msgstr "{} をプレイ"
+
+msgctxt "Result"
+msgid "Play {}"
+msgstr "{} をプレイ"
+
+msgctxt "LibraryPage"
+msgid "Played last"
+msgstr "最近プレイした順"
+
+msgctxt "LibraryPage"
+msgid "Played longest"
+msgstr "プレイ時間順"
+
+msgctxt "StorePage"
+msgid "Popular now"
+msgstr "いま人気"
+
+msgctxt "SafetyRows"
+msgid "Publisher"
+msgstr "公開元"
+
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "続きを読む"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "これが何かをもっと読む"
+
+msgctxt "PlayPage"
+msgid "Ready to play"
+msgstr "すぐに遊べる"
+
+msgctxt "SafetyRows"
+msgid "Review process"
+msgstr "審査の仕組み"
+
+msgctxt "LibraryPage"
+msgid "Same screen"
+msgstr "同じ画面"
+
+msgctxt "SearchField"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "StorePage"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "Steam、GOG、Flathub のゲームを検索"
+
+msgctxt "SearchField"
+msgid "Search apps"
+msgstr "アプリを検索"
+
+msgctxt "LibraryPage"
+msgid "Search your games"
+msgstr "自分のゲームを検索"
+
+msgctxt "Result"
+msgid "See its page"
+msgstr "ページを見る"
+
+msgctxt "Result"
+msgid "See the page of {}"
+msgstr "{} のページを見る"
+
+msgctxt "LimitBanner"
+msgid "Sign in to GitHub"
+msgstr "GitHub にサインイン"
+
+msgctxt "LibraryPage"
+msgid "Sign in to Steam or GOG in Crumpet Market, and the games you own show here too."
+msgstr "Crumpet Market で Steam か GOG にサインインすると、持っているゲームもここに表示されます。"
+
+msgctxt "AppWindow"
+msgid "Store"
+msgstr "ストア"
+
+msgctxt "StorePage"
+msgid "Store"
+msgstr "ストア"
+
+msgctxt "LibraryPage"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "上の条件をどれか外すと、さらに表示されます。遊べる人数がストアに書かれていないゲームは含まれません。"
+
+msgctxt "StorePage"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "各ストアのランキングの 1 位、次に 2 位、という順です"
+
+msgctxt "LibraryPage"
+msgid "Together"
+msgstr "協力プレイ"
+
+msgctxt "SafetyRows"
+msgid "Updates"
+msgstr "アップデート"
+
+msgctxt "PlayPage"
+msgid "What shall I play?"
+msgstr "何を遊ぶ？"
+
+msgctxt "Busy"
+msgid "Working"
+msgstr "処理中"
+
+msgctxt "SafetyRows"
+msgid "Worth knowing"
+msgstr "知っておくとよいこと"
+
+msgctxt "Result"
+msgid "You have it"
+msgstr "所有しています"
+
+msgctxt "GamePage"
+msgid "last played"
+msgstr "最後のプレイ"
+
+msgctxt "GamePage"
+msgid "time played"
+msgstr "プレイ時間"
+
+msgctxt "Result"
+msgid "was {}"
+msgstr "通常 {}"
+
+msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} 本のゲーム"
+
+msgctxt "SafetyTally"
+msgid "{n} protection"
+msgid_plural "{n} protections"
+msgstr[0] "保護 {n} 件"
+
+msgctxt "SafetyTally"
+msgid "{n} risk"
+msgid_plural "{n} risks"
+msgstr[0] "リスク {n} 件"
+
+msgctxt "SafetyTally"
+msgid "{n} thing worth knowing"
+msgid_plural "{n} things worth knowing"
+msgstr[0] "注意点 {n} 件"
+
+msgctxt "SafetyTally"
+msgid "{n} to know"
+msgid_plural "{n} to know"
+msgstr[0] "注意点 {n} 件"

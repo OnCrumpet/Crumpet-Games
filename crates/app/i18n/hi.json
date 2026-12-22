@@ -1,0 +1,89 @@
+{
+ "Another one": "कोई और",
+ "Back": "वापस",
+ "Best sellers on GOG": "GOG पर सबसे ज़्यादा बिकने वाले",
+ "By name": "नाम से",
+ "Couldn't open it. {}": "यह नहीं खुल सका। {}",
+ "Couldn't open it: {}": "यह नहीं खुल सका: {}",
+ "Find a game": "गेम ढूँढें",
+ "Free": "मुफ़्त",
+ "Free of charge": "बिना शुल्क",
+ "Games": "गेम",
+ "Games you install from Steam, GOG or Flathub show here.": "Steam, GOG या Flathub से इंस्टॉल किए गए गेम यहाँ दिखते हैं।",
+ "Install with Steam": "Steam से इंस्टॉल करें",
+ "Installed": "इंस्टॉल है",
+ "Installed here": "यहाँ इंस्टॉल हैं",
+ "Keep playing": "खेलना जारी रखें",
+ "Less than a day ago": "एक दिन से कम पहले",
+ "Library": "लाइब्रेरी",
+ "No game found": "कोई गेम नहीं मिला",
+ "No games found yet": "अभी तक कोई गेम नहीं मिला",
+ "None of your games fit": "आपका कोई गेम मेल नहीं खाता",
+ "Not installed": "इंस्टॉल नहीं",
+ "Not installed. Crumpet Market can install it.": "इंस्टॉल नहीं है। Crumpet Market इसे इंस्टॉल कर सकता है।",
+ "Not played yet": "अभी तक नहीं खेला",
+ "Nothing installed yet": "अभी तक कुछ इंस्टॉल नहीं है",
+ "One of the games you have installed, picked for you.": "आपके इंस्टॉल किए गए गेम में से एक, आपके लिए चुना हुआ।",
+ "One player": "एक खिलाड़ी",
+ "Only games that run on this computer are shown.": "केवल वही गेम दिखते हैं जो इस कंप्यूटर पर चलते हैं।",
+ "Open the library": "लाइब्रेरी खोलें",
+ "Opening {}…": "{} खुल रहा है…",
+ "Pick for me": "मेरे लिए चुनें",
+ "Play": "खेलें",
+ "Play {}": "{} खेलें",
+ "Played last": "हाल में खेले गए",
+ "Played longest": "सबसे ज़्यादा खेले गए",
+ "Popular now": "अभी लोकप्रिय",
+ "Ready to play": "खेलने के लिए तैयार",
+ "Same screen": "एक ही स्क्रीन",
+ "Search Steam, GOG and Flathub games": "Steam, GOG और Flathub के गेम खोजें",
+ "Search your games": "अपने गेम में खोजें",
+ "See its page": "पेज देखें",
+ "See the page of {}": "{} का पेज देखें",
+ "Sign in to Steam or GOG in Crumpet Market, and the games you own show here too.": "Crumpet Market में Steam या GOG में साइन इन करें, और आपके अपने गेम भी यहाँ दिखेंगे।",
+ "Steam asks where to put it, and installs it.": "Steam पूछेगा कि इसे कहाँ रखना है, और इंस्टॉल करेगा।",
+ "Store": "स्टोर",
+ "Switch off a choice above to see more. A game whose store does not say who can play it is left out.": "और देखने के लिए ऊपर का कोई विकल्प बंद करें। जिस गेम का स्टोर नहीं बताता कि उसे कौन खेल सकता है, वह नहीं दिखता।",
+ "The first of each store's own list, then the second of each, and so on": "हर स्टोर की अपनी सूची का पहला, फिर हर एक का दूसरा, और इसी तरह आगे",
+ "This game is not where it was installed any more.": "यह गेम अब वहाँ नहीं है जहाँ इसे इंस्टॉल किया गया था।",
+ "Together": "साथ में",
+ "Top sellers on Steam": "Steam पर सबसे ज़्यादा बिकने वाले",
+ "Trending on Flathub": "Flathub पर ट्रेंडिंग",
+ "What shall I play?": "मैं क्या खेलूँ?",
+ "Windows game, through Proton": "Windows गेम, Proton के ज़रिए",
+ "With others": "दूसरों के साथ",
+ "You have it": "आपके पास है",
+ "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.": "पिछली बार मेल खाने के बाद से आपके सेव यहाँ और GOG के क्लाउड, दोनों में बदल गए हैं। Crumpet Market में गेम के पेज पर चुनें कि कौन से रखने हैं।",
+ "last played": "आख़िरी बार खेला",
+ "time played": "खेलने का समय",
+ "was {}": "पहले {}",
+ "{n} day ago": [
+  "{n} दिन पहले",
+  "{n} दिन पहले"
+ ],
+ "{n} game": [
+  "{n} गेम",
+  "{n} गेम"
+ ],
+ "{n} hour": [
+  "{n} घंटा",
+  "{n} घंटे"
+ ],
+ "{n} minute": [
+  "{n} मिनट",
+  "{n} मिनट"
+ ],
+ "{n} month ago": [
+  "{n} महीना पहले",
+  "{n} महीने पहले"
+ ],
+ "{n} review": [
+  "{n} समीक्षा",
+  "{n} समीक्षाएँ"
+ ],
+ "{n} year ago": [
+  "{n} साल पहले",
+  "{n} साल पहले"
+ ],
+ "{} played": "{} खेला"
+}

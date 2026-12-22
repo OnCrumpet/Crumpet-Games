@@ -1,0 +1,98 @@
+{
+ "interface": [
+  "Another one",
+  "Back",
+  "By name",
+  "Find a game",
+  "Games",
+  "Games you install from Steam, GOG or Flathub show here.",
+  "Install with Steam",
+  "Installed",
+  "Installed here",
+  "Keep playing",
+  "Library",
+  "No game found",
+  "No games found yet",
+  "None of your games fit",
+  "Not installed. Crumpet Market can install it.",
+  "Nothing installed yet",
+  "One of the games you have installed, picked for you.",
+  "One player",
+  "Only games that run on this computer are shown.",
+  "Open the library",
+  "Pick for me",
+  "Play",
+  "Play {}",
+  "Played last",
+  "Played longest",
+  "Popular now",
+  "Ready to play",
+  "Same screen",
+  "Search Steam, GOG and Flathub games",
+  "Search your games",
+  "See its page",
+  "See the page of {}",
+  "Sign in to Steam or GOG in Crumpet Market, and the games you own show here too.",
+  "Store",
+  "Switch off a choice above to see more. A game whose store does not say who can play it is left out.",
+  "The first of each store's own list, then the second of each, and so on",
+  "Together",
+  "What shall I play?",
+  "You have it",
+  "last played",
+  "time played",
+  "was {}"
+ ],
+ "counted": [
+  [
+   "{n} day ago",
+   "{n} days ago"
+  ],
+  [
+   "{n} game",
+   "{n} games"
+  ],
+  [
+   "{n} hour",
+   "{n} hours"
+  ],
+  [
+   "{n} minute",
+   "{n} minutes"
+  ],
+  [
+   "{n} month ago",
+   "{n} months ago"
+  ],
+  [
+   "{n} review",
+   "{n} reviews"
+  ],
+  [
+   "{n} year ago",
+   "{n} years ago"
+  ]
+ ],
+ "messages": [
+  "Best sellers on GOG",
+  "Couldn't open it. {}",
+  "Couldn't open it: {}",
+  "Free",
+  "Free of charge",
+  "Less than a day ago",
+  "Not installed",
+  "Not played yet",
+  "One player",
+  "Opening {}…",
+  "Same screen",
+  "Steam asks where to put it, and installs it.",
+  "This game is not where it was installed any more.",
+  "Together",
+  "Top sellers on Steam",
+  "Trending on Flathub",
+  "Windows game, through Proton",
+  "With others",
+  "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.",
+  "{} played"
+ ]
+}

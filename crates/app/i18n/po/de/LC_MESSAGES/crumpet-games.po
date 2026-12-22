@@ -1,0 +1,311 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "SafetyRows"
+msgid "A protection"
+msgstr "Ein Schutz"
+
+msgctxt "SafetyRows"
+msgid "A risk"
+msgstr "Ein Risiko"
+
+msgctxt "SafetyRows"
+msgid "Access"
+msgstr "Zugriff"
+
+msgctxt "PlayPage"
+msgid "Another one"
+msgstr "Ein anderes"
+
+msgctxt "GamePage"
+msgid "Back"
+msgstr "Zurück"
+
+msgctxt "LibraryPage"
+msgid "By name"
+msgstr "Nach Name"
+
+msgctxt "SearchField"
+msgid "Clear search"
+msgstr "Suche löschen"
+
+msgctxt "SafetyRows"
+msgid "Download check"
+msgstr "Download-Prüfung"
+
+msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "Ein Spiel finden"
+
+msgctxt "AppWindow"
+msgid "Games"
+msgstr "Spiele"
+
+msgctxt "PlayPage"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "Hier erscheinen Spiele, die du von Steam, GOG oder Flathub installierst."
+
+msgctxt "SafetyRows"
+msgid "How it is built"
+msgstr "Wie sie gebaut wird"
+
+msgctxt "GamePage"
+msgid "Install with Steam"
+msgstr "Mit Steam installieren"
+
+msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "Installiert"
+
+msgctxt "PlayPage"
+msgid "Installed here"
+msgstr "Hier installiert"
+
+msgctxt "LastWords"
+msgid "Keep playing"
+msgstr "Weiterspielen"
+
+msgctxt "ProblemLine"
+msgid "Less info"
+msgstr "Weniger Infos"
+
+msgctxt "AppWindow"
+msgid "Library"
+msgstr "Bibliothek"
+
+msgctxt "LibraryPage"
+msgid "Library"
+msgstr "Bibliothek"
+
+msgctxt "ProblemLine"
+msgid "More info"
+msgstr "Mehr Infos"
+
+msgctxt "StorePage"
+msgid "No game found"
+msgstr "Kein Spiel gefunden"
+
+msgctxt "LibraryPage"
+msgid "No games found yet"
+msgstr "Noch keine Spiele gefunden"
+
+msgctxt "LibraryPage"
+msgid "None of your games fit"
+msgstr "Keines deiner Spiele passt"
+
+msgctxt "GamePage"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "Nicht installiert. Crumpet Market kann es installieren."
+
+msgctxt "PlayPage"
+msgid "Nothing installed yet"
+msgstr "Noch nichts installiert"
+
+msgctxt "PlayPage"
+msgid "One of the games you have installed, picked for you."
+msgstr "Eines deiner installierten Spiele, für dich ausgesucht."
+
+msgctxt "LibraryPage"
+msgid "One player"
+msgstr "Ein Spieler"
+
+msgctxt "StorePage"
+msgid "Only games that run on this computer are shown."
+msgstr "Es werden nur Spiele angezeigt, die auf diesem Computer laufen."
+
+msgctxt "PlayPage"
+msgid "Open the library"
+msgstr "Bibliothek öffnen"
+
+msgctxt "SafetyRows"
+msgid "Permissions it asks for"
+msgstr "Angeforderte Berechtigungen"
+
+msgctxt "PlayPage"
+msgid "Pick for me"
+msgstr "Such eins für mich aus"
+
+msgctxt "AppWindow"
+msgid "Play"
+msgstr "Spielen"
+
+msgctxt "GamePage"
+msgid "Play"
+msgstr "Spielen"
+
+msgctxt "LastWords"
+msgid "Play"
+msgstr "Spielen"
+
+msgctxt "PlayPage"
+msgid "Play"
+msgstr "Spielen"
+
+msgctxt "Result"
+msgid "Play"
+msgstr "Spielen"
+
+msgctxt "LastWords"
+msgid "Play {}"
+msgstr "{} spielen"
+
+msgctxt "PlayPage"
+msgid "Play {}"
+msgstr "{} spielen"
+
+msgctxt "Result"
+msgid "Play {}"
+msgstr "{} spielen"
+
+msgctxt "LibraryPage"
+msgid "Played last"
+msgstr "Zuletzt gespielt"
+
+msgctxt "LibraryPage"
+msgid "Played longest"
+msgstr "Am längsten gespielt"
+
+msgctxt "StorePage"
+msgid "Popular now"
+msgstr "Gerade beliebt"
+
+msgctxt "SafetyRows"
+msgid "Publisher"
+msgstr "Herausgeber"
+
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "Mehr lesen"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "Mehr darüber lesen, was es ist"
+
+msgctxt "PlayPage"
+msgid "Ready to play"
+msgstr "Spielbereit"
+
+msgctxt "SafetyRows"
+msgid "Review process"
+msgstr "Prüfverfahren"
+
+msgctxt "LibraryPage"
+msgid "Same screen"
+msgstr "Am selben Bildschirm"
+
+msgctxt "SearchField"
+msgid "Search"
+msgstr "Suchen"
+
+msgctxt "StorePage"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "Spiele bei Steam, GOG und Flathub suchen"
+
+msgctxt "SearchField"
+msgid "Search apps"
+msgstr "Apps suchen"
+
+msgctxt "LibraryPage"
+msgid "Search your games"
+msgstr "Deine Spiele durchsuchen"
+
+msgctxt "Result"
+msgid "See its page"
+msgstr "Seite ansehen"
+
+msgctxt "Result"
+msgid "See the page of {}"
+msgstr "Seite von {} ansehen"
+
+msgctxt "LimitBanner"
+msgid "Sign in to GitHub"
+msgstr "Bei GitHub anmelden"
+
+msgctxt "LibraryPage"
+msgid "Sign in to Steam or GOG in Crumpet Market, and the games you own show here too."
+msgstr "Melde dich in Crumpet Market bei Steam oder GOG an, dann erscheinen auch die Spiele, die du besitzt."
+
+msgctxt "AppWindow"
+msgid "Store"
+msgstr "Shop"
+
+msgctxt "StorePage"
+msgid "Store"
+msgstr "Shop"
+
+msgctxt "LibraryPage"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "Schalte oben eine Auswahl aus, um mehr zu sehen. Spiele, bei denen der Shop nicht sagt, wer mitspielen kann, fehlen hier."
+
+msgctxt "StorePage"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "Erst Platz eins aus der Liste jedes Shops, dann jeweils Platz zwei und so weiter"
+
+msgctxt "LibraryPage"
+msgid "Together"
+msgstr "Zusammen"
+
+msgctxt "SafetyRows"
+msgid "Updates"
+msgstr "Updates"
+
+msgctxt "PlayPage"
+msgid "What shall I play?"
+msgstr "Was soll ich spielen?"
+
+msgctxt "Busy"
+msgid "Working"
+msgstr "In Arbeit"
+
+msgctxt "SafetyRows"
+msgid "Worth knowing"
+msgstr "Gut zu wissen"
+
+msgctxt "Result"
+msgid "You have it"
+msgstr "Hast du"
+
+msgctxt "GamePage"
+msgid "last played"
+msgstr "zuletzt gespielt"
+
+msgctxt "GamePage"
+msgid "time played"
+msgstr "Spielzeit"
+
+msgctxt "Result"
+msgid "was {}"
+msgstr "vorher {}"
+
+msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} Spiel"
+msgstr[1] "{n} Spiele"
+
+msgctxt "SafetyTally"
+msgid "{n} protection"
+msgid_plural "{n} protections"
+msgstr[0] "{n} Schutz"
+msgstr[1] "{n} Schutzpunkte"
+
+msgctxt "SafetyTally"
+msgid "{n} risk"
+msgid_plural "{n} risks"
+msgstr[0] "{n} Risiko"
+msgstr[1] "{n} Risiken"
+
+msgctxt "SafetyTally"
+msgid "{n} thing worth knowing"
+msgid_plural "{n} things worth knowing"
+msgstr[0] "{n} Hinweis"
+msgstr[1] "{n} Hinweise"
+
+msgctxt "SafetyTally"
+msgid "{n} to know"
+msgid_plural "{n} to know"
+msgstr[0] "{n} Hinweis"
+msgstr[1] "{n} Hinweise"

@@ -1,0 +1,182 @@
+//! Starting a game: through Steam, through Flatpak, or as itself for one of GOG's, with
+//! its saves brought into step and its time told as Crumpet Market does.
+
+use crate::{i18n, App, AppWindow};
+use crumpet_fetch::error::{Error, Result};
+use crumpet_fetch::games::Game;
+use crumpet_fetch::http::Http;
+use crumpet_fetch::library::now_unix;
+use crumpet_fetch::model::SourceKind;
+use crumpet_fetch::source::steam;
+use crumpet_fetch_accounts::secrets::Keeper;
+use crumpet_fetch_install::gog_play::saves::{game_through_proton, Saves};
+use crumpet_fetch_install::gog_play::Player;
+use crumpet_fetch_install::gog_saves::Keep;
+use crumpet_fetch_install::install;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+impl Player for App {
+    fn dirs(&self) -> &crumpet_fetch::dirs::Dirs {
+        &self.dirs
+    }
+    fn http(&self) -> Arc<dyn Http> {
+        self.catalog.http()
+    }
+    fn keeper(&self) -> &Keeper {
+        &self.keeper
+    }
+    fn gog_user(&self) -> Option<String> {
+        self.library.lock().unwrap().0.gog.as_ref().map(|account| account.user.clone())
+    }
+    fn owns_gog(&self, game: u64) -> bool {
+        self.library.lock().unwrap().0.gog.as_ref().is_some_and(|account| account.owns_key(&game.to_string()))
+    }
+    fn tells_time(&self) -> bool {
+        !self.said_no_in_market("leave_gog_playtime") // (not shown)
+    }
+    fn uses_comet(&self) -> bool {
+        !self.said_no_in_market("leave_galaxy") // (not shown)
+    }
+}
+
+impl App {
+    /// What the person switched off in Crumpet Market's settings about GOG stays off
+    /// here: they said no to GOG being told, not to one app telling it. (Read each time,
+    /// since Market may be open and the choice changed there.)
+    fn said_no_in_market(&self, choice: &str) -> bool {
+        let file = self.dirs.config.join("market").join("settings.json");
+        let settings = std::fs::read(file).ok().and_then(|text| serde_json::from_slice(&text).ok());
+        settings.is_some_and(|all: serde_json::Value| all["settings"][choice] == true)
+    }
+
+    /// Where a game of GOG's starts from, as the library has it.
+    fn gog_program(&self, id: &str) -> Option<PathBuf> {
+        let library = self.library.lock().unwrap();
+        library.0.installed(id).and_then(|entry| entry.path.clone()).map(PathBuf::from).filter(|path| path.exists())
+    }
+
+    pub(crate) fn play(self: &Arc<Self>, id: &str) {
+        let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else { return };
+        let name = game.name().to_string();
+        if self.demo {
+            return self.say(&ui, &format!("Opening {name}…"), false);
+        }
+        self.catch_up();
+        let copy = game.first().clone();
+        if copy.id.source == SourceKind::Gog {
+            return self.play_gog(&ui, &game);
+        }
+        let started = match copy.id.source {
+            SourceKind::Steam => match steam::run_link(&copy.id.key) {
+                Some(link) => install::open_with_system(&link),
+                None => return,
+            },
+            SourceKind::Flathub => {
+                install::launch_with(&self.dirs.flatpak, &["run".to_string(), copy.id.key.clone()])
+                // (not shown)
+            }
+            _ => return,
+        };
+        match started {
+            Ok(()) => {
+                self.say(&ui, &format!("Opening {name}…"), false);
+                // How long it runs is not known here, but when it was started is.
+                self.played(&ui, &copy.id.to_string(), 0);
+            }
+            Err(e) => self.say(&ui, &format!("Couldn't open it: {e}"), true),
+        }
+    }
+
+    fn play_gog(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
+        let id = game.first().id.to_string();
+        let Some(program) = self.gog_program(&id) else {
+            return self.say(ui, "This game is not where it was installed any more.", true);
+        };
+        self.say(ui, &format!("Opening {}…", game.name()), false);
+        let started = id.clone();
+        self.job(
+            move |app| app.start_gog(&id, &program),
+            move |app, ui, answer| match answer {
+                Ok(()) => app.played(ui, &started, 0),
+                Err(e) => app.say(ui, &format!("Couldn't open it. {e}"), true),
+            },
+        );
+    }
+
+    /// Its saves first, where they are newer in GOG's cloud; then Comet, for what the
+    /// game records; then the game. Where GOG cannot be reached it starts all the same.
+    fn start_gog(self: &Arc<Self>, id: &str, program: &Path) -> Result<()> {
+        if let Some(game) = game_through_proton(self.as_ref(), id) {
+            if let Ok(Some(Saves::Differ)) = self.gog_play.saves(self.as_ref(), game, Some(Keep::Ask)) {
+                return Err(Error::Unsupported(i18n::tr(
+                    "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.",
+                )));
+            }
+        }
+        self.gog_play.comet_for(self.as_ref(), id, program);
+        let mut playing = self.gog_play.starting(self.as_ref(), id, now_unix());
+        let (app, timed) = (self.clone(), id.to_string());
+        let played = move |seconds: u64, ended: bool| {
+            if let Some(playing) = playing.as_mut() {
+                if let Err(e) = app.gog_play.played(app.as_ref(), playing, seconds, ended) {
+                    eprintln!("crumpet-games: how long a GOG game was played could not be written down: {e}");
+                }
+            }
+            if seconds > 0 {
+                let id = timed.clone();
+                app.show(move |app, ui| app.played(ui, &id, seconds));
+            }
+            if ended {
+                app.gog_play.comet_done(&timed);
+                // Only sent: nothing here is replaced, in case the game is in truth
+                // still writing.
+                if let Some(game) = game_through_proton(app.as_ref(), &timed) {
+                    let _ = app.gog_play.saves(app.as_ref(), game, Some(Keep::SendOnly));
+                }
+                if app.gog_play.time_waits(app.as_ref()) {
+                    let _ = app.gog_play.tell_time(app.as_ref());
+                }
+            }
+        };
+        let started = install::launch_timed(program, Box::new(played));
+        if !matches!(started, Ok(true)) {
+            self.gog_play.comet_done(id);
+        }
+        started.map(|_| ())
+    }
+
+    /// Written in the library Crumpet's apps share, and shown.
+    fn played(self: &Arc<Self>, ui: &AppWindow, id: &str, seconds: u64) {
+        {
+            let mut library = self.library.lock().unwrap();
+            let (mine, was) = &mut *library;
+            if mine.note_played(id, seconds, now_unix()) {
+                if let Err(e) = mine.save_beside(&self.files.library, was) {
+                    eprintln!("crumpet-games: when a game was played could not be written down: {e}");
+                }
+            }
+        }
+        for game in self.games.lock().unwrap().iter_mut() {
+            for copy in game.copies.iter_mut().filter(|copy| copy.id.to_string().eq_ignore_ascii_case(id)) {
+                copy.played += seconds;
+                copy.last = now_unix();
+            }
+        }
+        self.show_games(ui);
+    }
+
+    /// Steam installs its own games: it is asked to.
+    pub(crate) fn install(self: &Arc<Self>, id: &str) {
+        let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else { return };
+        let Some(copy) = game.copies.iter().find(|copy| copy.id.source == SourceKind::Steam) else { return };
+        let asked = match self.demo {
+            true => Ok(()),
+            false => install::open_with_system(Path::new(&format!("steam://install/{}", copy.id.key))), // (not shown)
+        };
+        match asked {
+            Ok(()) => self.say(&ui, "Steam asks where to put it, and installs it.", false),
+            Err(e) => self.say(&ui, &format!("Couldn't open it: {e}"), true),
+        }
+    }
+}

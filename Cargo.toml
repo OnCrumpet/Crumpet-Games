@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = ["crates/app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+# The oldest Rust that builds it: what Slint, the interface toolkit, asks for.
+rust-version = "1.95"
+license = "GPL-3.0-only"
+repository = "https://github.com/OnCrumpet/Crumpet-Games"
+publish = false
+
+# Crumpet Fetch (the engine) and Crumpet Kit (what is shared with Crumpet Market), each
+# from its own repository at a tag. To work on them beside this one, point Cargo at
+# copies in .cargo/config.toml, which is not committed:
+#
+#     [patch."https://github.com/OnCrumpet/Crumpet-Fetch"]
+#     crumpet-fetch = { path = "../Crumpet-Fetch/crates/fetch" }
+#     crumpet-fetch-accounts = { path = "../Crumpet-Fetch/crates/accounts" }
+#     crumpet-fetch-install = { path = "../Crumpet-Fetch/crates/install" }
+#     [patch."https://github.com/OnCrumpet/Crumpet-Kit"]
+#     crumpet-kit = { path = "../Crumpet-Kit" }
+[workspace.dependencies]
+crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.3" }
+crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.3" }
+crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.3" }
+crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", tag = "v0.1.0" }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+# Left-overs from working on something.
+dbg_macro = "warn"
+
+[profile.release]
+lto = "thin"
+strip = true

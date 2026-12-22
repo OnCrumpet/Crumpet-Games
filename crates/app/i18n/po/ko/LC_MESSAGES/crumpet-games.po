@@ -1,0 +1,306 @@
+msgid ""
+msgstr ""
+"Language: ko\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "SafetyRows"
+msgid "A protection"
+msgstr "보호"
+
+msgctxt "SafetyRows"
+msgid "A risk"
+msgstr "위험"
+
+msgctxt "SafetyRows"
+msgid "Access"
+msgstr "접근"
+
+msgctxt "PlayPage"
+msgid "Another one"
+msgstr "다른 게임"
+
+msgctxt "GamePage"
+msgid "Back"
+msgstr "뒤로"
+
+msgctxt "LibraryPage"
+msgid "By name"
+msgstr "이름순"
+
+msgctxt "SearchField"
+msgid "Clear search"
+msgstr "검색어 지우기"
+
+msgctxt "SafetyRows"
+msgid "Download check"
+msgstr "다운로드 확인"
+
+msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "게임 찾기"
+
+msgctxt "AppWindow"
+msgid "Games"
+msgstr "게임"
+
+msgctxt "PlayPage"
+msgid "Games you install from Steam, GOG or Flathub show here."
+msgstr "Steam, GOG, Flathub에서 설치한 게임이 여기에 표시됩니다."
+
+msgctxt "SafetyRows"
+msgid "How it is built"
+msgstr "빌드 방식"
+
+msgctxt "GamePage"
+msgid "Install with Steam"
+msgstr "Steam으로 설치"
+
+msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "설치됨"
+
+msgctxt "PlayPage"
+msgid "Installed here"
+msgstr "이 기기에 설치됨"
+
+msgctxt "LastWords"
+msgid "Keep playing"
+msgstr "이어서 플레이"
+
+msgctxt "ProblemLine"
+msgid "Less info"
+msgstr "간단히"
+
+msgctxt "AppWindow"
+msgid "Library"
+msgstr "라이브러리"
+
+msgctxt "LibraryPage"
+msgid "Library"
+msgstr "라이브러리"
+
+msgctxt "ProblemLine"
+msgid "More info"
+msgstr "자세히"
+
+msgctxt "StorePage"
+msgid "No game found"
+msgstr "게임을 찾지 못했습니다"
+
+msgctxt "LibraryPage"
+msgid "No games found yet"
+msgstr "아직 찾은 게임이 없습니다"
+
+msgctxt "LibraryPage"
+msgid "None of your games fit"
+msgstr "조건에 맞는 게임이 없습니다"
+
+msgctxt "GamePage"
+msgid "Not installed. Crumpet Market can install it."
+msgstr "설치되지 않았습니다. Crumpet Market에서 설치할 수 있습니다."
+
+msgctxt "PlayPage"
+msgid "Nothing installed yet"
+msgstr "아직 설치된 것이 없습니다"
+
+msgctxt "PlayPage"
+msgid "One of the games you have installed, picked for you."
+msgstr "설치된 게임 중 하나를 골라 드립니다."
+
+msgctxt "LibraryPage"
+msgid "One player"
+msgstr "1인 플레이"
+
+msgctxt "StorePage"
+msgid "Only games that run on this computer are shown."
+msgstr "이 컴퓨터에서 실행되는 게임만 표시됩니다."
+
+msgctxt "PlayPage"
+msgid "Open the library"
+msgstr "라이브러리 열기"
+
+msgctxt "SafetyRows"
+msgid "Permissions it asks for"
+msgstr "요청하는 권한"
+
+msgctxt "PlayPage"
+msgid "Pick for me"
+msgstr "골라 주세요"
+
+msgctxt "AppWindow"
+msgid "Play"
+msgstr "플레이"
+
+msgctxt "GamePage"
+msgid "Play"
+msgstr "플레이"
+
+msgctxt "LastWords"
+msgid "Play"
+msgstr "플레이"
+
+msgctxt "PlayPage"
+msgid "Play"
+msgstr "플레이"
+
+msgctxt "Result"
+msgid "Play"
+msgstr "플레이"
+
+msgctxt "LastWords"
+msgid "Play {}"
+msgstr "{} 플레이"
+
+msgctxt "PlayPage"
+msgid "Play {}"
+msgstr "{} 플레이"
+
+msgctxt "Result"
+msgid "Play {}"
+msgstr "{} 플레이"
+
+msgctxt "LibraryPage"
+msgid "Played last"
+msgstr "최근 플레이순"
+
+msgctxt "LibraryPage"
+msgid "Played longest"
+msgstr "오래 플레이한 순"
+
+msgctxt "StorePage"
+msgid "Popular now"
+msgstr "지금 인기"
+
+msgctxt "SafetyRows"
+msgid "Publisher"
+msgstr "게시자"
+
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "더 보기"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "자세한 소개 읽기"
+
+msgctxt "PlayPage"
+msgid "Ready to play"
+msgstr "바로 플레이"
+
+msgctxt "SafetyRows"
+msgid "Review process"
+msgstr "검토 절차"
+
+msgctxt "LibraryPage"
+msgid "Same screen"
+msgstr "같은 화면"
+
+msgctxt "SearchField"
+msgid "Search"
+msgstr "검색"
+
+msgctxt "StorePage"
+msgid "Search Steam, GOG and Flathub games"
+msgstr "Steam, GOG, Flathub 게임 검색"
+
+msgctxt "SearchField"
+msgid "Search apps"
+msgstr "앱 검색"
+
+msgctxt "LibraryPage"
+msgid "Search your games"
+msgstr "내 게임 검색"
+
+msgctxt "Result"
+msgid "See its page"
+msgstr "페이지 보기"
+
+msgctxt "Result"
+msgid "See the page of {}"
+msgstr "{} 페이지 보기"
+
+msgctxt "LimitBanner"
+msgid "Sign in to GitHub"
+msgstr "GitHub에 로그인"
+
+msgctxt "LibraryPage"
+msgid "Sign in to Steam or GOG in Crumpet Market, and the games you own show here too."
+msgstr "Crumpet Market에서 Steam이나 GOG에 로그인하면 보유한 게임도 여기에 표시됩니다."
+
+msgctxt "AppWindow"
+msgid "Store"
+msgstr "스토어"
+
+msgctxt "StorePage"
+msgid "Store"
+msgstr "스토어"
+
+msgctxt "LibraryPage"
+msgid "Switch off a choice above to see more. A game whose store does not say who can play it is left out."
+msgstr "위의 선택을 하나 끄면 더 볼 수 있습니다. 스토어에 플레이 인원이 나와 있지 않은 게임은 제외됩니다."
+
+msgctxt "StorePage"
+msgid "The first of each store's own list, then the second of each, and so on"
+msgstr "각 스토어 순위의 1위, 다음으로 2위 순서로 보여 줍니다"
+
+msgctxt "LibraryPage"
+msgid "Together"
+msgstr "함께"
+
+msgctxt "SafetyRows"
+msgid "Updates"
+msgstr "업데이트"
+
+msgctxt "PlayPage"
+msgid "What shall I play?"
+msgstr "뭘 플레이할까?"
+
+msgctxt "Busy"
+msgid "Working"
+msgstr "작업 중"
+
+msgctxt "SafetyRows"
+msgid "Worth knowing"
+msgstr "알아 둘 점"
+
+msgctxt "Result"
+msgid "You have it"
+msgstr "보유 중"
+
+msgctxt "GamePage"
+msgid "last played"
+msgstr "마지막 플레이"
+
+msgctxt "GamePage"
+msgid "time played"
+msgstr "플레이 시간"
+
+msgctxt "Result"
+msgid "was {}"
+msgstr "정가 {}"
+
+msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "게임 {n}개"
+
+msgctxt "SafetyTally"
+msgid "{n} protection"
+msgid_plural "{n} protections"
+msgstr[0] "보호 {n}개"
+
+msgctxt "SafetyTally"
+msgid "{n} risk"
+msgid_plural "{n} risks"
+msgstr[0] "위험 {n}개"
+
+msgctxt "SafetyTally"
+msgid "{n} thing worth knowing"
+msgid_plural "{n} things worth knowing"
+msgstr[0] "참고 {n}개"
+
+msgctxt "SafetyTally"
+msgid "{n} to know"
+msgid_plural "{n} to know"
+msgstr[0] "참고 {n}개"

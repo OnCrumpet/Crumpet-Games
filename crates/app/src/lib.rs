@@ -1,0 +1,316 @@
+//! Crumpet Games: every game a person has in one library, whichever store it came from,
+//! and help choosing the next one.
+//!
+//! Crumpet Fetch decides (what is owned, what is installed, what runs here, how it is
+//! started); this shows it. What Crumpet Games shares with Crumpet Market on screen is
+//! Crumpet Kit's.
+
+use crumpet_fetch::catalog::Catalog;
+use crumpet_fetch::dirs::Dirs;
+use crumpet_fetch::games::{Game, Order, Wanted};
+use crumpet_fetch::library::{Files, Library};
+use crumpet_fetch::model::SourceKind;
+use crumpet_fetch::parental::Family;
+use crumpet_fetch::platform::Platform;
+use crumpet_fetch_accounts::secrets::Keeper;
+use slint::{ComponentHandle, SharedString};
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+
+slint::include_modules!();
+
+mod demo;
+mod find;
+mod i18n;
+mod pictures;
+mod play;
+mod shelf;
+
+/// The stores games are looked for in.
+pub(crate) const STORES: [SourceKind; 3] = [SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub];
+
+/// How it was started.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Options {
+    /// Made-up games and stores: nothing of this device is read or written.
+    pub demo: bool,
+    /// Where to open: `play`, `library`, `store`, `store:words to look for`, or
+    /// `game:steam:620`.
+    pub page: String,
+    pub size: Option<(u32, u32)>,
+    /// Take a picture of the window here, once it has settled, and end.
+    pub screenshot: Option<PathBuf>,
+    pub light: Option<bool>,
+    pub language: Option<String>,
+    /// Do everything on one thread, one thing after another, so that a test sees what
+    /// each press led to.
+    pub inline: bool,
+}
+
+impl Options {
+    pub fn from_args(args: impl Iterator<Item = String>) -> Result<Options, String> {
+        let mut options = Options::default();
+        let mut args = args;
+        while let Some(arg) = args.next() {
+            let mut value = || args.next().ok_or(format!("{arg} needs a value")); // (not shown)
+            match arg.as_str() {
+                "--demo" => options.demo = true,
+                "--light" => options.light = Some(true),
+                "--dark" => options.light = Some(false),
+                "--page" => options.page = value()?,
+                "--lang" => options.language = Some(value()?),
+                "--screenshot" => options.screenshot = Some(value()?.into()),
+                "--size" => {
+                    let size = value()?;
+                    let parts = size.split_once('x').and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)));
+                    options.size = Some(parts.ok_or(format!("not a size: {size}"))?);
+                    // (not shown)
+                }
+                other => return Err(format!("unknown option {other}")), // (not shown)
+            }
+        }
+        Ok(options)
+    }
+}
+
+/// Everything behind the window.
+pub(crate) struct App {
+    ui: slint::Weak<AppWindow>,
+    demo: bool,
+    inline: bool,
+    catalog: Catalog,
+    dirs: Dirs,
+    platform: Platform,
+    files: Files,
+    /// The library Crumpet's apps share: as it is here, and as the file last was.
+    library: Mutex<(Library, Library)>,
+    keeper: Keeper,
+    gog_play: crumpet_fetch_install::gog_play::GogPlay,
+    /// Every game the person has, by name.
+    games: Mutex<Vec<Game>>,
+    wanted: Mutex<(Wanted, Order)>,
+    pictures: pictures::Pictures,
+    /// What the store page shows: each game, and why it is there where nothing was
+    /// searched for.
+    found: Mutex<Vec<(crumpet_fetch::model::AppSummary, String)>>,
+    /// Counts searches, so that an answer to an older one is let go.
+    search: std::sync::atomic::AtomicUsize,
+    /// Counts notices, so that a line goes away only if it is still the one shown.
+    notices: std::sync::atomic::AtomicUsize,
+}
+
+pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
+    let ui = open(&options)?;
+    let timer = options.screenshot.clone().map(|path| take_picture(&ui, path));
+    ui.run()?;
+    drop(timer);
+    Ok(())
+}
+
+/// The window, ready to be shown.
+pub fn open(options: &Options) -> Result<AppWindow, Box<dyn std::error::Error>> {
+    // Before the window: its texts are put in the language as it is made.
+    let ui = AppWindow::new()?;
+    let system = || sys_locale::get_locale().unwrap_or_default();
+    let language = options.language.clone().unwrap_or_else(|| i18n::for_locale(&system()).to_string());
+    i18n::set_language(&language);
+    let _ = slint::select_bundled_translation(i18n::language());
+    let app = App::new(&ui, options);
+    wire(&ui, &app);
+    let theme = ui.global::<Theme>();
+    theme.set_honey(true);
+    theme.set_mode(match options.light {
+        None => 0,
+        Some(true) => 1,
+        Some(false) => 2,
+    });
+    if let Some((width, height)) = options.size {
+        ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
+    }
+    app.look();
+    app.go_to(&options.page);
+    Ok(ui)
+}
+
+impl App {
+    fn new(ui: &AppWindow, options: &Options) -> Arc<App> {
+        use crumpet_fetch_accounts::secrets;
+        let mut dirs = Dirs::for_current_user();
+        if options.demo {
+            // Nothing real is read: not the settings, nor the device's own Flatpaks.
+            let own = std::env::temp_dir().join("crumpet-games-demo"); // (not shown)
+            dirs.config = own.join("config");
+            dirs.cache = own.join("cache");
+            dirs.flatpak_roots = Vec::new();
+        }
+        let platform = Platform::detect();
+        let files = Files::of(&dirs.config, "games", options.demo); // (not shown)
+        let (library, _) = Library::open(&files.library);
+        let on_disk = library.clone();
+        // The sign-ins made in Crumpet Market are these too: one library, one keyring.
+        let vault = if options.demo || library.sign_ins.keys_id.is_empty() {
+            Arc::new(secrets::FileVault::new(dirs.config.join("secrets.json"))) as Arc<dyn secrets::Vault>
+        } else {
+            secrets::open(&dirs.config, &library.sign_ins.keys_id)
+        };
+        let keeper = Keeper::new(vault);
+        // Into a copy, which is let go: what the keyring holds must never reach the library
+        // file, and all that is wanted of it here is GOG's key, asked for when a game starts.
+        keeper.fill(&mut library.sign_ins.clone(), secrets::AT_START);
+        let mut catalog = match options.demo {
+            true => Catalog::demo(platform.clone()),
+            false => {
+                let country = crumpet_fetch::region::from_env().unwrap_or_else(|| "US".to_string()); // (not shown)
+                Catalog::live_for(platform.clone(), None, &dirs, &country)
+            }
+        };
+        catalog.disabled = catalog.available_sources().into_iter().filter(|kind| !STORES.contains(kind)).collect();
+        // Family mode is chosen once, for every Crumpet app.
+        catalog.set_parental(Family::open(&files.library).policy());
+        catalog.use_flatpak(dirs.flatpak_roots.clone(), i18n::language());
+        crumpet_fetch::source::steam::speak(i18n::language());
+        Arc::new(App {
+            ui: ui.as_weak(),
+            demo: options.demo,
+            inline: options.inline,
+            gog_play: crumpet_fetch_install::gog_play::GogPlay::new(&dirs),
+            library: Mutex::new((library, on_disk)),
+            keeper,
+            catalog,
+            dirs,
+            platform,
+            files,
+            games: Mutex::default(),
+            wanted: Mutex::default(),
+            pictures: Default::default(),
+            found: Mutex::default(),
+            search: Default::default(),
+            notices: Default::default(),
+        })
+    }
+
+    /// What another Crumpet app wrote to the library since it was last read: a game
+    /// installed there, or a store signed in to or out of.
+    pub(crate) fn catch_up(&self) {
+        if !self.demo {
+            let mut library = self.library.lock().unwrap();
+            let (mine, was) = &mut *library;
+            mine.take_in(&self.files.library, was);
+        }
+    }
+
+    /// Something done away from the interface, and what is then shown.
+    pub(crate) fn job<T: Send + 'static>(
+        self: &Arc<Self>,
+        work: impl FnOnce(&Arc<App>) -> T + Send + 'static,
+        then: impl FnOnce(&Arc<App>, &AppWindow, T) + Send + 'static,
+    ) {
+        let app = self.clone();
+        if self.inline {
+            let answer = work(&app);
+            return self.show(move |app, ui| then(app, ui, answer));
+        }
+        std::thread::spawn(move || {
+            let answer = work(&app);
+            app.show(move |app, ui| then(app, ui, answer));
+        });
+    }
+
+    /// Change what is on screen, from any thread.
+    pub(crate) fn show(self: &Arc<Self>, change: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static) {
+        if let (true, Some(ui)) = (self.inline, self.ui.upgrade()) {
+            return change(self, &ui);
+        }
+        let app = self.clone();
+        let _ = slint::invoke_from_event_loop(move || {
+            if let Some(ui) = app.ui.upgrade() {
+                change(&app, &ui);
+            }
+        });
+    }
+
+    /// A line at the bottom of the window, which goes by itself.
+    pub(crate) fn say(self: &Arc<Self>, ui: &AppWindow, text: &str, bad: bool) {
+        use std::sync::atomic::Ordering::SeqCst;
+        let store = ui.global::<Store>();
+        store.set_notice(i18n::tr(text).into());
+        store.set_notice_bad(bad);
+        let this = self.notices.fetch_add(1, SeqCst) + 1;
+        let app = self.clone();
+        // (What went wrong stays long enough to be read twice.)
+        let time = std::time::Duration::from_secs(if bad { 12 } else { 5 });
+        slint::Timer::single_shot(time, move || {
+            if let Some(ui) = app.ui.upgrade().filter(|_| app.notices.load(SeqCst) == this) {
+                ui.global::<Store>().set_notice(SharedString::new());
+            }
+        });
+    }
+
+    fn go_to(self: &Arc<Self>, page: &str) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        let store = ui.global::<Store>();
+        let (page, rest) = page.split_once(':').unwrap_or((page, ""));
+        match page {
+            "library" => store.set_page(Page::Library),
+            "store" => {
+                store.set_page(Page::Store);
+                store.set_query(rest.into());
+                self.find(rest);
+            }
+            "game" => {
+                store.set_page(Page::Library);
+                self.open(rest);
+            }
+            _ => {}
+        }
+    }
+}
+
+fn wire(ui: &AppWindow, app: &Arc<App>) {
+    let store = ui.global::<Store>();
+    macro_rules! on {
+        ($callback:ident, |$app:ident $(, $argument:ident)*| $body:expr) => {{
+            let $app = app.clone();
+            store.$callback(move |$($argument),*| $body);
+        }};
+    }
+    on!(on_go, |app, page| app.turn_to(page));
+    on!(on_pick, |app| app.pick());
+    on!(on_play, |app, id| app.play(&id));
+    on!(on_install, |app, id| app.install(&id));
+    on!(on_open, |app, id| app.open(&id));
+    on!(on_close, |app| app.close());
+    on!(on_search, |app, words| app.find(&words));
+    on!(on_open_in_store, |app, id| app.see_page(&id));
+    on!(on_narrow, |app, words| app.narrow(|wanted, _| wanted.words = words.to_string()));
+    on!(on_set_installed, |app, only| app.narrow(|wanted, _| wanted.installed = only));
+    on!(on_set_who, |app, who| app.narrow(|wanted, _| wanted.players = shelf::who(who)));
+    on!(on_set_order, |app, order| app.narrow(|_, now| *now = shelf::order(order)));
+    on!(on_set_store, |app, at| app.narrow(|wanted, _| wanted.source = STORES.get(at as usize).copied()));
+}
+
+/// Once nothing has been out for a moment, a picture of the window, and the end.
+fn take_picture(ui: &AppWindow, path: PathBuf) -> slint::Timer {
+    let (weak, timer, began) = (ui.as_weak(), slint::Timer::default(), std::time::Instant::now());
+    let mut calm = 0;
+    timer.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(100), move || {
+        let Some(ui) = weak.upgrade() else { return };
+        let store = ui.global::<Store>();
+        calm = if store.get_searching() || store.get_looking() { 0 } else { calm + 1 };
+        if calm < 12 && began.elapsed().as_secs() < 30 {
+            return;
+        }
+        let taken = ui.window().take_snapshot().map_err(|e| e.to_string()).and_then(|pixels| {
+            image::save_buffer(&path, pixels.as_bytes(), pixels.width(), pixels.height(), image::ColorType::Rgba8)
+                .map_err(|e| e.to_string())
+        });
+        if let Err(e) = taken {
+            eprintln!("no picture was taken: {e}");
+        }
+        let _ = slint::quit_event_loop();
+    });
+    timer
+}
+
+#[cfg(test)]
+mod tests;

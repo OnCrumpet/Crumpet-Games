@@ -1,0 +1,89 @@
+{
+ "Another one": "Un autre",
+ "Back": "Retour",
+ "Best sellers on GOG": "Meilleures ventes sur GOG",
+ "By name": "Par nom",
+ "Couldn't open it. {}": "Ouverture impossible. {}",
+ "Couldn't open it: {}": "Ouverture impossible : {}",
+ "Find a game": "Trouver un jeu",
+ "Free": "Gratuit",
+ "Free of charge": "Sans frais",
+ "Games": "Jeux",
+ "Games you install from Steam, GOG or Flathub show here.": "Les jeux que vous installez depuis Steam, GOG ou Flathub s'affichent ici.",
+ "Install with Steam": "Installer avec Steam",
+ "Installed": "Installé",
+ "Installed here": "Installés ici",
+ "Keep playing": "Continuer à jouer",
+ "Less than a day ago": "Il y a moins d'un jour",
+ "Library": "Bibliothèque",
+ "No game found": "Aucun jeu trouvé",
+ "No games found yet": "Aucun jeu trouvé pour l'instant",
+ "None of your games fit": "Aucun de vos jeux ne correspond",
+ "Not installed": "Non installé",
+ "Not installed. Crumpet Market can install it.": "Pas installé. Crumpet Market peut l'installer.",
+ "Not played yet": "Pas encore joué",
+ "Nothing installed yet": "Rien d'installé pour l'instant",
+ "One of the games you have installed, picked for you.": "Un des jeux que vous avez installés, choisi pour vous.",
+ "One player": "Un joueur",
+ "Only games that run on this computer are shown.": "Seuls les jeux qui fonctionnent sur cet ordinateur sont affichés.",
+ "Open the library": "Ouvrir la bibliothèque",
+ "Opening {}…": "Ouverture de {}…",
+ "Pick for me": "Choisir pour moi",
+ "Play": "Jouer",
+ "Play {}": "Jouer à {}",
+ "Played last": "Joués récemment",
+ "Played longest": "Les plus joués",
+ "Popular now": "Populaires en ce moment",
+ "Ready to play": "Prêts à jouer",
+ "Same screen": "Même écran",
+ "Search Steam, GOG and Flathub games": "Chercher des jeux sur Steam, GOG et Flathub",
+ "Search your games": "Chercher dans vos jeux",
+ "See its page": "Voir sa page",
+ "See the page of {}": "Voir la page de {}",
+ "Sign in to Steam or GOG in Crumpet Market, and the games you own show here too.": "Connectez-vous à Steam ou GOG dans Crumpet Market, et vos jeux s'afficheront aussi ici.",
+ "Steam asks where to put it, and installs it.": "Steam demande où le mettre, puis l'installe.",
+ "Store": "Boutique",
+ "Switch off a choice above to see more. A game whose store does not say who can play it is left out.": "Désactivez un choix ci-dessus pour en voir plus. Un jeu dont la boutique ne dit pas qui peut y jouer n'est pas affiché.",
+ "The first of each store's own list, then the second of each, and so on": "Le premier de la liste de chaque boutique, puis le deuxième de chacune, et ainsi de suite",
+ "This game is not where it was installed any more.": "Ce jeu n'est plus là où il a été installé.",
+ "Together": "Ensemble",
+ "Top sellers on Steam": "Meilleures ventes sur Steam",
+ "Trending on Flathub": "Tendances sur Flathub",
+ "What shall I play?": "À quoi jouer ?",
+ "Windows game, through Proton": "Jeu Windows, via Proton",
+ "With others": "Avec d'autres",
+ "You have it": "Vous l'avez",
+ "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.": "Vos sauvegardes ont changé ici et dans le cloud de GOG depuis leur dernière synchronisation. Choisissez lesquelles garder sur la page du jeu dans Crumpet Market.",
+ "last played": "dernière partie",
+ "time played": "temps de jeu",
+ "was {}": "au lieu de {}",
+ "{n} day ago": [
+  "il y a {n} jour",
+  "il y a {n} jours"
+ ],
+ "{n} game": [
+  "{n} jeu",
+  "{n} jeux"
+ ],
+ "{n} hour": [
+  "{n} heure",
+  "{n} heures"
+ ],
+ "{n} minute": [
+  "{n} minute",
+  "{n} minutes"
+ ],
+ "{n} month ago": [
+  "il y a {n} mois",
+  "il y a {n} mois"
+ ],
+ "{n} review": [
+  "{n} avis",
+  "{n} avis"
+ ],
+ "{n} year ago": [
+  "il y a {n} an",
+  "il y a {n} ans"
+ ],
+ "{} played": "{} de jeu"
+}

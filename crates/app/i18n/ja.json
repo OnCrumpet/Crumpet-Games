@@ -1,0 +1,82 @@
+{
+ "Another one": "別のゲーム",
+ "Back": "戻る",
+ "Best sellers on GOG": "GOG の売れ筋",
+ "By name": "名前順",
+ "Couldn't open it. {}": "開けませんでした。{}",
+ "Couldn't open it: {}": "開けませんでした：{}",
+ "Find a game": "ゲームを探す",
+ "Free": "無料",
+ "Free of charge": "無料",
+ "Games": "ゲーム",
+ "Games you install from Steam, GOG or Flathub show here.": "Steam、GOG、Flathub からインストールしたゲームがここに表示されます。",
+ "Install with Steam": "Steam でインストール",
+ "Installed": "インストール済み",
+ "Installed here": "このデバイスにインストール済み",
+ "Keep playing": "続きをプレイ",
+ "Less than a day ago": "1 日以内",
+ "Library": "ライブラリ",
+ "No game found": "ゲームが見つかりません",
+ "No games found yet": "まだゲームが見つかっていません",
+ "None of your games fit": "条件に合うゲームがありません",
+ "Not installed": "未インストール",
+ "Not installed. Crumpet Market can install it.": "インストールされていません。Crumpet Market でインストールできます。",
+ "Not played yet": "未プレイ",
+ "Nothing installed yet": "まだ何もインストールされていません",
+ "One of the games you have installed, picked for you.": "インストール済みのゲームから 1 本を選びます。",
+ "One player": "1 人プレイ",
+ "Only games that run on this computer are shown.": "このパソコンで動くゲームだけが表示されます。",
+ "Open the library": "ライブラリを開く",
+ "Opening {}…": "{} を開いています…",
+ "Pick for me": "おまかせで選ぶ",
+ "Play": "プレイ",
+ "Play {}": "{} をプレイ",
+ "Played last": "最近プレイした順",
+ "Played longest": "プレイ時間順",
+ "Popular now": "いま人気",
+ "Ready to play": "すぐに遊べる",
+ "Same screen": "同じ画面",
+ "Search Steam, GOG and Flathub games": "Steam、GOG、Flathub のゲームを検索",
+ "Search your games": "自分のゲームを検索",
+ "See its page": "ページを見る",
+ "See the page of {}": "{} のページを見る",
+ "Sign in to Steam or GOG in Crumpet Market, and the games you own show here too.": "Crumpet Market で Steam か GOG にサインインすると、持っているゲームもここに表示されます。",
+ "Steam asks where to put it, and installs it.": "Steam が保存先をたずね、インストールします。",
+ "Store": "ストア",
+ "Switch off a choice above to see more. A game whose store does not say who can play it is left out.": "上の条件をどれか外すと、さらに表示されます。遊べる人数がストアに書かれていないゲームは含まれません。",
+ "The first of each store's own list, then the second of each, and so on": "各ストアのランキングの 1 位、次に 2 位、という順です",
+ "This game is not where it was installed any more.": "このゲームは、インストールした場所にもうありません。",
+ "Together": "協力プレイ",
+ "Top sellers on Steam": "Steam の売れ筋",
+ "Trending on Flathub": "Flathub で注目",
+ "What shall I play?": "何を遊ぶ？",
+ "Windows game, through Proton": "Windows のゲーム（Proton で動作）",
+ "With others": "ほかの人と",
+ "You have it": "所有しています",
+ "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.": "前回の同期のあと、このデバイスと GOG クラウドの両方でセーブデータが変わりました。どちらを残すか、Crumpet Market のゲームのページで選んでください。",
+ "last played": "最後のプレイ",
+ "time played": "プレイ時間",
+ "was {}": "通常 {}",
+ "{n} day ago": [
+  "{n} 日前"
+ ],
+ "{n} game": [
+  "{n} 本のゲーム"
+ ],
+ "{n} hour": [
+  "{n} 時間"
+ ],
+ "{n} minute": [
+  "{n} 分"
+ ],
+ "{n} month ago": [
+  "{n} か月前"
+ ],
+ "{n} review": [
+  "レビュー {n} 件"
+ ],
+ "{n} year ago": [
+  "{n} 年前"
+ ],
+ "{} played": "{}プレイ"
+}

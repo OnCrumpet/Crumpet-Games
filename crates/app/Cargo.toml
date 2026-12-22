@@ -1,0 +1,31 @@
+[package]
+name = "crumpet-games"
+description = "Crumpet Games: every game you have in one library, and help choosing the next one"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+crumpet-fetch.workspace = true
+crumpet-fetch-accounts = { workspace = true, features = ["keyring"] }
+crumpet-fetch-install.workspace = true
+crumpet-kit.workspace = true
+slint = { version = "=1.19.0", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "renderer-femtovg", "accessibility"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sys-locale = "0.3"
+# Covers are PNGs or JPEGs; and the pictures `--screenshot` takes are PNGs.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+[dev-dependencies]
+i-slint-backend-testing = "=1.19.0"
+
+[build-dependencies]
+# The exact version Crumpet Kit has (see its README).
+slint-build = { version = "=1.19.0", features = ["experimental-module-builds"] }

@@ -1,0 +1,98 @@
+// What more than one page draws.
+
+import { Theme, Press } from "@CrumpetKit";
+import { Store, GameCard, StoreMark } from "types.slint";
+
+// The stores a game is from: a dot in each one's colour, and its name.
+export component StoreMarks inherits HorizontalLayout {
+    in property <[StoreMark]> stores;
+    in property <length> font-size: Theme.text-small;
+    spacing: 10px;
+    alignment: start;
+    for mark in root.stores : HorizontalLayout {
+        spacing: 6px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[mark.hue]; }
+        }
+        Text { text: mark.name; color: Theme.text; font-size: root.font-size; font-weight: 600; vertical-alignment: center; }
+    }
+}
+
+// A game's picture, whole whatever its shape: a tall cover fills its tile, anything
+// else sits on a plain ground; with none, the game's name stands there.
+export component Picture inherits Rectangle {
+    in property <GameCard> game;
+    border-radius: Theme.corner;
+    clip: true;
+    background: Theme.surface-2;
+    if root.game.has-picture : Image {
+        x: root.game.tall ? 0px : root.width * 0.12;
+        width: root.game.tall ? root.width : root.width * 0.76;
+        height: root.height;
+        source: root.game.picture;
+        image-fit: contain;
+        image-rendering: smooth;
+        accessible-role: none;
+    }
+    if !root.game.has-picture : Text {
+        x: 10px;
+        width: root.width - 20px;
+        height: root.height;
+        text: root.game.name;
+        color: Theme.text;
+        font-size: Theme.text-heading;
+        font-weight: 700;
+        wrap: word-wrap;
+        overflow: elide;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+}
+
+// A game among others: its cover, its name, and one line about it.
+export component GameTile inherits Press {
+    in property <GameCard> game;
+    ring-radius: Theme.corner;
+    accessible-role: button;
+    accessible-label: root.game.name;
+    accessible-description: root.game.note;
+    accessible-action-default => { root.clicked(); }
+    clicked => { Store.open(root.game.id); }
+    VerticalLayout {
+        alignment: start;
+        spacing: 6px;
+        Picture { game: root.game; height: self.width * 1.5; opacity: root.game.installed ? 1 : 0.75; }
+        Text { text: root.game.name; color: Theme.text; font-size: Theme.text-label; font-weight: 600; overflow: elide; accessible-role: none; }
+        Text { text: root.game.note; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; accessible-role: none; }
+        StoreMarks { stores: root.game.stores; }
+    }
+}
+
+// Tiles in as many columns as there is room for.
+export component Shelf inherits Rectangle {
+    in property <[GameCard]> games;
+    in property <length> least: 148px;
+    property <length> gap: 18px;
+    property <int> columns: max(2, floor((root.width + gap) / (least + gap)));
+    property <length> tile: (root.width - (columns - 1) * gap) / columns;
+    property <length> tall: tile * 1.5 + 74px;
+    property <int> rows: ceil(root.games.length / columns);
+    height: rows * tall + max(0, rows - 1) * gap;
+    for game[at] in root.games : GameTile {
+        game: game;
+        x: mod(at, root.columns) * (root.tile + root.gap);
+        y: floor(at / root.columns) * (root.tall + root.gap);
+        width: root.tile;
+        height: root.tall;
+    }
+}
+
+export component Heading inherits HorizontalLayout {
+    in property <string> text;
+    in property <string> note;
+    spacing: 12px;
+    Text { text: root.text; color: Theme.text; font-size: 20px; font-weight: 700; }
+    Text { text: root.note; color: Theme.text-dim; font-size: Theme.text-label; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+}
