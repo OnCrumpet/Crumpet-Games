@@ -7,7 +7,7 @@ use crate::{i18n, App, AppWindow, GameCard, Page, Store, StoreMark, SHELVES};
 use crumpet_fetch::games::{self, Game, Order, Wanted, Who};
 use crumpet_fetch::icons::app_key;
 use crumpet_fetch::library::now_unix;
-use crumpet_fetch::model::{AppId, SourceKind};
+use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::source::steam;
 use crumpet_fetch::steam_titles::Players;
 use crumpet_fetch_accounts::my_games;
@@ -350,6 +350,7 @@ impl App {
     pub(crate) fn turn_to(self: &Arc<Self>, page: Page) {
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_game_open(false);
+            self.trail.lock().unwrap().clear();
             ui.global::<Store>().set_page(page);
             ui.global::<Store>().set_back_on_shelf(false);
             match page {
@@ -370,9 +371,16 @@ impl App {
 
     pub(crate) fn open(self: &Arc<Self>, id: &str) {
         let (Some(ui), Some(at)) = (self.ui.upgrade(), AppId::parse(id)) else { return };
+        let listed = self.listed(&at);
+        self.remember_page(&ui, id);
+        self.open_known(id, listed);
+    }
+
+    /// Its page, with what its store's list said of it.
+    fn open_known(self: &Arc<Self>, id: &str, listed: Option<AppSummary>) {
+        let (Some(ui), Some(at)) = (self.ui.upgrade(), AppId::parse(id)) else { return };
         let store = ui.global::<Store>();
         let mine = self.game(id);
-        let listed = self.listed(&at);
         // Asked for at the start, before the games are known: once they are.
         if mine.is_none() && listed.is_none() && !store.get_looked() {
             let (id, app) = (id.to_string(), self.clone());
@@ -392,6 +400,10 @@ impl App {
             }
             // (Known by its number alone until its store answers.)
             (None, None) => self.show_other(&ui, GameCard { id: id.into(), ..GameCard::default() }),
+        }
+        if store.get_game_open() {
+            // (Opened from another game's page: it begins at its top.)
+            store.set_other_page(!store.get_other_page());
         }
         store.set_game_open(true);
         let shown = store.get_game().id;
@@ -437,8 +449,11 @@ impl App {
 
     pub(crate) fn close(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
-            ui.global::<Store>().set_game_open(false);
             self.let_empty_lists_go(&ui);
+            match self.page_before() {
+                Some((id, known)) => self.open_known(&id, known),
+                None => ui.global::<Store>().set_game_open(false),
+            }
         }
     }
 }

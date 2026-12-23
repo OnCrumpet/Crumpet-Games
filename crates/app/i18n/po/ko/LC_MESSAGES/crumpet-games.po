@@ -124,6 +124,10 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "완료"
 
+msgctxt "Alike"
+msgid "Found by what they say of themselves, so some may be quite different."
+msgstr "게임의 자체 설명을 바탕으로 찾았으므로 꽤 다른 게임도 있을 수 있습니다."
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "게임 컨트롤러"

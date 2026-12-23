@@ -118,6 +118,14 @@ struct Rows {
     changed: ModelNotify,
 }
 
+/// These games of a row are to be shown afresh.
+pub(crate) fn changed(shelf: &StoreShelf, which: &dyn Fn(&AppSummary) -> bool) {
+    let Some(rows) = shelf.games.as_any().downcast_ref::<Rows>() else { return };
+    for (at, _) in rows.games.iter().enumerate().filter(|(_, game)| which(game)) {
+        rows.changed.row_changed(at);
+    }
+}
+
 impl Model for Rows {
     type Data = StoreRow;
     fn row_count(&self) -> usize {
@@ -222,7 +230,7 @@ impl App {
 
     /// Who can play each game, and what players call today's picks. (Steam says the first of
     /// many at once, and keeps it; the second is asked game by game, so only for those few.)
-    fn learn_extras(&self, games: &[AppSummary], picks: &[AppId]) {
+    pub(crate) fn learn_extras(&self, games: &[AppSummary], picks: &[AppId]) {
         let mut learnt: HashMap<AppId, Extra> = HashMap::new();
         if self.demo {
             for game in games {
@@ -262,7 +270,7 @@ impl App {
         self.extras.lock().unwrap().get(id).cloned().unwrap_or_default()
     }
 
-    fn shelf(self: &Arc<Self>, name: &str, games: Vec<AppSummary>, open: bool) -> StoreShelf {
+    pub(crate) fn shelf(self: &Arc<Self>, name: &str, games: Vec<AppSummary>, open: bool) -> StoreShelf {
         let rows = Rows { app: Arc::downgrade(self), games, changed: ModelNotify::default() };
         StoreShelf { title: i18n::tr(name).into(), games: ModelRc::new(rows), open }
     }
@@ -330,10 +338,7 @@ impl App {
             }
         }
         for shelf in store.get_shelves().iter() {
-            let Some(rows) = shelf.games.as_any().downcast_ref::<Rows>() else { continue };
-            for (at, _) in rows.games.iter().enumerate().filter(|(_, game)| which(game)) {
-                rows.changed.row_changed(at);
-            }
+            changed(&shelf, which);
         }
     }
 
@@ -358,6 +363,10 @@ impl App {
     /// All of a row, or its beginning again.
     pub(crate) fn open_shelf(&self, at: i32) {
         let Some(ui) = self.ui.upgrade() else { return };
+        // (Below zero, the one on a game's own page.)
+        if at < 0 {
+            return self.turn_alike(&ui);
+        }
         let shelves = ui.global::<Store>().get_shelves();
         if let Some(shelf) = shelves.row_data(at as usize) {
             shelves.set_row_data(at as usize, StoreShelf { open: !shelf.open, ..shelf });

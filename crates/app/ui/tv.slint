@@ -6,7 +6,7 @@
 import { Theme, Press, Button, ChoiceChip, EmptyState, Busy } from "@CrumpetKit";
 import { Store, Page, GameCard } from "types.slint";
 import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, Lists, PickBy } from "pieces.slint";
-import { Picks, Kinds, Found } from "store.slint";
+import { Picks, Kinds, Found, Alike } from "store.slint";
 import { Facts, Tags, Reviews, Offers } from "choose.slint";
 import { SettingsPage } from "settings.slint";
 
@@ -276,6 +276,7 @@ component TvGame inherits Scrolled {
     if Store.game-tags.length > 0 : Tags { }
     if Store.game-asking : Busy { }
     Reviews { lines: 5; }
+    if Store.alike.games.length > 0 : Alike { least: 190px; }
   }
 }
 
@@ -354,7 +355,8 @@ export component Tv inherits VerticalLayout {
     Rectangle {
         vertical-stretch: 1;
         if Store.typing : Keys { width: 100%; height: 100%; }
-        if !Store.typing && Store.game-open : TvGame { width: 100%; height: 100%; }
+        if !Store.typing && Store.game-open && !Store.other-page : TvGame { width: 100%; height: 100%; }
+        if !Store.typing && Store.game-open && Store.other-page : TvGame { width: 100%; height: 100%; }
         if !Store.typing && !Store.game-open && Store.page == Page.play : TvPlay { width: 100%; height: 100%; }
         if !Store.typing && !Store.game-open && Store.page == Page.library : TvLibrary { width: 100%; height: 100%; }
         if !Store.typing && !Store.game-open && Store.page == Page.store : TvStore { width: 100%; height: 100%; }

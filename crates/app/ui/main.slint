@@ -68,7 +68,8 @@ component Pages inherits Rectangle {
     if Store.page == Page.library && !Store.game-open : LibraryPage { width: 100%; height: 100%; }
     if Store.page == Page.store && !Store.game-open : StorePage { width: 100%; height: 100%; }
     if Store.page == Page.settings && !Store.game-open : SettingsPage { width: 100%; height: 100%; }
-    if Store.game-open : GamePage { width: 100%; height: 100%; }
+    if Store.game-open && !Store.other-page : GamePage { width: 100%; height: 100%; }
+    if Store.game-open && Store.other-page : GamePage { width: 100%; height: 100%; }
 }
 
 export component AppWindow inherits Window {

@@ -266,6 +266,14 @@ pub(crate) fn told(id: &AppId, now: u64) -> crate::choose::Told {
     }
 }
 
+/// The ones like it: whichever come next in the made-up store.
+pub(crate) fn alike(id: &AppId) -> crate::alike::Alike {
+    let all = store("");
+    let at = all.iter().position(|game| game.id == *id).map_or(0, |at| at + 1);
+    let games = all.iter().cycle().skip(at).take(6).cloned().collect();
+    crate::alike::Alike { games, guessed: id.source == SourceKind::Flathub }
+}
+
 /// Where the made-up store has a wide picture of it: Steam and GOG do.
 pub(crate) fn wide(id: &AppId) -> Option<String> {
     let at = id.key.parse::<usize>().ok()? % 1_000_000;

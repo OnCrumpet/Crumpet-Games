@@ -39,7 +39,7 @@ DEVICES = [
     "This Android device", "This iPhone or iPad",
 ]
 # The rows of the store page.
-ROWS = ["Popular now", "On sale", "New on Steam", "Free of charge", "To play together"]
+ROWS = ["Popular now", "On sale", "New on Steam", "Free of charge", "To play together", "Similar games"]
 # What the person says of a game, and what one is picked by.
 MARKS = ["Want to play", "Playing", "Finished", "Dropped", "Hidden", "Installed", "Not played yet"]
 # What of a found game the words are in.

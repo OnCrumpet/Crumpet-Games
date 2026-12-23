@@ -51,11 +51,11 @@ component Opens inherits Rectangle {
     page := Press {
         ring-radius: Theme.corner-large;
         ring-inside: root.inside;
-        init => { if (Store.by-keys && Store.back-on-shelf && Store.store-at == root.place) { self.focus(); } }
+        init => { if (Store.by-keys && Store.back-on-shelf && Store.store-at == root.place && !Store.game-open) { self.focus(); } }
         clicked => {
-            Store.store-at = root.place;
             Store.by-keys = Store.layout == Layout.tv || self.has-focus;
-            Store.back-on-shelf = true;
+            // (On a game's own page, Back still leads to where the first was opened from.)
+            if (!Store.game-open) { Store.store-at = root.place; Store.back-on-shelf = true; }
             Store.open(root.game.id);
         }
     }
@@ -199,7 +199,7 @@ component Shelves inherits Rectangle {
         height: 40px;
         spacing: 12px;
         Heading { text: root.shelf.title; horizontal-stretch: 1; }
-        if root.shelf.games.length > root.beginning && Store.kind == 0 : VerticalLayout {
+        if root.shelf.games.length > root.beginning && (Store.kind == 0 || root.at < 0) : VerticalLayout {
             alignment: center;
             Button {
                 font-size: Theme.text-body;
@@ -226,6 +226,15 @@ component Shelves inherits Rectangle {
             place: (root.at + 1) * 1000 + n;
         }
     }
+}
+
+// Games like the one whose page this is on.
+export component Alike inherits VerticalLayout {
+    in property <bool> compact;
+    in property <length> least: 214px;
+    spacing: 8px;
+    Shelves { shelf: Store.alike; at: -2; compact: root.compact; least: root.least; }
+    if Store.alike-guessed : Text { text: @tr("Found by what they say of themselves, so some may be quite different."); color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
 }
 
 component Dot inherits Press {

@@ -124,6 +124,10 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "Finito"
 
+msgctxt "Alike"
+msgid "Found by what they say of themselves, so some may be quite different."
+msgstr "Trovati in base a ciò che dicono di sé: alcuni possono essere molto diversi."
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "Controller di gioco"

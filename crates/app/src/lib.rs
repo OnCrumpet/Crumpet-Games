@@ -20,6 +20,7 @@ use std::sync::{Arc, Mutex};
 slint::include_modules!();
 
 mod accounts;
+mod alike;
 mod choose;
 mod demo;
 mod find;
@@ -125,6 +126,9 @@ pub(crate) struct App {
     pictures: pictures::Pictures,
     /// What was found on the store page.
     found: Mutex<Vec<crumpet_fetch::model::AppSummary>>,
+    /// Games like the one whose page is open, and the pages it was opened from.
+    alike: Mutex<alike::Alike>,
+    trail: Mutex<Vec<alike::Page>>,
     /// The words it was found with.
     looked_for: Mutex<String>,
     /// The store page as it opens.
@@ -258,6 +262,8 @@ impl App {
             retro: Mutex::default(),
             pictures: Default::default(),
             found: Mutex::default(),
+            alike: Mutex::default(),
+            trail: Mutex::default(),
             looked_for: Mutex::default(),
             front: Mutex::default(),
             extras: Mutex::default(),

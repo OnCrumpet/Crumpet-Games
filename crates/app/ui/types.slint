@@ -214,6 +214,11 @@ export global Store {
     // 3 they have finished it, 4 they gave up on it; and whether it is hidden.
     in property <int> game-mark;
     in property <bool> game-hidden;
+    // Games like it, and whether that is a guess from what they say of themselves.
+    in property <StoreShelf> alike;
+    in property <bool> alike-guessed;
+    // Turned each time a game's page is opened from another's, for that to begin anew.
+    in property <bool> other-page;
     // The person's own lists, and which of them it is on. A list is made by putting a game
     // on it; on a TV its name is typed on the keyboard on screen.
     in property <[Choice]> game-lists;

@@ -124,6 +124,10 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "أنهيتها"
 
+msgctxt "Alike"
+msgid "Found by what they say of themselves, so some may be quite different."
+msgstr "عُثر عليها من وصفها لنفسها، لذا قد يكون بعضها مختلفًا تمامًا."
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "يد التحكم"

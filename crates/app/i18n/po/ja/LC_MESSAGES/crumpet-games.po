@@ -124,6 +124,10 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "クリア済み"
 
+msgctxt "Alike"
+msgid "Found by what they say of themselves, so some may be quite different."
+msgstr "ゲーム自身の説明をもとに探したため、かなり違うものもあるかもしれません。"
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "ゲームコントローラー"

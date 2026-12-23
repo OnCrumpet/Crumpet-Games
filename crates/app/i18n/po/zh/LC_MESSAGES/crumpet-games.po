@@ -124,6 +124,10 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "已通关"
 
+msgctxt "Alike"
+msgid "Found by what they say of themselves, so some may be quite different."
+msgstr "根据游戏自己的介绍找到，有些可能差别很大。"
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "游戏手柄"

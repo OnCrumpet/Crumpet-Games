@@ -1,6 +1,7 @@
 import { Theme, Button, Busy } from "@CrumpetKit";
 import { Store } from "types.slint";
 import { Scrolled, Picture, StoreMarks, Marks, Lists } from "pieces.slint";
+import { Alike } from "store.slint";
 import { Facts, Tags, Reviews, Offers } from "choose.slint";
 
 component Said inherits VerticalLayout {
@@ -71,6 +72,7 @@ export component GamePage inherits Scrolled {
             if Store.game-tags.length > 0 : Tags { }
             if Store.game-asking : Busy { }
             Reviews { narrow: root.compact; }
+            if Store.alike.games.length > 0 : Alike { compact: root.compact; }
         }
     }
 }

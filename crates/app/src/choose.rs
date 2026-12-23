@@ -191,6 +191,7 @@ impl App {
         let known = Told { game: known, ..Told::default() };
         ui.global::<Store>().set_game_more_open(false);
         ui.global::<Store>().set_game_asking(true);
+        self.show_alike(ui, Default::default());
         self.tell(ui, known);
         self.job(
             move |app| app.learn(&ids),
@@ -198,8 +199,12 @@ impl App {
                 // (Another game's page may be open by now.)
                 if app.asked.load(SeqCst) == this {
                     ui.global::<Store>().set_game_asking(false);
-                    match told.game {
-                        Some(_) => app.tell(ui, told),
+                    match &told.game {
+                        Some(game) => {
+                            let others = told.elsewhere.iter().map(|copy| copy.id.clone()).collect();
+                            app.look_for_alike(game.clone(), others);
+                            app.tell(ui, told);
+                        }
                         None if app.demo => {}
                         None => app.say(ui, "The store did not answer, so what it says of this game is missing.", true),
                     }
@@ -212,6 +217,7 @@ impl App {
     pub(crate) fn forget_told(self: &Arc<Self>, ui: &AppWindow) {
         self.asked.fetch_add(1, SeqCst);
         ui.global::<Store>().set_game_asking(false);
+        self.show_alike(ui, Default::default());
         self.tell(ui, Told::default());
     }
 

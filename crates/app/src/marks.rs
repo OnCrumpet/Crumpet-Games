@@ -10,7 +10,7 @@ use crate::{i18n, App, AppWindow, Choice, GameCard, Layout, Store};
 use crumpet_fetch::games::{self, Game, Order, Wanted, Who};
 use crumpet_fetch::model::AppId;
 use serde::{Deserialize, Serialize};
-use slint::{ComponentHandle, ModelRc, VecModel};
+use slint::{ComponentHandle, Model, ModelRc, VecModel};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -201,6 +201,25 @@ impl Picking {
     }
 }
 
+/// The same chips with what they show now. Not new ones in their place: the one the
+/// keyboard is on would be gone, and the arrows would lead nowhere.
+fn renewed(shown: ModelRc<Choice>, now: Vec<Choice>) -> ModelRc<Choice> {
+    let Some(chips) = shown.as_any().downcast_ref::<VecModel<Choice>>() else {
+        return ModelRc::new(VecModel::from(now));
+    };
+    while chips.row_count() > now.len() {
+        chips.remove(chips.row_count() - 1);
+    }
+    for (at, choice) in now.into_iter().enumerate() {
+        if at < chips.row_count() {
+            chips.set_row_data(at, choice);
+        } else {
+            chips.push(choice);
+        }
+    }
+    shown
+}
+
 impl App {
     pub(crate) fn said(&self) -> Said {
         self.settings.lock().unwrap().said.clone()
@@ -237,7 +256,8 @@ impl App {
             .filter(|(_, chip)| all.iter().any(|game| said.fits(game, Some(chip))))
             .map(|(at, chip)| Choice { at, on: Some(&chip) == chosen.as_ref(), name: chip.name().into() })
             .collect();
-        ui.global::<Store>().set_marks(ModelRc::new(VecModel::from(chips)));
+        let store = ui.global::<Store>();
+        store.set_marks(renewed(store.get_marks(), chips));
         chosen.clone()
     }
 
@@ -253,7 +273,8 @@ impl App {
         let on = |list: &str| said.on_list(&ids(game), list);
         let lists: Vec<Choice> =
             (0..).zip(said.lists.keys()).map(|(at, list)| Choice { name: list.into(), at, on: on(list) }).collect();
-        ui.global::<Store>().set_game_lists(ModelRc::new(VecModel::from(lists)));
+        let store = ui.global::<Store>();
+        store.set_game_lists(renewed(store.get_game_lists(), lists));
     }
 
     /// Put the game whose page is open on one of the lists, or take it off.
@@ -297,7 +318,7 @@ impl App {
             .zip(picking.choices())
             .map(|(at, (name, on))| Choice { name: i18n::tr(name).into(), at, on })
             .collect();
-        store.set_pick_by(ModelRc::new(VecModel::from(chips)));
+        store.set_pick_by(renewed(store.get_pick_by(), chips));
         // What was picked may fit no more: it was finished, hidden, or is not of this kind.
         let picked = store.get_picked().id;
         match fit.iter().find(|game| has(game, &picked)) {

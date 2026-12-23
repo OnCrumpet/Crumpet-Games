@@ -463,6 +463,62 @@ fn a_game_is_put_on_a_list_of_the_persons_own() {
     assert_eq!(lists(), [on("Short ones", true), on("With the kids", false)]);
 }
 
+#[test]
+fn back_leads_through_the_pages_of_similar_games() {
+    let ui = window("store");
+    let store = ui.global::<Store>();
+    let id = |name: &str| {
+        let shelves = store.get_shelves();
+        shelves
+            .iter()
+            .flat_map(|shelf| shelf.games.iter().collect::<Vec<_>>())
+            .find(|game| game.name == name)
+            .unwrap()
+            .id
+    };
+    store.invoke_open(id("Lighthouse Relay"));
+    let alike = store.get_alike();
+    assert_eq!((alike.title.as_str(), store.get_alike_guessed()), ("Similar games", false));
+    let next = alike.games.row_data(0).unwrap();
+    assert_ne!(next.name, "Lighthouse Relay");
+    press(&ui, &format!("See the page of {}", next.name));
+    assert_eq!(store.get_game().name, next.name);
+    let own = alike.games.iter().find(|game| game.owned).unwrap();
+    store.invoke_open(own.id);
+    assert!(store.get_game_mine());
+    press(&ui, "Back");
+    assert_eq!((store.get_game().name, store.get_game_mine()), (next.name, false));
+    press(&ui, "Back");
+    assert_eq!(store.get_game().name, "Lighthouse Relay");
+    press(&ui, "Back");
+    assert!(!store.get_game_open());
+    // Left for another part of the app, the way back is forgotten.
+    store.invoke_open(id("Lighthouse Relay"));
+    store.invoke_open(id("Marrow Lane"));
+    press(&ui, "Library");
+    press(&ui, "Brass Lion");
+    press(&ui, "Back");
+    assert!(!store.get_game_open());
+}
+
+#[test]
+fn a_chip_that_was_pressed_keeps_the_keyboard() {
+    let ui = window("library");
+    let store = ui.global::<Store>();
+    let marks = store.get_marks();
+    store.invoke_show_mark(2);
+    assert_eq!(store.get_marks(), marks, "the same chips, not new ones in their place");
+    store.invoke_show_mark(0);
+    press(&ui, "Brass Lion");
+    let lists = store.get_game_lists();
+    press(&ui, "Short ones");
+    assert_eq!(store.get_game_lists(), lists);
+    store.invoke_turn_pick_by(1);
+    let choices = store.get_pick_by();
+    store.invoke_turn_pick_by(2);
+    assert_eq!(store.get_pick_by(), choices);
+}
+
 /// Looking for the nearest control walks through all of them, and Slint scrolls to each:
 /// none of that may be left going once the arrow has done its work.
 #[test]

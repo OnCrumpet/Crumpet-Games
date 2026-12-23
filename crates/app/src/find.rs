@@ -42,7 +42,7 @@ pub(crate) fn off(discount: &Discount) -> String {
 
 /// A game, rather than one of the tools and soundtracks a store also has. (Everything
 /// Steam and GOG are searched for is a game; Flathub has apps of every kind.)
-fn is_a_game(app: &AppSummary) -> bool {
+pub(crate) fn is_a_game(app: &AppSummary) -> bool {
     match app.id.source {
         SourceKind::Steam | SourceKind::Gog => true,
         _ => app.game_kind.is_some() || app.categories.contains(&"games"),
@@ -188,12 +188,14 @@ impl App {
         }
         self.front_picture_came(ui, address);
         self.told_picture_came(ui, address);
+        self.alike_picture_came(ui, address);
     }
 
     /// A game of the store page's, as its store lists it.
     pub(crate) fn listed(&self, id: &AppId) -> Option<AppSummary> {
         let found = self.found.lock().unwrap().iter().find(|game| game.id == *id).cloned();
-        found.or_else(|| {
+        let alike = || self.alike.lock().unwrap().games.iter().find(|game| game.id == *id).cloned();
+        found.or_else(alike).or_else(|| {
             let front = self.front.lock().unwrap();
             let mut there = front.picks.iter().chain(front.games());
             there.find(|game| game.id == *id).cloned()
