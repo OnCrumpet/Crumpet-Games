@@ -119,6 +119,11 @@ impl Order {
         let dots = |pixels: f32| (pixels * scale.clamp(1.0, 4.0)).ceil() as u32;
         Order { address: address.to_string(), key, most: (dots(240.0), dots(360.0)), exactly: false, of: None }
     }
+    /// A store's own, on a card or a row.
+    pub fn shop(address: &str, key: String, scale: f32) -> Order {
+        let most = (420.0 * scale.clamp(1.0, 4.0)).ceil() as u32;
+        Order { most: (most, most), ..Order::tile(address, key, scale) }
+    }
     /// Across a page.
     pub fn wide(address: &str, key: String) -> Order {
         Order { address: address.to_string(), key, most: (1920, 1080), exactly: true, of: None }

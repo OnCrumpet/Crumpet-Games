@@ -3,11 +3,21 @@
 
 use crumpet_games::{open, AppWindow, Options, Store, Theme};
 use i_slint_backend_testing::ElementHandle;
+use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, Model};
 
 fn press(ui: &AppWindow, name: &str) {
     let found = ElementHandle::find_by_accessible_label(ui, name).next();
     found.unwrap_or_else(|| panic!("nothing here is called {name}")).invoke_accessible_default_action();
+}
+
+fn key(ui: &AppWindow, key: Key) {
+    let text: slint::SharedString = key.into();
+    ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    ui.window().dispatch_event(WindowEvent::KeyReleased { text });
+    for _ in 0..3 {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(20));
+    }
 }
 
 #[test]
@@ -34,8 +44,8 @@ fn settings_change_the_look_and_the_language_at_once() {
     // players and its makers wrote.
     press(&ui, "Shop");
     let before: Vec<String> = crumpet_kit::i18n::missed();
-    let open = |id: &str| store.invoke_open(id.into());
-    ["steam:9000015", "gog:8000016", "flathub:org.example.Game19"].into_iter().for_each(open);
+    let look = |id: &str| store.invoke_open(id.into());
+    ["steam:9000015", "gog:8000016", "flathub:org.example.Game19"].into_iter().for_each(look);
     let facts: Vec<String> = store.get_game_facts().iter().map(|fact| fact.about.to_string()).collect();
     assert!(facts.iter().any(|about| about == "seit dem Erscheinen"), "{facts:?}");
     let missed: Vec<String> = crumpet_kit::i18n::missed().into_iter().filter(|text| !before.contains(text)).collect();
@@ -51,4 +61,16 @@ fn settings_change_the_look_and_the_language_at_once() {
     press(&ui, "Sign in to GOG");
     press(&ui, "Stop waiting for GOG");
     assert_eq!(store.get_gog_state(), 0);
+    // What the keyboard is on is brought into view: the last row of languages, at the end.
+    let ui = open(&Options { size: Some((760, 480)), ..options }).unwrap();
+    key(&ui, Key::DownArrow);
+    key(&ui, Key::RightArrow);
+    for _ in 0..20 {
+        key(&ui, Key::DownArrow);
+    }
+    let last = ElementHandle::find_by_accessible_label(&ui, "العربية").next().expect("not scrolled to the end");
+    let foot = last.absolute_position().y + last.size().height;
+    assert!(foot <= 480.0, "{foot}");
+    key(&ui, Key::Return);
+    assert!(ui.global::<Store>().get_language() > 9);
 }

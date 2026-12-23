@@ -88,6 +88,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "Проверка загрузки"
 
+msgctxt "AppWindow"
+msgid "Everything shown works here"
+msgstr "Всё показанное здесь работает"
+
 msgctxt "SettingsPage"
 msgid "Family mode"
 msgstr "Семейный режим"
@@ -141,6 +145,14 @@ msgid "Install with Steam"
 msgstr "Установить через Steam"
 
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "Установлено"
+
+msgctxt "Line"
+msgid "Installed"
+msgstr "Установлено"
+
+msgctxt "StoreCard"
 msgid "Installed"
 msgstr "Установлено"
 
@@ -200,11 +212,7 @@ msgctxt "Reviews"
 msgid "More reviews"
 msgstr "Больше отзывов"
 
-msgctxt "StorePage"
-msgid "No game found"
-msgstr "Игры не найдены"
-
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "No game found"
 msgstr "Игры не найдены"
 
@@ -248,6 +256,10 @@ msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "Пока ничего не установлено"
 
+msgctxt "Found"
+msgid "Nothing to show just now"
+msgstr "Сейчас показать нечего"
+
 msgctxt "PlayPage"
 msgid "One of the games you have installed, picked for you."
 msgstr "Одна из установленных у вас игр, выбранная для вас."
@@ -260,11 +272,7 @@ msgctxt "TvLibrary"
 msgid "One player"
 msgstr "Один игрок"
 
-msgctxt "StorePage"
-msgid "Only games that run on this computer are shown."
-msgstr "Показаны только игры, которые работают на этом компьютере."
-
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "Only games that run on this computer are shown."
 msgstr "Показаны только игры, которые работают на этом компьютере."
 
@@ -360,14 +368,6 @@ msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "Больше всего времени"
 
-msgctxt "StorePage"
-msgid "Popular now"
-msgstr "Сейчас популярно"
-
-msgctxt "TvStore"
-msgid "Popular now"
-msgstr "Сейчас популярно"
-
 msgctxt "GogCard"
 msgid "Press again to sign out"
 msgstr "Нажмите ещё раз, чтобы выйти"
@@ -399,6 +399,14 @@ msgstr "Можно играть"
 msgctxt "TvPlay"
 msgid "Ready to play"
 msgstr "Можно играть"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion"
+msgstr "Меньше анимации"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion: pages and buttons change at once instead of moving, and today’s picks do not turn by themselves."
+msgstr "Меньше анимации: страницы и кнопки меняются сразу, без движения, а выбор дня не листается сам."
 
 msgctxt "RetroCard"
 msgid "Remove"
@@ -452,15 +460,11 @@ msgctxt "TvLibrary"
 msgid "Search"
 msgstr "Поиск"
 
-msgctxt "TvStore"
-msgid "Search"
-msgstr "Поиск"
-
-msgctxt "StorePage"
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Поиск игр в Steam, GOG и Flathub"
 
-msgctxt "TvStore"
+msgctxt "StorePage"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Поиск игр в Steam, GOG и Flathub"
 
@@ -472,11 +476,19 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "Поиск по вашим играм"
 
+msgctxt "Shelves"
+msgid "See all {}"
+msgstr "Все {}"
+
 msgctxt "Offers"
 msgid "See it at {}"
 msgstr "Посмотреть в {}"
 
-msgctxt "Result"
+msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "Открыть страницу {}"
+
+msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "Открыть страницу {}"
 
@@ -491,6 +503,10 @@ msgstr "Настройки"
 msgctxt "Tv"
 msgid "Settings"
 msgstr "Настройки"
+
+msgctxt "Shelves"
+msgid "Show fewer"
+msgstr "Показать меньше"
 
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
@@ -628,13 +644,17 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "Код обновляется сам."
 
-msgctxt "StorePage"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "Сначала первые места из списков каждого магазина, затем вторые и так далее"
+msgctxt "Picks"
+msgid "The next pick"
+msgstr "Следующая рекомендация"
 
-msgctxt "TvStore"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "Сначала первые места из списков каждого магазина, затем вторые и так далее"
+msgctxt "Picks"
+msgid "The pick before"
+msgstr "Предыдущая рекомендация"
+
+msgctxt "Found"
+msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
+msgstr "Магазины не ответили, или у них нет ничего такого, что здесь работает. Возможно, поможет поиск."
 
 msgctxt "Folders"
 msgid "There are no folders in this one."
@@ -644,6 +664,10 @@ msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
 msgstr "В этих папках больше файлов, чем просматривает Crumpet Games, поэтому каких-то игр может не хватать. Выберите папки поменьше."
 
+msgctxt "Picks"
+msgid "Today’s picks"
+msgstr "Выбор дня"
+
 msgctxt "LibraryPage"
 msgid "Together"
 msgstr "Вместе"
@@ -651,6 +675,10 @@ msgstr "Вместе"
 msgctxt "TvLibrary"
 msgid "Together"
 msgstr "Вместе"
+
+msgctxt "Found"
+msgid "Try again"
+msgstr "Повторить"
 
 msgctxt "Folders"
 msgid "Up"
@@ -663,6 +691,10 @@ msgstr "Вверх, в папку, где лежит эта"
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Обновления"
+
+msgctxt "Cost"
+msgid "Usually {}"
+msgstr "Обычная цена: {}"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -700,6 +732,10 @@ msgctxt "Costs"
 msgid "You have it"
 msgstr "У вас есть"
 
+msgctxt "StoreCard"
+msgid "You have it"
+msgstr "У вас есть"
+
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
 msgstr "Данные входа хранятся в связке ключей вашей системы, в зашифрованном виде, а не в файлах Crumpet Games."
@@ -715,14 +751,6 @@ msgstr "последний запуск"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "время в игре"
-
-msgctxt "Costs"
-msgid "was {}"
-msgstr "раньше {}"
-
-msgctxt "Offers"
-msgid "was {}"
-msgstr "раньше {}"
 
 msgctxt "RetroCard"
 msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."
@@ -779,3 +807,7 @@ msgid_plural "{n} to know"
 msgstr[0] "{n} к сведению"
 msgstr[1] "{n} к сведению"
 msgstr[2] "{n} к сведению"
+
+msgctxt "AppWindow"
+msgid "{}. Everything shown works here."
+msgstr "{}. Всё показанное здесь работает."

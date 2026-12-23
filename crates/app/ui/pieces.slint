@@ -20,6 +20,46 @@ export component StoreMarks inherits HorizontalLayout {
     }
 }
 
+// What it costs. For less than usual just now: how much less, what it is usually, struck
+// through, and the price itself.
+export component Cost inherits HorizontalLayout {
+    in property <string> price;
+    in property <string> was;
+    in property <string> off;
+    in property <length> font-size: Theme.text-heading;
+    spacing: 8px;
+    alignment: start;
+    if root.off != "" : VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: less.preferred-width + 14px;
+            height: less.preferred-height + 6px;
+            border-radius: self.height / 2;
+            background: Theme.ok;
+            less := Text { text: root.off; color: Theme.bg; font-size: Theme.text-small; font-weight: 700; }
+        }
+    }
+    if root.was != "" : Rectangle {
+        width: was.preferred-width;
+        was := Text { text: root.was; color: Theme.text-dim; font-size: min(root.font-size, Theme.text-body); accessible-label: @tr("Usually {}", root.was); }
+        // (Slint draws no struck-through text; a line laid across it does the same.)
+        Rectangle { height: 1px; background: Theme.text-dim; }
+    }
+    Text { text: root.price; color: root.was != "" ? Theme.ok : Theme.text; font-size: root.font-size; font-weight: 700; vertical-alignment: center; }
+}
+
+// How a game stands, over the corner of its picture.
+export component Pill inherits Rectangle {
+    in property <string> text;
+    width: words.preferred-width + 18px;
+    height: 24px;
+    border-radius: 12px;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    words := Text { text: root.text; color: Theme.ok; font-size: Theme.text-small; font-weight: 700; }
+}
+
 // A game's picture, whole whatever its shape: a tall cover in its own shape, standing at
 // the foot of its place (the stores' differ a little); anything else on a plain ground;
 // with none, the game's name stands there.
@@ -115,13 +155,36 @@ export component Scrolled inherits ScrollView {
     public function show(from: length, until: length) {
         root.content-y = Reach.scrolled(root.content-y, root.height, from, until);
     }
-    // (Not while an arrow goes round the page to see where everything is: what moves
-    // meanwhile is not known again, and the way is lost.)
+    // How far down it was, for a page that is made again after a game's; and `top` counted up
+    // sends it back to its beginning. (Copied, not tied to the page's own with `<=>`: what
+    // is tied cannot stop Slint's own scrolling, below.)
+    in-out property <length> kept;
+    in property <int> top;
+    // (Slint's own smooth scrolling goes on after a plain change, and only another
+    // animation takes its place: this one, of no length.)
+    animate content-y { duration: 0ms; }
+    init => { root.content-y = root.kept; }
+    changed content-y => { if (!Store.going-round) { root.kept = root.content-y; } }
+    changed top => { root.content-y = 0px; }
+    // (While an arrow goes round the page to see where everything is, Slint begins to scroll
+    // to each control it passes. That is stopped where it began, and the page goes only to
+    // the one the arrow came to.)
+    property <length> held;
     property <int> reached: Store.going-round ? -1 : Reach.tick;
+    property <bool> been-round;
     changed reached => {
-        // (Not for what is beside the page.)
-        if (!Store.going-round && Reach.x >= root.absolute-position.x && Reach.height < root.height) {
-            root.show(Reach.y - root.absolute-position.y, Reach.y - root.absolute-position.y + Reach.height);
+        if (Store.going-round) {
+            root.held = root.content-y;
+            root.been-round = true;
+        } else {
+            if (root.been-round) {
+                root.been-round = false;
+                root.content-y = root.held;
+            }
+            // (Not for what is beside the page.)
+            if (Reach.x >= root.absolute-position.x && Reach.height < root.height) {
+                root.show(Reach.y - root.absolute-position.y, Reach.y - root.absolute-position.y + Reach.height);
+            }
         }
     }
 }
@@ -198,6 +261,6 @@ export component Heading inherits HorizontalLayout {
     in property <string> text;
     in property <string> note;
     spacing: 12px;
-    Text { text: root.text; color: Theme.text; font-size: 20px; font-weight: 700; }
-    Text { text: root.note; color: Theme.text-dim; font-size: Theme.text-label; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+    Text { text: root.text; color: Theme.text; font-size: 20px; font-weight: 700; vertical-alignment: center; }
+    Text { text: root.note; color: Theme.text-dim; min-width: 0px; font-size: Theme.text-label; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
 }

@@ -88,6 +88,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "下载检查"
 
+msgctxt "AppWindow"
+msgid "Everything shown works here"
+msgstr "显示的内容都能在这里使用"
+
 msgctxt "SettingsPage"
 msgid "Family mode"
 msgstr "家庭模式"
@@ -141,6 +145,14 @@ msgid "Install with Steam"
 msgstr "用 Steam 安装"
 
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "已安装"
+
+msgctxt "Line"
+msgid "Installed"
+msgstr "已安装"
+
+msgctxt "StoreCard"
 msgid "Installed"
 msgstr "已安装"
 
@@ -200,11 +212,7 @@ msgctxt "Reviews"
 msgid "More reviews"
 msgstr "更多评测"
 
-msgctxt "StorePage"
-msgid "No game found"
-msgstr "未找到游戏"
-
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "No game found"
 msgstr "未找到游戏"
 
@@ -248,6 +256,10 @@ msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "还没有安装任何游戏"
 
+msgctxt "Found"
+msgid "Nothing to show just now"
+msgstr "暂时没有可显示的内容"
+
 msgctxt "PlayPage"
 msgid "One of the games you have installed, picked for you."
 msgstr "从已安装的游戏中为你挑一款。"
@@ -260,11 +272,7 @@ msgctxt "TvLibrary"
 msgid "One player"
 msgstr "单人"
 
-msgctxt "StorePage"
-msgid "Only games that run on this computer are shown."
-msgstr "只显示能在这台电脑上运行的游戏。"
-
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "Only games that run on this computer are shown."
 msgstr "只显示能在这台电脑上运行的游戏。"
 
@@ -360,14 +368,6 @@ msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "玩得最久"
 
-msgctxt "StorePage"
-msgid "Popular now"
-msgstr "当前热门"
-
-msgctxt "TvStore"
-msgid "Popular now"
-msgstr "当前热门"
-
 msgctxt "GogCard"
 msgid "Press again to sign out"
 msgstr "再按一次以退出登录"
@@ -399,6 +399,14 @@ msgstr "随时可玩"
 msgctxt "TvPlay"
 msgid "Ready to play"
 msgstr "随时可玩"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion"
+msgstr "减少动态效果"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion: pages and buttons change at once instead of moving, and today’s picks do not turn by themselves."
+msgstr "减少动态效果：页面和按钮会立即切换而不移动，今日推荐也不会自动翻页。"
 
 msgctxt "RetroCard"
 msgid "Remove"
@@ -452,15 +460,11 @@ msgctxt "TvLibrary"
 msgid "Search"
 msgstr "搜索"
 
-msgctxt "TvStore"
-msgid "Search"
-msgstr "搜索"
-
-msgctxt "StorePage"
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "搜索 Steam、GOG 和 Flathub 上的游戏"
 
-msgctxt "TvStore"
+msgctxt "StorePage"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "搜索 Steam、GOG 和 Flathub 上的游戏"
 
@@ -472,11 +476,19 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "搜索你的游戏"
 
+msgctxt "Shelves"
+msgid "See all {}"
+msgstr "查看全部 {} 个"
+
 msgctxt "Offers"
 msgid "See it at {}"
 msgstr "在 {} 查看"
 
-msgctxt "Result"
+msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "查看 {} 的页面"
+
+msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "查看 {} 的页面"
 
@@ -491,6 +503,10 @@ msgstr "设置"
 msgctxt "Tv"
 msgid "Settings"
 msgstr "设置"
+
+msgctxt "Shelves"
+msgid "Show fewer"
+msgstr "显示更少"
 
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
@@ -628,13 +644,17 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "二维码会自动刷新。"
 
-msgctxt "StorePage"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "先列出各商店榜单的第一名，再列第二名，依此类推"
+msgctxt "Picks"
+msgid "The next pick"
+msgstr "下一个推荐"
 
-msgctxt "TvStore"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "先列出各商店榜单的第一名，再列第二名，依此类推"
+msgctxt "Picks"
+msgid "The pick before"
+msgstr "上一个推荐"
+
+msgctxt "Found"
+msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
+msgstr "商店没有响应，或没有能在这里运行的此类游戏。搜索也许仍能找到。"
 
 msgctxt "Folders"
 msgid "There are no folders in this one."
@@ -644,6 +664,10 @@ msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
 msgstr "这些文件夹里的文件超过了 Crumpet Games 查看的数量，可能会缺少一些游戏。请选择小一些的文件夹。"
 
+msgctxt "Picks"
+msgid "Today’s picks"
+msgstr "今日推荐"
+
 msgctxt "LibraryPage"
 msgid "Together"
 msgstr "合作"
@@ -651,6 +675,10 @@ msgstr "合作"
 msgctxt "TvLibrary"
 msgid "Together"
 msgstr "合作"
+
+msgctxt "Found"
+msgid "Try again"
+msgstr "重试"
 
 msgctxt "Folders"
 msgid "Up"
@@ -663,6 +691,10 @@ msgstr "回到上一级文件夹"
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "更新"
+
+msgctxt "Cost"
+msgid "Usually {}"
+msgstr "原价 {}"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -700,6 +732,10 @@ msgctxt "Costs"
 msgid "You have it"
 msgstr "你已拥有"
 
+msgctxt "StoreCard"
+msgid "You have it"
+msgstr "你已拥有"
+
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
 msgstr "您的登录信息加密保存在系统的密钥环中，而不在 Crumpet Games 自己的文件里。"
@@ -715,14 +751,6 @@ msgstr "上次游玩"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "游戏时长"
-
-msgctxt "Costs"
-msgid "was {}"
-msgstr "原价 {}"
-
-msgctxt "Offers"
-msgid "was {}"
-msgstr "原价 {}"
 
 msgctxt "RetroCard"
 msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."
@@ -763,3 +791,7 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} 项须知"
+
+msgctxt "AppWindow"
+msgid "{}. Everything shown works here."
+msgstr "{}。显示的内容都能在这里使用。"

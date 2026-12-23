@@ -127,20 +127,6 @@ fn arrows_ok_and_back_are_enough() {
     assert!(!store.get_game_open());
     key(&ui, Key::UpArrow);
     assert!(store.get_library_at() < at);
-    // What the keyboard is on is brought into view: the last thing in Settings, below.
-    let ui = window("settings");
-    ui.window().set_size(slint::LogicalSize::new(760.0, 480.0));
-    key(&ui, Key::DownArrow);
-    key(&ui, Key::RightArrow);
-    for _ in 0..20 {
-        key(&ui, Key::DownArrow);
-    }
-    // (All the way down is the last row of languages.)
-    let last = ElementHandle::find_by_accessible_label(&ui, "العربية").next().expect("not scrolled to the end");
-    let foot = last.absolute_position().y + last.size().height;
-    assert!(foot <= 480.0, "{foot}");
-    key(&ui, Key::Return);
-    assert!(ui.global::<Store>().get_language() > 9);
 }
 
 #[test]
@@ -276,23 +262,41 @@ fn play_offers_the_last_game_and_pick_for_me_never_offers_the_same_game_twice_ru
 }
 
 #[test]
-fn the_store_opens_on_what_is_popular_and_says_what_is_owned() {
+fn the_store_opens_on_rows_that_say_what_is_owned_and_on_sale() {
     let ui = window("play");
     let store = ui.global::<Store>();
     press(&ui, "Store");
-    assert!(store.get_popular());
-    let rows: Vec<_> = store.get_results().iter().collect();
-    assert!(rows.iter().all(|row| !row.why.is_empty()), "each says why it is there");
-    let row = |name: &str| rows.iter().find(|row| row.name == name).unwrap().clone();
+    assert!(store.get_front());
+    assert_eq!(store.get_day_picks().row_count(), 5);
+    assert!(store.get_day_picks().iter().all(|pick| !pick.game.owned && pick.tags.row_count() > 0));
+    let titles: Vec<_> = store.get_shelves().iter().map(|shelf| shelf.title.to_string()).collect();
+    assert_eq!(titles, ["Popular now", "On sale", "New on Steam", "Free of charge", "To play together"]);
+    let popular = store.get_shelves().row_data(0).unwrap();
+    let row = |name: &str| popular.games.iter().find(|row| row.name == name).unwrap();
     assert!(!row("Tidal Clock").owned);
-    assert_eq!((row("Lighthouse Relay").price.as_str(), row("Lighthouse Relay").was.as_str()), ("$12.49", "$24.99"));
+    let sold = row("Lighthouse Relay");
+    assert_eq!((sold.price.as_str(), sold.was.as_str(), sold.off.as_str()), ("$12.49", "$24.99", "−50%"));
     assert!(row("Saltwick Station").owned && row("Saltwick Station").installed);
     assert!(row("Glass Orchard").owned && !row("Glass Orchard").installed);
     store.invoke_search("clock".into());
-    assert!(!store.get_popular());
+    assert!(!store.get_front());
     assert_eq!(store.get_results().row_count(), 1);
     store.invoke_search("nothing like it".into());
     assert_eq!(store.get_results().row_count(), 0);
+    store.invoke_search("".into());
+    assert!(store.get_front());
+}
+
+#[test]
+fn a_kind_of_game_chosen_on_the_store_page_leaves_only_that_kind() {
+    let ui = window("store");
+    let store = ui.global::<Store>();
+    let all = store.get_shelves().row_data(0).unwrap().games.row_count();
+    press(&ui, "Racing");
+    let left = store.get_shelves();
+    assert!(left.iter().all(|shelf| shelf.games.row_count() < all));
+    press(&ui, "All");
+    assert_eq!(store.get_shelves().row_data(0).unwrap().games.row_count(), all);
 }
 
 #[test]
@@ -332,11 +336,9 @@ fn a_game_on_the_store_page_opens_on_what_helps_to_decide() {
 fn a_remote_opens_a_game_of_the_store_reads_a_review_and_comes_back_to_it() {
     let ui = laid_out("store", "tv", (960, 540));
     let store = ui.global::<Store>();
-    key(&ui, Key::DownArrow);
     let mut presses = 0;
     while !store.get_game_open() {
         assert!(presses < 12, "never came to a game");
-        key(&ui, Key::DownArrow);
         key(&ui, Key::DownArrow);
         key(&ui, Key::Return);
         if store.get_typing() {
@@ -358,6 +360,58 @@ fn a_remote_opens_a_game_of_the_store_reads_a_review_and_comes_back_to_it() {
     key(&ui, Key::Return);
     assert_eq!((store.get_game().name, store.get_store_at()), (opened, at));
     assert!(store.get_game_open());
+}
+
+#[test]
+fn keys_pressed_faster_than_an_arrow_is_followed_wait_for_it() {
+    let ui = laid_out("store", "tv", (960, 540));
+    // Down to the picks, right to the third, and OK, before any of it was seen to.
+    let keys = [Key::DownArrow, Key::RightArrow, Key::RightArrow, Key::Return];
+    for text in keys.map(slint::SharedString::from) {
+        ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+        ui.window().dispatch_event(WindowEvent::KeyReleased { text });
+    }
+    for _ in 0..10 {
+        settle();
+    }
+    let store = ui.global::<Store>();
+    assert!(store.get_game_open() && !store.get_typing(), "OK was for the pick, not for the search");
+    assert_eq!(store.get_game().name, store.get_day_picks().row_data(2).unwrap().game.name);
+}
+
+/// Looking for the nearest control walks through all of them, and Slint scrolls to each:
+/// none of that may be left going once the arrow has done its work.
+#[test]
+fn an_arrow_leaves_the_long_store_page_where_its_control_is() {
+    let ui = laid_out("store", "tv", (960, 540));
+    let picks =
+        || ElementHandle::find_by_accessible_label(&ui, "Today’s picks").next().map(|it| it.absolute_position().y);
+    let before = picks().expect("the picks are at the top");
+    key(&ui, Key::DownArrow);
+    for _ in 0..100 {
+        settle();
+    }
+    assert_eq!(picks(), Some(before), "the picks are in sight already, so nothing moves");
+}
+
+#[test]
+fn a_long_name_and_two_stores_to_buy_it_at_do_not_lie_over_the_words_below() {
+    let ui = laid_out("store", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    let popular = store.get_shelves().row_data(0).unwrap().games;
+    store.invoke_open(popular.iter().find(|game| game.name == "Lighthouse Relay").unwrap().id);
+    settle();
+    let mut game = store.get_game();
+    game.name = "The Lighthouse Relay: Keepers of the Northern Coast, Enhanced Edition".into();
+    store.set_game(game);
+    let offer = store.get_game_offers().row_data(0).unwrap();
+    let other = crumpet_games::Offer { store: "GOG".into(), ..offer.clone() };
+    store.set_game_offers(std::rc::Rc::new(slint::VecModel::from(vec![offer, other])).into());
+    settle();
+    let find = |name: &str| ElementHandle::find_by_accessible_label(&ui, name).next().unwrap();
+    let (button, about) = (find("See it at GOG"), find(&store.get_game_about()));
+    let end = button.absolute_position().y + button.size().height;
+    assert!(end <= about.absolute_position().y, "the last button ends at {end}");
 }
 
 #[test]

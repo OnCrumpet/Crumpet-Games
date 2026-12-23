@@ -4,7 +4,17 @@ import { Shelf, Head, Scrolled } from "pieces.slint";
 
 // Every game the person has, from every store, narrowed to what they are looking for.
 export component LibraryPage inherits Scrolled {
-    content-y <=> Store.library-y;
+    kept <=> Store.library-y;
+    top: Store.library-top;
+    property <bool> wanted: Store.want-search;
+    changed wanted => { root.to-search(); }
+    init => { root.to-search(); }
+    function to-search() {
+        if (Store.want-search) {
+            Store.want-search = false;
+            field.grab-focus();
+        }
+    }
     VerticalLayout {
         alignment: start;
         padding: root.edge;

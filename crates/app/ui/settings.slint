@@ -206,6 +206,12 @@ export component SettingsPage inherits Scrolled {
                 ChoiceChip { text: @tr("Light"); selected: Store.look == 1; clicked => { Store.set-look(1); } }
                 ChoiceChip { text: @tr("Dark"); selected: Store.look == 2; clicked => { Store.set-look(2); } }
             }
+            ToggleRow {
+                label: @tr("Reduce motion");
+                about: @tr("Reduce motion: pages and buttons change at once instead of moving, and today’s picks do not turn by themselves.");
+                checked: Theme.reduce-motion;
+                toggled(on) => { Store.set-still(on); }
+            }
         }
         Card {
             title: @tr("Layout");

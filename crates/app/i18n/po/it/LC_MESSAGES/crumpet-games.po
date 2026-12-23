@@ -88,6 +88,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "Verifica del download"
 
+msgctxt "AppWindow"
+msgid "Everything shown works here"
+msgstr "Tutto ciò che vedi funziona qui"
+
 msgctxt "SettingsPage"
 msgid "Family mode"
 msgstr "Modalità famiglia"
@@ -141,6 +145,14 @@ msgid "Install with Steam"
 msgstr "Installa con Steam"
 
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "Installata"
+
+msgctxt "Line"
+msgid "Installed"
+msgstr "Installata"
+
+msgctxt "StoreCard"
 msgid "Installed"
 msgstr "Installata"
 
@@ -200,11 +212,7 @@ msgctxt "Reviews"
 msgid "More reviews"
 msgstr "Altre recensioni"
 
-msgctxt "StorePage"
-msgid "No game found"
-msgstr "Nessun gioco trovato"
-
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "No game found"
 msgstr "Nessun gioco trovato"
 
@@ -248,6 +256,10 @@ msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "Ancora niente di installato"
 
+msgctxt "Found"
+msgid "Nothing to show just now"
+msgstr "Niente da mostrare al momento"
+
 msgctxt "PlayPage"
 msgid "One of the games you have installed, picked for you."
 msgstr "Uno dei giochi che hai installato, scelto per te."
@@ -260,11 +272,7 @@ msgctxt "TvLibrary"
 msgid "One player"
 msgstr "Un giocatore"
 
-msgctxt "StorePage"
-msgid "Only games that run on this computer are shown."
-msgstr "Vengono mostrati solo i giochi che funzionano su questo computer."
-
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "Only games that run on this computer are shown."
 msgstr "Vengono mostrati solo i giochi che funzionano su questo computer."
 
@@ -360,14 +368,6 @@ msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "Più giocati"
 
-msgctxt "StorePage"
-msgid "Popular now"
-msgstr "Popolari ora"
-
-msgctxt "TvStore"
-msgid "Popular now"
-msgstr "Popolari ora"
-
 msgctxt "GogCard"
 msgid "Press again to sign out"
 msgstr "Premi di nuovo per disconnetterti"
@@ -399,6 +399,14 @@ msgstr "Pronti per giocare"
 msgctxt "TvPlay"
 msgid "Ready to play"
 msgstr "Pronti per giocare"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion"
+msgstr "Riduci animazioni"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion: pages and buttons change at once instead of moving, and today’s picks do not turn by themselves."
+msgstr "Riduci animazioni: pagine e pulsanti cambiano subito invece di muoversi, e le scelte di oggi non scorrono da sole."
 
 msgctxt "RetroCard"
 msgid "Remove"
@@ -452,15 +460,11 @@ msgctxt "TvLibrary"
 msgid "Search"
 msgstr "Cerca"
 
-msgctxt "TvStore"
-msgid "Search"
-msgstr "Cerca"
-
-msgctxt "StorePage"
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Cerca giochi su Steam, GOG e Flathub"
 
-msgctxt "TvStore"
+msgctxt "StorePage"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Cerca giochi su Steam, GOG e Flathub"
 
@@ -472,11 +476,19 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "Cerca tra i tuoi giochi"
 
+msgctxt "Shelves"
+msgid "See all {}"
+msgstr "Vedi tutti i {}"
+
 msgctxt "Offers"
 msgid "See it at {}"
 msgstr "Vedilo su {}"
 
-msgctxt "Result"
+msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "Vedi la pagina di {}"
+
+msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "Vedi la pagina di {}"
 
@@ -491,6 +503,10 @@ msgstr "Impostazioni"
 msgctxt "Tv"
 msgid "Settings"
 msgstr "Impostazioni"
+
+msgctxt "Shelves"
+msgid "Show fewer"
+msgstr "Mostra meno"
 
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
@@ -628,13 +644,17 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "Il codice si aggiorna da solo."
 
-msgctxt "StorePage"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "Il primo della lista di ogni negozio, poi il secondo di ciascuno, e così via"
+msgctxt "Picks"
+msgid "The next pick"
+msgstr "Il prossimo suggerimento"
 
-msgctxt "TvStore"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "Il primo della lista di ogni negozio, poi il secondo di ciascuno, e così via"
+msgctxt "Picks"
+msgid "The pick before"
+msgstr "Il suggerimento precedente"
+
+msgctxt "Found"
+msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
+msgstr "I negozi non hanno risposto o non hanno nulla di questo tipo che funzioni qui. Una ricerca potrebbe comunque trovarlo."
 
 msgctxt "Folders"
 msgid "There are no folders in this one."
@@ -644,6 +664,10 @@ msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
 msgstr "Queste cartelle contengono più file di quanti ne esamini Crumpet Games, quindi qualche gioco può mancare. Scegli cartelle più piccole."
 
+msgctxt "Picks"
+msgid "Today’s picks"
+msgstr "Le scelte di oggi"
+
 msgctxt "LibraryPage"
 msgid "Together"
 msgstr "Insieme"
@@ -651,6 +675,10 @@ msgstr "Insieme"
 msgctxt "TvLibrary"
 msgid "Together"
 msgstr "Insieme"
+
+msgctxt "Found"
+msgid "Try again"
+msgstr "Riprova"
 
 msgctxt "Folders"
 msgid "Up"
@@ -663,6 +691,10 @@ msgstr "Su, alla cartella che contiene questa"
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Aggiornamenti"
+
+msgctxt "Cost"
+msgid "Usually {}"
+msgstr "Prezzo abituale: {}"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -700,6 +732,10 @@ msgctxt "Costs"
 msgid "You have it"
 msgstr "Ce l'hai"
 
+msgctxt "StoreCard"
+msgid "You have it"
+msgstr "Ce l'hai"
+
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
 msgstr "I tuoi accessi sono conservati nel portachiavi del sistema, cifrati, e non nei file di Crumpet Games."
@@ -715,14 +751,6 @@ msgstr "ultima partita"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "tempo di gioco"
-
-msgctxt "Costs"
-msgid "was {}"
-msgstr "prima {}"
-
-msgctxt "Offers"
-msgid "was {}"
-msgstr "prima {}"
 
 msgctxt "RetroCard"
 msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."
@@ -771,3 +799,7 @@ msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} da sapere"
 msgstr[1] "{n} da sapere"
+
+msgctxt "AppWindow"
+msgid "{}. Everything shown works here."
+msgstr "{}. Tutto ciò che vedi funziona qui."

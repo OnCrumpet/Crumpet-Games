@@ -1,5 +1,5 @@
 import { Theme, Sounds, Press, Reach } from "@CrumpetKit";
-import { Store, Page, GameCard, StoreRow, StoreMark, Layout, KeyRow, KeyCap } from "types.slint";
+import { Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Layout, KeyRow, KeyCap } from "types.slint";
 import { PlayPage } from "play.slint";
 import { LibraryPage } from "library.slint";
 import { StorePage } from "store.slint";
@@ -8,10 +8,12 @@ import { SettingsPage } from "settings.slint";
 
 import { Tv } from "tv.slint";
 
-export { Theme, Sounds, Reach, Store, Page, GameCard, StoreRow, StoreMark, Layout, KeyRow, KeyCap }
+export { Theme, Sounds, Reach, Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Layout, KeyRow, KeyCap }
 
 component Way inherits Press {
     in property <string> text;
+    // How many there are of what it leads to.
+    in property <int> count;
     in property <image> icon;
     in property <bool> here;
     height: 44px;
@@ -26,12 +28,14 @@ component Way inherits Press {
         background: root.here ? Theme.surface-2 : transparent;
         HorizontalLayout {
             padding-left: 14px;
+            padding-right: 14px;
             spacing: 14px;
             VerticalLayout {
                 alignment: center;
                 Image { width: 20px; height: 20px; source: root.icon; colorize: root.here ? Theme.accent : Theme.text-dim; accessible-role: none; }
             }
-            Text { text: root.text; color: root.here ? Theme.text : Theme.text-dim; font-size: Theme.text-field; font-weight: 600; vertical-alignment: center; accessible-role: none; }
+            Text { text: root.text; color: root.here ? Theme.text : Theme.text-dim; font-size: Theme.text-field; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; accessible-role: none; }
+            if root.count > 0 : Text { text: root.count; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; accessible-role: none; }
         }
     }
 }
@@ -78,6 +82,7 @@ export component AppWindow inherits Window {
     // where a thumb is.
     property <bool> narrow: root.width < 700px;
     background: Theme.bg;
+    default-font-family: "Inter";
     default-font-size: Theme.text-body;
     // Arrows reach everything, for a remote and a controller, which have no Tab: a page
     // takes those it has a use for (its shelf of games), and the rest come here.
@@ -90,11 +95,29 @@ export component AppWindow inherits Window {
         property <bool> typing: Store.typing;
         changed game-open => { if (!Store.by-keys) { self.focus(); } }
         init => { self.focus(); }
+        // (Tab is how the way is found; see `Store.wait`.)
+        capture-key-pressed(event) => {
+            if (Store.going-round && event.text != Key.Tab && !event.modifiers.control && !event.modifiers.alt) {
+                Store.wait(event.text, event.repeat);
+                return accept;
+            }
+            reject
+        }
         key-pressed(event) => {
+            if (event.modifiers.alt && event.text == Key.LeftArrow && Store.game-open) { self.focus(); Store.close(); return accept; }
             if (event.text == Key.UpArrow) { Store.move-to(0, self.has-focus); return accept; }
             if (event.text == Key.DownArrow) { Store.move-to(1, self.has-focus); return accept; }
             if (event.text == Key.LeftArrow) { Store.move-to(2, self.has-focus); return accept; }
             if (event.text == Key.RightArrow) { Store.move-to(3, self.has-focus); return accept; }
+            // The search, from anywhere, as in Crumpet Market.
+            if ((event.modifiers.control && event.text == "k") || (event.text == "/" && !event.modifiers.control && !event.modifiers.alt)) {
+                if (Store.typing) { return accept; }
+                if (Store.layout == Layout.tv) { Store.type(Store.page == Page.library && !Store.game-open); return accept; }
+                Store.by-keys = true;
+                if (Store.game-open || (Store.page != Page.library && Store.page != Page.store)) { Store.go(Page.store); }
+                Store.want-search = true;
+                return accept;
+            }
             if (event.text == Key.Escape) {
                 Store.by-keys = true;
                 if (Store.typing) { self.focus(); Store.typing = false; return accept; }
@@ -121,9 +144,26 @@ export component AppWindow inherits Window {
                         Text { text: @tr("Games"); color: Theme.text; font-size: 19px; font-weight: 700; vertical-alignment: center; }
                     }
                     Way { text: @tr("Play"); icon: @image-url("icons/play.svg"); here: Store.page == Page.play; clicked => { Store.go(Page.play); } }
-                    Way { text: @tr("Library"); icon: @image-url("icons/library.svg"); here: Store.page == Page.library; clicked => { Store.go(Page.library); } }
+                    Way { text: @tr("Library"); count: Store.total; icon: @image-url("icons/library.svg"); here: Store.page == Page.library; clicked => { Store.go(Page.library); } }
                     Way { text: @tr("Store"); icon: @image-url("icons/search.svg"); here: Store.page == Page.store; clicked => { Store.go(Page.store); } }
                     Way { text: @tr("Settings"); icon: @image-url("icons/settings.svg"); here: Store.page == Page.settings; clicked => { Store.go(Page.settings); } }
+                }
+                VerticalLayout {
+                    alignment: end;
+                    padding: 14px;
+                    Rectangle {
+                        border-radius: Theme.corner-large;
+                        border-width: 1px;
+                        border-color: Theme.stroke;
+                        accessible-role: text;
+                        accessible-label: @tr("{}. Everything shown works here.", Store.device-name);
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 3px;
+                            Text { text: Store.device-name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; overflow: elide; accessible-role: none; }
+                            Text { text: @tr("Everything shown works here"); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+                        }
+                    }
                 }
             }
             Pages { horizontal-stretch: 1; }

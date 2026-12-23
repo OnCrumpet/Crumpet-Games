@@ -23,6 +23,7 @@ mod accounts;
 mod choose;
 mod demo;
 mod find;
+mod front;
 mod i18n;
 mod pictures;
 mod play;
@@ -117,11 +118,16 @@ pub(crate) struct App {
     wanted: Mutex<(Wanted, Order)>,
     retro: Mutex<retro::Retro>,
     pictures: pictures::Pictures,
-    /// What the store page shows: each game, and why it is there where nothing was
-    /// searched for.
-    found: Mutex<Vec<(crumpet_fetch::model::AppSummary, String)>>,
+    /// What was found on the store page.
+    found: Mutex<Vec<front::Listed>>,
+    /// The store page as it opens.
+    front: Mutex<front::Front>,
+    /// What was learnt of the games on it, one by one.
+    extras: Mutex<std::collections::HashMap<crumpet_fetch::model::AppId, front::Extra>>,
     /// What is known of the game whose page is open.
     told: Mutex<choose::Told>,
+    /// Keys pressed while an arrow is being followed.
+    waiting: Mutex<std::collections::VecDeque<slint::SharedString>>,
     /// Counts games asked about, so that an answer about an earlier one is let go.
     asked: std::sync::atomic::AtomicUsize,
     /// Counts searches, so that an answer to an older one is let go.
@@ -156,10 +162,12 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     let _ = slint::select_bundled_translation(i18n::language());
     let app = App::new(&ui, options, dirs, files, settings);
     wire(&ui, &app);
-    ui.global::<Theme>().set_honey(true);
+    ui.global::<Theme>().set_jam(true);
     if let Some((width, height)) = options.size {
         ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
     }
+    ui.global::<Store>().set_device_name(i18n::tr(app.platform.friendly()).into());
+    app.show_kinds(&ui);
     app.show_settings(&ui);
     app.show_layout(&ui);
     app.look();
@@ -238,7 +246,10 @@ impl App {
             retro: Mutex::default(),
             pictures: Default::default(),
             found: Mutex::default(),
+            front: Mutex::default(),
+            extras: Mutex::default(),
             told: Mutex::default(),
+            waiting: Mutex::default(),
             asked: Default::default(),
             search: Default::default(),
             notices: Default::default(),
@@ -338,6 +349,8 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     }
     on!(on_go, |app, page| app.turn_to(page));
     on!(on_move_to, |app, way, fresh| app.move_to(way, fresh));
+    on!(on_wait, |app, key, repeats| app.wait(key, repeats));
+    on!(on_waited, |app| app.waited());
     on!(on_resized, |app| if let Some(ui) = app.ui.upgrade() {
         app.fit(&ui)
     });
@@ -354,6 +367,9 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_open, |app, id| app.open(&id));
     on!(on_close, |app| app.close());
     on!(on_search, |app, words| app.find(&words));
+    on!(on_set_kind, |app, kind| app.set_kind(kind));
+    on!(on_open_shelf, |app, at| app.open_shelf(at));
+    on!(on_set_still, |app, still| app.set_still(still));
     on!(on_open_in_store, |app, id| app.see_page(&id));
     on!(on_steam_sign_in, |app, by_code| if by_code { app.steam_code() } else { app.steam_window() });
     on!(on_steam_stop, |app| app.steam_stop());

@@ -147,6 +147,7 @@ fn offers(told: &Told, now: u64) -> Vec<Offer> {
                 store: copy.id.source.label().into(),
                 price: crate::find::price(copy).into(),
                 was: was.into(),
+                off: copy.discount.as_ref().map(crate::find::off).unwrap_or_default().into(),
                 ends: ends(until, now).into(),
             }
         })

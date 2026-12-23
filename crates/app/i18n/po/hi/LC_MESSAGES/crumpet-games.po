@@ -88,6 +88,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "डाउनलोड की जाँच"
 
+msgctxt "AppWindow"
+msgid "Everything shown works here"
+msgstr "यहाँ दिख रहा सब कुछ इस पर चलता है"
+
 msgctxt "SettingsPage"
 msgid "Family mode"
 msgstr "फ़ैमिली मोड"
@@ -141,6 +145,14 @@ msgid "Install with Steam"
 msgstr "Steam से इंस्टॉल करें"
 
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "इंस्टॉल है"
+
+msgctxt "Line"
+msgid "Installed"
+msgstr "इंस्टॉल है"
+
+msgctxt "StoreCard"
 msgid "Installed"
 msgstr "इंस्टॉल है"
 
@@ -200,11 +212,7 @@ msgctxt "Reviews"
 msgid "More reviews"
 msgstr "और समीक्षाएँ"
 
-msgctxt "StorePage"
-msgid "No game found"
-msgstr "कोई गेम नहीं मिला"
-
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "No game found"
 msgstr "कोई गेम नहीं मिला"
 
@@ -248,6 +256,10 @@ msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "अभी तक कुछ इंस्टॉल नहीं है"
 
+msgctxt "Found"
+msgid "Nothing to show just now"
+msgstr "अभी दिखाने के लिए कुछ नहीं है"
+
 msgctxt "PlayPage"
 msgid "One of the games you have installed, picked for you."
 msgstr "आपके इंस्टॉल किए गए गेम में से एक, आपके लिए चुना हुआ।"
@@ -260,11 +272,7 @@ msgctxt "TvLibrary"
 msgid "One player"
 msgstr "एक खिलाड़ी"
 
-msgctxt "StorePage"
-msgid "Only games that run on this computer are shown."
-msgstr "केवल वही गेम दिखते हैं जो इस कंप्यूटर पर चलते हैं।"
-
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "Only games that run on this computer are shown."
 msgstr "केवल वही गेम दिखते हैं जो इस कंप्यूटर पर चलते हैं।"
 
@@ -360,14 +368,6 @@ msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "सबसे ज़्यादा खेले गए"
 
-msgctxt "StorePage"
-msgid "Popular now"
-msgstr "अभी लोकप्रिय"
-
-msgctxt "TvStore"
-msgid "Popular now"
-msgstr "अभी लोकप्रिय"
-
 msgctxt "GogCard"
 msgid "Press again to sign out"
 msgstr "साइन आउट करने के लिए फिर से दबाएँ"
@@ -399,6 +399,14 @@ msgstr "खेलने के लिए तैयार"
 msgctxt "TvPlay"
 msgid "Ready to play"
 msgstr "खेलने के लिए तैयार"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion"
+msgstr "मोशन कम करें"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion: pages and buttons change at once instead of moving, and today’s picks do not turn by themselves."
+msgstr "मोशन कम करें: पेज और बटन हिलने के बजाय तुरंत बदलते हैं, और आज की पसंद अपने आप नहीं बदलती।"
 
 msgctxt "RetroCard"
 msgid "Remove"
@@ -452,15 +460,11 @@ msgctxt "TvLibrary"
 msgid "Search"
 msgstr "खोजें"
 
-msgctxt "TvStore"
-msgid "Search"
-msgstr "खोजें"
-
-msgctxt "StorePage"
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam, GOG और Flathub के गेम खोजें"
 
-msgctxt "TvStore"
+msgctxt "StorePage"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam, GOG और Flathub के गेम खोजें"
 
@@ -472,11 +476,19 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "अपने गेम में खोजें"
 
+msgctxt "Shelves"
+msgid "See all {}"
+msgstr "सभी {} देखें"
+
 msgctxt "Offers"
 msgid "See it at {}"
 msgstr "{} पर देखें"
 
-msgctxt "Result"
+msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "{} का पेज देखें"
+
+msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "{} का पेज देखें"
 
@@ -491,6 +503,10 @@ msgstr "सेटिंग्स"
 msgctxt "Tv"
 msgid "Settings"
 msgstr "सेटिंग्स"
+
+msgctxt "Shelves"
+msgid "Show fewer"
+msgstr "कम दिखाएँ"
 
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
@@ -628,13 +644,17 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "कोड अपने-आप रीफ़्रेश होता है।"
 
-msgctxt "StorePage"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "हर स्टोर की अपनी सूची का पहला, फिर हर एक का दूसरा, और इसी तरह आगे"
+msgctxt "Picks"
+msgid "The next pick"
+msgstr "अगली पसंद"
 
-msgctxt "TvStore"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "हर स्टोर की अपनी सूची का पहला, फिर हर एक का दूसरा, और इसी तरह आगे"
+msgctxt "Picks"
+msgid "The pick before"
+msgstr "पिछली पसंद"
+
+msgctxt "Found"
+msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
+msgstr "स्टोर ने जवाब नहीं दिया, या उनके पास इस तरह का कुछ नहीं है जो यहाँ चले। खोजने पर शायद मिल जाए।"
 
 msgctxt "Folders"
 msgid "There are no folders in this one."
@@ -644,6 +664,10 @@ msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
 msgstr "इन फ़ोल्डरों में उससे ज़्यादा फ़ाइलें हैं जितनी Crumpet Games देखता है, इसलिए कुछ गेम छूट सकते हैं। छोटे फ़ोल्डर चुनें।"
 
+msgctxt "Picks"
+msgid "Today’s picks"
+msgstr "आज की पसंद"
+
 msgctxt "LibraryPage"
 msgid "Together"
 msgstr "साथ में"
@@ -651,6 +675,10 @@ msgstr "साथ में"
 msgctxt "TvLibrary"
 msgid "Together"
 msgstr "साथ में"
+
+msgctxt "Found"
+msgid "Try again"
+msgstr "फिर कोशिश करें"
 
 msgctxt "Folders"
 msgid "Up"
@@ -663,6 +691,10 @@ msgstr "उस फ़ोल्डर में जाएँ जिसमें �
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "अपडेट"
+
+msgctxt "Cost"
+msgid "Usually {}"
+msgstr "सामान्य कीमत {}"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -700,6 +732,10 @@ msgctxt "Costs"
 msgid "You have it"
 msgstr "आपके पास है"
 
+msgctxt "StoreCard"
+msgid "You have it"
+msgstr "आपके पास है"
+
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
 msgstr "आपके साइन-इन आपके सिस्टम की कीरिंग में एन्क्रिप्ट करके रखे जाते हैं, Crumpet Games की अपनी फ़ाइलों में नहीं।"
@@ -715,14 +751,6 @@ msgstr "आख़िरी बार खेला"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "खेलने का समय"
-
-msgctxt "Costs"
-msgid "was {}"
-msgstr "पहले {}"
-
-msgctxt "Offers"
-msgid "was {}"
-msgstr "पहले {}"
 
 msgctxt "RetroCard"
 msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."
@@ -771,3 +799,7 @@ msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} जानने योग्य"
 msgstr[1] "{n} जानने योग्य"
+
+msgctxt "AppWindow"
+msgid "{}. Everything shown works here."
+msgstr "{}। यहाँ दिख रहा सब कुछ इस पर चलता है।"

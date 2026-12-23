@@ -49,14 +49,29 @@ impl App {
     pub(crate) fn move_to(&self, way: i32, fresh: bool) {
         if let (Some(ui), Some(way)) = (self.ui.upgrade(), Way::from(way)) {
             ui.global::<Store>().set_going_round(true);
-            around::step(&ui, way, fresh, told);
-            // Found by then; and the page goes to where it is.
-            let weak = ui.as_weak();
-            slint::Timer::single_shot(Duration::from_millis(1), move || {
-                if let Some(ui) = weak.upgrade() {
-                    ui.global::<Store>().set_going_round(false);
-                }
+            // (Found by then; and the page goes to where it is.)
+            around::step(&ui, way, fresh, told, |ui| {
+                ui.global::<Store>().set_going_round(false);
+                ui.global::<Store>().invoke_waited();
             });
+        }
+    }
+
+    /// Keep a key for after the arrow at hand: a slow device may take longer over one than
+    /// a thumb does over the next. Of an arrow held down only the presses it keeps up with.
+    pub(crate) fn wait(&self, key: slint::SharedString, repeats: bool) {
+        if !repeats {
+            self.waiting.lock().unwrap().push_back(key);
+        }
+    }
+
+    /// Press what was kept, in turn, until one of them is an arrow to follow again.
+    pub(crate) fn waited(&self) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        while !ui.global::<Store>().get_going_round() {
+            let Some(text) = self.waiting.lock().unwrap().pop_front() else { return };
+            ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+            ui.window().dispatch_event(WindowEvent::KeyReleased { text });
         }
     }
 

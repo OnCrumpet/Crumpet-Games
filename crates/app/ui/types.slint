@@ -46,6 +46,10 @@ export struct StoreRow {
     rating: string,
     price: string,
     was: string,
+    // How much less that is: "−50%".
+    off: string,
+    // Who can play it: "One player · Together"; "" where nobody says.
+    who: string,
     owned: bool,
     installed: bool,
     // Whether it runs here, in a few words, and whether that is a plain yes.
@@ -56,6 +60,22 @@ export struct StoreRow {
     picture: image,
     has-picture: bool,
     stores: [StoreMark],
+}
+
+// One of the games picked for today: with its store's wide picture, shown whole, and a few
+// of the words players have for it.
+export struct DayPick {
+    game: StoreRow,
+    wide: image,
+    has-wide: bool,
+    tags: [string],
+}
+
+// A row of the store page; all of it is shown where it is open, its beginning otherwise.
+export struct StoreShelf {
+    title: string,
+    games: [StoreRow],
+    open: bool,
 }
 
 // How a fact speaks: for the game, against it, or neither.
@@ -85,6 +105,7 @@ export struct Offer {
     store: string,
     price: string,
     was: string,
+    off: string,
     // How long the lower price lasts.
     ends: string,
 }
@@ -109,6 +130,11 @@ export global Store {
     callback move-to(int, bool);
     // That one is being looked for.
     in property <bool> going-round;
+    // A key pressed meanwhile: it is for where that arrow leads, so it waits. The second
+    // says whether it only repeats, being held down.
+    callback wait(string, bool);
+    // The arrow is done with: now what waited.
+    callback waited();
     in property <Layout> layout;
     // How large it is drawn is settled: pages made before that keep words of the old size.
     in property <bool> fitted: true;
@@ -132,6 +158,8 @@ export global Store {
     // How far down the library is scrolled, and which game the keyboard is on: kept while a
     // game's page is open.
     in-out property <length> library-y;
+    // Counted up to go back to its top.
+    in-out property <int> library-top;
     in-out property <int> library-at;
     in-out property <int> ready-at;
     in property <int> total;
@@ -190,15 +218,27 @@ export global Store {
 
     // Store.
     in-out property <string> query;
-    // How far down it is scrolled, and which game the keyboard was on: kept while that
-    // game's page is open.
+    // The search is wanted, wherever the keyboard is: asked for with Ctrl+K or "/".
+    in-out property <bool> want-search;
+    // How far down it is scrolled, and which game the keyboard was on (its row by the
+    // thousand, and its place there): kept while that game's page is open.
     in-out property <length> store-y;
+    // Counted up to go back to its top.
+    in-out property <int> store-top;
     in-out property <int> store-at: -1;
     in property <[StoreRow]> results;
     in property <bool> searching;
     in property <bool> searched;
-    // The results are what is popular now, shown until something is searched for.
-    in property <bool> popular;
+    // Nothing was searched for: today's picks and the rows are shown, not the results.
+    in property <bool> front: true;
+    in property <[DayPick]> day-picks;
+    in-out property <int> day-at;
+    in property <[StoreShelf]> shelves;
+    callback open-shelf(int);
+    // The kinds of game to choose from, "All" first; and which is chosen.
+    in property <[string]> kinds;
+    in property <int> kind;
+    callback set-kind(int);
     in property <string> trouble;
     callback search(string);
     callback open-in-store(string);
@@ -221,6 +261,9 @@ export global Store {
     in property <[string]> languages;
     in property <int> language;
     in property <bool> family-mode;
+    callback set-still(bool);
+    // What it runs on, in everyday words: "This Linux computer".
+    in property <string> device-name;
     // With a code to scan, or else in a window.
     callback steam-sign-in(bool);
     callback steam-stop();

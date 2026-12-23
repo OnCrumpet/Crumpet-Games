@@ -2,6 +2,7 @@
 
 import { Theme, Button, Press, Chip } from "@CrumpetKit";
 import { Store, Fact, Words, Offer, Tone } from "types.slint";
+import { Cost } from "pieces.slint";
 
 component FactMark inherits VerticalLayout {
     in property <Fact> fact;
@@ -97,12 +98,7 @@ export component Offers inherits VerticalLayout {
         // (What it was and until when are under the price, for a phone to have room.)
         VerticalLayout {
             alignment: center;
-            HorizontalLayout {
-                alignment: start;
-                spacing: 8px;
-                Text { text: offer.price; color: offer.was != "" ? Theme.ok : Theme.text; font-size: Theme.text-heading; font-weight: 700; }
-                if offer.was != "" : Text { text: @tr("was {}", offer.was); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
-            }
+            Cost { price: offer.price; was: offer.was; off: offer.off; }
             if offer.ends != "" : Text { text: offer.ends; color: Theme.text-dim; font-size: Theme.text-body; }
         }
     }

@@ -88,6 +88,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "فحص التنزيل"
 
+msgctxt "AppWindow"
+msgid "Everything shown works here"
+msgstr "كل ما يظهر يعمل هنا"
+
 msgctxt "SettingsPage"
 msgid "Family mode"
 msgstr "الوضع العائلي"
@@ -141,6 +145,14 @@ msgid "Install with Steam"
 msgstr "التثبيت عبر Steam"
 
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "مثبّت"
+
+msgctxt "Line"
+msgid "Installed"
+msgstr "مثبّت"
+
+msgctxt "StoreCard"
 msgid "Installed"
 msgstr "مثبّت"
 
@@ -200,11 +212,7 @@ msgctxt "Reviews"
 msgid "More reviews"
 msgstr "مزيد من المراجعات"
 
-msgctxt "StorePage"
-msgid "No game found"
-msgstr "لم يُعثر على أي لعبة"
-
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "No game found"
 msgstr "لم يُعثر على أي لعبة"
 
@@ -248,6 +256,10 @@ msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "لا شيء مثبّت بعد"
 
+msgctxt "Found"
+msgid "Nothing to show just now"
+msgstr "لا يوجد ما يُعرض الآن"
+
 msgctxt "PlayPage"
 msgid "One of the games you have installed, picked for you."
 msgstr "واحدة من ألعابك المثبّتة، نختارها لك."
@@ -260,11 +272,7 @@ msgctxt "TvLibrary"
 msgid "One player"
 msgstr "لاعب واحد"
 
-msgctxt "StorePage"
-msgid "Only games that run on this computer are shown."
-msgstr "تظهر فقط الألعاب التي تعمل على هذا الحاسوب."
-
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "Only games that run on this computer are shown."
 msgstr "تظهر فقط الألعاب التي تعمل على هذا الحاسوب."
 
@@ -360,14 +368,6 @@ msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "الأطول لعبًا"
 
-msgctxt "StorePage"
-msgid "Popular now"
-msgstr "الرائج الآن"
-
-msgctxt "TvStore"
-msgid "Popular now"
-msgstr "الرائج الآن"
-
 msgctxt "GogCard"
 msgid "Press again to sign out"
 msgstr "اضغط مرة أخرى لتسجيل الخروج"
@@ -399,6 +399,14 @@ msgstr "جاهزة للعب"
 msgctxt "TvPlay"
 msgid "Ready to play"
 msgstr "جاهزة للعب"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion"
+msgstr "تقليل الحركة"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion: pages and buttons change at once instead of moving, and today’s picks do not turn by themselves."
+msgstr "تقليل الحركة: تتغيّر الصفحات والأزرار فورًا بدل أن تتحرك، ولا تتبدّل اختيارات اليوم من تلقاء نفسها."
 
 msgctxt "RetroCard"
 msgid "Remove"
@@ -452,15 +460,11 @@ msgctxt "TvLibrary"
 msgid "Search"
 msgstr "بحث"
 
-msgctxt "TvStore"
-msgid "Search"
-msgstr "بحث"
-
-msgctxt "StorePage"
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "ابحث في ألعاب Steam وGOG وFlathub"
 
-msgctxt "TvStore"
+msgctxt "StorePage"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "ابحث في ألعاب Steam وGOG وFlathub"
 
@@ -472,11 +476,19 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "ابحث في ألعابك"
 
+msgctxt "Shelves"
+msgid "See all {}"
+msgstr "عرض الكل ({})"
+
 msgctxt "Offers"
 msgid "See it at {}"
 msgstr "عرضها في {}"
 
-msgctxt "Result"
+msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "اعرض صفحة {}"
+
+msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "اعرض صفحة {}"
 
@@ -491,6 +503,10 @@ msgstr "الإعدادات"
 msgctxt "Tv"
 msgid "Settings"
 msgstr "الإعدادات"
+
+msgctxt "Shelves"
+msgid "Show fewer"
+msgstr "عرض أقل"
 
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
@@ -628,13 +644,17 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "يتجدد الرمز تلقائيًا."
 
-msgctxt "StorePage"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "الأول من قائمة كل متجر، ثم الثاني من كل منها، وهكذا"
+msgctxt "Picks"
+msgid "The next pick"
+msgstr "الاختيار التالي"
 
-msgctxt "TvStore"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "الأول من قائمة كل متجر، ثم الثاني من كل منها، وهكذا"
+msgctxt "Picks"
+msgid "The pick before"
+msgstr "الاختيار السابق"
+
+msgctxt "Found"
+msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
+msgstr "لم تُجب المتاجر، أو ليس لديها شيء من هذا النوع يعمل هنا. قد يجده البحث."
 
 msgctxt "Folders"
 msgid "There are no folders in this one."
@@ -644,6 +664,10 @@ msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
 msgstr "في هذه المجلدات ملفات أكثر مما يفحصه Crumpet Games، فقد تنقص بعض الألعاب. اختر مجلدات أصغر."
 
+msgctxt "Picks"
+msgid "Today’s picks"
+msgstr "اختيارات اليوم"
+
 msgctxt "LibraryPage"
 msgid "Together"
 msgstr "معًا"
@@ -651,6 +675,10 @@ msgstr "معًا"
 msgctxt "TvLibrary"
 msgid "Together"
 msgstr "معًا"
+
+msgctxt "Found"
+msgid "Try again"
+msgstr "حاول مجددًا"
 
 msgctxt "Folders"
 msgid "Up"
@@ -663,6 +691,10 @@ msgstr "الانتقال إلى المجلد الذي يحتوي هذا المج
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "التحديثات"
+
+msgctxt "Cost"
+msgid "Usually {}"
+msgstr "السعر المعتاد {}"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -700,6 +732,10 @@ msgctxt "Costs"
 msgid "You have it"
 msgstr "لديك"
 
+msgctxt "StoreCard"
+msgid "You have it"
+msgstr "لديك"
+
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
 msgstr "تُحفظ بيانات تسجيل دخولك مشفّرة في حلقة مفاتيح نظامك، لا في ملفات Crumpet Games."
@@ -715,14 +751,6 @@ msgstr "آخر لعب"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "وقت اللعب"
-
-msgctxt "Costs"
-msgid "was {}"
-msgstr "كان {}"
-
-msgctxt "Offers"
-msgid "was {}"
-msgstr "كان {}"
 
 msgctxt "RetroCard"
 msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."
@@ -803,3 +831,7 @@ msgstr[2] "{n} للمعرفة"
 msgstr[3] "{n} للمعرفة"
 msgstr[4] "{n} للمعرفة"
 msgstr[5] "{n} للمعرفة"
+
+msgctxt "AppWindow"
+msgid "{}. Everything shown works here."
+msgstr "{}. كل ما يظهر يعمل هنا."

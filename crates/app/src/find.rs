@@ -3,8 +3,7 @@
 use crate::pictures::Order as PictureOrder;
 use crate::shelf::marks;
 use crate::{i18n, App, AppWindow, Store, StoreRow};
-use crumpet_fetch::catalog::Catalog;
-use crumpet_fetch::model::{AppId, AppSummary, Rating, SourceKind};
+use crumpet_fetch::model::{AppId, AppSummary, Discount, Rating, SourceKind};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
@@ -28,8 +27,16 @@ fn rating(app: &AppSummary) -> String {
 pub(crate) fn price(app: &AppSummary) -> String {
     match &app.price {
         Some(price) => i18n::tr(price),
-        None if app.id.source == SourceKind::Flathub => i18n::tr("Free of charge"),
+        None if app.id.source == SourceKind::Flathub => i18n::tr("Free"),
         None => String::new(),
+    }
+}
+
+/// "−50%"
+pub(crate) fn off(discount: &Discount) -> String {
+    match discount.percent {
+        0 => String::new(),
+        percent => format!("−{percent}%"),
     }
 }
 
@@ -47,10 +54,10 @@ impl App {
     pub(crate) fn shop_picture(self: &Arc<Self>, app: &AppSummary) -> Option<crate::pictures::Pixels> {
         let scale = self.ui.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
         let key = format!("{}-games-row", crumpet_fetch::icons::app_key(&app.id));
-        self.picture(PictureOrder::tile(app.icon_url.as_deref()?, key, scale))
+        self.picture(PictureOrder::shop(app.icon_url.as_deref()?, key, scale))
     }
 
-    fn row(self: &Arc<Self>, app: &AppSummary, why: &str) -> StoreRow {
+    pub(crate) fn row(self: &Arc<Self>, app: &AppSummary, why: &str) -> StoreRow {
         let ids: Vec<AppId> = std::iter::once(app.id.clone()).chain(self.also_at(&app.id)).collect();
         let mine = ids.iter().find_map(|id| self.game(&id.to_string()));
         let installed = mine.as_ref().is_some_and(|game| game.installed());
@@ -67,6 +74,12 @@ impl App {
             rating: rating(app).into(),
             price: price(app).into(),
             was: app.discount.as_ref().map(|discount| discount.was.as_str()).unwrap_or_default().into(),
+            off: app.discount.as_ref().map(off).unwrap_or_default().into(),
+            who: crate::shelf::who_plays(match &mine {
+                Some(game) if game.players() != Default::default() => game.players(),
+                _ => self.extra(&app.id).players,
+            })
+            .into(),
             // (Nobody buys a game at Flathub: there, it is only installed or not.)
             owned: mine.is_some_and(|game| game.copies.iter().any(|copy| copy.id.source != SourceKind::Flathub)),
             installed,
@@ -82,22 +95,26 @@ impl App {
         }
     }
 
-    /// The store page as it opens: what is popular, unless something was looked for.
+    /// The store page: as it opens, unless something was looked for.
     pub(crate) fn open_store(self: &Arc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
         let store = ui.global::<Store>();
-        if !store.get_searching() && store.get_results().row_count() == 0 {
-            self.find("");
+        if !store.get_searching() && store.get_results().row_count() == 0 && store.get_shelves().row_count() == 0 {
+            self.open_front(&ui);
         }
     }
 
-    /// Search the stores; with no words, what is popular at each.
+    /// Search the stores; with no words, back to the page as it opens.
     pub(crate) fn find(self: &Arc<Self>, words: &str) {
         let Some(ui) = self.ui.upgrade() else { return };
         let words = words.trim().to_string();
-        let popular = words.is_empty();
-        let this = self.search.fetch_add(1, SeqCst) + 1;
         let store = ui.global::<Store>();
+        store.set_kind(0);
+        if words.is_empty() {
+            return self.open_front(&ui);
+        }
+        let this = self.search.fetch_add(1, SeqCst) + 1;
+        store.set_front(false);
         store.set_searching(true);
         store.set_trouble(Default::default());
         self.job(
@@ -107,46 +124,23 @@ impl App {
                 }
                 // (Flathub's come from a service of their own.)
                 app.catalog.load_ratings(&app.dirs.cache);
-                if popular {
-                    return (app.popular(), Vec::new());
-                }
                 let found = app.catalog.search(&words);
                 let games = found.apps.into_iter().filter(is_a_game).take(40);
                 (games.map(|game| (game, String::new())).collect(), found.errors)
             },
             move |app, ui, (found, errors)| {
                 if app.search.load(SeqCst) == this {
-                    ui.global::<Store>().set_popular(popular);
                     app.show_found(ui, found, errors);
                 }
             },
         );
     }
 
-    /// The first of each store's own list of what is popular, then the second of each, and
-    /// so on: their numbers (sales, installs) cannot be weighed against each other.
-    ///
-    /// \[Flathub's own list of games was, on 2026-12-22, launchers and emulators for its first
-    /// fourteen places: what does not say which kind of game it is, is left out.\]
-    fn popular(&self) -> Vec<(AppSummary, String)> {
-        const EACH: usize = 12;
-        let mut lists = self.catalog.category_lists("Games", EACH); // (not shown)
-        lists.retain(|list| list.title != Catalog::PICKS);
-        let mut seen = std::collections::HashSet::new();
-        let turns =
-            (0..EACH).flat_map(|at| lists.iter().filter_map(move |list| Some((list.apps.get(at)?, &list.title))));
-        turns
-            // (Flathub lists what helps games run among them. A game says what kind it is.)
-            .filter(|(game, _)| game.id.source != SourceKind::Flathub || game.game_kind.is_some())
-            .filter(|(game, _)| seen.insert(crumpet_fetch::meta::plain_name(&game.name).to_lowercase()))
-            .map(|(game, why)| (game.clone(), why.clone()))
-            .collect()
-    }
-
     fn show_found(self: &Arc<Self>, ui: &AppWindow, found: Vec<(AppSummary, String)>, errors: Vec<String>) {
         let store = ui.global::<Store>();
         let rows: Vec<StoreRow> = found.iter().map(|(game, why)| self.row(game, why)).collect();
         store.set_store_y(0.0);
+        store.set_store_top(store.get_store_top() + 1);
         store.set_store_at(-1);
         store.set_results(ModelRc::new(VecModel::from(rows)));
         store.set_trouble(errors.iter().map(|e| i18n::tr(e)).collect::<Vec<_>>().join("\n").into());
@@ -160,6 +154,7 @@ impl App {
         let found = self.found.lock().unwrap().clone();
         let rows: Vec<StoreRow> = found.iter().map(|(game, why)| self.row(game, why)).collect();
         ui.global::<Store>().set_results(ModelRc::new(VecModel::from(rows)));
+        self.show_front_again(ui);
     }
 
     /// A picture that may be of something on the store page.
@@ -171,12 +166,18 @@ impl App {
                 rows.set_row_data(at, self.row(game, why));
             }
         }
+        self.front_picture_came(ui, address);
         self.told_picture_came(ui, address);
     }
 
     /// A game of the store page's, as its store lists it.
     pub(crate) fn listed(&self, id: &AppId) -> Option<AppSummary> {
-        self.found.lock().unwrap().iter().map(|(game, _)| game).find(|game| game.id == *id).cloned()
+        let found = self.found.lock().unwrap().iter().map(|(game, _)| game).find(|game| game.id == *id).cloned();
+        found.or_else(|| {
+            let front = self.front.lock().unwrap();
+            let mut there = front.picks.iter().chain(front.games());
+            there.find(|game| game.id == *id).cloned()
+        })
     }
 
     /// The game's own page at a store, in the browser.

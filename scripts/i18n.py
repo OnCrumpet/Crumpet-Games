@@ -30,11 +30,22 @@ FACTS = [
 ]
 # And of a review at Steam, by someone who has played for so long.
 REVIEWS = ["Recommended", "Not recommended", "1 hour played", "{} hours played"]
+# The kinds of game, and what the device is called: Crumpet Fetch's words.
+KINDS = [
+    "Action", "Adventure", "Arcade and platform", "Puzzle and word", "Board and card", "Role-playing", "Shooter",
+    "Strategy", "Simulation", "Racing", "Sports", "Kids and family", "All",
+]
+DEVICES = [
+    "This handheld", "This TV", "This Windows PC", "This phone", "This Linux computer", "This Mac",
+    "This Android device", "This iPhone or iPad",
+]
+# The rows of the store page.
+ROWS = ["Popular now", "On sale", "New on Steam", "Free of charge", "To play together"]
 LISTS = ["Top sellers on Steam", "Best sellers on GOG", "Most installed on Flathub"]
 
 if __name__ == "__main__":
     slint = sorted(glob.glob(os.path.join(APP, "ui", "*.slint")))
     # (The made-up games keep their names in every language.)
     rust = [path for path in sorted(glob.glob(os.path.join(APP, "src", "*.rs"))) if not path.endswith(("demo.rs", "tests.rs"))]
-    messages = words.rust_strings(rust) + ONE_WORD + LISTS + REVIEWS + FACTS
+    messages = words.rust_strings(rust) + ONE_WORD + LISTS + REVIEWS + FACTS + KINDS + DEVICES + ROWS
     words.gather(ROOT, os.path.join(APP, "i18n"), slint, messages, words.rust_counted(rust), "crumpet-games", words.shared())

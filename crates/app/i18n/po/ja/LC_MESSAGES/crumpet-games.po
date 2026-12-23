@@ -88,6 +88,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "ダウンロードの確認"
 
+msgctxt "AppWindow"
+msgid "Everything shown works here"
+msgstr "表示中のものはすべてここで使えます"
+
 msgctxt "SettingsPage"
 msgid "Family mode"
 msgstr "ファミリーモード"
@@ -141,6 +145,14 @@ msgid "Install with Steam"
 msgstr "Steam でインストール"
 
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "Line"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "StoreCard"
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -200,11 +212,7 @@ msgctxt "Reviews"
 msgid "More reviews"
 msgstr "レビューをもっと見る"
 
-msgctxt "StorePage"
-msgid "No game found"
-msgstr "ゲームが見つかりません"
-
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "No game found"
 msgstr "ゲームが見つかりません"
 
@@ -248,6 +256,10 @@ msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "まだ何もインストールされていません"
 
+msgctxt "Found"
+msgid "Nothing to show just now"
+msgstr "今は表示できるものがありません"
+
 msgctxt "PlayPage"
 msgid "One of the games you have installed, picked for you."
 msgstr "インストール済みのゲームから 1 本を選びます。"
@@ -260,11 +272,7 @@ msgctxt "TvLibrary"
 msgid "One player"
 msgstr "1 人プレイ"
 
-msgctxt "StorePage"
-msgid "Only games that run on this computer are shown."
-msgstr "このパソコンで動くゲームだけが表示されます。"
-
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "Only games that run on this computer are shown."
 msgstr "このパソコンで動くゲームだけが表示されます。"
 
@@ -360,14 +368,6 @@ msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "プレイ時間順"
 
-msgctxt "StorePage"
-msgid "Popular now"
-msgstr "いま人気"
-
-msgctxt "TvStore"
-msgid "Popular now"
-msgstr "いま人気"
-
 msgctxt "GogCard"
 msgid "Press again to sign out"
 msgstr "もう一度押すとサインアウトします"
@@ -399,6 +399,14 @@ msgstr "すぐに遊べる"
 msgctxt "TvPlay"
 msgid "Ready to play"
 msgstr "すぐに遊べる"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion"
+msgstr "動きを減らす"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion: pages and buttons change at once instead of moving, and today’s picks do not turn by themselves."
+msgstr "動きを減らす：ページやボタンは動かずにすぐ切り替わり、今日のおすすめも自動では切り替わりません。"
 
 msgctxt "RetroCard"
 msgid "Remove"
@@ -452,15 +460,11 @@ msgctxt "TvLibrary"
 msgid "Search"
 msgstr "検索"
 
-msgctxt "TvStore"
-msgid "Search"
-msgstr "検索"
-
-msgctxt "StorePage"
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam、GOG、Flathub のゲームを検索"
 
-msgctxt "TvStore"
+msgctxt "StorePage"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam、GOG、Flathub のゲームを検索"
 
@@ -472,11 +476,19 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "自分のゲームを検索"
 
+msgctxt "Shelves"
+msgid "See all {}"
+msgstr "{} 件をすべて見る"
+
 msgctxt "Offers"
 msgid "See it at {}"
 msgstr "{} で見る"
 
-msgctxt "Result"
+msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "{} のページを見る"
+
+msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "{} のページを見る"
 
@@ -491,6 +503,10 @@ msgstr "設定"
 msgctxt "Tv"
 msgid "Settings"
 msgstr "設定"
+
+msgctxt "Shelves"
+msgid "Show fewer"
+msgstr "表示を減らす"
 
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
@@ -628,13 +644,17 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "コードは自動で更新されます。"
 
-msgctxt "StorePage"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "各ストアのランキングの 1 位、次に 2 位、という順です"
+msgctxt "Picks"
+msgid "The next pick"
+msgstr "次のおすすめ"
 
-msgctxt "TvStore"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "各ストアのランキングの 1 位、次に 2 位、という順です"
+msgctxt "Picks"
+msgid "The pick before"
+msgstr "前のおすすめ"
+
+msgctxt "Found"
+msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
+msgstr "ストアから応答がないか、ここで動くこの種類のゲームがありません。検索すれば見つかるかもしれません。"
 
 msgctxt "Folders"
 msgid "There are no folders in this one."
@@ -644,6 +664,10 @@ msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
 msgstr "これらのフォルダーには Crumpet Games が調べる数より多くのファイルがあるため、表示されないゲームがあるかもしれません。もっと小さいフォルダーを選んでください。"
 
+msgctxt "Picks"
+msgid "Today’s picks"
+msgstr "今日のおすすめ"
+
 msgctxt "LibraryPage"
 msgid "Together"
 msgstr "協力プレイ"
@@ -651,6 +675,10 @@ msgstr "協力プレイ"
 msgctxt "TvLibrary"
 msgid "Together"
 msgstr "協力プレイ"
+
+msgctxt "Found"
+msgid "Try again"
+msgstr "もう一度試す"
 
 msgctxt "Folders"
 msgid "Up"
@@ -663,6 +691,10 @@ msgstr "このフォルダーが入っているフォルダーへ"
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "アップデート"
+
+msgctxt "Cost"
+msgid "Usually {}"
+msgstr "通常価格 {}"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -700,6 +732,10 @@ msgctxt "Costs"
 msgid "You have it"
 msgstr "所有しています"
 
+msgctxt "StoreCard"
+msgid "You have it"
+msgstr "所有しています"
+
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
 msgstr "サインイン情報はシステムのキーリングに暗号化して保存され、Crumpet Games 自身のファイルには保存されません。"
@@ -715,14 +751,6 @@ msgstr "最後のプレイ"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "プレイ時間"
-
-msgctxt "Costs"
-msgid "was {}"
-msgstr "通常 {}"
-
-msgctxt "Offers"
-msgid "was {}"
-msgstr "通常 {}"
 
 msgctxt "RetroCard"
 msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."
@@ -763,3 +791,7 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "注意点 {n} 件"
+
+msgctxt "AppWindow"
+msgid "{}. Everything shown works here."
+msgstr "{}。表示中のものはすべてここで使えます。"

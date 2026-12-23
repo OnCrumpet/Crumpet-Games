@@ -275,7 +275,9 @@ impl App {
         let all = self.games.lock().unwrap().clone();
         if let Some(ui) = self.ui.upgrade() {
             // Other games, or in another order: from the top.
-            ui.global::<Store>().set_library_y(0.0);
+            let store = ui.global::<Store>();
+            store.set_library_y(0.0);
+            store.set_library_top(store.get_library_top() + 1);
             ui.global::<Store>().set_library_at(0);
             self.show_library(&ui, &all);
         }
@@ -309,7 +311,7 @@ impl App {
 
     /// The store's wide picture of a game, now or when it is here; none where no store
     /// of it has one.
-    fn wide_picture(
+    pub(crate) fn wide_picture(
         self: &Arc<Self>,
         ids: Vec<AppId>,
         show: impl Fn(&AppWindow, Option<slint::Image>) + Send + 'static,
