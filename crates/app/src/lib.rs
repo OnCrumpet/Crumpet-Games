@@ -117,14 +117,16 @@ pub(crate) struct App {
     /// Every game the person has, by name.
     games: Mutex<Vec<Game>>,
     wanted: Mutex<(Wanted, Order)>,
-    /// Which of the library's chips for marks is on; 0 for none.
-    marked: Mutex<i32>,
+    /// Which of the library's chips for marks and lists is on.
+    marked: Mutex<Option<marks::Chip>>,
     /// What a game to play is picked by.
     picking: Mutex<marks::Picking>,
     retro: Mutex<retro::Retro>,
     pictures: pictures::Pictures,
     /// What was found on the store page.
-    found: Mutex<Vec<front::Listed>>,
+    found: Mutex<Vec<crumpet_fetch::model::AppSummary>>,
+    /// The words it was found with.
+    looked_for: Mutex<String>,
     /// The store page as it opens.
     front: Mutex<front::Front>,
     /// What was learnt of the games on it, one by one.
@@ -256,6 +258,7 @@ impl App {
             retro: Mutex::default(),
             pictures: Default::default(),
             found: Mutex::default(),
+            looked_for: Mutex::default(),
             front: Mutex::default(),
             extras: Mutex::default(),
             told: Mutex::default(),
@@ -333,7 +336,7 @@ impl App {
             "type" => {
                 store.set_page(Page::Store);
                 store.set_query(rest.into());
-                self.type_for(false);
+                self.type_for(sofa::For::Store);
             }
             "store" => {
                 store.set_page(Page::Store);
@@ -367,7 +370,10 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_peek, |app, id| app.peek(&id));
     on!(on_lay_out, |app, layout| app.lay_out(layout));
     on!(on_set_gamepad, |app, on| app.set_gamepad(on));
-    on!(on_type, |app, library| app.type_for(library));
+    on!(on_type, |app, library| app.type_for(if library { sofa::For::Library } else { sofa::For::Store }));
+    on!(on_type_list, |app| app.type_for(sofa::For::List));
+    on!(on_turn_list, |app, at| app.turn_list(at));
+    on!(on_add_to_list, |app, name| app.add_to_list(&name));
     on!(on_key_move, |app, way| app.key_move(way));
     on!(on_key_press, |app, line, at| app.key_press(line, at));
     on!(on_key_type, |app, text| app.key_type(&text));

@@ -5,7 +5,7 @@
 
 import { Theme, Press, Button, ChoiceChip, EmptyState, Busy } from "@CrumpetKit";
 import { Store, Page, GameCard } from "types.slint";
-import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, PickBy } from "pieces.slint";
+import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, Lists, PickBy } from "pieces.slint";
 import { Picks, Kinds, Found } from "store.slint";
 import { Facts, Tags, Reviews, Offers } from "choose.slint";
 import { SettingsPage } from "settings.slint";
@@ -138,39 +138,61 @@ component TvLibrary inherits VerticalLayout {
         ChoiceChip { text: @tr("Same screen"); selected: Store.who == 3; clicked => { Store.set-who(Store.who == 3 ? 0 : 3); } }
         for mark in Store.marks : ChoiceChip { text: mark.name; selected: mark.on; clicked => { Store.show-mark(mark.on ? 0 : mark.at); } }
     }
-    if Store.games.length > 0 : tiles := Scrolled {
+    if Store.games.length > 0 : HorizontalLayout {
         vertical-stretch: 1;
-        kept <=> Store.library-y;
-        top: Store.library-top;
-        VerticalLayout {
-            alignment: start;
-            padding: 6px;
-            shelf := Shelf {
-                bare: true;
-                least: 88px;
-                games: Store.games;
-                at <=> Store.library-at;
-                view-y: tiles.absolute-position.y;
-                view-height: tiles.height;
-                came-to(id) => { Store.peek(id); }
-                init => { if (Store.by-keys && Store.back-on-shelf) { self.focus(); } }
+        spacing: 20px;
+        tiles := Scrolled {
+            horizontal-stretch: 1;
+            kept <=> Store.library-y;
+            top: Store.library-top;
+            VerticalLayout {
+                alignment: start;
+                padding: 6px;
+                shelf := Shelf {
+                    bare: true;
+                    least: 88px;
+                    games: Store.games;
+                    at <=> Store.library-at;
+                    view-y: tiles.absolute-position.y;
+                    view-height: tiles.height;
+                    came-to(id) => { Store.peek(id); }
+                    init => { if (Store.by-keys && Store.back-on-shelf) { self.focus(); } }
+                }
             }
         }
-    }
-    // What the covers do not say, of the one the remote is on.
-    if Store.games.length > 0 : Rectangle {
-        height: 44px;
-        border-radius: Theme.corner-large;
-        background: Theme.surface;
-        HorizontalLayout {
-            padding-left: 16px;
-            padding-right: 16px;
-            spacing: 18px;
-            if Store.game.name != "" : Text { text: Store.game.name; color: Theme.text; font-size: Theme.text-field; font-weight: 700; vertical-alignment: center; overflow: elide; horizontal-stretch: 0; }
-            if Store.game.name != "" : StoreMarks { horizontal-stretch: 0; stores: Store.game.stores; font-size: Theme.text-body; }
-            Text { text: Store.game.name == "" ? "" : Store.game.note + (Store.game-who != "" ? " · " + Store.game-who : ""); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
-            if Store.looking : Busy { width: 60px; }
-            Text { text: @tr("{n} game" | "{n} games" % Store.games.length); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+        // The one the remote is on, large, with what its cover does not say.
+        Rectangle {
+            width: root.width * 0.34;
+            border-radius: Theme.corner-large;
+            background: Theme.surface;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 10px;
+                // (As high for every game, so that the words stay where they are. Steam's
+                // and GOG's wide pictures are about half as high as wide.)
+                art := Rectangle {
+                    height: self.width * 0.47;
+                    property <length> high: min(self.height, self.width * Store.game-wide.height / max(1, Store.game-wide.width));
+                    if Store.game-has-wide : Rectangle {
+                        width: art.high * Store.game-wide.width / max(1, Store.game-wide.height);
+                        height: art.high;
+                        border-radius: Theme.corner;
+                        clip: true;
+                        Image { width: 100%; height: 100%; source: Store.game-wide; image-fit: contain; image-rendering: smooth; accessible-role: none; }
+                    }
+                    if !Store.game-has-wide && Store.game.name != "" : Picture { width: art.height * 2 / 3; height: art.height; game: Store.game; }
+                }
+                Text { text: Store.game.name; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; wrap: word-wrap; height: min(self.preferred-height, 56px); overflow: elide; }
+                if Store.game.name != "" : HorizontalLayout { alignment: start; StoreMarks { stores: Store.game.stores; font-size: Theme.text-body; } }
+                Text { text: Store.game.name == "" ? "" : Store.game.note; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                if Store.game-who != "" : Text { text: Store.game-who; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                Rectangle { vertical-stretch: 1; }
+                HorizontalLayout {
+                    spacing: 12px;
+                    Text { text: @tr("{n} game" | "{n} games" % Store.games.length); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; horizontal-stretch: 1; }
+                    if Store.looking : Busy { width: 60px; }
+                }
+            }
         }
     }
     if Store.looked && Store.total == 0 : EmptyState {
@@ -247,6 +269,7 @@ component TvGame inherits Scrolled {
         }
     }
     if Store.game-mine : Marks { }
+    if Store.game-mine : Lists { }
     if Store.game-trouble != "" : Text { text: Store.game-trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
     if Store.game-about != "" : Text { text: Store.game-about; color: Store.game-retro ? Theme.text-dim : Theme.text; font-size: Store.game-retro ? Theme.text-body : Theme.text-label; wrap: word-wrap; }
     if Store.game-facts.length > 0 : Facts { }
@@ -285,9 +308,9 @@ component Keys inherits FocusScope {
                 border-width: 1px;
                 border-color: Theme.edge;
                 accessible-role: text;
-                accessible-label: @tr("Search");
+                accessible-label: Store.typing-list ? @tr("The new list’s name") : @tr("Search");
                 accessible-value: Store.typed;
-                Text { x: 16px; width: parent.width - 32px; height: 100%; text: Store.typed + "|"; color: Theme.text; font-size: 20px; vertical-alignment: center; overflow: elide; accessible-role: none; }
+                Text { x: 16px; width: parent.width - 32px; height: 100%; text: Store.typed == "" && Store.typing-list ? @tr("The new list’s name") : Store.typed + "|"; color: Store.typed == "" && Store.typing-list ? Theme.text-dim : Theme.text; font-size: 20px; vertical-alignment: center; overflow: elide; accessible-role: none; }
             }
         }
         for row[line] in Store.keys : HorizontalLayout {

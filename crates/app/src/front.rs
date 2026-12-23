@@ -27,15 +27,12 @@ const FEWEST: usize = 3;
 /// How many are picked each day.
 const PICKS: usize = 5;
 
-/// A game of a store's, and why it is shown where nothing was searched for.
-pub(crate) type Listed = (AppSummary, String);
-
 /// What the stores' lists hold, sorted into rows.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Front {
     pub picks: Vec<AppSummary>,
     /// Each with its name, in English.
-    pub shelves: Vec<(&'static str, Vec<Listed>)>,
+    pub shelves: Vec<(&'static str, Vec<AppSummary>)>,
 }
 
 /// What is asked about the games of a page once they are shown.
@@ -59,47 +56,46 @@ fn stores_in_order(lists: &mut [Section]) {
 }
 
 /// One from each list in turn, and each game once, whichever stores it is in.
-fn in_turn(lists: &[Section]) -> Vec<Listed> {
+fn in_turn(lists: &[Section]) -> Vec<AppSummary> {
     let most = lists.iter().map(|list| list.apps.len()).max().unwrap_or(0);
     let mut seen = HashSet::new();
     (0..most)
-        .flat_map(|at| lists.iter().filter_map(move |list| Some((list.apps.get(at)?, &list.title))))
-        .filter(|(game, _)| seen.insert(plain_name(&game.name).to_lowercase()))
-        .map(|(game, why)| (game.clone(), why.clone()))
+        .flat_map(|at| lists.iter().filter_map(move |list| list.apps.get(at)))
+        .filter(|game| seen.insert(plain_name(&game.name).to_lowercase()))
+        .cloned()
         .collect()
 }
 
 /// Today's few: well liked by many, each at a store that has a wide picture of it, and none
 /// the person has. Another day begins further down the list.
-pub(crate) fn picks(listed: &[Listed], mine: &dyn Fn(&AppId) -> bool, day: u64) -> Vec<AppSummary> {
+pub(crate) fn picks(listed: &[AppSummary], mine: &dyn Fn(&AppId) -> bool, day: u64) -> Vec<AppSummary> {
     let good = |game: &&AppSummary| {
         let liked = game.rating.is_some_and(|rating| rating.stars >= 4.0 && rating.count >= 100);
         liked && matches!(game.id.source, SourceKind::Steam | SourceKind::Gog) && !mine(&game.id)
     };
-    let good: Vec<&AppSummary> = listed.iter().map(|(game, _)| game).filter(good).collect();
+    let good: Vec<&AppSummary> = listed.iter().filter(good).collect();
     let from = (day as usize).wrapping_mul(PICKS) % good.len().max(1);
     good.iter().cycle().skip(from).take(good.len().min(PICKS)).map(|game| (*game).clone()).collect()
 }
 
 /// The rows of the page. `popular` is each store's own list of what sells or is installed
 /// most; `others` are its lists of what is on sale and what is new.
-pub(crate) fn sorted(popular: &[Section], others: &[Section]) -> Vec<(&'static str, Vec<Listed>)> {
+pub(crate) fn sorted(popular: &[Section], others: &[Section]) -> Vec<(&'static str, Vec<AppSummary>)> {
     let popular = in_turn(popular);
     let named = |title: &str| {
         let list: Vec<Section> = others.iter().filter(|list| list.title == title).cloned().collect();
-        // (What each is here for is the row's name.)
-        in_turn(&list).into_iter().map(|(game, _)| (game, String::new())).collect::<Vec<Listed>>()
+        in_turn(&list)
     };
-    let of = |wanted: fn(&AppSummary) -> bool| popular.iter().filter(move |(game, _)| wanted(game)).cloned();
+    let of = |wanted: fn(&AppSummary) -> bool| popular.iter().filter(move |game| wanted(game)).cloned();
     let free = |game: &AppSummary| {
         game.id.source == SourceKind::Flathub || game.price.as_deref() == Some("Free")
         // (not shown)
     };
     // (GOG has no short list of its own of these: its popular ones that are cheaper now join.)
-    let mut sale: Vec<Listed> = of(|game| game.discount.is_some()).chain(named("On sale")).collect(); // (not shown)
+    let mut sale: Vec<AppSummary> = of(|game| game.discount.is_some()).chain(named("On sale")).collect(); // (not shown)
     let mut seen = HashSet::new();
-    sale.retain(|(game, _)| seen.insert(plain_name(&game.name).to_lowercase()));
-    sale.sort_by_key(|(game, _)| std::cmp::Reverse(game.discount.as_ref().map_or(0, |discount| discount.percent)));
+    sale.retain(|game| seen.insert(plain_name(&game.name).to_lowercase()));
+    sale.sort_by_key(|game| std::cmp::Reverse(game.discount.as_ref().map_or(0, |discount| discount.percent)));
     let mut shelves = vec![
         ("On sale", sale),
         ("New on Steam", named("New on Steam")), // (not shown)
@@ -118,7 +114,7 @@ pub(crate) fn sorted(popular: &[Section], others: &[Section]) -> Vec<(&'static s
 /// A row's games, each made when it is shown.
 struct Rows {
     app: Weak<App>,
-    games: Vec<Listed>,
+    games: Vec<AppSummary>,
     changed: ModelNotify,
 }
 
@@ -128,8 +124,7 @@ impl Model for Rows {
         self.games.len()
     }
     fn row_data(&self, row: usize) -> Option<StoreRow> {
-        let (game, why) = self.games.get(row)?;
-        Some(self.app.upgrade()?.row(game, why))
+        Some(self.app.upgrade()?.row(self.games.get(row)?))
     }
     fn model_tracker(&self) -> &dyn ModelTracker {
         &self.changed
@@ -267,7 +262,7 @@ impl App {
         self.extras.lock().unwrap().get(id).cloned().unwrap_or_default()
     }
 
-    fn shelf(self: &Arc<Self>, name: &str, games: Vec<Listed>, open: bool) -> StoreShelf {
+    fn shelf(self: &Arc<Self>, name: &str, games: Vec<AppSummary>, open: bool) -> StoreShelf {
         let rows = Rows { app: Arc::downgrade(self), games, changed: ModelNotify::default() };
         StoreShelf { title: i18n::tr(name).into(), games: ModelRc::new(rows), open }
     }
@@ -296,7 +291,7 @@ impl App {
     fn day_pick(self: &Arc<Self>, game: &AppSummary) -> DayPick {
         let extra = self.extra(&game.id);
         let tags: Vec<slint::SharedString> = extra.tags.iter().take(4).map(|tag| tag.into()).collect();
-        let mut row = self.row(game, "");
+        let mut row = self.row(game);
         if !extra.about.is_empty() {
             row.summary = extra.about.into();
         }
@@ -313,13 +308,10 @@ impl App {
             let players = self.extra(&game.id).players;
             players.together || players.same_screen
         };
-        let mut games: Vec<Listed> = front.shelves.iter().flat_map(|(_, games)| games).cloned().collect();
-        games.retain(|(game, _)| together(game) && seen.insert(plain_name(&game.name).to_lowercase()));
+        let mut games: Vec<AppSummary> = front.shelves.iter().flat_map(|(_, games)| games).cloned().collect();
+        games.retain(|game| together(game) && seen.insert(plain_name(&game.name).to_lowercase()));
         games.truncate(MOST);
         if whole && games.len() >= FEWEST {
-            for (_, why) in &mut games {
-                why.clear();
-            }
             let shelves = ui.global::<Store>().get_shelves();
             if let Some(shelves) = shelves.as_any().downcast_ref::<VecModel<StoreShelf>>() {
                 shelves.push(self.shelf("To play together", games.clone(), false)); // (not shown)
@@ -339,7 +331,7 @@ impl App {
         }
         for shelf in store.get_shelves().iter() {
             let Some(rows) = shelf.games.as_any().downcast_ref::<Rows>() else { continue };
-            for (at, _) in rows.games.iter().enumerate().filter(|(_, (game, _))| which(game)) {
+            for (at, _) in rows.games.iter().enumerate().filter(|(_, game)| which(game)) {
                 rows.changed.row_changed(at);
             }
         }
@@ -375,7 +367,7 @@ impl App {
 
 impl Front {
     pub fn games(&self) -> impl Iterator<Item = &AppSummary> {
-        self.shelves.iter().flat_map(|(_, games)| games).map(|(game, _)| game)
+        self.shelves.iter().flat_map(|(_, games)| games)
     }
 }
 
@@ -391,20 +383,19 @@ mod tests {
         }
     }
 
-    fn names(listed: &[Listed]) -> Vec<&str> {
-        listed.iter().map(|(game, _)| game.name.as_str()).collect()
+    fn names(listed: &[AppSummary]) -> Vec<&str> {
+        listed.iter().map(|game| game.name.as_str()).collect()
     }
 
     #[test]
     fn todays_picks_are_well_liked_not_the_persons_and_others_tomorrow() {
-        let listed: Vec<Listed> = (0..14)
+        let listed: Vec<AppSummary> = (0..14)
             .map(|n| match n {
                 0 => game(SourceKind::Steam, "disliked", 2.0),
                 1 => game(SourceKind::Flathub, "without a wide picture", 5.0),
                 2 => game(SourceKind::Steam, "mine", 5.0),
                 n => game(SourceKind::Gog, &format!("game {n}"), 4.5),
             })
-            .map(|game| (game, String::new()))
             .collect();
         let on = |day| -> Vec<String> {
             let mine = |id: &AppId| id.key == "mine";

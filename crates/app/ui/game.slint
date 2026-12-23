@@ -1,6 +1,6 @@
 import { Theme, Button, Busy } from "@CrumpetKit";
 import { Store } from "types.slint";
-import { Scrolled, Picture, StoreMarks, Marks } from "pieces.slint";
+import { Scrolled, Picture, StoreMarks, Marks, Lists } from "pieces.slint";
 import { Facts, Tags, Reviews, Offers } from "choose.slint";
 
 component Said inherits VerticalLayout {
@@ -55,6 +55,7 @@ export component GamePage inherits Scrolled {
                         if !Store.game.installed && !Store.can-install : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-label; vertical-alignment: center; wrap: word-wrap; }
                     }
                     if Store.game-mine : Marks { }
+                    if Store.game-mine : Lists { }
                     if Store.game-played != "" : FlexboxLayout {
                         spacing-horizontal: 36px;
                         spacing-vertical: 10px;

@@ -232,6 +232,10 @@ msgctxt "Reviews"
 msgid "More reviews"
 msgstr "Больше отзывов"
 
+msgctxt "Lists"
+msgid "New list"
+msgstr "Новый список"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "Игры не найдены"
@@ -680,6 +684,14 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "Код обновляется сам."
 
+msgctxt "Keys"
+msgid "The new list’s name"
+msgstr "Название нового списка"
+
+msgctxt "Lists"
+msgid "The new list’s name"
+msgstr "Название нового списка"
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "Следующая рекомендация"
@@ -760,6 +772,10 @@ msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
 msgstr "Где хранятся данные входа"
 
+msgctxt "Lists"
+msgid "With the kids"
+msgstr "С детьми"
+
 msgctxt "Busy"
 msgid "Working"
 msgstr "Выполняется"
@@ -775,6 +791,10 @@ msgstr "У вас есть"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "У вас есть"
+
+msgctxt "Lists"
+msgid "Your lists"
+msgstr "Ваши списки"
 
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."

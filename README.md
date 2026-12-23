@@ -12,7 +12,7 @@ these stores.
 | What | How ready is it |
 |---|---|
 | Play: the last game, what is installed, and a game picked for you by who is playing, what you want to play and what is new to you | Tried with a list of 992 real Steam and GOG titles nobody bought, the choices for a pick with made-up games only; not yet with a real account |
-| Marking games: want to play, playing, finished, dropped, hidden | Tried with made-up games. Crumpet Market does not show the marks |
+| Marking games (want to play, playing, finished, dropped, hidden) and lists of your own | Tried with made-up games. Crumpet Market does not show the marks or the lists |
 | Library: search, who can play, by store, in order | The same |
 | Store: a few picks for today, what is popular, on sale, new and good to play together, by kind of game, and one search across the stores | Tried with the real lists of Steam, GOG and Flathub on Linux; searching GOG and Flathub not yet. Each store's own short lists are what is shown, so the rows end |
 | A game's page | Price at each store, reviews from both sides, how it is liked lately, how many play it now, tags and how it runs here; tried with real games from Steam, GOG and Flathub, not yet with games of a real account |

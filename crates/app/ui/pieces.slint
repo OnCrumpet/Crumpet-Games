@@ -1,6 +1,6 @@
 // What more than one page draws.
 
-import { Theme, Reach, ChoiceChip } from "@CrumpetKit";
+import { Theme, Reach, ChoiceChip, TextField } from "@CrumpetKit";
 import { ScrollView } from "std-widgets.slint";
 import { Store, GameCard, StoreMark, Layout } from "types.slint";
 
@@ -274,6 +274,23 @@ export component Marks inherits FlexboxLayout {
         clicked => { Store.set-mark(Store.game-mark == at + 1 ? 0 : at + 1); }
     }
     ChoiceChip { text: Store.game-hidden ? @tr("Hidden") : @tr("Hide"); selected: Store.game-hidden; clicked => { Store.hide(!Store.game-hidden); } }
+}
+
+// The person's own lists, and which of them the game is on.
+export component Lists inherits FlexboxLayout {
+    property <bool> adding;
+    spacing: 8px;
+    Text { text: @tr("Your lists"); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; height: 32px; }
+    for list in Store.game-lists : ChoiceChip { text: list.name; selected: list.on; clicked => { Store.turn-list(list.at); } }
+    another := ChoiceChip { text: @tr("New list"); selected: root.adding; clicked => { if (Store.layout == Layout.tv) { Store.type-list(); } else { root.adding = !root.adding; } } }
+    if root.adding : TextField {
+        width: 220px;
+        height: 32px;
+        placeholder: @tr("With the kids");
+        label: @tr("The new list’s name");
+        init => { self.focus(); }
+        accepted(name) => { another.focus(); root.adding = false; Store.add-to-list(name); }
+    }
 }
 
 // What a game to play is picked by, and how many there are to pick from.

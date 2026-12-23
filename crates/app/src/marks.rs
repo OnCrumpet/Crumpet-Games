@@ -1,5 +1,5 @@
 //! What the person says of their games: which they want to play, are playing, have finished
-//! or gave up on, and which are not to be shown. And, from that and a few more choices, a
+//! or gave up on, which are not to be shown, and which are on lists of their own. And, from that and a few more choices, a
 //! game picked for them to play.
 //!
 //! Kept with the settings of Crumpet Games, not in the library it shares with Crumpet
@@ -45,8 +45,28 @@ impl Mark {
     }
 }
 
-/// What the library's last chip shows: the games that are shown nowhere else.
-const HIDDEN: i32 = Mark::ALL.len() as i32 + 1;
+/// What one of the library's chips shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Chip {
+    Mark(Mark),
+    /// The games that are shown nowhere else.
+    Hidden,
+    /// One of the person's own lists.
+    List(String),
+}
+
+/// How long the name of a list may be: it stands on a chip.
+const LONGEST: usize = 40;
+
+impl Chip {
+    fn name(&self) -> String {
+        match self {
+            Chip::Mark(mark) => i18n::tr(mark.name()),
+            Chip::Hidden => i18n::tr("Hidden"),
+            Chip::List(list) => list.clone(),
+        }
+    }
+}
 
 /// What the person said of each game, by the id of one of its copies.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -54,6 +74,8 @@ const HIDDEN: i32 = Mark::ALL.len() as i32 + 1;
 pub(crate) struct Said {
     pub marks: BTreeMap<String, Mark>,
     pub hidden: BTreeSet<String>,
+    /// The person's own lists, by their names. One is there for as long as it has a game.
+    pub lists: BTreeMap<String, BTreeSet<String>>,
 }
 
 impl Said {
@@ -85,14 +107,44 @@ impl Said {
         }
     }
 
-    /// Is it among what the library's chips ask for? Hidden games only where they are.
-    pub fn fits(&self, game: &Game, chip: i32) -> bool {
-        match (self.hides(game), chip) {
-            (hidden, HIDDEN) => hidden,
-            (true, _) => false,
-            (_, 0) => true,
-            (_, chip) => self.mark(game) == Mark::from(chip),
+    pub fn on_list(&self, game: &[AppId], list: &str) -> bool {
+        self.lists.get(list).is_some_and(|games| game.iter().any(|id| games.contains(&id.to_string())))
+    }
+
+    /// (A list whose last game is taken off stays until the page is left: it may have been
+    /// a slip.)
+    fn put_on_list(&mut self, game: &[AppId], list: &str, on: bool) {
+        let games = self.lists.entry(list.to_string()).or_default();
+        for id in game {
+            games.remove(&id.to_string());
         }
+        if let (Some(first), true) = (game.first(), on) {
+            games.insert(first.to_string());
+        }
+    }
+
+    /// A list by the name typed: one of this name already, in capitals or not, is that one.
+    fn list_named(&self, typed: &str) -> Option<String> {
+        let name: String = typed.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(LONGEST).collect();
+        let there = self.lists.keys().find(|list| list.to_lowercase() == name.to_lowercase());
+        there.cloned().or(Some(name)).filter(|name| !name.is_empty())
+    }
+
+    /// Is it among what the library's chip asks for? Hidden games only where they are.
+    pub fn fits(&self, game: &Game, chip: Option<&Chip>) -> bool {
+        match (self.hides(game), chip) {
+            (hidden, Some(Chip::Hidden)) => hidden,
+            (true, _) => false,
+            (_, None) => true,
+            (_, Some(Chip::Mark(mark))) => self.mark(game) == Some(*mark),
+            (_, Some(Chip::List(list))) => self.on_list(&ids(game), list),
+        }
+    }
+
+    /// The library's chips, in their order. The number of one is its place, from 1.
+    fn chips(&self) -> Vec<Chip> {
+        let marks = Mark::ALL.into_iter().map(Chip::Mark).chain([Chip::Hidden]);
+        marks.chain(self.lists.keys().cloned().map(Chip::List)).collect()
     }
 }
 
@@ -175,25 +227,58 @@ impl App {
 
     /// The library's chips for these: only for marks some game has, and the one that is
     /// chosen, with nothing left under it, is let go.
-    pub(crate) fn show_mark_chips(&self, ui: &AppWindow, all: &[Game], said: &Said) -> i32 {
-        let names = Mark::ALL.iter().map(|mark| mark.name()).chain(["Hidden"]); // (one word)
+    pub(crate) fn show_mark_chips(&self, ui: &AppWindow, all: &[Game], said: &Said) -> Option<Chip> {
         let mut chosen = self.marked.lock().unwrap();
-        if *chosen != 0 && !all.iter().any(|game| said.fits(game, *chosen)) {
-            *chosen = 0;
+        if chosen.is_some() && !all.iter().any(|game| said.fits(game, chosen.as_ref())) {
+            *chosen = None;
         }
-        let chips: Vec<Choice> = names
-            .zip(1..)
-            .filter(|(_, at)| all.iter().any(|game| said.fits(game, *at)))
-            .map(|(name, at)| Choice { name: i18n::tr(name).into(), at, on: at == *chosen })
+        let chips: Vec<Choice> = (1..)
+            .zip(said.chips())
+            .filter(|(_, chip)| all.iter().any(|game| said.fits(game, Some(chip))))
+            .map(|(at, chip)| Choice { at, on: Some(&chip) == chosen.as_ref(), name: chip.name().into() })
             .collect();
         ui.global::<Store>().set_marks(ModelRc::new(VecModel::from(chips)));
-        *chosen
+        chosen.clone()
     }
 
-    /// Show only the games with this mark, or the hidden ones; with 0, all.
+    /// Show only the games with this mark, the hidden ones, or those on a list; with 0, all.
     pub(crate) fn show_mark(self: &Arc<Self>, chip: i32) {
-        *self.marked.lock().unwrap() = chip;
+        let chips = self.said().chips();
+        *self.marked.lock().unwrap() = usize::try_from(chip - 1).ok().and_then(|at| chips.get(at).cloned());
         self.narrow(|_, _| {});
+    }
+
+    /// The person's lists, on the page of one of their games: which it is on.
+    pub(crate) fn show_lists(&self, ui: &AppWindow, game: &Game, said: &Said) {
+        let on = |list: &str| said.on_list(&ids(game), list);
+        let lists: Vec<Choice> =
+            (0..).zip(said.lists.keys()).map(|(at, list)| Choice { name: list.into(), at, on: on(list) }).collect();
+        ui.global::<Store>().set_game_lists(ModelRc::new(VecModel::from(lists)));
+    }
+
+    /// Put the game whose page is open on one of the lists, or take it off.
+    pub(crate) fn turn_list(self: &Arc<Self>, at: i32) {
+        self.say_of_game(|said, game| {
+            if let Some(list) = said.lists.keys().nth(at.max(0) as usize).cloned() {
+                said.put_on_list(game, &list, !said.on_list(game, &list));
+            }
+        });
+    }
+
+    /// Put it on a list of this name, new or not.
+    pub(crate) fn add_to_list(self: &Arc<Self>, name: &str) {
+        self.say_of_game(|said, game| {
+            if let Some(list) = said.list_named(name) {
+                said.put_on_list(game, &list, true);
+            }
+        });
+    }
+
+    /// Lists nothing is left on go once the page is.
+    pub(crate) fn let_empty_lists_go(self: &Arc<Self>, ui: &AppWindow) {
+        if self.said().lists.values().any(BTreeSet::is_empty) {
+            self.change(ui, |settings| settings.said.lists.retain(|_, games| !games.is_empty()));
+        }
     }
 
     /// The choices a game is picked by, and how many games fit them.
@@ -294,6 +379,22 @@ mod tests {
         picking.turn(2);
         assert_eq!(picking.who, Some(Who::Together), "one of these at a time");
         assert!(from(&picking).is_empty(), "nothing says who can play it");
+    }
+
+    #[test]
+    fn a_list_is_one_whatever_capitals_its_name_is_typed_in() {
+        let (steam, gog) = (AppId::new(SourceKind::Steam, "1"), AppId::new(SourceKind::Gog, "2"));
+        let mut said = Said::default();
+        assert_eq!(said.list_named("  "), None);
+        let list = said.list_named(" With   the kids ").unwrap();
+        assert_eq!(list, "With the kids");
+        said.put_on_list(std::slice::from_ref(&gog), &list, true);
+        assert_eq!(said.list_named("with THE kids").as_deref(), Some("With the kids"));
+        // Taken off by whichever copy it is known by now.
+        assert!(said.on_list(&[steam.clone(), gog.clone()], &list));
+        said.put_on_list(&[steam, gog.clone()], &list, false);
+        assert!(!said.on_list(&[gog], &list));
+        assert_eq!(said.list_named(&"x".repeat(90)).map(|name| name.len()), Some(LONGEST));
     }
 
     #[test]

@@ -55,7 +55,7 @@ export struct StoreRow {
     // Whether it runs here, in a few words, and whether that is a plain yes.
     runs: string,
     runs-well: bool,
-    // Why it is here where nothing was searched for: "Top sellers on Steam".
+    // What the words searched for were found in, where not in its name: "Description: lamps".
     why: string,
     picture: image,
     has-picture: bool,
@@ -188,7 +188,8 @@ export global Store {
     // Which store's games: a place in `stores`, or -1.
     in property <int> store;
     in property <[StoreMark]> stores;
-    // What the person said of their games, for each thing said of any: "Finished", "Hidden".
+    // What the person said of their games, for each thing said of any: "Finished", "Hidden",
+    // and their own lists.
     in property <[Choice]> marks;
     // Only those with this one; 0 for all.
     callback show-mark(int);
@@ -213,6 +214,12 @@ export global Store {
     // 3 they have finished it, 4 they gave up on it; and whether it is hidden.
     in property <int> game-mark;
     in property <bool> game-hidden;
+    // The person's own lists, and which of them it is on. A list is made by putting a game
+    // on it; on a TV its name is typed on the keyboard on screen.
+    in property <[Choice]> game-lists;
+    callback turn-list(int);
+    callback add-to-list(string);
+    callback type-list();
     callback set-mark(int);
     callback hide(bool);
     // To decide by: what it is in a line or two, facts, its players' words for it, a
@@ -329,6 +336,8 @@ export global Store {
     in property <int> key-line;
     in property <int> key-at;
     callback type(bool);
+    // It is for the name of a list.
+    in property <bool> typing-list;
     callback key-move(int);
     callback key-press(int, int);
     // From a real keyboard: what to add, or "" to take the last away.

@@ -26,8 +26,18 @@ const REST: Duration = Duration::from_millis(250);
 pub(crate) struct Typing {
     keys: osk::Model,
     text: String,
-    /// The library's search, not the store's.
-    library: bool,
+    what: For,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) enum For {
+    /// The library's search.
+    #[default]
+    Library,
+    /// The store's.
+    Store,
+    /// The name of a list, for the game whose page is open.
+    List,
 }
 
 /// Where the control is that the keyboard came to last.
@@ -172,11 +182,16 @@ impl App {
 
     // ---- the keyboard on screen ----
 
-    pub(crate) fn type_for(&self, library: bool) {
+    pub(crate) fn type_for(&self, what: For) {
         let Some(ui) = self.ui.upgrade() else { return };
         let store = ui.global::<Store>();
-        let text = if library { store.get_words() } else { store.get_query() }.to_string();
-        *self.typing.lock().unwrap() = Typing { keys: osk::Model::default(), text, library };
+        let text = match what {
+            For::Library => store.get_words(),
+            For::Store => store.get_query(),
+            For::List => Default::default(),
+        };
+        *self.typing.lock().unwrap() = Typing { keys: osk::Model::default(), text: text.to_string(), what };
+        store.set_typing_list(what == For::List);
         self.show_keys(&ui);
         store.set_typing(true);
     }
@@ -190,6 +205,7 @@ impl App {
                 // (Capitals are asked for with capitals, and back with small ones.)
                 Kind::Shift if typing.keys.face == osk::Face::Upper => "abc".into(), // (not shown)
                 Kind::Shift => "ABC".into(),                                         // (not shown)
+                Kind::Submit if typing.what == For::List => i18n::tr("Add").into(),
                 _ => i18n::tr(&key.label).into(),
             },
             span: key.span as i32,
@@ -262,20 +278,26 @@ impl App {
     }
 
     fn typed(self: &Arc<Self>, ui: &AppWindow) {
-        let (text, library) = {
+        let (text, what) = {
             let typing = self.typing.lock().unwrap();
-            (typing.text.trim().to_string(), typing.library)
+            (typing.text.trim().to_string(), typing.what)
         };
         let store = ui.global::<Store>();
         // To what was found, where there is any.
-        store.set_back_on_shelf(library);
+        if what != For::List {
+            store.set_back_on_shelf(what == For::Library);
+        }
         store.set_typing(false);
-        if library {
-            store.set_words(text.as_str().into());
-            self.narrow(|wanted, _| wanted.words = text);
-        } else {
-            store.set_query(text.as_str().into());
-            self.find(&text);
+        match what {
+            For::Library => {
+                store.set_words(text.as_str().into());
+                self.narrow(|wanted, _| wanted.words = text);
+            }
+            For::Store => {
+                store.set_query(text.as_str().into());
+                self.find(&text);
+            }
+            For::List => self.add_to_list(&text),
         }
     }
 }

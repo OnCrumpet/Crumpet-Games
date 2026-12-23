@@ -93,6 +93,7 @@ export component Result inherits Rectangle {
                 Text { text: root.game.who; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; horizontal-stretch: 1; }
             }
             if root.game.runs != "" : Text { text: root.game.runs; color: root.game.runs-well ? Theme.ok : Theme.warn; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
+            if root.game.why != "" : Text { text: root.game.why; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
         }
         VerticalLayout {
             alignment: center;
@@ -133,7 +134,7 @@ component Line inherits Rectangle {
             HorizontalLayout {
                 spacing: 8px;
                 // (A price on sale needs the room.)
-                Text { text: root.game.off != "" && !root.game.owned ? "" : root.game.who; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; overflow: elide; min-width: 0px; horizontal-stretch: 1; }
+                Text { text: root.game.off != "" && !root.game.owned ? "" : root.game.why != "" ? root.game.why : root.game.who; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; overflow: elide; min-width: 0px; horizontal-stretch: 1; }
                 if root.game.installed : Text { text: @tr("Installed"); color: Theme.ok; font-size: Theme.text-body; font-weight: 700; }
                 if !root.game.installed : Costs { game: root.game; font-size: Theme.text-label; }
             }

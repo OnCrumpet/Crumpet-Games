@@ -265,7 +265,7 @@ impl App {
         let said = self.said();
         let chip = self.show_mark_chips(ui, all, &said);
         let mut shown = games::shown(all, &wanted, order);
-        shown.retain(|game| said.fits(game, chip));
+        shown.retain(|game| said.fits(game, chip.as_ref()));
         store.set_games(self.cards(shown, false));
         store.set_only_installed(wanted.installed);
         store.set_store(wanted.source.and_then(|of| SHELVES.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
@@ -428,6 +428,7 @@ impl App {
         let said = self.said();
         store.set_game_mark(Mark::number(said.mark(game)));
         store.set_game_hidden(said.hides(game));
+        self.show_lists(ui, game, &said);
         store.set_game_who(who_plays(game.players()).into());
         store.set_game_played(long(game.played()).into());
         store.set_game_last(ago(game.last(), now_unix()).into());
@@ -437,6 +438,7 @@ impl App {
     pub(crate) fn close(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_game_open(false);
+            self.let_empty_lists_go(&ui);
         }
     }
 }
