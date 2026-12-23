@@ -21,6 +21,8 @@ slint::include_modules!();
 
 mod accounts;
 mod alike;
+#[cfg(target_os = "android")]
+mod android;
 mod choose;
 mod demo;
 mod find;
@@ -42,7 +44,7 @@ pub(crate) const SHELVES: [SourceKind; 4] =
     [SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub, SourceKind::Retro];
 
 /// How it was started.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default)]
 pub struct Options {
     /// Made-up games and stores: nothing of this device is read or written.
     pub demo: bool,
@@ -59,6 +61,8 @@ pub struct Options {
     /// Do everything on one thread, one thing after another, so that a test sees what
     /// each press led to.
     pub inline: bool,
+    /// The folders to keep things in, where they are not those of a user of a computer.
+    pub dirs: Option<Dirs>,
 }
 
 impl Options {
@@ -150,11 +154,48 @@ pub(crate) struct App {
 pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     let ui = open(&options)?;
     // A controller's arrows, OK and Back are a keyboard's: `main.slint` says where they go.
+    // (Android makes keys of them itself.)
+    #[cfg(not(target_os = "android"))]
     crumpet_kit::gamepad::listen(&ui, |ui: &AppWindow| ui.global::<Store>().get_gamepad().then_some(true));
     let timer = options.screenshot.clone().map(|path| take_picture(&ui, path));
     ui.run()?;
     drop(timer);
     Ok(())
+}
+
+/// Where Android starts it.
+#[cfg(target_os = "android")]
+#[no_mangle]
+fn android_main(app: slint::android::AndroidApp) {
+    let internal = app.internal_data_path().unwrap_or_else(std::env::temp_dir);
+    android::remember(&app);
+    // A TV by Android's own word, before the layout is chosen from it.
+    crumpet_fetch::platform::android_says_tv(android::is_tv(&app));
+    slint::android::init(app).expect("Slint Android backend failed to start"); // (not shown)
+    let dirs = Dirs {
+        downloads: internal.join("downloads"),
+        applications: internal.join("apps"),
+        menu: internal.join("menu"),
+        flatpak: internal.join("flatpak-program"),
+        elevate: internal.join("elevate-program"),
+        terminal: None,
+        flatpak_roots: Vec::new(),
+        programs: Vec::new(),
+        cache: internal.join("cache"),
+        config: internal.join("config"),
+        desktop: None,
+    };
+    if let Err(e) = run(Options { dirs: Some(dirs), ..Options::default() }) {
+        eprintln!("crumpet-games: {e}");
+    }
+}
+
+/// Show an address: in the browser, or in the app it belongs to.
+pub(crate) fn open_address(address: &str) -> crumpet_fetch::Result<()> {
+    #[cfg(target_os = "android")]
+    return android::view(address);
+    #[cfg(not(target_os = "android"))]
+    crumpet_fetch_install::install::open_url(address)
 }
 
 /// The window, ready to be shown.
@@ -165,7 +206,7 @@ pub fn open(options: &Options) -> Result<AppWindow, Box<dyn std::error::Error>> 
 fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error::Error>> {
     // Before the window: its texts are put in the language as it is made.
     let ui = AppWindow::new()?;
-    let dirs = App::folders(options.demo);
+    let dirs = App::folders(options);
     let files = Files::of(&dirs.config, "games", options.demo); // (not shown)
     let mut settings = settings::Settings::open(&files.settings);
     if options.demo {
@@ -191,9 +232,9 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
 
 impl App {
     /// The folders of whoever is using the device; a demonstration has its own.
-    fn folders(demo: bool) -> Dirs {
-        let mut dirs = Dirs::for_current_user();
-        if demo {
+    fn folders(options: &Options) -> Dirs {
+        let mut dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
+        if options.demo {
             // Nothing real is read: not the settings, nor the device's own Flatpaks. (And
             // each is as the first was.)
             let own = std::env::temp_dir().join(format!("crumpet-games-demo-{}", std::process::id())); // (not shown)

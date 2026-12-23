@@ -208,7 +208,7 @@ impl App {
         // (GOG's pages go by a name, which only the game's entry has.)
         let page = crumpet_fetch::model::source_page(&id, "").or_else(|| self.told_page(&id));
         let (Some(page), false, Some(ui)) = (page, self.demo, self.ui.upgrade()) else { return };
-        if let Err(e) = crumpet_fetch_install::install::open_url(&page) {
+        if let Err(e) = crate::open_address(&page) {
             self.say(&ui, &format!("Couldn't open it: {e}"), true);
         }
     }
