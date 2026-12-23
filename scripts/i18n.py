@@ -41,11 +41,13 @@ DEVICES = [
 ]
 # The rows of the store page.
 ROWS = ["Popular now", "On sale", "New on Steam", "Free of charge", "To play together"]
+# What the person says of a game, and what one is picked by.
+MARKS = ["Want to play", "Playing", "Finished", "Dropped", "Hidden", "Installed", "Not played yet"]
 LISTS = ["Top sellers on Steam", "Best sellers on GOG", "Most installed on Flathub"]
 
 if __name__ == "__main__":
     slint = sorted(glob.glob(os.path.join(APP, "ui", "*.slint")))
     # (The made-up games keep their names in every language.)
     rust = [path for path in sorted(glob.glob(os.path.join(APP, "src", "*.rs"))) if not path.endswith(("demo.rs", "tests.rs"))]
-    messages = words.rust_strings(rust) + ONE_WORD + LISTS + REVIEWS + FACTS + KINDS + DEVICES + ROWS
+    messages = words.rust_strings(rust) + ONE_WORD + LISTS + REVIEWS + FACTS + KINDS + DEVICES + ROWS + MARKS
     words.gather(ROOT, os.path.join(APP, "i18n"), slint, messages, words.rust_counted(rust), "crumpet-games", words.shared())

@@ -95,6 +95,14 @@ pub(crate) fn copies(now: u64) -> Vec<Copy> {
     found
 }
 
+/// What a made-up person says of some of them.
+pub(crate) fn said() -> crate::marks::Said {
+    use crate::marks::Mark::{Dropped, Finished, Playing, Want};
+    let marks = [(0, Playing), (5, Want), (11, Want), (4, Want), (7, Finished), (13, Dropped)];
+    let id = |at: usize| AppId::new(SourceKind::Steam, (9_000_000 + at).to_string()).to_string();
+    crate::marks::Said { marks: marks.map(|(at, mark)| (id(at), mark)).into(), ..Default::default() }
+}
+
 /// The made-up stores' own list: a line about it, share of people who like it, how many
 /// said so, price, usual price (0: the same), runs through Proton.
 type Sold = (usize, &'static str, u32, u32, u32, u32, bool);

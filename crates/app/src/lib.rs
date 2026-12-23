@@ -25,6 +25,7 @@ mod demo;
 mod find;
 mod front;
 mod i18n;
+mod marks;
 mod pictures;
 mod play;
 mod retro;
@@ -116,6 +117,10 @@ pub(crate) struct App {
     /// Every game the person has, by name.
     games: Mutex<Vec<Game>>,
     wanted: Mutex<(Wanted, Order)>,
+    /// Which of the library's chips for marks is on; 0 for none.
+    marked: Mutex<i32>,
+    /// What a game to play is picked by.
+    picking: Mutex<marks::Picking>,
     retro: Mutex<retro::Retro>,
     pictures: pictures::Pictures,
     /// What was found on the store page.
@@ -156,7 +161,10 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     let ui = AppWindow::new()?;
     let dirs = App::folders(options.demo);
     let files = Files::of(&dirs.config, "games", options.demo); // (not shown)
-    let settings = settings::Settings::open(&files.settings);
+    let mut settings = settings::Settings::open(&files.settings);
+    if options.demo {
+        settings.said = demo::said();
+    }
     let language = options.language.clone().unwrap_or_else(|| i18n::chosen(&settings.language));
     i18n::set_language(&language);
     let _ = slint::select_bundled_translation(i18n::language());
@@ -243,6 +251,8 @@ impl App {
             files,
             games: Mutex::default(),
             wanted: Mutex::default(),
+            marked: Mutex::default(),
+            picking: Mutex::default(),
             retro: Mutex::default(),
             pictures: Default::default(),
             found: Mutex::default(),
@@ -362,6 +372,10 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_key_press, |app, line, at| app.key_press(line, at));
     on!(on_key_type, |app, text| app.key_type(&text));
     on!(on_pick, |app| app.pick());
+    on!(on_turn_pick_by, |app, at| app.pick_by(at));
+    on!(on_set_mark, |app, mark| app.set_mark(mark));
+    on!(on_hide, |app, hide| app.hide(hide));
+    on!(on_show_mark, |app, at| app.show_mark(at));
     on!(on_play, |app, id| app.play(&id));
     on!(on_install, |app, id| app.install(&id));
     on!(on_open, |app, id| app.open(&id));

@@ -110,6 +110,13 @@ export struct Offer {
     ends: string,
 }
 
+// One of several choices, by its number, and whether it is on.
+export struct Choice {
+    name: string,
+    at: int,
+    on: bool,
+}
+
 // A folder the person keeps games for older consoles in; missing where it is not there
 // now, as on a drive that is not plugged in.
 export struct RetroFolder {
@@ -150,6 +157,12 @@ export global Store {
     in property <[GameCard]> ready;
     in property <GameCard> picked;
     in property <bool> has-picked;
+    // Whether one was asked for; how many games there are to pick from, and the choices
+    // that narrow them.
+    in-out property <bool> picking;
+    in property <int> pick-from;
+    in property <[Choice]> pick-by;
+    callback turn-pick-by(int);
     callback pick();
     callback play(string);
 
@@ -175,6 +188,10 @@ export global Store {
     // Which store's games: a place in `stores`, or -1.
     in property <int> store;
     in property <[StoreMark]> stores;
+    // What the person said of their games, for each thing said of any: "Finished", "Hidden".
+    in property <[Choice]> marks;
+    // Only those with this one; 0 for all.
+    callback show-mark(int);
     callback narrow(string);
     callback set-installed(bool);
     callback set-who(int);
@@ -192,6 +209,12 @@ export global Store {
     in property <bool> game-has-wide;
     // It is one the person has.
     in property <bool> game-mine;
+    // What the person says of it: 0 nothing, 1 they want to play it, 2 they are playing it,
+    // 3 they have finished it, 4 they gave up on it; and whether it is hidden.
+    in property <int> game-mark;
+    in property <bool> game-hidden;
+    callback set-mark(int);
+    callback hide(bool);
     // To decide by: what it is in a line or two, facts, its players' words for it, a
     // review from someone who likes it and one from someone who does not, further ones,
     // and what it costs where (nothing for a game the person has).

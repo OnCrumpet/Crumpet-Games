@@ -24,7 +24,11 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "Добавить папку с ретроиграми"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
+msgid "Another one"
+msgstr "Другую"
+
+msgctxt "TvPlay"
 msgid "Another one"
 msgstr "Другую"
 
@@ -88,6 +92,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "Проверка загрузки"
 
+msgctxt "Marks"
+msgid "Dropped"
+msgstr "Брошено"
+
 msgctxt "AppWindow"
 msgid "Everything shown works here"
 msgstr "Всё показанное здесь работает"
@@ -112,6 +120,10 @@ msgctxt "TvPlay"
 msgid "Find a game"
 msgstr "Найти игру"
 
+msgctxt "Marks"
+msgid "Finished"
+msgstr "Пройдено"
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "Игровой контроллер"
@@ -131,6 +143,14 @@ msgstr "Здесь появятся игры, установленные из St
 msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Здесь появятся игры, установленные из Steam, GOG или Flathub."
+
+msgctxt "Marks"
+msgid "Hidden"
+msgstr "Скрытые"
+
+msgctxt "Marks"
+msgid "Hide"
+msgstr "Скрыть"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -232,6 +252,10 @@ msgctxt "LibraryPage"
 msgid "None of your games fit"
 msgstr "Ни одна из ваших игр не подходит"
 
+msgctxt "PlayPage"
+msgid "None of your games fit"
+msgstr "Ни одна из ваших игр не подходит"
+
 msgctxt "TvLibrary"
 msgid "None of your games fit"
 msgstr "Ни одна из ваших игр не подходит"
@@ -261,8 +285,8 @@ msgid "Nothing to show just now"
 msgstr "Сейчас показать нечего"
 
 msgctxt "PlayPage"
-msgid "One of the games you have installed, picked for you."
-msgstr "Одна из установленных у вас игр, выбранная для вас."
+msgid "One of your games, picked for you. Finished and dropped ones are left out."
+msgstr "Одна из ваших игр, выбранная для вас. Пройденные и брошенные не предлагаются."
 
 msgctxt "LibraryPage"
 msgid "One player"
@@ -308,7 +332,7 @@ msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "Запрашиваемые разрешения"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Pick for me"
 msgstr "Выбрать за меня"
 
@@ -328,7 +352,7 @@ msgctxt "LastWords"
 msgid "Play"
 msgstr "Играть"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play"
 msgstr "Играть"
 
@@ -344,7 +368,7 @@ msgctxt "LastWords"
 msgid "Play {}"
 msgstr "Играть в {}"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play {}"
 msgstr "Играть в {}"
 
@@ -367,6 +391,10 @@ msgstr "Больше всего времени"
 msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "Больше всего времени"
+
+msgctxt "Marks"
+msgid "Playing"
+msgstr "Играю"
 
 msgctxt "GogCard"
 msgid "Press again to sign out"
@@ -484,7 +512,15 @@ msgctxt "Offers"
 msgid "See it at {}"
 msgstr "Посмотреть в {}"
 
+msgctxt "PickButtons"
+msgid "See more"
+msgstr "Подробнее"
+
 msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "Открыть страницу {}"
+
+msgctxt "PickButtons"
 msgid "See the page of {}"
 msgstr "Открыть страницу {}"
 
@@ -700,6 +736,10 @@ msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "Ожидание приложения Steam…"
 
+msgctxt "Marks"
+msgid "Want to play"
+msgstr "Хочу сыграть"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "Что говорят игроки"
@@ -760,6 +800,13 @@ msgstr[1] "{n} файла пропущено: ничто не указывает
 msgstr[2] "{n} файлов пропущено: ничто не указывает, для какой они консоли. Положите их в папки с названием консоли, например psx или saturn."
 
 msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} игра"
+msgstr[1] "{n} игры"
+msgstr[2] "{n} игр"
+
+msgctxt "PickBy"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} игра"

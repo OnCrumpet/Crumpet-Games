@@ -379,6 +379,53 @@ fn keys_pressed_faster_than_an_arrow_is_followed_wait_for_it() {
     assert_eq!(store.get_game().name, store.get_day_picks().row_data(2).unwrap().game.name);
 }
 
+#[test]
+fn a_game_is_marked_hidden_and_found_again() {
+    let ui = window("library");
+    let store = ui.global::<Store>();
+    let chips = || store.get_marks().iter().map(|chip| chip.name.to_string()).collect::<Vec<_>>();
+    assert_eq!(chips(), ["Want to play", "Playing", "Finished", "Dropped"], "nothing is hidden, so no chip for it");
+    press(&ui, "Brass Lion");
+    assert_eq!(store.get_game_mark(), 0);
+    store.invoke_set_mark(2);
+    assert_eq!((store.get_game_mark(), store.get_game().note.as_str()), (2, "Playing · Not installed"));
+    press(&ui, "Back");
+    store.invoke_show_mark(2);
+    assert_eq!(names(&ui), ["Brass Lion", "Saltwick Station"]);
+    press(&ui, "Brass Lion");
+    press(&ui, "Hide");
+    press(&ui, "Back");
+    assert_eq!((names(&ui), store.get_total()), (vec!["Saltwick Station".to_string()], 16));
+    store.invoke_show_mark(5);
+    assert_eq!(names(&ui), ["Brass Lion"]);
+    // Shown again, there is nothing left under that chip: all are there.
+    press(&ui, "Brass Lion");
+    press(&ui, "Hidden");
+    press(&ui, "Back");
+    assert_eq!((names(&ui).len(), chips().len()), (17, 4));
+}
+
+#[test]
+fn a_game_to_play_is_picked_by_what_the_person_chose() {
+    let ui = window("play");
+    let store = ui.global::<Store>();
+    assert_eq!(store.get_pick_from(), 7, "the installed ones");
+    press(&ui, "Want to play");
+    assert!(!store.get_has_picked(), "not before it is asked for");
+    press(&ui, "Pick for me");
+    assert_eq!(store.get_picked().name, "Pocket Rally");
+    // Any of theirs: another may be offered, which is not there to be started.
+    press(&ui, "Installed");
+    press(&ui, "Another one");
+    assert!(!store.get_picked().installed);
+    let picked = store.get_picked().name;
+    press(&ui, &format!("See the page of {picked}"));
+    assert_eq!(store.get_game().name, picked);
+    // Finished, it is offered no more.
+    store.invoke_set_mark(3);
+    assert_ne!(store.get_picked().name, picked);
+}
+
 /// Looking for the nearest control walks through all of them, and Slint scrolls to each:
 /// none of that may be left going once the arrow has done its work.
 #[test]

@@ -35,6 +35,7 @@ export component LibraryPage inherits Scrolled {
             ChoiceChip { text: @tr("One player"); selected: Store.who == 1; clicked => { Store.set-who(Store.who == 1 ? 0 : 1); } }
             ChoiceChip { text: @tr("Together"); selected: Store.who == 2; clicked => { Store.set-who(Store.who == 2 ? 0 : 2); } }
             ChoiceChip { text: @tr("Same screen"); selected: Store.who == 3; clicked => { Store.set-who(Store.who == 3 ? 0 : 3); } }
+            for mark in Store.marks : ChoiceChip { text: mark.name; selected: mark.on; clicked => { Store.show-mark(mark.on ? 0 : mark.at); } }
         }
         HorizontalLayout {
             spacing: 8px;

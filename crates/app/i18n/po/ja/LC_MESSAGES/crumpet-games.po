@@ -24,7 +24,11 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "レトロゲームのフォルダーを追加"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
+msgid "Another one"
+msgstr "別のゲーム"
+
+msgctxt "TvPlay"
 msgid "Another one"
 msgstr "別のゲーム"
 
@@ -88,6 +92,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "ダウンロードの確認"
 
+msgctxt "Marks"
+msgid "Dropped"
+msgstr "中断"
+
 msgctxt "AppWindow"
 msgid "Everything shown works here"
 msgstr "表示中のものはすべてここで使えます"
@@ -112,6 +120,10 @@ msgctxt "TvPlay"
 msgid "Find a game"
 msgstr "ゲームを探す"
 
+msgctxt "Marks"
+msgid "Finished"
+msgstr "クリア済み"
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "ゲームコントローラー"
@@ -131,6 +143,14 @@ msgstr "Steam、GOG、Flathub からインストールしたゲームがここ�
 msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Steam、GOG、Flathub からインストールしたゲームがここに表示されます。"
+
+msgctxt "Marks"
+msgid "Hidden"
+msgstr "非表示"
+
+msgctxt "Marks"
+msgid "Hide"
+msgstr "隠す"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -232,6 +252,10 @@ msgctxt "LibraryPage"
 msgid "None of your games fit"
 msgstr "条件に合うゲームがありません"
 
+msgctxt "PlayPage"
+msgid "None of your games fit"
+msgstr "条件に合うゲームがありません"
+
 msgctxt "TvLibrary"
 msgid "None of your games fit"
 msgstr "条件に合うゲームがありません"
@@ -261,8 +285,8 @@ msgid "Nothing to show just now"
 msgstr "今は表示できるものがありません"
 
 msgctxt "PlayPage"
-msgid "One of the games you have installed, picked for you."
-msgstr "インストール済みのゲームから 1 本を選びます。"
+msgid "One of your games, picked for you. Finished and dropped ones are left out."
+msgstr "あなたのゲームから 1 本を選びます。クリア済みと中断したものは除きます。"
 
 msgctxt "LibraryPage"
 msgid "One player"
@@ -308,7 +332,7 @@ msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "要求している権限"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Pick for me"
 msgstr "おまかせで選ぶ"
 
@@ -328,7 +352,7 @@ msgctxt "LastWords"
 msgid "Play"
 msgstr "プレイ"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play"
 msgstr "プレイ"
 
@@ -344,7 +368,7 @@ msgctxt "LastWords"
 msgid "Play {}"
 msgstr "{} をプレイ"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play {}"
 msgstr "{} をプレイ"
 
@@ -367,6 +391,10 @@ msgstr "プレイ時間順"
 msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "プレイ時間順"
+
+msgctxt "Marks"
+msgid "Playing"
+msgstr "プレイ中"
 
 msgctxt "GogCard"
 msgid "Press again to sign out"
@@ -484,7 +512,15 @@ msgctxt "Offers"
 msgid "See it at {}"
 msgstr "{} で見る"
 
+msgctxt "PickButtons"
+msgid "See more"
+msgstr "詳しく見る"
+
 msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "{} のページを見る"
+
+msgctxt "PickButtons"
 msgid "See the page of {}"
 msgstr "{} のページを見る"
 
@@ -700,6 +736,10 @@ msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam アプリを待っています…"
 
+msgctxt "Marks"
+msgid "Want to play"
+msgstr "プレイしたい"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "プレイヤーの声"
@@ -758,6 +798,11 @@ msgid_plural "{n} files were left out because nothing says which console they ar
 msgstr[0] "どのゲーム機のものか分からないため、{n} 個のファイルを除きました。psx や saturn など、ゲーム機の名前のフォルダーに入れてください。"
 
 msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} 本のゲーム"
+
+msgctxt "PickBy"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} 本のゲーム"

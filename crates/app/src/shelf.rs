@@ -1,5 +1,6 @@
 //! The games the person has, as cards: on Play, in the library, and on a page each.
 
+use crate::marks::Mark;
 use crate::pictures::Order as PictureOrder;
 use crate::retro::is_retro;
 use crate::{i18n, App, AppWindow, GameCard, Page, Store, StoreMark, SHELVES};
@@ -131,7 +132,9 @@ impl Model for Cards {
 }
 
 impl App {
-    fn card(self: &Arc<Self>, game: &Game, all_here: bool) -> GameCard {
+    pub(crate) fn card(self: &Arc<Self>, game: &Game, all_here: bool) -> GameCard {
+        let mark = self.settings.lock().unwrap().said.mark(game);
+        let marked = mark.map(|mark| i18n::tr(mark.name()) + " · ").unwrap_or_default();
         let (address, tall) = game.picture();
         let kind = if tall { "cover" } else { "logo" };
         let scale = self.ui.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
@@ -142,7 +145,7 @@ impl App {
         GameCard {
             id: game.first().id.to_string().into(),
             name: game.name().into(),
-            note: note(game, all_here).into(),
+            note: (marked + &note(game, all_here)).into(),
             installed: game.installed(),
             has_picture: pixels.is_some(),
             tall: pixels.as_ref().is_some_and(|picture| picture.height() > picture.width()),
@@ -225,7 +228,9 @@ impl App {
     pub(crate) fn show_games(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let all = self.games.lock().unwrap().clone();
-        let ready = games::shown(&all, &Wanted { installed: true, ..Wanted::default() }, Order::Recent);
+        let said = self.said();
+        let mut ready = games::shown(&all, &Wanted { installed: true, ..Wanted::default() }, Order::Recent);
+        ready.retain(|game| !said.hides(game));
         store.set_ready(self.cards(ready.clone(), true));
         let last = ready.first().filter(|game| game.last() > 0);
         store.set_has_last(last.is_some());
@@ -242,7 +247,10 @@ impl App {
                 store.set_last_wide(picture.unwrap_or_default());
             });
         }
-        store.set_total(all.len() as i32);
+        // (With every one of them hidden, there are still some.)
+        let in_sight = all.iter().filter(|game| !said.hides(game)).count();
+        store.set_total(if in_sight == 0 { all.len() } else { in_sight } as i32);
+        self.show_picking(ui, &all, &said);
         self.show_library(ui, &all);
         let open = store.get_game();
         if let Some(game) = all.iter().find(|game| store.get_game_open() && has(game, &open.id)) {
@@ -254,7 +262,11 @@ impl App {
     fn show_library(self: &Arc<Self>, ui: &AppWindow, all: &[Game]) {
         let store = ui.global::<Store>();
         let (wanted, order) = self.wanted.lock().unwrap().clone();
-        store.set_games(self.cards(games::shown(all, &wanted, order), false));
+        let said = self.said();
+        let chip = self.show_mark_chips(ui, all, &said);
+        let mut shown = games::shown(all, &wanted, order);
+        shown.retain(|game| said.fits(game, chip));
+        store.set_games(self.cards(shown, false));
         store.set_only_installed(wanted.installed);
         store.set_store(wanted.source.and_then(|of| SHELVES.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
         store.set_who(match wanted.players {
@@ -352,24 +364,6 @@ impl App {
         }
     }
 
-    /// One of the installed games, and not the one offered just before.
-    pub(crate) fn pick(self: &Arc<Self>) {
-        let Some(ui) = self.ui.upgrade() else { return };
-        let store = ui.global::<Store>();
-        let ready: Vec<GameCard> = store.get_ready().iter().collect();
-        let before = store.get_picked().id;
-        let others: Vec<&GameCard> = ready
-            .iter()
-            .filter(|card| card.id != before && (card.id != store.get_last().id || ready.len() < 3))
-            .collect();
-        // (The clock is chance enough for this.)
-        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.subsec_nanos());
-        if let Some(card) = others.get((now / 1000) as usize % others.len().max(1)) {
-            store.set_picked((*card).clone());
-            store.set_has_picked(true);
-        }
-    }
-
     pub(crate) fn game(&self, id: &str) -> Option<Game> {
         self.games.lock().unwrap().iter().find(|game| has(game, id)).cloned()
     }
@@ -431,6 +425,9 @@ impl App {
     pub(crate) fn show_game(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
         let store = ui.global::<Store>();
         store.set_game(self.card(game, true));
+        let said = self.said();
+        store.set_game_mark(Mark::number(said.mark(game)));
+        store.set_game_hidden(said.hides(game));
         store.set_game_who(who_plays(game.players()).into());
         store.set_game_played(long(game.played()).into());
         store.set_game_last(ago(game.last(), now_unix()).into());

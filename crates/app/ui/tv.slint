@@ -5,7 +5,7 @@
 
 import { Theme, Press, Button, ChoiceChip, EmptyState, Busy } from "@CrumpetKit";
 import { Store, Page, GameCard } from "types.slint";
-import { Scrolled, Shelf, Picture, StoreMarks, Heading } from "pieces.slint";
+import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, PickBy } from "pieces.slint";
 import { Picks, Kinds, Found } from "store.slint";
 import { Facts, Tags, Reviews, Offers } from "choose.slint";
 import { SettingsPage } from "settings.slint";
@@ -92,9 +92,11 @@ component TvPlay inherits VerticalLayout {
         above: Store.has-last && Store.game.id == Store.last.id ? @tr("Keep playing") : "";
         Start {
             first: Store.by-keys && !Store.back-on-shelf;
-            if Store.ready.length > 1 : Button { text: @tr("Pick for me"); clicked => { Store.pick(); Store.peek(Store.picked.id); } }
+            if Store.total > 1 : Button { text: Store.picking && Store.has-picked ? @tr("Another one") : @tr("Pick for me"); clicked => { Store.pick(); } }
         }
     }
+    // (Only once one is asked for: until then they would be in the way of the games.)
+    if Store.ready.length > 0 && Store.picking : PickBy { }
     if Store.ready.length > 0 : Heading { text: @tr("Ready to play"); note: @tr("Installed here"); }
     if Store.ready.length > 0 : tiles := Scrolled {
         vertical-stretch: 1;
@@ -134,6 +136,7 @@ component TvLibrary inherits VerticalLayout {
         ChoiceChip { text: @tr("One player"); selected: Store.who == 1; clicked => { Store.set-who(Store.who == 1 ? 0 : 1); } }
         ChoiceChip { text: @tr("Together"); selected: Store.who == 2; clicked => { Store.set-who(Store.who == 2 ? 0 : 2); } }
         ChoiceChip { text: @tr("Same screen"); selected: Store.who == 3; clicked => { Store.set-who(Store.who == 3 ? 0 : 3); } }
+        for mark in Store.marks : ChoiceChip { text: mark.name; selected: mark.on; clicked => { Store.show-mark(mark.on ? 0 : mark.at); } }
     }
     if Store.games.length > 0 : tiles := Scrolled {
         vertical-stretch: 1;
@@ -243,6 +246,7 @@ component TvGame inherits Scrolled {
             }
         }
     }
+    if Store.game-mine : Marks { }
     if Store.game-trouble != "" : Text { text: Store.game-trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
     if Store.game-about != "" : Text { text: Store.game-about; color: Store.game-retro ? Theme.text-dim : Theme.text; font-size: Store.game-retro ? Theme.text-body : Theme.text-label; wrap: word-wrap; }
     if Store.game-facts.length > 0 : Facts { }

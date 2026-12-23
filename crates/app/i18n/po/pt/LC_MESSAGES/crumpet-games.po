@@ -24,7 +24,11 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "Adicionar uma pasta de jogos retrô"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
+msgid "Another one"
+msgstr "Outro"
+
+msgctxt "TvPlay"
 msgid "Another one"
 msgstr "Outro"
 
@@ -88,6 +92,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "Verificação do download"
 
+msgctxt "Marks"
+msgid "Dropped"
+msgstr "Abandonado"
+
 msgctxt "AppWindow"
 msgid "Everything shown works here"
 msgstr "Tudo o que aparece funciona aqui"
@@ -112,6 +120,10 @@ msgctxt "TvPlay"
 msgid "Find a game"
 msgstr "Encontrar um jogo"
 
+msgctxt "Marks"
+msgid "Finished"
+msgstr "Terminado"
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "Comando de jogo"
@@ -131,6 +143,14 @@ msgstr "Os jogos que você instalar do Steam, GOG ou Flathub aparecem aqui."
 msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Os jogos que você instalar do Steam, GOG ou Flathub aparecem aqui."
+
+msgctxt "Marks"
+msgid "Hidden"
+msgstr "Ocultos"
+
+msgctxt "Marks"
+msgid "Hide"
+msgstr "Ocultar"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -232,6 +252,10 @@ msgctxt "LibraryPage"
 msgid "None of your games fit"
 msgstr "Nenhum dos seus jogos se encaixa"
 
+msgctxt "PlayPage"
+msgid "None of your games fit"
+msgstr "Nenhum dos seus jogos se encaixa"
+
 msgctxt "TvLibrary"
 msgid "None of your games fit"
 msgstr "Nenhum dos seus jogos se encaixa"
@@ -261,8 +285,8 @@ msgid "Nothing to show just now"
 msgstr "Nada para mostrar no momento"
 
 msgctxt "PlayPage"
-msgid "One of the games you have installed, picked for you."
-msgstr "Um dos jogos que você tem instalados, escolhido para você."
+msgid "One of your games, picked for you. Finished and dropped ones are left out."
+msgstr "Um dos seus jogos, escolhido para você. Os terminados e abandonados ficam de fora."
 
 msgctxt "LibraryPage"
 msgid "One player"
@@ -308,7 +332,7 @@ msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "Permissões que ele pede"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Pick for me"
 msgstr "Escolha por mim"
 
@@ -328,7 +352,7 @@ msgctxt "LastWords"
 msgid "Play"
 msgstr "Jogar"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play"
 msgstr "Jogar"
 
@@ -344,7 +368,7 @@ msgctxt "LastWords"
 msgid "Play {}"
 msgstr "Jogar {}"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play {}"
 msgstr "Jogar {}"
 
@@ -367,6 +391,10 @@ msgstr "Mais jogados"
 msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "Mais jogados"
+
+msgctxt "Marks"
+msgid "Playing"
+msgstr "Jogando"
 
 msgctxt "GogCard"
 msgid "Press again to sign out"
@@ -484,7 +512,15 @@ msgctxt "Offers"
 msgid "See it at {}"
 msgstr "Ver em {}"
 
+msgctxt "PickButtons"
+msgid "See more"
+msgstr "Ver mais"
+
 msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "Ver a página de {}"
+
+msgctxt "PickButtons"
 msgid "See the page of {}"
 msgstr "Ver a página de {}"
 
@@ -700,6 +736,10 @@ msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "Aguardando o app Steam…"
 
+msgctxt "Marks"
+msgid "Want to play"
+msgstr "Quero jogar"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "O que dizem os jogadores"
@@ -759,6 +799,12 @@ msgstr[0] "{n} arquivo ficou de fora porque nada diz de qual console ele é. Col
 msgstr[1] "{n} arquivos ficaram de fora porque nada diz de qual console eles são. Coloque-os em pastas com o nome do console, como psx ou saturn."
 
 msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} jogo"
+msgstr[1] "{n} jogos"
+
+msgctxt "PickBy"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} jogo"

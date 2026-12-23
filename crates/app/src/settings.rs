@@ -23,6 +23,8 @@ pub(crate) struct Settings {
     pub still: bool,
     /// Where the person keeps games for older consoles.
     pub retro_folders: Vec<std::path::PathBuf>,
+    /// What they say of their games.
+    pub said: crate::marks::Said,
 }
 
 /// The looks, in the order the page has them.
