@@ -1232,8 +1232,8 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "crumpet-fetch"
-version = "0.10.5"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.5#7fcc256ecfcaa75d1be43e4aca579e0d320757a1"
+version = "0.10.6"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.6#1e29da2c6aa0d7879825b3297c459b3dbb122039"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1252,8 +1252,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-accounts"
-version = "0.10.5"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.5#7fcc256ecfcaa75d1be43e4aca579e0d320757a1"
+version = "0.10.6"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.6#1e29da2c6aa0d7879825b3297c459b3dbb122039"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1267,8 +1267,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-install"
-version = "0.10.5"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.5#7fcc256ecfcaa75d1be43e4aca579e0d320757a1"
+version = "0.10.6"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.6#1e29da2c6aa0d7879825b3297c459b3dbb122039"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1281,13 +1281,14 @@ dependencies = [
  "serde_json",
  "sha2",
  "tar",
+ "zbus",
  "zip",
 ]
 
 [[package]]
 name = "crumpet-fetch-signin"
-version = "0.10.5"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.5#7fcc256ecfcaa75d1be43e4aca579e0d320757a1"
+version = "0.10.6"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.6#1e29da2c6aa0d7879825b3297c459b3dbb122039"
 dependencies = [
  "serde_json",
  "tao",
@@ -1320,8 +1321,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-kit"
-version = "0.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?tag=v0.1.0#c7511b3bf4ea951feadc3c5087b7f046c60f6732"
+version = "0.2.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?tag=v0.2.0#7702a6ede9ac9bed8a96abe52d3dda4c0924f8c9"
 dependencies = [
  "gilrs",
  "rodio",
@@ -6474,6 +6475,7 @@ version = "1.29.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64"
 dependencies = [
+ "getrandom 0.4.3",
  "js-sys",
  "serde_core",
  "wasm-bindgen",
