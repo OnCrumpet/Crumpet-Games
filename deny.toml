@@ -1,0 +1,53 @@
+# What `cargo deny check` holds the dependencies to. CI runs it on every push.
+# https://embarkstudios.github.io/cargo-deny/
+
+[graph]
+# The systems Crumpet Games is built for so far; dependencies of other systems are not
+# looked at.
+targets = [
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+]
+
+[advisories]
+# A known security problem in any dependency fails the check. An unmaintained crate
+# fails it only when Crumpet Games depends on it directly: the sign-in window's web view is
+# built on the GTK 3 bindings, which are no longer maintained and which only their
+# users upstream (wry, tao) can replace.
+unmaintained = "workspace"
+
+[licenses]
+# Licences that may be combined with Crumpet Games' own (GPL-3.0-only). A dependency under
+# anything else fails the check until someone has read its licence and added it.
+allow = [
+  "GPL-3.0-only",
+  "MIT",
+  "MIT-0",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "0BSD",
+  "ISC",
+  "Zlib",
+  "MPL-2.0",
+  "Unicode-3.0",
+  "Unlicense",
+  "CC0-1.0",
+  "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.9
+
+[bans]
+# Several versions of one crate make the program bigger, not wrong.
+multiple-versions = "allow"
+wildcards = "deny"
+# Crumpet Games' own crates depend on each other by path.
+allow-wildcard-paths = true
+
+[sources]
+# Everything comes from crates.io, but Crumpet Fetch, the engine, and Crumpet Kit, what
+# is shared with Crumpet Market, which come from their own repositories at a tag.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-git = ["https://github.com/OnCrumpet/Crumpet-Fetch", "https://github.com/OnCrumpet/Crumpet-Kit"]
