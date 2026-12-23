@@ -9,13 +9,17 @@ use jni::objects::{JObject, JObjectArray, JString, JValue};
 use jni::{jni_sig, jni_str, Env};
 use slint::android::AndroidApp;
 use std::path::Path;
-use std::sync::OnceLock;
+use std::sync::Mutex;
 
-static APP: OnceLock<AndroidApp> = OnceLock::new();
+static APP: Mutex<Option<AndroidApp>> = Mutex::new(None);
 
-/// Keep hold of the activity, once, at start-up.
+/// Keep hold of the activity, at start-up. (Left and opened again, there is a new one.)
 pub fn remember(app: &AndroidApp) {
-    let _ = APP.set(app.clone());
+    *APP.lock().unwrap() = Some(app.clone());
+}
+
+fn activity() -> Option<AndroidApp> {
+    APP.lock().unwrap().clone()
 }
 
 /// Do something through Java, with the activity. The virtual machine and the activity
@@ -85,8 +89,8 @@ pub fn view(url: &str) -> Result<()> {
     if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
         return Err(Error::Unsupported(format!("Refusing to open \"{url}\": not an https link")));
     }
-    let app = APP.get().ok_or_else(|| Error::Unsupported("Android is not ready to open things yet.".to_string()))?;
-    let outcome = with_java(app, |env, activity| {
+    let app = activity().ok_or_else(|| Error::Unsupported("Android is not ready to open things yet.".to_string()))?;
+    let outcome = with_java(&app, |env, activity| {
         let address = env.new_string(url)?;
         let uri = env
             .call_static_method(
@@ -157,8 +161,8 @@ fn text(env: &mut Env, of: JObject) -> jni::errors::Result<String> {
 /// The device's features, as Android lists them ("android.software.leanback"); empty where
 /// it could not be asked.
 pub fn features() -> Vec<String> {
-    let Some(app) = APP.get() else { return Vec::new() };
-    let asked = with_java(app, |env, activity| {
+    let Some(app) = activity() else { return Vec::new() };
+    let asked = with_java(&app, |env, activity| {
         let manager = packages(env, activity)?;
         let sig = jni_sig!("()[Landroid/content/pm/FeatureInfo;");
         let all = env.call_method(&manager, jni_str!("getSystemAvailableFeatures"), sig, &[])?.l()?;
@@ -180,8 +184,8 @@ pub fn features() -> Vec<String> {
 
 /// Is this app installed, and switched on? No where Android could not be asked.
 pub fn has(package: &str) -> bool {
-    let Some(app) = APP.get() else { return false };
-    let asked = with_java(app, |env, activity| {
+    let Some(app) = activity() else { return false };
+    let asked = with_java(&app, |env, activity| {
         let manager = packages(env, activity)?;
         let name = env.new_string(package)?;
         // (Android throws where there is none.)
@@ -209,9 +213,9 @@ const ICON: i32 = 288;
 /// The games on this device: what their makers call games, and Android then does too.
 /// Their icons are written in `icons`.
 pub fn games(icons: &Path) -> Vec<Game> {
-    let Some(app) = APP.get() else { return Vec::new() };
+    let Some(app) = activity() else { return Vec::new() };
     let _ = std::fs::create_dir_all(icons);
-    let found = with_java(app, |env, activity| {
+    let found = with_java(&app, |env, activity| {
         let manager = packages(env, activity)?;
         let sig = jni_sig!("(I)Ljava/util/List;");
         let all = env.call_method(&manager, jni_str!("getInstalledApplications"), sig, &[JValue::Int(0)])?.l()?;
@@ -324,8 +328,8 @@ fn start_of<'a>(env: &mut Env<'a>, manager: &JObject, package: &str) -> jni::err
 
 /// Start an installed app.
 pub fn launch(package: &str) -> Result<()> {
-    let app = APP.get().ok_or_else(|| Error::Unsupported("Android is not ready to open things yet.".to_string()))?;
-    let started = with_java(app, |env, activity| {
+    let app = activity().ok_or_else(|| Error::Unsupported("Android is not ready to open things yet.".to_string()))?;
+    let started = with_java(&app, |env, activity| {
         let manager = packages(env, activity)?;
         let intent = start_of(env, &manager, package)?;
         if intent.is_null() {

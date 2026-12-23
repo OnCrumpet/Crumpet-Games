@@ -24,7 +24,8 @@ these stores.
 | Signing in on Windows and macOS | Not yet; this is a Linux app so far |
 | Installing a game | Steam's are handed to Steam; others in Crumpet Market |
 | A controller, and the TV layout | Built, with a keyboard on screen; tried with made-up games and scripted presses, not yet with a controller in a hand or on a television |
-| The phone layout | A window as narrow as a phone has it; the Android app itself is to come |
+| The phone layout | A window as narrow as a phone has it, and the Android app |
+| Android | Not released. It builds, lists the games on the device and starts them; tried on an emulated phone with made-up games, not on a real one, and not yet with Google Play's and F-Droid's lists. Steam, GOG and retro games are not there yet ([more](docs/ANDROID.md)) |
 
 ## Building
 

@@ -119,11 +119,13 @@ export component AppWindow inherits Window {
                 Store.want-search = true;
                 return accept;
             }
-            if (event.text == Key.Escape) {
-                Store.by-keys = true;
+            // (Back is Android's: a button on the screen, or a swipe, as often as a remote's.)
+            if (event.text == Key.Escape || event.text == Key.Back) {
+                if (event.text == Key.Escape || Store.layout == Layout.tv) { Store.by-keys = true; }
                 if (Store.typing) { self.focus(); Store.typing = false; return accept; }
                 if (Store.game-open) { self.focus(); Store.close(); return accept; }
-                if (Store.layout == Layout.tv && Store.page != Page.play) { self.focus(); Store.go(Page.play); return accept; }
+                // (From the first page, Android's Back leaves the app.)
+                if ((Store.layout == Layout.tv || event.text == Key.Back) && Store.page != Page.play) { self.focus(); Store.go(Page.play); return accept; }
             }
             reject
         }

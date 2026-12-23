@@ -178,17 +178,33 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// What is running, for Android to tell that the person has come back to it. (Left and
+/// opened again, it may be started afresh in the same process.)
+#[cfg(target_os = "android")]
+static RUNNING: Mutex<std::sync::Weak<App>> = Mutex::new(std::sync::Weak::new());
+
 /// Where Android starts it.
 #[cfg(target_os = "android")]
 #[no_mangle]
 fn android_main(app: slint::android::AndroidApp) {
+    use slint::android::android_activity::{MainEvent, PollEvent};
     let internal = app.internal_data_path().unwrap_or_else(std::env::temp_dir);
     android::remember(&app);
     // A TV by Android's own word, before the layout is chosen from it.
     crumpet_fetch::platform::android_says_tv(android::is_tv(&app));
     // (Without Google Play on it, a device is not shown its games.)
     crumpet_fetch::platform::android_says_device(android::features(), android::has("com.android.vending"));
-    slint::android::init(app).expect("Slint Android backend failed to start"); // (not shown)
+    // Come back to from another app, a store for one: a game may have been installed there,
+    // or removed. (Android says so as it starts, too, before there is anything to ask.)
+    let listener = |event: &PollEvent| {
+        if let PollEvent::Main(MainEvent::GainedFocus) = event {
+            let running = RUNNING.lock().unwrap().upgrade();
+            if let Some(app) = running {
+                app.look();
+            }
+        }
+    };
+    slint::android::init_with_event_listener(app, listener).expect("Slint Android backend failed to start"); // (not shown)
     let dirs = Dirs {
         downloads: internal.join("downloads"),
         applications: internal.join("apps"),
@@ -233,6 +249,10 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     i18n::set_language(&language);
     let _ = slint::select_bundled_translation(i18n::language());
     let app = App::new(&ui, options, dirs, files, settings);
+    #[cfg(target_os = "android")]
+    {
+        *RUNNING.lock().unwrap() = Arc::downgrade(&app);
+    }
     wire(&ui, &app);
     ui.global::<Theme>().set_jam(true);
     if let Some((width, height)) = options.size {

@@ -293,7 +293,7 @@ component Keys inherits FocusScope {
         if (event.text == Key.RightArrow) { Store.key-move(3); return accept; }
         if (event.text == Key.Return) { Store.key-press(Store.key-line, Store.key-at); return accept; }
         if (event.text == Key.Backspace) { Store.key-type(""); return accept; }
-        if (event.text == Key.Escape || event.text == Key.Tab || event.modifiers.control || event.modifiers.alt) { return reject; }
+        if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Tab || event.modifiers.control || event.modifiers.alt) { return reject; }
         Store.key-type(event.text);
         accept
     }
