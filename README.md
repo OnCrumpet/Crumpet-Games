@@ -13,9 +13,10 @@ these stores.
 |---|---|
 | Play: the last game, a pick, what is installed | Tried with a list of 992 real Steam and GOG titles nobody bought; not yet with a real account |
 | Library: search, who can play, by store, in order | The same |
-| Store: what is popular, and one search across the stores | Popular games and searching Steam were tried for real; searching GOG and Flathub not yet |
-| A game's page | What was played and Play; the help with choosing is to come |
+| Store: a few picks for today, what is popular, on sale, new and good to play together, by kind of game, and one search across the stores | Tried with the real lists of Steam, GOG and Flathub on Linux; searching GOG and Flathub not yet. Each store's own short lists are what is shown, so the rows end |
+| A game's page | Price at each store, reviews from both sides, how it is liked lately, how many play it now, tags and how it runs here; tried with real games from Steam, GOG and Flathub, not yet with games of a real account |
 | Starting a game | Written for Steam, Flathub and GOG (saves and time included); not yet tried with a real game |
+| Retro games | Folders you choose, listed by console and started in RetroArch, which you install and give cores yourself; nothing is searched for or downloaded. Tried with freely licensed homebrew games for the NES and the Game Boy and RetroArch from Flathub; not with disc games, not with the system's own RetroArch. Arcade games are not recognised yet |
 | Signing in to Steam or GOG | Here, and shared with Crumpet Market. The stores' sign-in pages and Steam's QR code open; nobody has signed in through them yet |
 | Settings | Accounts, light or dark, the layout, the controller and the language |
 | Signing in on Windows and macOS | Not yet; this is a Linux app so far |

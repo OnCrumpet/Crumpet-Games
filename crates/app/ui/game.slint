@@ -1,6 +1,7 @@
-import { Theme, Button } from "@CrumpetKit";
+import { Theme, Button, Busy } from "@CrumpetKit";
 import { Store } from "types.slint";
 import { Scrolled, Picture, StoreMarks } from "pieces.slint";
+import { Facts, Tags, Reviews, Offers } from "choose.slint";
 
 component Said inherits VerticalLayout {
     in property <string> value;
@@ -10,14 +11,14 @@ component Said inherits VerticalLayout {
     Text { text: root.about; color: Theme.text-dim; font-size: Theme.text-body; }
 }
 
-// One game the person has.
+// One game, the person's or not.
 export component GamePage inherits Scrolled {
     VerticalLayout {
         alignment: start;
         if Store.game-has-wide : Image {
             source: Store.game-wide;
             image-fit: contain;
-            height: min(root.height * 0.6, root.width * self.source.height / max(1, self.source.width));
+            height: min(root.height * 0.5, root.width * self.source.height / max(1, self.source.width));
             accessible-role: none;
         }
         VerticalLayout {
@@ -25,38 +26,49 @@ export component GamePage inherits Scrolled {
             spacing: 24px;
             HorizontalLayout {
                 alignment: start;
-                Button { text: @tr("Back"); init => { if (Store.by-keys && !Store.game.installed && !Store.can-install) { self.focus(); } } clicked => { Store.close(); } }
+                Button { text: @tr("Back"); init => { if (Store.by-keys && !Store.game.installed && !Store.can-install && Store.game-offers.length == 0) { self.focus(); } } clicked => { Store.close(); } }
             }
             HorizontalLayout {
                 spacing: 24px;
-                if !Store.game-has-wide : Picture { game: Store.game; width: 200px; height: 300px; }
+                if !Store.game-has-wide : Picture { game: Store.game; width: root.compact ? 120px : 200px; height: self.width * 1.5; }
                 VerticalLayout {
                     alignment: start;
                     spacing: 14px;
                     horizontal-stretch: 1;
                     Text { text: Store.game.name; color: Theme.text; font-size: 38px; font-weight: 800; wrap: word-wrap; }
-                    HorizontalLayout {
-                        alignment: start;
-                        spacing: 16px;
+                    // (Who can play goes under the stores where there is no room beside.)
+                    FlexboxLayout {
+                        spacing-horizontal: 16px;
+                        spacing-vertical: 6px;
                         StoreMarks { stores: Store.game.stores; font-size: Theme.text-label; }
+                        // (Who made it; of a game the person has, the note says how it stands.)
+                        if !Store.game-mine && Store.game.note != "" : Text { text: Store.game.note; color: Theme.text-dim; font-size: Theme.text-label; }
                         if Store.game-who != "" : Text { text: Store.game-who; color: Theme.text-dim; font-size: Theme.text-label; }
                     }
-                    HorizontalLayout {
+                    if Store.game-offers.length > 0 : Offers { first: Store.by-keys; }
+                    if Store.game-mine : HorizontalLayout {
                         alignment: start;
                         spacing: 12px;
                         if Store.game.installed : Button { text: @tr("Play"); primary: true; init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.play(Store.game.id); } }
+                        if Store.game-retro && Store.game-trouble != "" && Store.retroarch : Button { text: @tr("Open RetroArch"); clicked => { Store.open-retroarch(); } }
                         if !Store.game.installed && Store.can-install : Button { text: @tr("Install with Steam"); primary: true; init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.install(Store.game.id); } }
                         if !Store.game.installed && !Store.can-install : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-label; vertical-alignment: center; wrap: word-wrap; }
                     }
-                    if Store.game-played != "" : HorizontalLayout {
-                        alignment: start;
-                        spacing: 36px;
+                    if Store.game-played != "" : FlexboxLayout {
+                        spacing-horizontal: 36px;
+                        spacing-vertical: 10px;
                         padding-top: 10px;
                         Said { value: Store.game-played; about: @tr("time played"); }
                         if Store.game-last != "" : Said { value: Store.game-last; about: @tr("last played"); }
                     }
                 }
             }
+            if Store.game-trouble != "" : Text { text: Store.game-trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
+            if Store.game-about != "" : Text { text: Store.game-about; color: Store.game-retro ? Theme.text-dim : Theme.text; font-size: Store.game-retro ? Theme.text-body : Theme.text-field; wrap: word-wrap; }
+            if Store.game-facts.length > 0 : Facts { }
+            if Store.game-tags.length > 0 : Tags { }
+            if Store.game-asking : Busy { }
+            Reviews { narrow: root.compact; }
         }
     }
 }

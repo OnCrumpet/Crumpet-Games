@@ -3,17 +3,19 @@
 
 use crate::pictures::Pixels;
 use crumpet_fetch::games::Copy;
+use crumpet_fetch::index::Section;
 use crumpet_fetch::model::{AppId, AppSummary, Discount, Rating, SourceKind};
+use crumpet_fetch::ratings::Review;
 use crumpet_fetch::steam_titles::Players;
 use slint::Rgba8Pixel;
 
 const DAY: u64 = 86_400;
 const HOUR: u64 = 3_600;
 
-/// Name, stores (S, G, F: a capital where it is installed; all after a dash: not owned), hours played, days since,
+/// Name, stores (S, G, F, R for a file: a capital where it is installed; all after a dash: not owned), hours played, days since,
 /// who can play (1 alone, 2 together, 3 on one screen as well), sky, ground, sun.
 type Made = (&'static str, &'static str, u64, u64, u8, u32, u32, u32);
-const GAMES: [Made; 20] = [
+const GAMES: [Made; 30] = [
     ("Saltwick Station", "S", 41, 0, 1, 0x234a73, 0xb9543a, 0xf3e6c4),
     ("Kite Harbour", "Sg", 12, 3, 3, 0x8fd0dc, 0x2c7567, 0xf6c453),
     ("Orbit Post", "G", 5, 9, 2, 0x2a1d52, 0xef8354, 0xf4e9ff),
@@ -35,7 +37,33 @@ const GAMES: [Made; 20] = [
     ("Tidal Clock", "-s", 0, 0, 1, 0x3b8f94, 0x1d4a55, 0xf7e2b0),
     ("Cinder Post", "-s", 0, 0, 3, 0x4a2430, 0x9c3a2e, 0xffb36b),
     ("Marrow Lane", "-f", 0, 0, 1, 0xb7c9a3, 0x4e6b4a, 0xfff1c9),
+    // The person's own files, for older consoles.
+    ("Pixel Lantern", "R", 6, 30, 0, 0x2b2350, 0x3f7d4e, 0xffd25e),
+    ("Rocket Allotment", "R", 0, 0, 0, 0x101828, 0xa8452f, 0xe9e4d0),
+    // Only sold, too.
+    ("Gantry Nine and a Half", "-s", 0, 0, 3, 0x33475b, 0xc7772e, 0xf4d9a0),
+    ("The Teacup Cartographer", "-g", 0, 0, 1, 0xf2d8c2, 0x8c5a3c, 0xfff3dc),
+    ("Fox at the Switchboard", "-s", 0, 0, 1, 0x1e2a44, 0xc8553d, 0xffd9a0),
+    ("Barnacle Parade", "-s", 0, 0, 3, 0x58b7c4, 0xe0a13a, 0xfff0b8),
+    ("Quiet Ballast", "-g", 0, 0, 1, 0x4b5f74, 0x23303d, 0xd6e4ea),
+    ("Umbrella Weather", "-s", 0, 0, 2, 0x7d8fb3, 0x3d4a75, 0xf2c14e),
+    ("Pudding Lane Express", "-f", 0, 0, 2, 0xe9b872, 0x7a3b2e, 0xfff6de),
+    ("Knots and Lanterns", "-f", 0, 0, 1, 0x2c2a4a, 0x4f7a6b, 0xffcf70),
 ];
+
+/// The consoles of the made-up files: what their folders are called, and they are.
+const CONSOLES: [(&str, &str); 2] = [("snes", "Super Nintendo"), ("psx", "PlayStation")];
+
+/// The folders of a made-up computer.
+pub(crate) fn folders(at: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let under: &[&str] = match at.to_str().unwrap_or_default() {
+        "" => &["/home/you", "/run/media/you/Cartridge"],
+        "/home/you" => &["Documents", "Games", "Pictures"],
+        "/home/you/Games" => &["psx", "snes"],
+        _ => &[],
+    };
+    under.iter().map(|name| at.join(name)).collect()
+}
 
 pub(crate) fn copies(now: u64) -> Vec<Copy> {
     let mut found = Vec::new();
@@ -46,6 +74,7 @@ pub(crate) fn copies(now: u64) -> Vec<Copy> {
             let (source, key) = match store.to_ascii_lowercase() {
                 's' => (SourceKind::Steam, (9_000_000 + at).to_string()),
                 'g' => (SourceKind::Gog, (8_000_000 + at).to_string()),
+                'r' => (SourceKind::Retro, format!("/home/you/Games/{}/{name}.zip", CONSOLES[at % 2].0)),
                 _ => (SourceKind::Flathub, format!("org.example.Game{at}")), // (not shown)
             };
             let first = found.last().is_none_or(|copy: &Copy| copy.name != *name);
@@ -55,9 +84,10 @@ pub(crate) fn copies(now: u64) -> Vec<Copy> {
                 installed: store.is_ascii_uppercase(),
                 cover,
                 icon: if at == 14 { String::new() } else { format!("logo:{at}") },
-                players: Players { alone: *who > 0, others: *who > 1, together: *who > 1, same_screen: *who > 2 },
+                players: players(*who),
                 played: if first { hours * HOUR } else { 0 },
                 last: if first && *hours > 0 { now - days * DAY - HOUR } else { 0 },
+                system: if source == SourceKind::Retro { CONSOLES[at % 2].1 } else { "" },
                 ..Copy::new(source, key, *name)
             });
         }
@@ -68,7 +98,7 @@ pub(crate) fn copies(now: u64) -> Vec<Copy> {
 /// The made-up stores' own list: a line about it, share of people who like it, how many
 /// said so, price, usual price (0: the same), runs through Proton.
 type Sold = (usize, &'static str, u32, u32, u32, u32, bool);
-const SOLD: [Sold; 9] = [
+const SOLD: [Sold; 17] = [
     (15, "Two lookouts, one coast, and a radio that nearly works.", 96, 41_000, 1249, 2499, true),
     (16, "Mend clockwork birds and let them go.", 91, 2_310, 1499, 0, false),
     (19, "Look after a crooked street, one front garden at a time.", 90, 1_150, 0, 0, false),
@@ -78,6 +108,14 @@ const SOLD: [Sold; 9] = [
     (18, "A post office inside a volcano, four on one sofa.", 73, 540, 599, 1199, true),
     (4, "Racing the length of a kitchen table.", 85, 9_700, 899, 0, false),
     (13, "Crack codes at a masked ball before the music stops.", 82, 12_400, 899, 1799, true),
+    (22, "Four cranes, one ship, and very little time.", 94, 15_800, 999, 1999, false),
+    (23, "Draw the map of a kitchen, from the inside of a cup.", 89, 1_870, 1299, 0, false),
+    (24, "Connect the calls of a small town, and listen in a little.", 92, 7_450, 1499, 0, false),
+    (25, "A race for people who dress up as shellfish.", 87, 3_020, 749, 1499, false),
+    (26, "One submarine, one keeper, one long winter.", 84, 960, 1699, 0, false),
+    (27, "Lend umbrellas to a city where it always rains.", 95, 22_300, 1799, 0, true),
+    (28, "Deliver puddings while they are still warm.", 86, 640, 0, 0, false),
+    (29, "Untie the harbour before the lamps go out.", 88, 410, 0, 0, false),
 ];
 
 /// What they answer to these words; with none, their most popular.
@@ -104,15 +142,124 @@ pub(crate) fn store(words: &str) -> Vec<(AppSummary, String)> {
             summary: about.into(),
             rating: Some(Rating { stars: liked as f32 / 20.0, count: said, spread: [0; 5] }),
             price: (source != SourceKind::Flathub).then(|| price(now)),
-            discount: (usual > 0).then(|| Discount { percent: (100 - now * 100 / usual) as u8, was: price(usual) }),
+            discount: (usual > 0).then(|| Discount { percent: ((usual - now) * 100 / usual) as u8, was: price(usual) }),
             categories: vec!["games"],
             through_proton: proton,
-            icon_url: Some(format!("wide:{at}")),
+            icon_url: Some(format!("shop:{at}")),
             ..AppSummary::new(AppId::new(source, key), name)
         };
         found.push((game, if words.is_empty() { why.to_string() } else { String::new() }));
     }
     found
+}
+
+/// The made-up stores' lists, as the store page asks for them: what is popular at each (of
+/// one kind of game, the few that happen to be it), and what is on sale and new.
+pub(crate) fn lists(kind: Option<&str>) -> (Vec<Section>, Vec<Section>) {
+    let section = |title: &str, apps: Vec<AppSummary>| Section { title: title.into(), apps };
+    let mut all = store("");
+    if let Some(kind) = kind {
+        let mut at = kind.len();
+        all.retain(|_| {
+            at += 1;
+            at % 3 == 0
+        });
+    }
+    let popular = ["Top sellers on Steam", "Best sellers on GOG", "Most installed on Flathub"].map(|title| {
+        section(title, all.iter().filter(|(_, why)| why == title).map(|(game, _)| game.clone()).collect())
+    });
+    let steam =
+        |from: usize| all.iter().skip(from).map(|(game, _)| game).filter(|game| game.id.source == SourceKind::Steam);
+    let others = match kind {
+        Some(_) => Vec::new(),
+        None => vec![
+            section("On sale", steam(0).filter(|game| game.discount.is_some()).cloned().collect()),
+            section("New on Steam", steam(7).cloned().collect()),
+        ],
+    };
+    (popular.into(), others)
+}
+
+/// Who can play one of them, and what players call it.
+pub(crate) fn extra(id: &AppId) -> crate::front::Extra {
+    let who = store("")
+        .iter()
+        .find(|(game, _)| game.id == *id)
+        .and_then(|(game, _)| made(&game.name))
+        .map_or(0, |made| made.4);
+    crate::front::Extra { players: players(who), tags: TAGS.map(String::from).into(), about: String::new() }
+}
+
+fn made(name: &str) -> Option<&'static Made> {
+    GAMES.iter().find(|made| made.0 == name)
+}
+
+fn players(who: u8) -> Players {
+    Players { alone: who > 0, others: who > 1, together: who > 1, same_screen: who > 2 }
+}
+
+const TAGS: [&str; 6] = ["Relaxing", "Story Rich", "Hand-drawn", "Exploration", "Atmospheric", "Weather"];
+
+/// What the made-up stores and the people who play there say of one of them. (Of the
+/// games that are not sold, only that nobody has said anything.)
+pub(crate) fn told(id: &AppId, now: u64) -> crate::choose::Told {
+    use crumpet_fetch::model::date_from_unix;
+    use crumpet_fetch::standing::{Standing, Translated};
+    let Some((mut game, _)) = store("").into_iter().find(|(game, _)| game.id == *id) else {
+        return crate::choose::Told::default();
+    };
+    game.icon_url = None;
+    game.space = Some(3_400_000_000);
+    game.controls.gamepad = true;
+    let day = |back: u64| date_from_unix((now - back * DAY) as i64);
+    let said = |likes: bool, hours: u32, back: u64, text: &str| Review {
+        stars: if game.id.source == SourceKind::Steam { 0 } else { 1 + 4 * u8::from(likes) },
+        title: match (game.id.source, likes) {
+            (SourceKind::Steam, true) => "Recommended",
+            (SourceKind::Steam, false) => "Not recommended",
+            (_, true) => "Stayed up for it",
+            (_, false) => "Not for me",
+        }
+        .into(),
+        text: text.into(),
+        author: if game.id.source == SourceKind::Steam { format!("{hours} hours played") } else { "mossfoot".into() },
+        date: day(back),
+        version: String::new(),
+        link: String::new(),
+        cut: false,
+        language: "en".into(),
+    };
+    let steam = game.id.source == SourceKind::Steam;
+    let who = made(&game.name).map_or(0, |made| made.4);
+    let rating = game.rating.unwrap();
+    let likes = said(true, 34, 40, "The first hour is slow and I nearly put it down. Then the second storm came in, the radio went quiet, and I understood what the first hour had been teaching me. Every small job you do comes back later as something you are glad you did. It runs well, the controls never got in my way, and it knows when to end.");
+    let not = said(false, 6, 12, "Lovely to look at, and I wanted to like it more than I do. By the third evening every day is the same four errands in another order, the map is no help, and saving only happens when you sleep, so a wrong turn costs twenty minutes. Wait for a sale, or for the update they keep promising.");
+    let more = [
+        said(true, 112, 3, "Played it twice, once alone and once with my sister. Better with my sister."),
+        said(true, 9, 70, "Short, kind, and finished in a weekend."),
+        said(false, 2, 200, "It would not start until I turned the overlay off."),
+    ];
+    crate::choose::Told {
+        standing: Standing {
+            // (The post office has got better since it came out.)
+            lately: steam.then(|| Rating {
+                stars: if game.name == "Cinder Post" { 4.4 } else { rating.stars - 0.05 },
+                count: rating.count / 40 + 12,
+                spread: [0; 5],
+            }),
+            playing: steam.then_some(u64::from(rating.count) / 31),
+            players: players(who),
+            released: day(420),
+            sale_ends: game.discount.as_ref().map(|_| now + 9 * DAY + HOUR),
+            language: Some(Translated::Written),
+        },
+        proton: if game.through_proton { "Gold".into() } else { String::new() },
+        tags: TAGS.map(String::from).into(),
+        reviews: [likes.clone(), not.clone()].into_iter().chain(more).collect(),
+        sides: [Some(likes), Some(not)],
+        elsewhere: Vec::new(),
+        game: Some(game),
+    }
 }
 
 /// Where the made-up store has a wide picture of it: Steam and GOG do.
@@ -129,6 +276,7 @@ pub(crate) fn picture(address: &str) -> Option<Pixels> {
     let (width, height) = match shape {
         "cover" => (300u32, 450u32),
         "wide" => (1440, 465),
+        "shop" => (460, 215),
         _ => (220, 220),
     };
     let part = |colour: u32| [16, 8, 0].map(|by| (colour >> by & 0xff) as f32);

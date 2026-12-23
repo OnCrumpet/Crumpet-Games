@@ -16,6 +16,14 @@ msgctxt "SafetyRows"
 msgid "Access"
 msgstr "접근"
 
+msgctxt "RetroCard"
+msgid "Add a folder"
+msgstr "폴더 추가"
+
+msgctxt "RetroCard"
+msgid "Add a folder of retro games"
+msgstr "레트로 게임 폴더 추가"
+
 msgctxt "PlayPage"
 msgid "Another one"
 msgstr "다른 게임"
@@ -44,6 +52,18 @@ msgctxt "TvLibrary"
 msgid "By name"
 msgstr "이름순"
 
+msgctxt "Folders"
+msgid "Cancel"
+msgstr "취소"
+
+msgctxt "RetroCard"
+msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
+msgstr "옛 게임기와 컴퓨터용 게임을 보관하는 폴더를 선택하면 라이브러리에 표시됩니다. 게임은 RetroArch가 실행합니다. Crumpet Games는 이 폴더를 읽기만 하며, 이런 게임을 찾거나 다운로드하지 않습니다."
+
+msgctxt "Folders"
+msgid "Choose this folder"
+msgstr "이 폴더 선택"
+
 msgctxt "SearchField"
 msgid "Clear search"
 msgstr "검색어 지우기"
@@ -68,6 +88,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "다운로드 확인"
 
+msgctxt "AppWindow"
+msgid "Everything shown works here"
+msgstr "표시된 항목은 모두 이 기기에서 작동합니다"
+
 msgctxt "SettingsPage"
 msgid "Family mode"
 msgstr "가족 모드"
@@ -75,6 +99,10 @@ msgstr "가족 모드"
 msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "가족 모드가 모든 Crumpet 앱에서 켜져 있습니다. Crumpet Market 설정에서 바꿀 수 있습니다."
+
+msgctxt "Reviews"
+msgid "Fewer reviews"
+msgstr "리뷰 접기"
 
 msgctxt "PlayPage"
 msgid "Find a game"
@@ -117,6 +145,14 @@ msgid "Install with Steam"
 msgstr "Steam으로 설치"
 
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "설치됨"
+
+msgctxt "Line"
+msgid "Installed"
+msgstr "설치됨"
+
+msgctxt "StoreCard"
 msgid "Installed"
 msgstr "설치됨"
 
@@ -172,11 +208,11 @@ msgctxt "ProblemLine"
 msgid "More info"
 msgstr "자세히"
 
-msgctxt "StorePage"
-msgid "No game found"
-msgstr "게임을 찾지 못했습니다"
+msgctxt "Reviews"
+msgid "More reviews"
+msgstr "리뷰 더 보기"
 
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "No game found"
 msgstr "게임을 찾지 못했습니다"
 
@@ -208,6 +244,10 @@ msgctxt "Start"
 msgid "Not installed. Crumpet Market can install it."
 msgstr "설치되지 않았습니다. Crumpet Market에서 설치할 수 있습니다."
 
+msgctxt "RetroCard"
+msgid "Not there now. Is its drive plugged in?"
+msgstr "지금은 없습니다. 드라이브가 연결되어 있나요?"
+
 msgctxt "PlayPage"
 msgid "Nothing installed yet"
 msgstr "아직 설치된 것이 없습니다"
@@ -215,6 +255,10 @@ msgstr "아직 설치된 것이 없습니다"
 msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "아직 설치된 것이 없습니다"
+
+msgctxt "Found"
+msgid "Nothing to show just now"
+msgstr "지금은 표시할 항목이 없습니다"
 
 msgctxt "PlayPage"
 msgid "One of the games you have installed, picked for you."
@@ -228,13 +272,17 @@ msgctxt "TvLibrary"
 msgid "One player"
 msgstr "1인 플레이"
 
-msgctxt "StorePage"
+msgctxt "Found"
 msgid "Only games that run on this computer are shown."
 msgstr "이 컴퓨터에서 실행되는 게임만 표시됩니다."
 
-msgctxt "TvStore"
-msgid "Only games that run on this computer are shown."
-msgstr "이 컴퓨터에서 실행되는 게임만 표시됩니다."
+msgctxt "GamePage"
+msgid "Open RetroArch"
+msgstr "RetroArch 열기"
+
+msgctxt "TvGame"
+msgid "Open RetroArch"
+msgstr "RetroArch 열기"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -243,6 +291,10 @@ msgstr "설정 열기"
 msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "설정 열기"
+
+msgctxt "Folders"
+msgid "Open the folder {}"
+msgstr "{} 폴더 열기"
 
 msgctxt "PlayPage"
 msgid "Open the library"
@@ -272,10 +324,6 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "플레이"
 
-msgctxt "Get"
-msgid "Play"
-msgstr "플레이"
-
 msgctxt "LastWords"
 msgid "Play"
 msgstr "플레이"
@@ -292,10 +340,6 @@ msgctxt "Tv"
 msgid "Play"
 msgstr "플레이"
 
-msgctxt "Get"
-msgid "Play {}"
-msgstr "{} 플레이"
-
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "{} 플레이"
@@ -323,14 +367,6 @@ msgstr "오래 플레이한 순"
 msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "오래 플레이한 순"
-
-msgctxt "StorePage"
-msgid "Popular now"
-msgstr "지금 인기"
-
-msgctxt "TvStore"
-msgid "Popular now"
-msgstr "지금 인기"
 
 msgctxt "GogCard"
 msgid "Press again to sign out"
@@ -363,6 +399,26 @@ msgstr "바로 플레이"
 msgctxt "TvPlay"
 msgid "Ready to play"
 msgstr "바로 플레이"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion"
+msgstr "동작 줄이기"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion: pages and buttons change at once instead of moving, and today’s picks do not turn by themselves."
+msgstr "동작 줄이기: 페이지와 버튼이 움직이지 않고 바로 바뀌며, 오늘의 추천도 저절로 넘어가지 않습니다."
+
+msgctxt "RetroCard"
+msgid "Remove"
+msgstr "제거"
+
+msgctxt "RetroCard"
+msgid "Retro games"
+msgstr "레트로 게임"
+
+msgctxt "RetroCard"
+msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
+msgstr "RetroArch가 설치되지 않았습니다. 이 게임들에 필요합니다. Crumpet Market에서 설치할 수 있습니다."
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -404,15 +460,11 @@ msgctxt "TvLibrary"
 msgid "Search"
 msgstr "검색"
 
-msgctxt "TvStore"
-msgid "Search"
-msgstr "검색"
-
-msgctxt "StorePage"
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam, GOG, Flathub 게임 검색"
 
-msgctxt "TvStore"
+msgctxt "StorePage"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam, GOG, Flathub 게임 검색"
 
@@ -424,11 +476,19 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "내 게임 검색"
 
-msgctxt "Get"
-msgid "See its page"
-msgstr "페이지 보기"
+msgctxt "Shelves"
+msgid "See all {}"
+msgstr "{}개 모두 보기"
 
-msgctxt "Get"
+msgctxt "Offers"
+msgid "See it at {}"
+msgstr "{}에서 보기"
+
+msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "{} 페이지 보기"
+
+msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "{} 페이지 보기"
 
@@ -443,6 +503,10 @@ msgstr "설정"
 msgctxt "Tv"
 msgid "Settings"
 msgstr "설정"
+
+msgctxt "Shelves"
+msgid "Show fewer"
+msgstr "간략히 보기"
 
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
@@ -469,12 +533,12 @@ msgid "Sign in to Steam in a browser"
 msgstr "브라우저에서 Steam에 로그인"
 
 msgctxt "LibraryPage"
-msgid "Sign in to Steam or GOG, and the games you own show here too."
-msgstr "Steam이나 GOG에 로그인하면 보유한 게임도 여기에 표시됩니다."
+msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
+msgstr "Steam이나 GOG에 로그인하거나 레트로 게임 폴더를 선택하면 내 게임도 여기에 표시됩니다."
 
 msgctxt "TvLibrary"
-msgid "Sign in to Steam or GOG, and the games you own show here too."
-msgstr "Steam이나 GOG에 로그인하면 보유한 게임도 여기에 표시됩니다."
+msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
+msgstr "Steam이나 GOG에 로그인하거나 레트로 게임 폴더를 선택하면 내 게임도 여기에 표시됩니다."
 
 msgctxt "SteamCard"
 msgid "Sign in to Steam with a QR code"
@@ -520,9 +584,21 @@ msgctxt "SettingsPage"
 msgid "Signing in or out here counts in Crumpet Market too: your library is the same in both."
 msgstr "여기서 로그인하거나 로그아웃하면 Crumpet Market에도 적용됩니다. 라이브러리는 두 앱에서 같습니다."
 
+msgctxt "Reviews"
+msgid "Someone who does not"
+msgstr "마음에 들지 않은 사람"
+
+msgctxt "Reviews"
+msgid "Someone who likes it"
+msgstr "마음에 든 사람"
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam의 자체 로그인 페이지가 작은 창에서 열립니다. 창이 직접 Steam에 보유 게임과 플레이 시간을 묻습니다. Crumpet Games는 Steam 로그인을 절대 받지 않습니다."
+
+msgctxt "RetroCard"
+msgid "Stop showing games from {}"
+msgstr "{}의 게임을 더 이상 표시하지 않기"
 
 msgctxt "GogCard"
 msgid "Stop waiting"
@@ -568,13 +644,29 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "코드는 자동으로 새로 고쳐집니다."
 
-msgctxt "StorePage"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "각 스토어 순위의 1위, 다음으로 2위 순서로 보여 줍니다"
+msgctxt "Picks"
+msgid "The next pick"
+msgstr "다음 추천"
 
-msgctxt "TvStore"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "각 스토어 순위의 1위, 다음으로 2위 순서로 보여 줍니다"
+msgctxt "Picks"
+msgid "The pick before"
+msgstr "이전 추천"
+
+msgctxt "Found"
+msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
+msgstr "스토어가 응답하지 않았거나 이 기기에서 작동하는 이 종류의 게임이 없습니다. 검색하면 찾을 수도 있습니다."
+
+msgctxt "Folders"
+msgid "There are no folders in this one."
+msgstr "이 안에는 폴더가 없습니다."
+
+msgctxt "RetroCard"
+msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
+msgstr "이 폴더에는 Crumpet Games가 살펴보는 것보다 많은 파일이 있어 일부 게임이 빠졌을 수 있습니다. 더 작은 폴더를 선택하세요."
+
+msgctxt "Picks"
+msgid "Today’s picks"
+msgstr "오늘의 추천"
 
 msgctxt "LibraryPage"
 msgid "Together"
@@ -584,17 +676,45 @@ msgctxt "TvLibrary"
 msgid "Together"
 msgstr "함께"
 
+msgctxt "Found"
+msgid "Try again"
+msgstr "다시 시도"
+
+msgctxt "Folders"
+msgid "Up"
+msgstr "위로"
+
+msgctxt "Folders"
+msgid "Up to the folder this one is in"
+msgstr "이 폴더가 들어 있는 폴더로"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "업데이트"
+
+msgctxt "Cost"
+msgid "Usually {}"
+msgstr "정가 {}"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam 앱을 기다리는 중…"
 
+msgctxt "Reviews"
+msgid "What players say"
+msgstr "플레이어들의 이야기"
+
+msgctxt "Reviews"
+msgid "What players say at {}"
+msgstr "{} 플레이어들의 이야기"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "뭘 플레이할까?"
+
+msgctxt "Folders"
+msgid "Where are they?"
+msgstr "어디에 있나요?"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
@@ -612,6 +732,10 @@ msgctxt "Costs"
 msgid "You have it"
 msgstr "보유 중"
 
+msgctxt "StoreCard"
+msgid "You have it"
+msgstr "보유 중"
+
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
 msgstr "로그인 정보는 시스템 키링에 암호화되어 보관되며 Crumpet Games 자체 파일에는 저장되지 않습니다."
@@ -624,21 +748,14 @@ msgctxt "GamePage"
 msgid "last played"
 msgstr "마지막 플레이"
 
-msgctxt "TvGame"
-msgid "last played"
-msgstr "마지막 플레이"
-
 msgctxt "GamePage"
 msgid "time played"
 msgstr "플레이 시간"
 
-msgctxt "TvGame"
-msgid "time played"
-msgstr "플레이 시간"
-
-msgctxt "Costs"
-msgid "was {}"
-msgstr "정가 {}"
+msgctxt "RetroCard"
+msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."
+msgid_plural "{n} files were left out because nothing says which console they are for. Put them in folders with the console's name, such as psx or saturn."
+msgstr[0] "어느 게임기용인지 알 수 없어 파일 {n}개를 제외했습니다. psx나 saturn처럼 게임기 이름으로 된 폴더에 넣으세요."
 
 msgctxt "LibraryPage"
 msgid "{n} game"
@@ -649,6 +766,11 @@ msgctxt "TvLibrary"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "게임 {n}개"
+
+msgctxt "RetroCard"
+msgid "{n} game found"
+msgid_plural "{n} games found"
+msgstr[0] "게임 {n}개 찾음"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"
@@ -669,3 +791,7 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "참고 {n}개"
+
+msgctxt "AppWindow"
+msgid "{}. Everything shown works here."
+msgstr "{}. 표시된 항목은 모두 이 기기에서 작동합니다."

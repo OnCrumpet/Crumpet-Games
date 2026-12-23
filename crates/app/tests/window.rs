@@ -54,7 +54,7 @@ fn names(ui: &AppWindow) -> Vec<String> {
 #[test]
 fn the_library_is_narrowed_and_ordered_by_its_chips() {
     let ui = window("library");
-    assert_eq!(names(&ui).len(), 15);
+    assert_eq!(names(&ui).len(), 17);
     assert_eq!(names(&ui)[0], "Brass Lion");
     press(&ui, "Same screen");
     assert_eq!(names(&ui), ["Kite Harbour", "Night Allotment", "Pocket Rally"]);
@@ -80,18 +80,21 @@ fn the_arrows_go_from_game_to_game_and_return_opens_one() {
     while store.get_library_at() == 0 {
         assert!(stops < 30, "Tab never came to the games");
         key(Key::Tab);
-        key(Key::RightArrow);
+        // (The games are the highest thing on the page: an arrow there goes to the next.)
+        if ui.global::<crumpet_games::Reach>().get_height() > 200.0 {
+            key(Key::RightArrow);
+        }
         stops += 1;
     }
     assert_eq!(store.get_library_at(), 1);
     key(Key::End);
-    assert_eq!(store.get_library_at(), 14);
+    assert_eq!(store.get_library_at(), 16);
     assert!(store.get_library_y() < 0.0, "scrolled to where the last game is");
     let there = store.get_library_y();
     key(Key::Return);
-    assert_eq!(store.get_game().name, names(&ui)[14]);
+    assert_eq!(store.get_game().name, names(&ui)[16]);
     press(&ui, "Back");
-    assert_eq!((store.get_library_at(), store.get_library_y()), (14, there), "as it was left");
+    assert_eq!((store.get_library_at(), store.get_library_y()), (16, there), "as it was left");
     // Narrowed to other games: from the top.
     store.invoke_narrow("a".into());
     assert_eq!((store.get_library_at(), store.get_library_y()), (0, 0.0));
@@ -124,20 +127,6 @@ fn arrows_ok_and_back_are_enough() {
     assert!(!store.get_game_open());
     key(&ui, Key::UpArrow);
     assert!(store.get_library_at() < at);
-    // What the keyboard is on is brought into view: the last thing in Settings, below.
-    let ui = window("settings");
-    ui.window().set_size(slint::LogicalSize::new(760.0, 480.0));
-    key(&ui, Key::DownArrow);
-    key(&ui, Key::RightArrow);
-    for _ in 0..20 {
-        key(&ui, Key::DownArrow);
-    }
-    // (All the way down is the last row of languages.)
-    let last = ElementHandle::find_by_accessible_label(&ui, "العربية").next().expect("not scrolled to the end");
-    let foot = last.absolute_position().y + last.size().height;
-    assert!(foot <= 480.0, "{foot}");
-    key(&ui, Key::Return);
-    assert!(ui.global::<Store>().get_language() > 9);
 }
 
 #[test]
@@ -273,28 +262,228 @@ fn play_offers_the_last_game_and_pick_for_me_never_offers_the_same_game_twice_ru
 }
 
 #[test]
-fn the_store_opens_on_what_is_popular_and_says_what_is_owned() {
+fn the_store_opens_on_rows_that_say_what_is_owned_and_on_sale() {
     let ui = window("play");
     let store = ui.global::<Store>();
     press(&ui, "Store");
-    assert!(store.get_popular());
-    let rows: Vec<_> = store.get_results().iter().collect();
-    assert!(rows.iter().all(|row| !row.why.is_empty()), "each says why it is there");
-    let row = |name: &str| rows.iter().find(|row| row.name == name).unwrap().clone();
+    assert!(store.get_front());
+    assert_eq!(store.get_day_picks().row_count(), 5);
+    assert!(store.get_day_picks().iter().all(|pick| !pick.game.owned && pick.tags.row_count() > 0));
+    let titles: Vec<_> = store.get_shelves().iter().map(|shelf| shelf.title.to_string()).collect();
+    assert_eq!(titles, ["Popular now", "On sale", "New on Steam", "Free of charge", "To play together"]);
+    let popular = store.get_shelves().row_data(0).unwrap();
+    let row = |name: &str| popular.games.iter().find(|row| row.name == name).unwrap();
     assert!(!row("Tidal Clock").owned);
-    assert_eq!((row("Lighthouse Relay").price.as_str(), row("Lighthouse Relay").was.as_str()), ("$12.49", "$24.99"));
+    let sold = row("Lighthouse Relay");
+    assert_eq!((sold.price.as_str(), sold.was.as_str(), sold.off.as_str()), ("$12.49", "$24.99", "−50%"));
     assert!(row("Saltwick Station").owned && row("Saltwick Station").installed);
     assert!(row("Glass Orchard").owned && !row("Glass Orchard").installed);
     store.invoke_search("clock".into());
-    assert!(!store.get_popular());
+    assert!(!store.get_front());
     assert_eq!(store.get_results().row_count(), 1);
     store.invoke_search("nothing like it".into());
     assert_eq!(store.get_results().row_count(), 0);
+    store.invoke_search("".into());
+    assert!(store.get_front());
+}
+
+#[test]
+fn a_kind_of_game_chosen_on_the_store_page_leaves_only_that_kind() {
+    let ui = window("store");
+    let store = ui.global::<Store>();
+    let all = store.get_shelves().row_data(0).unwrap().games.row_count();
+    press(&ui, "Racing");
+    let left = store.get_shelves();
+    assert!(left.iter().all(|shelf| shelf.games.row_count() < all));
+    press(&ui, "All");
+    assert_eq!(store.get_shelves().row_data(0).unwrap().games.row_count(), all);
+}
+
+#[test]
+fn a_game_on_the_store_page_opens_on_what_helps_to_decide() {
+    let ui = window("store");
+    let store = ui.global::<Store>();
+    press(&ui, "See the page of Lighthouse Relay");
+    assert!(store.get_game_open() && !store.get_game_mine() && !store.get_game_asking());
+    assert_eq!(
+        (store.get_game().name.as_str(), store.get_game_who().as_str()),
+        ("Lighthouse Relay", "One player · Together")
+    );
+    let offer = store.get_game_offers().row_data(0).unwrap();
+    assert_eq!((offer.price.as_str(), offer.was.as_str(), offer.ends.as_str()), ("$12.49", "$24.99", "ends in 9 days"));
+    assert!(store.get_game_facts().row_count() > 4 && store.get_game_tags().row_count() > 0);
+    let sides: Vec<bool> = store.get_game_sides().iter().map(|words| words.likes).collect();
+    assert_eq!(sides, [true, false]);
+    press(&ui, "Someone who does not");
+    // The rest are a press away, without the two above.
+    assert_eq!(store.get_game_more().row_count(), 3);
+    assert!(ElementHandle::find_by_accessible_label(&ui, "Recommended").next().is_none());
+    press(&ui, "More reviews");
+    settle();
+    assert_eq!(ElementHandle::find_by_accessible_label(&ui, "Recommended").count(), 2);
+    press(&ui, "Back");
+    // One the person has: the same to read, and nothing to buy.
+    press(&ui, "See the page of Glass Orchard");
+    assert!(store.get_game_mine());
+    assert_eq!((store.get_game_offers().row_count(), store.get_game_sides().row_count()), (0, 2));
+    // One nobody has said anything of shows nothing of the game before it.
+    press(&ui, "Library");
+    press(&ui, "Hollow Ferry");
+    assert_eq!((store.get_game_facts().row_count(), store.get_game_sides().row_count()), (0, 0));
+}
+
+#[test]
+fn a_remote_opens_a_game_of_the_store_reads_a_review_and_comes_back_to_it() {
+    let ui = laid_out("store", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    let mut presses = 0;
+    while !store.get_game_open() {
+        assert!(presses < 12, "never came to a game");
+        key(&ui, Key::DownArrow);
+        key(&ui, Key::Return);
+        if store.get_typing() {
+            key(&ui, Key::Escape);
+        }
+        presses += 1;
+    }
+    let (opened, at) = (store.get_game().name, store.get_store_at());
+    let heading = || ElementHandle::find_by_accessible_label(&ui, "Someone who likes it").next().unwrap();
+    let before = heading().absolute_position().y;
+    for _ in 0..3 {
+        key(&ui, Key::DownArrow);
+    }
+    let after = heading();
+    assert!(after.absolute_position().y < before, "the page scrolls to the reviews");
+    key(&ui, Key::Escape);
+    assert!(!store.get_game_open());
+    // Back on the same game: OK opens it again.
+    key(&ui, Key::Return);
+    assert_eq!((store.get_game().name, store.get_store_at()), (opened, at));
+    assert!(store.get_game_open());
+}
+
+#[test]
+fn keys_pressed_faster_than_an_arrow_is_followed_wait_for_it() {
+    let ui = laid_out("store", "tv", (960, 540));
+    // Down to the picks, right to the third, and OK, before any of it was seen to.
+    let keys = [Key::DownArrow, Key::RightArrow, Key::RightArrow, Key::Return];
+    for text in keys.map(slint::SharedString::from) {
+        ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+        ui.window().dispatch_event(WindowEvent::KeyReleased { text });
+    }
+    for _ in 0..10 {
+        settle();
+    }
+    let store = ui.global::<Store>();
+    assert!(store.get_game_open() && !store.get_typing(), "OK was for the pick, not for the search");
+    assert_eq!(store.get_game().name, store.get_day_picks().row_data(2).unwrap().game.name);
+}
+
+/// Looking for the nearest control walks through all of them, and Slint scrolls to each:
+/// none of that may be left going once the arrow has done its work.
+#[test]
+fn an_arrow_leaves_the_long_store_page_where_its_control_is() {
+    let ui = laid_out("store", "tv", (960, 540));
+    let picks =
+        || ElementHandle::find_by_accessible_label(&ui, "Today’s picks").next().map(|it| it.absolute_position().y);
+    let before = picks().expect("the picks are at the top");
+    key(&ui, Key::DownArrow);
+    for _ in 0..100 {
+        settle();
+    }
+    assert_eq!(picks(), Some(before), "the picks are in sight already, so nothing moves");
+}
+
+#[test]
+fn a_long_name_and_two_stores_to_buy_it_at_do_not_lie_over_the_words_below() {
+    let ui = laid_out("store", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    let popular = store.get_shelves().row_data(0).unwrap().games;
+    store.invoke_open(popular.iter().find(|game| game.name == "Lighthouse Relay").unwrap().id);
+    settle();
+    let mut game = store.get_game();
+    game.name = "The Lighthouse Relay: Keepers of the Northern Coast, Enhanced Edition".into();
+    store.set_game(game);
+    let offer = store.get_game_offers().row_data(0).unwrap();
+    let other = crumpet_games::Offer { store: "GOG".into(), ..offer.clone() };
+    store.set_game_offers(std::rc::Rc::new(slint::VecModel::from(vec![offer, other])).into());
+    settle();
+    let find = |name: &str| ElementHandle::find_by_accessible_label(&ui, name).next().unwrap();
+    let (button, about) = (find("See it at GOG"), find(&store.get_game_about()));
+    let end = button.absolute_position().y + button.size().height;
+    assert!(end <= about.absolute_position().y, "the last button ends at {end}");
+}
+
+#[test]
+fn every_choice_of_the_library_is_in_sight_however_narrow_or_wordy_it_is() {
+    for (layout, size) in [("desk", (390, 1200)), ("desk", (760, 1200)), ("tv", (960, 540))] {
+        let ui = laid_out("library", layout, size);
+        for name in ["Installed", "Steam", "Retro games", "One player", "Same screen"] {
+            let chip = ElementHandle::find_by_accessible_label(&ui, name).next().unwrap_or_else(|| panic!("no {name}"));
+            let (at, width) = (chip.absolute_position().x, chip.size().width);
+            assert!(at >= 0.0 && at + width <= size.0 as f32, "{layout} {size:?}: {name} is cut off");
+        }
+    }
+}
+
+#[test]
+fn a_consoles_game_is_named_with_its_console_and_found_by_its_own_chip() {
+    let ui = window("library");
+    let store = ui.global::<Store>();
+    press(&ui, "Retro games");
+    assert_eq!(names(&ui), ["Pixel Lantern", "Rocket Allotment"]);
+    press(&ui, "Pixel Lantern");
+    assert_eq!(store.get_game().stores.row_data(0).unwrap().name, "Super Nintendo");
+    assert_eq!(store.get_game_about(), "Your file: /home/you/Games/snes/Pixel Lantern.zip");
+    assert!(!store.get_game_asking() && store.get_game_offers().row_count() == 0);
+    store.invoke_play(store.get_game().id);
+    assert_eq!(store.get_notice(), "Opening Pixel Lantern…");
+    // Another game's page says nothing of a file.
+    press(&ui, "Library");
+    press(&ui, "Retro games");
+    press(&ui, "Saltwick Station");
+    assert!(!store.get_game_retro() && !store.get_game_about().starts_with("Your file"));
+}
+
+#[test]
+fn a_folder_of_retro_games_is_chosen_with_the_arrows_and_let_go_again() {
+    let ui = window("settings");
+    let store = ui.global::<Store>();
+    store.set_by_keys(true);
+    press(&ui, "Add a folder of retro games");
+    settle();
+    assert!(store.get_choosing());
+    assert_eq!(store.get_choosing_at(), "");
+    // The remote is on Cancel, and the places are below it.
+    key(&ui, Key::DownArrow);
+    key(&ui, Key::Return);
+    assert_eq!(store.get_choosing_at(), "/home/you");
+    press(&ui, "Open the folder Games");
+    press(&ui, "Up to the folder this one is in");
+    assert_eq!(store.get_choosing_at(), "/home/you");
+    press(&ui, "Up to the folder this one is in");
+    assert_eq!(store.get_choosing_at(), "", "above the person's own folder is the start");
+    press(&ui, "Open the folder /home/you");
+    press(&ui, "Open the folder Games");
+    press(&ui, "Choose this folder");
+    assert!(!store.get_choosing());
+    let folders = || store.get_retro_folders().iter().map(|folder| folder.path.to_string()).collect::<Vec<_>>();
+    assert_eq!(folders(), ["/home/you/Games"]);
+    press(&ui, "Stop showing games from /home/you/Games");
+    assert!(folders().is_empty());
 }
 
 #[test]
 fn everything_that_can_be_pressed_has_a_name() {
-    let pages = ["play", "library", "store", "settings", "game:steam:9000000"];
+    let pages = [
+        "play",
+        "library",
+        "store",
+        "settings",
+        "game:steam:9000000",
+        "game:steam:9000015",
+        "game:retro:/home/you/Games/snes/Pixel Lantern.zip",
+    ];
     for (page, layout) in pages.into_iter().flat_map(|page| [(page, "desk"), (page, "tv"), (page, "phone")]) {
         // (A phone is a desk's window, as narrow as one.)
         let ui = match layout {

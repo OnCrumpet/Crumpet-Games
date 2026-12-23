@@ -1,109 +1,459 @@
-import { Theme, SearchField, EmptyState, Busy, Button } from "@CrumpetKit";
-import { Store, StoreRow } from "types.slint";
-import { Head, Scrolled, Heading, StoreMarks } from "pieces.slint";
+import { Theme, SearchField, EmptyState, Busy, Button, ChoiceChip, ChipRow, Press, Chip } from "@CrumpetKit";
+import { Store, StoreRow, StoreShelf, DayPick, Layout } from "types.slint";
+import { Head, Scrolled, Heading, StoreMarks, Cost, Pill } from "pieces.slint";
 
 // What it costs, or that it is the person's already.
 component Costs inherits HorizontalLayout {
     in property <StoreRow> game;
-    spacing: 8px;
+    in property <length> font-size: Theme.text-heading;
+    alignment: end;
     if root.game.owned : Text { text: @tr("You have it"); color: Theme.ok; font-size: Theme.text-label; font-weight: 700; vertical-alignment: center; }
-    if !root.game.owned && root.game.was != "" : Text { text: @tr("was {}", root.game.was); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
-    if !root.game.owned : Text { text: root.game.price; color: root.game.was != "" ? Theme.ok : Theme.text; font-size: Theme.text-heading; font-weight: 700; vertical-alignment: center; }
+    if !root.game.owned : Cost { price: root.game.price; was: root.game.was; off: root.game.off; font-size: root.font-size; }
 }
 
-component Get inherits Button {
+component Start inherits Button {
     in property <StoreRow> game;
-    text: root.game.installed ? @tr("Play") : @tr("See its page");
-    accessible-label: root.game.installed ? @tr("Play {}", root.game.name) : @tr("See the page of {}", root.game.name);
-    primary: root.game.installed;
-    clicked => { if (root.game.installed) { Store.play(root.game.id); } else { Store.open-in-store(root.game.id); } }
+    text: @tr("Play");
+    accessible-label: @tr("Play {}", root.game.name);
+    primary: true;
+    clicked => { Store.play(root.game.id); }
 }
 
+// A game's picture as its store has it, whole, in a frame of the shape Steam's have. One the
+// person has already steps back a little.
+component Shot inherits Rectangle {
+    in property <StoreRow> game;
+    border-radius: Theme.corner-small;
+    clip: true;
+    background: Theme.surface-2;
+    if root.game.has-picture : Image {
+        width: 100%;
+        height: 100%;
+        source: root.game.picture;
+        image-fit: contain;
+        image-rendering: smooth;
+        opacity: root.game.installed || root.game.owned ? 0.6 : 1;
+        accessible-role: none;
+    }
+}
+
+// What a press on any game of this page does: its page opens, and Back leads here again.
+component Opens inherits Rectangle {
+    in property <StoreRow> game;
+    // Its place on the page (see `Store.store-at`).
+    in property <int> place;
+    in property <bool> inside;
+    out property <bool> has-hover: page.has-hover;
+    accessible-role: button;
+    accessible-label: @tr("See the page of {}", root.game.name);
+    accessible-description: root.game.rating + (root.game.price != "" ? ", " + root.game.price : "");
+    accessible-action-default => { page.clicked(); }
+    page := Press {
+        ring-radius: Theme.corner-large;
+        ring-inside: root.inside;
+        init => { if (Store.by-keys && Store.back-on-shelf && Store.store-at == root.place) { self.focus(); } }
+        clicked => {
+            Store.store-at = root.place;
+            Store.by-keys = Store.layout == Layout.tv || self.has-focus;
+            Store.back-on-shelf = true;
+            Store.open(root.game.id);
+        }
+    }
+}
+
+// One found game on a line of its own: its picture, what it is, and what it costs.
 export component Result inherits Rectangle {
     in property <StoreRow> game;
-    // In a narrow window the picture is smaller, for the words to have room; on a phone
-    // the price and the button are under them.
+    // In a narrow window the picture is smaller, for the words to have room.
     in property <bool> small;
-    in property <bool> narrow;
+    // Its place among the results.
+    in property <int> n;
     border-radius: Theme.corner-large;
-    background: Theme.surface;
     border-width: 1px;
     border-color: Theme.stroke;
-    accessible-role: groupbox;
-    accessible-label: root.game.name;
-    VerticalLayout {
+    background: page.has-hover ? Theme.surface-2 : Theme.surface;
+    page := Opens { game: root.game; place: root.n; }
+    HorizontalLayout {
         padding: 14px;
-        spacing: 12px;
-        HorizontalLayout {
-            spacing: root.small ? 12px : 16px;
-            VerticalLayout {
-                alignment: center;
-                // (Whole, in a frame of the shape Steam's pictures have.)
-                Rectangle {
-                    width: root.small ? 128px : 200px;
-                    height: self.width * 0.47;
-                    border-radius: 8px;
-                    clip: true;
-                    background: Theme.surface-2;
-                    if root.game.has-picture : Image { width: 100%; height: 100%; source: root.game.picture; image-fit: contain; accessible-role: none; }
-                }
-            }
-            VerticalLayout {
-                alignment: center;
-                spacing: 6px;
-                horizontal-stretch: 1;
-                Text { text: root.game.name; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; overflow: elide; }
-                if root.game.summary != "" && !root.narrow : Text { text: root.game.summary; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; max-height: 36px; overflow: elide; }
-                HorizontalLayout {
-                    spacing: 14px;
-                    StoreMarks { stores: root.game.stores; horizontal-stretch: 0; }
-                    Text { text: root.game.rating; color: Theme.text; font-size: Theme.text-body; font-weight: 600; overflow: elide; horizontal-stretch: 1; }
-                }
-                if root.game.runs != "" && root.narrow : Text { text: root.game.runs; color: root.game.runs-well ? Theme.ok : Theme.warn; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
-                if (root.game.runs != "" || root.game.why != "") && !root.narrow : HorizontalLayout {
-                    spacing: 14px;
-                    if root.game.runs != "" : Text { text: root.game.runs; color: root.game.runs-well ? Theme.ok : Theme.warn; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
-                    Text { text: root.game.why; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; horizontal-stretch: 1; }
-                }
-            }
-            if !root.narrow : VerticalLayout {
-                alignment: center;
-                spacing: 8px;
-                HorizontalLayout { alignment: end; Costs { game: root.game; } }
-                Get { game: root.game; }
-            }
+        spacing: root.small ? 12px : 16px;
+        VerticalLayout {
+            alignment: center;
+            Shot { width: root.small ? 128px : 200px; height: self.width * 0.467; game: root.game; }
         }
-        if root.game.summary != "" && root.narrow : Text { text: root.game.summary; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
-        if root.game.why != "" && root.narrow : Text { text: root.game.why; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-        if root.narrow : HorizontalLayout {
-            alignment: space-between;
+        VerticalLayout {
+            alignment: center;
+            spacing: 6px;
+            horizontal-stretch: 1;
+            Text { text: root.game.name; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; overflow: elide; }
+            if root.game.summary != "" : Text { text: root.game.summary; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; height: min(self.preferred-height, 36px); overflow: elide; }
+            HorizontalLayout {
+                spacing: 14px;
+                StoreMarks { stores: root.game.stores; horizontal-stretch: 0; }
+                Text { text: root.game.rating; color: Theme.text; font-size: Theme.text-body; font-weight: 600; horizontal-stretch: 0; }
+                Text { text: root.game.who; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; horizontal-stretch: 1; }
+            }
+            if root.game.runs != "" : Text { text: root.game.runs; color: root.game.runs-well ? Theme.ok : Theme.warn; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 8px;
             Costs { game: root.game; }
-            Get { game: root.game; }
+            if root.game.installed : Start { game: root.game; }
         }
+    }
+}
+
+// The same on a phone: a flat line on a panel it shares with the others.
+component Line inherits Rectangle {
+    in property <StoreRow> game;
+    in property <int> place;
+    in property <bool> first;
+    height: 86px;
+    background: page.has-hover ? Theme.surface-2 : transparent;
+    if !root.first : Rectangle { x: 14px; y: 0px; width: parent.width - 28px; height: 1px; background: Theme.stroke; }
+    page := Opens { game: root.game; place: root.place; inside: true; }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Shot { width: 116px; height: 54px; game: root.game; }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 4px;
+            horizontal-stretch: 1;
+            Text { text: root.game.name; color: Theme.text; font-size: Theme.text-field; font-weight: 700; overflow: elide; }
+            HorizontalLayout {
+                spacing: 10px;
+                StoreMarks { stores: root.game.stores; horizontal-stretch: 0; }
+                Text { text: root.game.rating; color: Theme.text; font-size: Theme.text-small; font-weight: 600; overflow: elide; horizontal-stretch: 1; }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                // (A price on sale needs the room.)
+                Text { text: root.game.off != "" && !root.game.owned ? "" : root.game.who; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; overflow: elide; min-width: 0px; horizontal-stretch: 1; }
+                if root.game.installed : Text { text: @tr("Installed"); color: Theme.ok; font-size: Theme.text-body; font-weight: 700; }
+                if !root.game.installed : Costs { game: root.game; font-size: Theme.text-label; }
+            }
+        }
+    }
+}
+
+component Panel inherits Rectangle {
+    border-radius: Theme.corner-large;
+    background: Theme.surface;
+    clip: true;
+}
+
+// A game among others: what tells it from the next at a glance.
+component StoreCard inherits Rectangle {
+    in property <StoreRow> game;
+    in property <int> place;
+    border-radius: Theme.corner-large;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    background: page.has-hover ? Theme.surface-2 : Theme.surface;
+    page := Opens { game: root.game; place: root.place; }
+    VerticalLayout {
+        padding: 10px;
+        spacing: 5px;
+        Shot { height: self.width * 0.467; game: root.game; }
+        Text { text: root.game.name; color: Theme.text; font-size: Theme.text-field; font-weight: 700; overflow: elide; vertical-alignment: center; }
+        Text { text: root.game.rating; color: Theme.text; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
+        HorizontalLayout {
+            spacing: 10px;
+            StoreMarks { stores: root.game.stores; horizontal-stretch: 0; }
+            Text { text: root.game.who; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; min-width: 0px; horizontal-stretch: 1; }
+        }
+        HorizontalLayout {
+            height: 24px;
+            alignment: start;
+            if !root.game.owned && !root.game.installed : Costs { game: root.game; font-size: Theme.text-field; }
+        }
+    }
+    if root.game.owned || root.game.installed : Pill { x: 18px; y: 18px; text: root.game.installed ? @tr("Installed") : @tr("You have it"); }
+}
+
+// A row of the page: its beginning, and all of it once asked for.
+component Shelves inherits Rectangle {
+    in property <StoreShelf> shelf;
+    // Which row it is, for its games' places.
+    in property <int> at;
+    in property <bool> compact;
+    in property <length> least: 214px;
+    property <length> gap: 16px;
+    property <int> columns: root.compact ? 1 : max(2, floor((root.width + gap) / (least + gap)));
+    // (What is popular leads, and has two lines.)
+    property <int> beginning: root.compact ? 4 : root.columns * (root.at == 0 ? 2 : 1);
+    property <int> shown: root.shelf.open ? root.shelf.games.length : min(root.shelf.games.length, root.beginning);
+    property <length> wide: (root.width - (root.columns - 1) * root.gap) / root.columns;
+    property <length> high: (root.wide - 20px) * 0.467 + 122px;
+    property <int> lines: ceil(root.shown / root.columns);
+    property <length> body: root.compact ? root.shown * 86px : root.lines * root.high + max(0, root.lines - 1) * root.gap;
+    height: 40px + 10px + root.body;
+    HorizontalLayout {
+        y: 0px;
+        height: 40px;
+        spacing: 12px;
+        Heading { text: root.shelf.title; horizontal-stretch: 1; }
+        if root.shelf.games.length > root.beginning && Store.kind == 0 : VerticalLayout {
+            alignment: center;
+            Button {
+                font-size: Theme.text-body;
+                text: root.shelf.open ? @tr("Show fewer") : @tr("See all {}", root.shelf.games.length);
+                accessible-label: root.shelf.title + ": " + self.text;
+                clicked => { Store.open-shelf(root.at); }
+            }
+        }
+    }
+    if root.compact : Panel {
+        y: 50px;
+        height: root.body;
+        for n in root.shown : Line { y: n * 86px; width: 100%; game: root.shelf.games[n]; place: (root.at + 1) * 1000 + n; first: n == 0; }
+    }
+    if !root.compact : Rectangle {
+        y: 50px;
+        height: root.body;
+        for n in root.shown : StoreCard {
+            x: mod(n, root.columns) * (root.wide + root.gap);
+            y: floor(n / root.columns) * (root.high + root.gap);
+            width: root.wide;
+            height: root.high;
+            game: root.shelf.games[n];
+            place: (root.at + 1) * 1000 + n;
+        }
+    }
+}
+
+component Dot inherits Press {
+    in property <bool> here;
+    in property <string> name;
+    width: 18px;
+    height: 24px;
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-checkable: true;
+    accessible-checked: root.here;
+    accessible-action-default => { root.clicked(); }
+    Rectangle { width: root.here ? 16px : 8px; height: 8px; border-radius: 4px; background: root.here ? Theme.accent : Theme.edge; }
+}
+
+// Today's picks, one at a time: its store's wide picture whole, and beside it (on a phone
+// under it) why someone would want it. It turns by itself until it is touched.
+export component Picks inherits Rectangle {
+    in property <bool> compact;
+    // On a TV the arrows of the remote turn it.
+    in property <bool> tv;
+    property <int> count: Store.day-picks.length;
+    property <DayPick> pick: Store.day-picks[Store.day-at];
+    property <bool> mine;
+    // The words need so much; a wide picture may ask for more.
+    property <length> art: root.compact ? root.width : root.width * 0.6;
+    property <length> art-high: root.art / 3.1;
+    property <length> panel: root.compact ? root.art-high + 206px : max(root.tv ? 204px : 212px, root.art-high);
+    height: 50px + root.panel;
+
+    function turn(by: int) {
+        root.mine = true;
+        Store.day-at = mod(Store.day-at + by + root.count, max(1, root.count));
+    }
+    Timer {
+        interval: 8s;
+        running: root.count > 1 && !root.mine && !Theme.reduce-motion && !open.has-hover && !open.has-focus;
+        triggered => { Store.day-at = mod(Store.day-at + 1, root.count); }
+    }
+    HorizontalLayout {
+        y: 0px;
+        height: 40px;
+        spacing: 6px;
+        Heading { text: @tr("Today’s picks"); horizontal-stretch: 1; }
+        for n in root.count : VerticalLayout {
+            alignment: center;
+            // (On a TV the arrows turn it, and the dots only say where it is.)
+            Dot { enabled: !root.tv; here: Store.day-at == n; name: Store.day-picks[n].game.name; clicked => { root.mine = true; Store.day-at = n; } }
+        }
+        if !root.tv && !root.compact : VerticalLayout {
+            alignment: center;
+            padding-left: 8px;
+            Button { width: 40px; font-size: Theme.text-body; icon: @image-url("icons/back.svg"); accessible-label: @tr("The pick before"); clicked => { root.turn(-1); } }
+        }
+        if !root.tv && !root.compact : VerticalLayout {
+            alignment: center;
+            Button { width: 40px; font-size: Theme.text-body; icon: @image-url("icons/forward.svg"); accessible-label: @tr("The next pick"); clicked => { root.turn(1); } }
+        }
+    }
+    Rectangle {
+        y: 50px;
+        height: root.panel;
+        border-radius: Theme.corner-large;
+        background: open.has-hover ? Theme.surface-2 : Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke;
+        FocusScope {
+            focus-on-click: false;
+            focus-on-tab-navigation: false;
+            // (An arrow past the last one leaves, as anywhere else.)
+            key-pressed(event) => {
+                if (event.text == Key.LeftArrow && Store.day-at > 0) { root.turn(-1); return accept; }
+                if (event.text == Key.RightArrow && Store.day-at < root.count - 1) { root.turn(1); return accept; }
+                reject
+            }
+            swipe := SwipeGestureHandler {
+                enabled: root.compact;
+                handle-swipe-left: true;
+                handle-swipe-right: true;
+                swiped => { root.turn(self.current-position.x < self.pressed-position.x ? 1 : -1); }
+                Rectangle {
+                    accessible-role: button;
+                    accessible-label: @tr("See the page of {}", root.pick.game.name);
+                    accessible-description: root.pick.game.summary;
+                    accessible-action-default => { open.clicked(); }
+                    open := Press {
+                        ring-radius: Theme.corner-large;
+                        init => { if (Store.by-keys && Store.back-on-shelf && Store.store-at == -2) { self.focus(); } }
+                        clicked => {
+                            Store.store-at = -2;
+                            Store.by-keys = Store.layout == Layout.tv || self.has-focus;
+                            Store.back-on-shelf = true;
+                            Store.open(root.pick.game.id);
+                        }
+                    }
+                }
+            }
+        }
+        Rectangle {
+            x: 1px;
+            y: root.compact ? 1px : (parent.height - self.height) / 2;
+            width: root.art - 2px;
+            height: root.compact ? root.art-high : min(parent.height - 2px, root.art-high);
+            border-radius: Theme.corner-large - 1px;
+            clip: true;
+            Image {
+                width: 100%;
+                height: 100%;
+                source: root.pick.has-wide ? root.pick.wide : root.pick.game.picture;
+                image-fit: contain;
+                image-rendering: smooth;
+                accessible-role: none;
+            }
+        }
+        VerticalLayout {
+            x: root.compact ? 0px : root.art;
+            y: root.compact ? root.art-high : 0px;
+            width: parent.width - self.x;
+            height: parent.height - self.y;
+            padding-left: root.compact ? 14px : 22px;
+            padding-right: root.compact ? 14px : 22px;
+            alignment: center;
+            spacing: 8px;
+            // (Two lines of each at most, in the widest letters a system may have.)
+            Text { text: root.pick.game.name; color: Theme.text; font-size: 20px; font-weight: 800; wrap: word-wrap; overflow: elide; height: min(self.preferred-height, 58px); }
+            Text { text: root.pick.game.summary; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; overflow: elide; height: min(self.preferred-height, 42px); }
+            Text { text: root.pick.game.rating + (root.pick.game.who != "" ? " · " + root.pick.game.who : ""); color: Theme.text-dim; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
+            // (One line of them: what has no room there goes under it, out of sight.)
+            if root.pick.tags.length > 0 : Rectangle {
+                height: 24px;
+                clip: true;
+                FlexboxLayout {
+                    y: 0px;
+                    width: parent.width;
+                    height: self.preferred-height;
+                    spacing: 6px;
+                    for tag in root.pick.tags : Chip { text: tag; font-size: Theme.text-small; tone: Theme.text; }
+                }
+            }
+            HorizontalLayout {
+                height: 26px;
+                spacing: 14px;
+                StoreMarks { stores: root.pick.game.stores; font-size: Theme.text-body; horizontal-stretch: 0; }
+                Costs { game: root.pick.game; }
+                Rectangle { horizontal-stretch: 1; }
+            }
+        }
+    }
+}
+
+component Kind inherits ChoiceChip {
+    in property <int> at;
+    selected: Store.kind == self.at && Store.front;
+    clicked => { Store.set-kind(self.at); }
+}
+
+// The kinds of game: a phone slides them under a thumb; elsewhere all are in sight.
+export component Kinds inherits VerticalLayout {
+    in property <bool> compact;
+    if root.compact : ChipRow {
+        height: 32px;
+        for name[at] in Store.kinds : Kind { at: at; text: name; }
+    }
+    if !root.compact : FlexboxLayout {
+        spacing: 8px;
+        for name[at] in Store.kinds : Kind { at: at; text: name; }
+    }
+}
+
+// What is under the search in every layout: what was found, or what there is to see.
+export component Found inherits VerticalLayout {
+    in property <bool> compact;
+    in property <bool> small;
+    // The least a card is wide.
+    in property <length> least: 214px;
+    spacing: 18px;
+    if Store.searching : Busy { }
+    if Store.trouble != "" : Text { text: Store.trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
+    if !Store.front && !root.compact : VerticalLayout {
+        spacing: 12px;
+        for found[at] in Store.results : Result { game: found; n: at; small: root.small; }
+    }
+    if !Store.front && root.compact : Panel {
+        height: Store.results.length * 86px;
+        for found[at] in Store.results : Line { y: at * 86px; width: 100%; game: found; place: at; first: at == 0; }
+    }
+    if Store.searched && !Store.searching && !Store.front && Store.results.length == 0 : EmptyState {
+        title: @tr("No game found");
+        body: @tr("Only games that run on this computer are shown.");
+    }
+    if Store.searched && !Store.searching && Store.front && (Store.shelves.length == 0 || Store.shelves[0].games.length == 0) : EmptyState {
+        title: @tr("Nothing to show just now");
+        body: @tr("The stores did not answer, or have nothing of this kind that runs here. Searching may still find it.");
+        action: @tr("Try again");
+        acted => { Store.set-kind(Store.kind); }
+    }
+    if Store.front : VerticalLayout {
+        spacing: 22px;
+        for shelf[at] in Store.shelves : Shelves { shelf: shelf; at: at; compact: root.compact; least: root.least; }
     }
 }
 
 // Games to get, one entry for each whichever stores sell it.
 export component StorePage inherits Scrolled {
+    kept <=> Store.store-y;
+    top: Store.store-top;
+    property <bool> wanted: Store.want-search;
+    changed wanted => { root.to-search(); }
+    init => { root.to-search(); }
+    function to-search() {
+        if (Store.want-search) {
+            Store.want-search = false;
+            field.grab-focus();
+        }
+    }
     VerticalLayout {
         alignment: start;
         padding: root.edge;
         spacing: 18px;
-        Head { text: @tr("Store"); compact: root.compact; SearchField {
+        Head { text: @tr("Store"); compact: root.compact; field := SearchField {
             placeholder: @tr("Search Steam, GOG and Flathub games");
             text <=> Store.query;
             leave(on) => { Store.move-to(on ? 1 : 0, false); }
             accepted(words) => { Store.search(words); }
-            // (Emptied: back to what is popular.)
+            // (Emptied: back to the page as it opens.)
             edited(words) => { if (words == "") { Store.search(""); } }
         } }
-        if Store.searching : Busy { }
-        if Store.trouble != "" : Text { text: Store.trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
-        if Store.popular && Store.results.length > 0 : Heading { text: @tr("Popular now"); note: root.compact ? "" : @tr("The first of each store's own list, then the second of each, and so on"); }
-        for found in Store.results : Result { game: found; small: root.width < 720px; narrow: root.compact; }
-        if Store.searched && !Store.searching && Store.results.length == 0 : EmptyState {
-            title: @tr("No game found");
-            body: @tr("Only games that run on this computer are shown.");
-        }
+        Kinds { compact: root.compact; }
+        if Store.front && Store.day-picks.length > 0 : Picks { compact: root.compact; }
+        Found { compact: root.compact; small: root.width < 720px; }
     }
 }

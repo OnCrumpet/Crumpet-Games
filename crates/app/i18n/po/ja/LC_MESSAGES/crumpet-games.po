@@ -16,6 +16,14 @@ msgctxt "SafetyRows"
 msgid "Access"
 msgstr "アクセス"
 
+msgctxt "RetroCard"
+msgid "Add a folder"
+msgstr "フォルダーを追加"
+
+msgctxt "RetroCard"
+msgid "Add a folder of retro games"
+msgstr "レトロゲームのフォルダーを追加"
+
 msgctxt "PlayPage"
 msgid "Another one"
 msgstr "別のゲーム"
@@ -44,6 +52,18 @@ msgctxt "TvLibrary"
 msgid "By name"
 msgstr "名前順"
 
+msgctxt "Folders"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "RetroCard"
+msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
+msgstr "昔のゲーム機やパソコンのゲームを保存しているフォルダーを選ぶと、ライブラリに表示されます。ゲームは RetroArch で動きます。Crumpet Games はフォルダーを読み取るだけで、こうしたゲームを探したりダウンロードしたりはしません。"
+
+msgctxt "Folders"
+msgid "Choose this folder"
+msgstr "このフォルダーを選ぶ"
+
 msgctxt "SearchField"
 msgid "Clear search"
 msgstr "検索を消去"
@@ -68,6 +88,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "ダウンロードの確認"
 
+msgctxt "AppWindow"
+msgid "Everything shown works here"
+msgstr "表示中のものはすべてここで使えます"
+
 msgctxt "SettingsPage"
 msgid "Family mode"
 msgstr "ファミリーモード"
@@ -75,6 +99,10 @@ msgstr "ファミリーモード"
 msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "ファミリーモードは、すべての Crumpet アプリでオンになっています。変更は Crumpet Market の設定で行います。"
+
+msgctxt "Reviews"
+msgid "Fewer reviews"
+msgstr "レビューを減らす"
 
 msgctxt "PlayPage"
 msgid "Find a game"
@@ -117,6 +145,14 @@ msgid "Install with Steam"
 msgstr "Steam でインストール"
 
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "Line"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "StoreCard"
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -172,11 +208,11 @@ msgctxt "ProblemLine"
 msgid "More info"
 msgstr "詳細を表示"
 
-msgctxt "StorePage"
-msgid "No game found"
-msgstr "ゲームが見つかりません"
+msgctxt "Reviews"
+msgid "More reviews"
+msgstr "レビューをもっと見る"
 
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "No game found"
 msgstr "ゲームが見つかりません"
 
@@ -208,6 +244,10 @@ msgctxt "Start"
 msgid "Not installed. Crumpet Market can install it."
 msgstr "インストールされていません。Crumpet Market でインストールできます。"
 
+msgctxt "RetroCard"
+msgid "Not there now. Is its drive plugged in?"
+msgstr "今は見つかりません。ドライブは接続されていますか?"
+
 msgctxt "PlayPage"
 msgid "Nothing installed yet"
 msgstr "まだ何もインストールされていません"
@@ -215,6 +255,10 @@ msgstr "まだ何もインストールされていません"
 msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "まだ何もインストールされていません"
+
+msgctxt "Found"
+msgid "Nothing to show just now"
+msgstr "今は表示できるものがありません"
 
 msgctxt "PlayPage"
 msgid "One of the games you have installed, picked for you."
@@ -228,13 +272,17 @@ msgctxt "TvLibrary"
 msgid "One player"
 msgstr "1 人プレイ"
 
-msgctxt "StorePage"
+msgctxt "Found"
 msgid "Only games that run on this computer are shown."
 msgstr "このパソコンで動くゲームだけが表示されます。"
 
-msgctxt "TvStore"
-msgid "Only games that run on this computer are shown."
-msgstr "このパソコンで動くゲームだけが表示されます。"
+msgctxt "GamePage"
+msgid "Open RetroArch"
+msgstr "RetroArch を開く"
+
+msgctxt "TvGame"
+msgid "Open RetroArch"
+msgstr "RetroArch を開く"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -243,6 +291,10 @@ msgstr "設定を開く"
 msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "設定を開く"
+
+msgctxt "Folders"
+msgid "Open the folder {}"
+msgstr "フォルダー {} を開く"
 
 msgctxt "PlayPage"
 msgid "Open the library"
@@ -272,10 +324,6 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "プレイ"
 
-msgctxt "Get"
-msgid "Play"
-msgstr "プレイ"
-
 msgctxt "LastWords"
 msgid "Play"
 msgstr "プレイ"
@@ -292,10 +340,6 @@ msgctxt "Tv"
 msgid "Play"
 msgstr "プレイ"
 
-msgctxt "Get"
-msgid "Play {}"
-msgstr "{} をプレイ"
-
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "{} をプレイ"
@@ -323,14 +367,6 @@ msgstr "プレイ時間順"
 msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "プレイ時間順"
-
-msgctxt "StorePage"
-msgid "Popular now"
-msgstr "いま人気"
-
-msgctxt "TvStore"
-msgid "Popular now"
-msgstr "いま人気"
 
 msgctxt "GogCard"
 msgid "Press again to sign out"
@@ -363,6 +399,26 @@ msgstr "すぐに遊べる"
 msgctxt "TvPlay"
 msgid "Ready to play"
 msgstr "すぐに遊べる"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion"
+msgstr "動きを減らす"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion: pages and buttons change at once instead of moving, and today’s picks do not turn by themselves."
+msgstr "動きを減らす：ページやボタンは動かずにすぐ切り替わり、今日のおすすめも自動では切り替わりません。"
+
+msgctxt "RetroCard"
+msgid "Remove"
+msgstr "取り除く"
+
+msgctxt "RetroCard"
+msgid "Retro games"
+msgstr "レトロゲーム"
+
+msgctxt "RetroCard"
+msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
+msgstr "RetroArch がインストールされていません。これらのゲームには必要です。Crumpet Market でインストールできます。"
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -404,15 +460,11 @@ msgctxt "TvLibrary"
 msgid "Search"
 msgstr "検索"
 
-msgctxt "TvStore"
-msgid "Search"
-msgstr "検索"
-
-msgctxt "StorePage"
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam、GOG、Flathub のゲームを検索"
 
-msgctxt "TvStore"
+msgctxt "StorePage"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam、GOG、Flathub のゲームを検索"
 
@@ -424,11 +476,19 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "自分のゲームを検索"
 
-msgctxt "Get"
-msgid "See its page"
-msgstr "ページを見る"
+msgctxt "Shelves"
+msgid "See all {}"
+msgstr "{} 件をすべて見る"
 
-msgctxt "Get"
+msgctxt "Offers"
+msgid "See it at {}"
+msgstr "{} で見る"
+
+msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "{} のページを見る"
+
+msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "{} のページを見る"
 
@@ -443,6 +503,10 @@ msgstr "設定"
 msgctxt "Tv"
 msgid "Settings"
 msgstr "設定"
+
+msgctxt "Shelves"
+msgid "Show fewer"
+msgstr "表示を減らす"
 
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
@@ -469,12 +533,12 @@ msgid "Sign in to Steam in a browser"
 msgstr "ブラウザーで Steam にサインイン"
 
 msgctxt "LibraryPage"
-msgid "Sign in to Steam or GOG, and the games you own show here too."
-msgstr "Steam か GOG にサインインすると、持っているゲームもここに表示されます。"
+msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
+msgstr "Steam か GOG にサインインするか、レトロゲームのフォルダーを選ぶと、あなたのゲームもここに表示されます。"
 
 msgctxt "TvLibrary"
-msgid "Sign in to Steam or GOG, and the games you own show here too."
-msgstr "Steam か GOG にサインインすると、持っているゲームもここに表示されます。"
+msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
+msgstr "Steam か GOG にサインインするか、レトロゲームのフォルダーを選ぶと、あなたのゲームもここに表示されます。"
 
 msgctxt "SteamCard"
 msgid "Sign in to Steam with a QR code"
@@ -520,9 +584,21 @@ msgctxt "SettingsPage"
 msgid "Signing in or out here counts in Crumpet Market too: your library is the same in both."
 msgstr "ここでのサインインとサインアウトは Crumpet Market にも反映されます。ライブラリは両方で共通です。"
 
+msgctxt "Reviews"
+msgid "Someone who does not"
+msgstr "気に入らなかった人"
+
+msgctxt "Reviews"
+msgid "Someone who likes it"
+msgstr "気に入った人"
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam 自身のサインインページが小さなウィンドウで開きます。ウィンドウ自身が所有ゲームとプレイ時間を Steam に尋ねます。Crumpet Games が Steam のサインインを受け取ることはありません。"
+
+msgctxt "RetroCard"
+msgid "Stop showing games from {}"
+msgstr "{} のゲームを表示しない"
 
 msgctxt "GogCard"
 msgid "Stop waiting"
@@ -568,13 +644,29 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "コードは自動で更新されます。"
 
-msgctxt "StorePage"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "各ストアのランキングの 1 位、次に 2 位、という順です"
+msgctxt "Picks"
+msgid "The next pick"
+msgstr "次のおすすめ"
 
-msgctxt "TvStore"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "各ストアのランキングの 1 位、次に 2 位、という順です"
+msgctxt "Picks"
+msgid "The pick before"
+msgstr "前のおすすめ"
+
+msgctxt "Found"
+msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
+msgstr "ストアから応答がないか、ここで動くこの種類のゲームがありません。検索すれば見つかるかもしれません。"
+
+msgctxt "Folders"
+msgid "There are no folders in this one."
+msgstr "この中にフォルダーはありません。"
+
+msgctxt "RetroCard"
+msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
+msgstr "これらのフォルダーには Crumpet Games が調べる数より多くのファイルがあるため、表示されないゲームがあるかもしれません。もっと小さいフォルダーを選んでください。"
+
+msgctxt "Picks"
+msgid "Today’s picks"
+msgstr "今日のおすすめ"
 
 msgctxt "LibraryPage"
 msgid "Together"
@@ -584,17 +676,45 @@ msgctxt "TvLibrary"
 msgid "Together"
 msgstr "協力プレイ"
 
+msgctxt "Found"
+msgid "Try again"
+msgstr "もう一度試す"
+
+msgctxt "Folders"
+msgid "Up"
+msgstr "上へ"
+
+msgctxt "Folders"
+msgid "Up to the folder this one is in"
+msgstr "このフォルダーが入っているフォルダーへ"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "アップデート"
+
+msgctxt "Cost"
+msgid "Usually {}"
+msgstr "通常価格 {}"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam アプリを待っています…"
 
+msgctxt "Reviews"
+msgid "What players say"
+msgstr "プレイヤーの声"
+
+msgctxt "Reviews"
+msgid "What players say at {}"
+msgstr "{} のプレイヤーの声"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "何を遊ぶ？"
+
+msgctxt "Folders"
+msgid "Where are they?"
+msgstr "どこにありますか?"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
@@ -612,6 +732,10 @@ msgctxt "Costs"
 msgid "You have it"
 msgstr "所有しています"
 
+msgctxt "StoreCard"
+msgid "You have it"
+msgstr "所有しています"
+
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
 msgstr "サインイン情報はシステムのキーリングに暗号化して保存され、Crumpet Games 自身のファイルには保存されません。"
@@ -624,21 +748,14 @@ msgctxt "GamePage"
 msgid "last played"
 msgstr "最後のプレイ"
 
-msgctxt "TvGame"
-msgid "last played"
-msgstr "最後のプレイ"
-
 msgctxt "GamePage"
 msgid "time played"
 msgstr "プレイ時間"
 
-msgctxt "TvGame"
-msgid "time played"
-msgstr "プレイ時間"
-
-msgctxt "Costs"
-msgid "was {}"
-msgstr "通常 {}"
+msgctxt "RetroCard"
+msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."
+msgid_plural "{n} files were left out because nothing says which console they are for. Put them in folders with the console's name, such as psx or saturn."
+msgstr[0] "どのゲーム機のものか分からないため、{n} 個のファイルを除きました。psx や saturn など、ゲーム機の名前のフォルダーに入れてください。"
 
 msgctxt "LibraryPage"
 msgid "{n} game"
@@ -649,6 +766,11 @@ msgctxt "TvLibrary"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} 本のゲーム"
+
+msgctxt "RetroCard"
+msgid "{n} game found"
+msgid_plural "{n} games found"
+msgstr[0] "{n} 本のゲームが見つかりました"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"
@@ -669,3 +791,7 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "注意点 {n} 件"
+
+msgctxt "AppWindow"
+msgid "{}. Everything shown works here."
+msgstr "{}。表示中のものはすべてここで使えます。"

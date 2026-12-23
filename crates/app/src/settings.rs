@@ -19,6 +19,10 @@ pub(crate) struct Settings {
     pub layout: String,
     /// Something else turns the controller into key presses already.
     pub ignore_gamepad: bool,
+    /// Pages change at once instead of moving, and nothing turns by itself.
+    pub still: bool,
+    /// Where the person keeps games for older consoles.
+    pub retro_folders: Vec<std::path::PathBuf>,
 }
 
 /// The looks, in the order the page has them.
@@ -66,11 +70,19 @@ impl App {
         store.set_look(settings.mode());
         store.set_laid_out(LAYOUTS.iter().position(|layout| *layout == settings.layout).unwrap_or(0) as i32);
         store.set_gamepad(!settings.ignore_gamepad);
+        ui.global::<crate::Theme>().set_reduce_motion(settings.still);
         store.set_language(languages.iter().position(|(code, _)| *code == settings.language).unwrap_or(0) as i32);
         let names: Vec<SharedString> = languages.into_iter().map(|(_, name)| name.into()).collect();
         store.set_languages(ModelRc::new(VecModel::from(names)));
         store.set_family_mode(crumpet_fetch::parental::Family::open(&self.files.library).policy().family_mode);
         self.show_accounts(ui);
+        self.show_retro(ui);
+    }
+
+    pub(crate) fn set_still(self: &Arc<Self>, still: bool) {
+        if let Some(ui) = self.ui.upgrade() {
+            self.change(&ui, |settings| settings.still = still);
+        }
     }
 
     pub(crate) fn set_look(self: &Arc<Self>, look: i32) {
@@ -105,7 +117,9 @@ impl App {
         crumpet_fetch::source::steam::speak(i18n::language());
         self.change(&ui, |settings| settings.language = code.to_string());
         // What was put in words already is said again.
+        ui.global::<Store>().set_device_name(i18n::tr(self.platform.friendly()).into());
         self.show_games(&ui);
         self.show_found_again(&ui);
+        self.tell_again(&ui);
     }
 }

@@ -16,6 +16,14 @@ msgctxt "SafetyRows"
 msgid "Access"
 msgstr "访问权限"
 
+msgctxt "RetroCard"
+msgid "Add a folder"
+msgstr "添加文件夹"
+
+msgctxt "RetroCard"
+msgid "Add a folder of retro games"
+msgstr "添加复古游戏文件夹"
+
 msgctxt "PlayPage"
 msgid "Another one"
 msgstr "换一个"
@@ -44,6 +52,18 @@ msgctxt "TvLibrary"
 msgid "By name"
 msgstr "按名称"
 
+msgctxt "Folders"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "RetroCard"
+msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
+msgstr "选择你存放老式主机和电脑游戏的文件夹，它们就会显示在你的游戏库里。游戏由 RetroArch 运行。Crumpet Games 只读取这些文件夹，不会查找或下载这类游戏。"
+
+msgctxt "Folders"
+msgid "Choose this folder"
+msgstr "选择此文件夹"
+
 msgctxt "SearchField"
 msgid "Clear search"
 msgstr "清除搜索"
@@ -68,6 +88,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "下载检查"
 
+msgctxt "AppWindow"
+msgid "Everything shown works here"
+msgstr "显示的内容都能在这里使用"
+
 msgctxt "SettingsPage"
 msgid "Family mode"
 msgstr "家庭模式"
@@ -75,6 +99,10 @@ msgstr "家庭模式"
 msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "家庭模式已开启，对所有 Crumpet 应用生效。可在 Crumpet Market 的设置中更改。"
+
+msgctxt "Reviews"
+msgid "Fewer reviews"
+msgstr "收起评测"
 
 msgctxt "PlayPage"
 msgid "Find a game"
@@ -117,6 +145,14 @@ msgid "Install with Steam"
 msgstr "用 Steam 安装"
 
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "已安装"
+
+msgctxt "Line"
+msgid "Installed"
+msgstr "已安装"
+
+msgctxt "StoreCard"
 msgid "Installed"
 msgstr "已安装"
 
@@ -172,11 +208,11 @@ msgctxt "ProblemLine"
 msgid "More info"
 msgstr "更多信息"
 
-msgctxt "StorePage"
-msgid "No game found"
-msgstr "未找到游戏"
+msgctxt "Reviews"
+msgid "More reviews"
+msgstr "更多评测"
 
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "No game found"
 msgstr "未找到游戏"
 
@@ -208,6 +244,10 @@ msgctxt "Start"
 msgid "Not installed. Crumpet Market can install it."
 msgstr "未安装。可以用 Crumpet Market 安装。"
 
+msgctxt "RetroCard"
+msgid "Not there now. Is its drive plugged in?"
+msgstr "现在找不到。它所在的磁盘接上了吗？"
+
 msgctxt "PlayPage"
 msgid "Nothing installed yet"
 msgstr "还没有安装任何游戏"
@@ -215,6 +255,10 @@ msgstr "还没有安装任何游戏"
 msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "还没有安装任何游戏"
+
+msgctxt "Found"
+msgid "Nothing to show just now"
+msgstr "暂时没有可显示的内容"
 
 msgctxt "PlayPage"
 msgid "One of the games you have installed, picked for you."
@@ -228,13 +272,17 @@ msgctxt "TvLibrary"
 msgid "One player"
 msgstr "单人"
 
-msgctxt "StorePage"
+msgctxt "Found"
 msgid "Only games that run on this computer are shown."
 msgstr "只显示能在这台电脑上运行的游戏。"
 
-msgctxt "TvStore"
-msgid "Only games that run on this computer are shown."
-msgstr "只显示能在这台电脑上运行的游戏。"
+msgctxt "GamePage"
+msgid "Open RetroArch"
+msgstr "打开 RetroArch"
+
+msgctxt "TvGame"
+msgid "Open RetroArch"
+msgstr "打开 RetroArch"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -243,6 +291,10 @@ msgstr "打开设置"
 msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "打开设置"
+
+msgctxt "Folders"
+msgid "Open the folder {}"
+msgstr "打开文件夹 {}"
 
 msgctxt "PlayPage"
 msgid "Open the library"
@@ -272,10 +324,6 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "开始游戏"
 
-msgctxt "Get"
-msgid "Play"
-msgstr "开始游戏"
-
 msgctxt "LastWords"
 msgid "Play"
 msgstr "开始游戏"
@@ -292,10 +340,6 @@ msgctxt "Tv"
 msgid "Play"
 msgstr "开始游戏"
 
-msgctxt "Get"
-msgid "Play {}"
-msgstr "开始玩 {}"
-
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "开始玩 {}"
@@ -323,14 +367,6 @@ msgstr "玩得最久"
 msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "玩得最久"
-
-msgctxt "StorePage"
-msgid "Popular now"
-msgstr "当前热门"
-
-msgctxt "TvStore"
-msgid "Popular now"
-msgstr "当前热门"
 
 msgctxt "GogCard"
 msgid "Press again to sign out"
@@ -363,6 +399,26 @@ msgstr "随时可玩"
 msgctxt "TvPlay"
 msgid "Ready to play"
 msgstr "随时可玩"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion"
+msgstr "减少动态效果"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion: pages and buttons change at once instead of moving, and today’s picks do not turn by themselves."
+msgstr "减少动态效果：页面和按钮会立即切换而不移动，今日推荐也不会自动翻页。"
+
+msgctxt "RetroCard"
+msgid "Remove"
+msgstr "移除"
+
+msgctxt "RetroCard"
+msgid "Retro games"
+msgstr "复古游戏"
+
+msgctxt "RetroCard"
+msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
+msgstr "未安装 RetroArch，而这些游戏需要它。可以用 Crumpet Market 安装。"
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -404,15 +460,11 @@ msgctxt "TvLibrary"
 msgid "Search"
 msgstr "搜索"
 
-msgctxt "TvStore"
-msgid "Search"
-msgstr "搜索"
-
-msgctxt "StorePage"
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "搜索 Steam、GOG 和 Flathub 上的游戏"
 
-msgctxt "TvStore"
+msgctxt "StorePage"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "搜索 Steam、GOG 和 Flathub 上的游戏"
 
@@ -424,11 +476,19 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "搜索你的游戏"
 
-msgctxt "Get"
-msgid "See its page"
-msgstr "查看页面"
+msgctxt "Shelves"
+msgid "See all {}"
+msgstr "查看全部 {} 个"
 
-msgctxt "Get"
+msgctxt "Offers"
+msgid "See it at {}"
+msgstr "在 {} 查看"
+
+msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "查看 {} 的页面"
+
+msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "查看 {} 的页面"
 
@@ -443,6 +503,10 @@ msgstr "设置"
 msgctxt "Tv"
 msgid "Settings"
 msgstr "设置"
+
+msgctxt "Shelves"
+msgid "Show fewer"
+msgstr "显示更少"
 
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
@@ -469,12 +533,12 @@ msgid "Sign in to Steam in a browser"
 msgstr "在浏览器中登录 Steam"
 
 msgctxt "LibraryPage"
-msgid "Sign in to Steam or GOG, and the games you own show here too."
-msgstr "登录 Steam 或 GOG，你拥有的游戏也会显示在这里。"
+msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
+msgstr "登录 Steam 或 GOG，或选择复古游戏文件夹，你的游戏也会显示在这里。"
 
 msgctxt "TvLibrary"
-msgid "Sign in to Steam or GOG, and the games you own show here too."
-msgstr "登录 Steam 或 GOG，你拥有的游戏也会显示在这里。"
+msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
+msgstr "登录 Steam 或 GOG，或选择复古游戏文件夹，你的游戏也会显示在这里。"
 
 msgctxt "SteamCard"
 msgid "Sign in to Steam with a QR code"
@@ -520,9 +584,21 @@ msgctxt "SettingsPage"
 msgid "Signing in or out here counts in Crumpet Market too: your library is the same in both."
 msgstr "在这里登录或退出登录，在 Crumpet Market 中同样生效：两者使用同一个库。"
 
+msgctxt "Reviews"
+msgid "Someone who does not"
+msgstr "不喜欢它的人"
+
+msgctxt "Reviews"
+msgid "Someone who likes it"
+msgstr "喜欢它的人"
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam 自己的登录页面会在一个小窗口中打开。该窗口自己向 Steam 询问你拥有的游戏和时长：Crumpet Games 从不会拿到你的 Steam 登录。"
+
+msgctxt "RetroCard"
+msgid "Stop showing games from {}"
+msgstr "不再显示 {} 中的游戏"
 
 msgctxt "GogCard"
 msgid "Stop waiting"
@@ -568,13 +644,29 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "二维码会自动刷新。"
 
-msgctxt "StorePage"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "先列出各商店榜单的第一名，再列第二名，依此类推"
+msgctxt "Picks"
+msgid "The next pick"
+msgstr "下一个推荐"
 
-msgctxt "TvStore"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "先列出各商店榜单的第一名，再列第二名，依此类推"
+msgctxt "Picks"
+msgid "The pick before"
+msgstr "上一个推荐"
+
+msgctxt "Found"
+msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
+msgstr "商店没有响应，或没有能在这里运行的此类游戏。搜索也许仍能找到。"
+
+msgctxt "Folders"
+msgid "There are no folders in this one."
+msgstr "这个文件夹里没有其他文件夹。"
+
+msgctxt "RetroCard"
+msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
+msgstr "这些文件夹里的文件超过了 Crumpet Games 查看的数量，可能会缺少一些游戏。请选择小一些的文件夹。"
+
+msgctxt "Picks"
+msgid "Today’s picks"
+msgstr "今日推荐"
 
 msgctxt "LibraryPage"
 msgid "Together"
@@ -584,17 +676,45 @@ msgctxt "TvLibrary"
 msgid "Together"
 msgstr "合作"
 
+msgctxt "Found"
+msgid "Try again"
+msgstr "重试"
+
+msgctxt "Folders"
+msgid "Up"
+msgstr "向上"
+
+msgctxt "Folders"
+msgid "Up to the folder this one is in"
+msgstr "回到上一级文件夹"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "更新"
+
+msgctxt "Cost"
+msgid "Usually {}"
+msgstr "原价 {}"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "正在等待 Steam 应用…"
 
+msgctxt "Reviews"
+msgid "What players say"
+msgstr "玩家怎么说"
+
+msgctxt "Reviews"
+msgid "What players say at {}"
+msgstr "{} 上的玩家怎么说"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "玩什么好？"
+
+msgctxt "Folders"
+msgid "Where are they?"
+msgstr "它们在哪里？"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
@@ -612,6 +732,10 @@ msgctxt "Costs"
 msgid "You have it"
 msgstr "你已拥有"
 
+msgctxt "StoreCard"
+msgid "You have it"
+msgstr "你已拥有"
+
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
 msgstr "您的登录信息加密保存在系统的密钥环中，而不在 Crumpet Games 自己的文件里。"
@@ -624,21 +748,14 @@ msgctxt "GamePage"
 msgid "last played"
 msgstr "上次游玩"
 
-msgctxt "TvGame"
-msgid "last played"
-msgstr "上次游玩"
-
 msgctxt "GamePage"
 msgid "time played"
 msgstr "游戏时长"
 
-msgctxt "TvGame"
-msgid "time played"
-msgstr "游戏时长"
-
-msgctxt "Costs"
-msgid "was {}"
-msgstr "原价 {}"
+msgctxt "RetroCard"
+msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."
+msgid_plural "{n} files were left out because nothing says which console they are for. Put them in folders with the console's name, such as psx or saturn."
+msgstr[0] "有 {n} 个文件未列出，因为看不出属于哪种主机。请把它们放进以主机命名的文件夹，例如 psx 或 saturn。"
 
 msgctxt "LibraryPage"
 msgid "{n} game"
@@ -649,6 +766,11 @@ msgctxt "TvLibrary"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} 款游戏"
+
+msgctxt "RetroCard"
+msgid "{n} game found"
+msgid_plural "{n} games found"
+msgstr[0] "找到 {n} 款游戏"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"
@@ -669,3 +791,7 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} 项须知"
+
+msgctxt "AppWindow"
+msgid "{}. Everything shown works here."
+msgstr "{}。显示的内容都能在这里使用。"

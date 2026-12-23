@@ -16,6 +16,14 @@ msgctxt "SafetyRows"
 msgid "Access"
 msgstr "Accesso"
 
+msgctxt "RetroCard"
+msgid "Add a folder"
+msgstr "Aggiungi una cartella"
+
+msgctxt "RetroCard"
+msgid "Add a folder of retro games"
+msgstr "Aggiungi una cartella di giochi retrò"
+
 msgctxt "PlayPage"
 msgid "Another one"
 msgstr "Un altro"
@@ -44,6 +52,18 @@ msgctxt "TvLibrary"
 msgid "By name"
 msgstr "Per nome"
 
+msgctxt "Folders"
+msgid "Cancel"
+msgstr "Annulla"
+
+msgctxt "RetroCard"
+msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
+msgstr "Scegli le cartelle in cui tieni i giochi per console e computer di una volta, e compariranno nella tua libreria. È RetroArch a farli girare. Crumpet Games si limita a leggere queste cartelle: non cerca né scarica giochi di questo tipo."
+
+msgctxt "Folders"
+msgid "Choose this folder"
+msgstr "Scegli questa cartella"
+
 msgctxt "SearchField"
 msgid "Clear search"
 msgstr "Cancella ricerca"
@@ -68,6 +88,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "Verifica del download"
 
+msgctxt "AppWindow"
+msgid "Everything shown works here"
+msgstr "Tutto ciò che vedi funziona qui"
+
 msgctxt "SettingsPage"
 msgid "Family mode"
 msgstr "Modalità famiglia"
@@ -75,6 +99,10 @@ msgstr "Modalità famiglia"
 msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "La modalità famiglia è attiva in tutte le app Crumpet. Si cambia nelle impostazioni di Crumpet Market."
+
+msgctxt "Reviews"
+msgid "Fewer reviews"
+msgstr "Meno recensioni"
 
 msgctxt "PlayPage"
 msgid "Find a game"
@@ -117,6 +145,14 @@ msgid "Install with Steam"
 msgstr "Installa con Steam"
 
 msgctxt "LibraryPage"
+msgid "Installed"
+msgstr "Installata"
+
+msgctxt "Line"
+msgid "Installed"
+msgstr "Installata"
+
+msgctxt "StoreCard"
 msgid "Installed"
 msgstr "Installata"
 
@@ -172,11 +208,11 @@ msgctxt "ProblemLine"
 msgid "More info"
 msgstr "Più info"
 
-msgctxt "StorePage"
-msgid "No game found"
-msgstr "Nessun gioco trovato"
+msgctxt "Reviews"
+msgid "More reviews"
+msgstr "Altre recensioni"
 
-msgctxt "TvStore"
+msgctxt "Found"
 msgid "No game found"
 msgstr "Nessun gioco trovato"
 
@@ -208,6 +244,10 @@ msgctxt "Start"
 msgid "Not installed. Crumpet Market can install it."
 msgstr "Non installato. Crumpet Market può installarlo."
 
+msgctxt "RetroCard"
+msgid "Not there now. Is its drive plugged in?"
+msgstr "Ora non c'è. L'unità è collegata?"
+
 msgctxt "PlayPage"
 msgid "Nothing installed yet"
 msgstr "Ancora niente di installato"
@@ -215,6 +255,10 @@ msgstr "Ancora niente di installato"
 msgctxt "TvPlay"
 msgid "Nothing installed yet"
 msgstr "Ancora niente di installato"
+
+msgctxt "Found"
+msgid "Nothing to show just now"
+msgstr "Niente da mostrare al momento"
 
 msgctxt "PlayPage"
 msgid "One of the games you have installed, picked for you."
@@ -228,13 +272,17 @@ msgctxt "TvLibrary"
 msgid "One player"
 msgstr "Un giocatore"
 
-msgctxt "StorePage"
+msgctxt "Found"
 msgid "Only games that run on this computer are shown."
 msgstr "Vengono mostrati solo i giochi che funzionano su questo computer."
 
-msgctxt "TvStore"
-msgid "Only games that run on this computer are shown."
-msgstr "Vengono mostrati solo i giochi che funzionano su questo computer."
+msgctxt "GamePage"
+msgid "Open RetroArch"
+msgstr "Apri RetroArch"
+
+msgctxt "TvGame"
+msgid "Open RetroArch"
+msgstr "Apri RetroArch"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -243,6 +291,10 @@ msgstr "Apri le impostazioni"
 msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "Apri le impostazioni"
+
+msgctxt "Folders"
+msgid "Open the folder {}"
+msgstr "Apri la cartella {}"
 
 msgctxt "PlayPage"
 msgid "Open the library"
@@ -272,10 +324,6 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "Gioca"
 
-msgctxt "Get"
-msgid "Play"
-msgstr "Gioca"
-
 msgctxt "LastWords"
 msgid "Play"
 msgstr "Gioca"
@@ -292,10 +340,6 @@ msgctxt "Tv"
 msgid "Play"
 msgstr "Gioca"
 
-msgctxt "Get"
-msgid "Play {}"
-msgstr "Gioca a {}"
-
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "Gioca a {}"
@@ -323,14 +367,6 @@ msgstr "Più giocati"
 msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "Più giocati"
-
-msgctxt "StorePage"
-msgid "Popular now"
-msgstr "Popolari ora"
-
-msgctxt "TvStore"
-msgid "Popular now"
-msgstr "Popolari ora"
 
 msgctxt "GogCard"
 msgid "Press again to sign out"
@@ -363,6 +399,26 @@ msgstr "Pronti per giocare"
 msgctxt "TvPlay"
 msgid "Ready to play"
 msgstr "Pronti per giocare"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion"
+msgstr "Riduci animazioni"
+
+msgctxt "SettingsPage"
+msgid "Reduce motion: pages and buttons change at once instead of moving, and today’s picks do not turn by themselves."
+msgstr "Riduci animazioni: pagine e pulsanti cambiano subito invece di muoversi, e le scelte di oggi non scorrono da sole."
+
+msgctxt "RetroCard"
+msgid "Remove"
+msgstr "Rimuovi"
+
+msgctxt "RetroCard"
+msgid "Retro games"
+msgstr "Giochi retrò"
+
+msgctxt "RetroCard"
+msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
+msgstr "RetroArch non è installato, e questi giochi ne hanno bisogno. Crumpet Market può installarlo."
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -404,15 +460,11 @@ msgctxt "TvLibrary"
 msgid "Search"
 msgstr "Cerca"
 
-msgctxt "TvStore"
-msgid "Search"
-msgstr "Cerca"
-
-msgctxt "StorePage"
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Cerca giochi su Steam, GOG e Flathub"
 
-msgctxt "TvStore"
+msgctxt "StorePage"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Cerca giochi su Steam, GOG e Flathub"
 
@@ -424,11 +476,19 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "Cerca tra i tuoi giochi"
 
-msgctxt "Get"
-msgid "See its page"
-msgstr "Vedi la pagina"
+msgctxt "Shelves"
+msgid "See all {}"
+msgstr "Vedi tutti i {}"
 
-msgctxt "Get"
+msgctxt "Offers"
+msgid "See it at {}"
+msgstr "Vedilo su {}"
+
+msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "Vedi la pagina di {}"
+
+msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "Vedi la pagina di {}"
 
@@ -443,6 +503,10 @@ msgstr "Impostazioni"
 msgctxt "Tv"
 msgid "Settings"
 msgstr "Impostazioni"
+
+msgctxt "Shelves"
+msgid "Show fewer"
+msgstr "Mostra meno"
 
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
@@ -469,12 +533,12 @@ msgid "Sign in to Steam in a browser"
 msgstr "Accedi a Steam in un browser"
 
 msgctxt "LibraryPage"
-msgid "Sign in to Steam or GOG, and the games you own show here too."
-msgstr "Accedi a Steam o GOG e qui compariranno anche i giochi che possiedi."
+msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
+msgstr "Accedi a Steam o GOG, o scegli cartelle di giochi retrò, e qui compariranno anche i tuoi giochi."
 
 msgctxt "TvLibrary"
-msgid "Sign in to Steam or GOG, and the games you own show here too."
-msgstr "Accedi a Steam o GOG e qui compariranno anche i giochi che possiedi."
+msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
+msgstr "Accedi a Steam o GOG, o scegli cartelle di giochi retrò, e qui compariranno anche i tuoi giochi."
 
 msgctxt "SteamCard"
 msgid "Sign in to Steam with a QR code"
@@ -520,9 +584,21 @@ msgctxt "SettingsPage"
 msgid "Signing in or out here counts in Crumpet Market too: your library is the same in both."
 msgstr "Accedere o uscire qui vale anche in Crumpet Market: la tua libreria è la stessa in entrambi."
 
+msgctxt "Reviews"
+msgid "Someone who does not"
+msgstr "Qualcuno a cui non piace"
+
+msgctxt "Reviews"
+msgid "Someone who likes it"
+msgstr "Qualcuno a cui piace"
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "La pagina di accesso di Steam si apre in una piccola finestra. La finestra stessa chiede a Steam cosa possiedi e le tue ore: Crumpet Games non riceve mai il tuo accesso a Steam."
+
+msgctxt "RetroCard"
+msgid "Stop showing games from {}"
+msgstr "Non mostrare più i giochi di {}"
 
 msgctxt "GogCard"
 msgid "Stop waiting"
@@ -568,13 +644,29 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "Il codice si aggiorna da solo."
 
-msgctxt "StorePage"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "Il primo della lista di ogni negozio, poi il secondo di ciascuno, e così via"
+msgctxt "Picks"
+msgid "The next pick"
+msgstr "Il prossimo suggerimento"
 
-msgctxt "TvStore"
-msgid "The first of each store's own list, then the second of each, and so on"
-msgstr "Il primo della lista di ogni negozio, poi il secondo di ciascuno, e così via"
+msgctxt "Picks"
+msgid "The pick before"
+msgstr "Il suggerimento precedente"
+
+msgctxt "Found"
+msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
+msgstr "I negozi non hanno risposto o non hanno nulla di questo tipo che funzioni qui. Una ricerca potrebbe comunque trovarlo."
+
+msgctxt "Folders"
+msgid "There are no folders in this one."
+msgstr "In questa non ci sono cartelle."
+
+msgctxt "RetroCard"
+msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
+msgstr "Queste cartelle contengono più file di quanti ne esamini Crumpet Games, quindi qualche gioco può mancare. Scegli cartelle più piccole."
+
+msgctxt "Picks"
+msgid "Today’s picks"
+msgstr "Le scelte di oggi"
 
 msgctxt "LibraryPage"
 msgid "Together"
@@ -584,17 +676,45 @@ msgctxt "TvLibrary"
 msgid "Together"
 msgstr "Insieme"
 
+msgctxt "Found"
+msgid "Try again"
+msgstr "Riprova"
+
+msgctxt "Folders"
+msgid "Up"
+msgstr "Su"
+
+msgctxt "Folders"
+msgid "Up to the folder this one is in"
+msgstr "Su, alla cartella che contiene questa"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Aggiornamenti"
+
+msgctxt "Cost"
+msgid "Usually {}"
+msgstr "Prezzo abituale: {}"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "In attesa dell'app Steam…"
 
+msgctxt "Reviews"
+msgid "What players say"
+msgstr "Cosa dicono i giocatori"
+
+msgctxt "Reviews"
+msgid "What players say at {}"
+msgstr "Cosa dicono i giocatori su {}"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "A cosa gioco?"
+
+msgctxt "Folders"
+msgid "Where are they?"
+msgstr "Dove sono?"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
@@ -612,6 +732,10 @@ msgctxt "Costs"
 msgid "You have it"
 msgstr "Ce l'hai"
 
+msgctxt "StoreCard"
+msgid "You have it"
+msgstr "Ce l'hai"
+
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
 msgstr "I tuoi accessi sono conservati nel portachiavi del sistema, cifrati, e non nei file di Crumpet Games."
@@ -624,21 +748,15 @@ msgctxt "GamePage"
 msgid "last played"
 msgstr "ultima partita"
 
-msgctxt "TvGame"
-msgid "last played"
-msgstr "ultima partita"
-
 msgctxt "GamePage"
 msgid "time played"
 msgstr "tempo di gioco"
 
-msgctxt "TvGame"
-msgid "time played"
-msgstr "tempo di gioco"
-
-msgctxt "Costs"
-msgid "was {}"
-msgstr "prima {}"
+msgctxt "RetroCard"
+msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."
+msgid_plural "{n} files were left out because nothing says which console they are for. Put them in folders with the console's name, such as psx or saturn."
+msgstr[0] "{n} file è stato escluso perché niente dice per quale console sia. Mettilo in una cartella con il nome della console, come psx o saturn."
+msgstr[1] "{n} file sono stati esclusi perché niente dice per quale console siano. Mettili in cartelle con il nome della console, come psx o saturn."
 
 msgctxt "LibraryPage"
 msgid "{n} game"
@@ -651,6 +769,12 @@ msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} gioco"
 msgstr[1] "{n} giochi"
+
+msgctxt "RetroCard"
+msgid "{n} game found"
+msgid_plural "{n} games found"
+msgstr[0] "{n} gioco trovato"
+msgstr[1] "{n} giochi trovati"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"
@@ -675,3 +799,7 @@ msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} da sapere"
 msgstr[1] "{n} da sapere"
+
+msgctxt "AppWindow"
+msgid "{}. Everything shown works here."
+msgstr "{}. Tutto ciò che vedi funziona qui."

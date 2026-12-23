@@ -1,7 +1,8 @@
 //! The games the person has, as cards: on Play, in the library, and on a page each.
 
 use crate::pictures::Order as PictureOrder;
-use crate::{i18n, App, AppWindow, GameCard, Page, Store, StoreMark, STORES};
+use crate::retro::is_retro;
+use crate::{i18n, App, AppWindow, GameCard, Page, Store, StoreMark, SHELVES};
 use crumpet_fetch::games::{self, Game, Order, Wanted, Who};
 use crumpet_fetch::icons::app_key;
 use crumpet_fetch::library::now_unix;
@@ -30,6 +31,7 @@ fn hue(store: SourceKind) -> i32 {
         SourceKind::Flathub => 2,
         SourceKind::Steam => 15,
         SourceKind::Gog => 18,
+        SourceKind::Retro => 5,
         _ => 0,
     }
 }
@@ -41,8 +43,12 @@ pub(crate) fn marks(stores: impl IntoIterator<Item = SourceKind>) -> ModelRc<Sto
             seen.push(store);
         }
     }
+    let name = |store: SourceKind| match store {
+        SourceKind::Retro => i18n::tr("Retro games"),
+        store => store.label().to_string(),
+    };
     let marks: Vec<StoreMark> =
-        seen.iter().map(|store| StoreMark { name: store.label().into(), hue: hue(*store) }).collect();
+        seen.iter().map(|store| StoreMark { name: name(*store).into(), hue: hue(*store) }).collect();
     ModelRc::new(VecModel::from(marks))
 }
 
@@ -70,7 +76,8 @@ pub(crate) fn ago(when: u64, now: u64) -> String {
 /// it says which.
 fn note(game: &Game, all_here: bool) -> String {
     let played = match long(game.played()) {
-        played if played.is_empty() => played,
+        // (Played, but for less than a minute, or by something that keeps no time.)
+        played if played.is_empty() => ago(game.last(), now_unix()),
         played => i18n::tr(&format!("{played} played")),
     };
     match (game.installed(), played.is_empty()) {
@@ -82,7 +89,7 @@ fn note(game: &Game, all_here: bool) -> String {
 }
 
 /// Who can play it, in a line.
-fn who_plays(players: Players) -> String {
+pub(crate) fn who_plays(players: Players) -> String {
     let said = [
         (players.alone, "One player"),
         (players.same_screen, "Same screen"),
@@ -140,7 +147,14 @@ impl App {
             has_picture: pixels.is_some(),
             tall: pixels.as_ref().is_some_and(|picture| picture.height() > picture.width()),
             picture: pixels.map(slint::Image::from_rgba8).unwrap_or_default(),
-            stores: marks(game.copies.iter().map(|copy| copy.id.source)),
+            stores: match game.first().system {
+                "" => marks(game.copies.iter().map(|copy| copy.id.source)),
+                // (Of the person's own files, what each is for says more.)
+                system => {
+                    let mark = StoreMark { name: system.into(), hue: hue(SourceKind::Retro) };
+                    ModelRc::new(VecModel::from(vec![mark]))
+                }
+            },
         }
     }
 
@@ -154,12 +168,15 @@ impl App {
     pub(crate) fn look(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_looking(true);
-            ui.global::<Store>().set_stores(marks(STORES));
         }
         self.job(
             |app| {
                 let known = app.all_games(&|| false);
                 app.show(move |app, ui| app.have(ui, known));
+                if app.read_retro() {
+                    let known = app.all_games(&|| false);
+                    app.show(move |app, ui| app.have(ui, known));
+                }
                 app.all_games(&|| true)
             },
             |app, ui, all| {
@@ -187,11 +204,20 @@ impl App {
             steam_played: &self.played_file(),
             cache: &self.dirs.cache,
         };
-        games::joined(my_games::copies(&places, self.catalog.http().as_ref(), going))
+        let bought = my_games::copies(&places, self.catalog.http().as_ref(), going);
+        games::joined(bought.into_iter().chain(self.retro_copies()))
     }
 
     fn have(self: &Arc<Self>, ui: &AppWindow, all: Vec<Game>) {
+        let retro = all.iter().any(|game| is_retro(&game.first().id));
+        let shelves = SHELVES.into_iter().filter(|shelf| retro || *shelf != SourceKind::Retro);
+        ui.global::<Store>().set_stores(marks(shelves));
+        if !retro {
+            // (The last of them may have gone while only they were shown.)
+            self.wanted.lock().unwrap().0.source.take_if(|source| *source == SourceKind::Retro);
+        }
         *self.games.lock().unwrap() = all;
+        self.show_retro(ui);
         self.show_games(ui);
     }
 
@@ -206,7 +232,7 @@ impl App {
         if let Some(last) = last {
             store.set_last(self.card(last, true));
             let shown = last.first().id.to_string();
-            self.wide_picture(last, move |ui, picture| {
+            self.wide_picture(ids(last), move |ui, picture| {
                 let store = ui.global::<Store>();
                 // (Another game may have been played since.)
                 if store.get_last().id != shown.as_str() {
@@ -230,7 +256,7 @@ impl App {
         let (wanted, order) = self.wanted.lock().unwrap().clone();
         store.set_games(self.cards(games::shown(all, &wanted, order), false));
         store.set_only_installed(wanted.installed);
-        store.set_store(wanted.source.and_then(|of| STORES.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
+        store.set_store(wanted.source.and_then(|of| SHELVES.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
         store.set_who(match wanted.players {
             None => 0,
             Some(Who::Alone) => 1,
@@ -249,7 +275,9 @@ impl App {
         let all = self.games.lock().unwrap().clone();
         if let Some(ui) = self.ui.upgrade() {
             // Other games, or in another order: from the top.
-            ui.global::<Store>().set_library_y(0.0);
+            let store = ui.global::<Store>();
+            store.set_library_y(0.0);
+            store.set_library_top(store.get_library_top() + 1);
             ui.global::<Store>().set_library_at(0);
             self.show_library(&ui, &all);
         }
@@ -283,8 +311,11 @@ impl App {
 
     /// The store's wide picture of a game, now or when it is here; none where no store
     /// of it has one.
-    fn wide_picture(self: &Arc<Self>, game: &Game, show: impl Fn(&AppWindow, Option<slint::Image>) + Send + 'static) {
-        let ids: Vec<AppId> = game.copies.iter().map(|copy| copy.id.clone()).collect();
+    pub(crate) fn wide_picture(
+        self: &Arc<Self>,
+        ids: Vec<AppId>,
+        show: impl Fn(&AppWindow, Option<slint::Image>) + Send + 'static,
+    ) {
         self.job(
             move |app| {
                 ids.iter().find_map(|id| {
@@ -344,27 +375,40 @@ impl App {
     }
 
     pub(crate) fn open(self: &Arc<Self>, id: &str) {
-        let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else {
-            // Asked for at the start, before the games are known: once they are.
-            if self.games.lock().unwrap().is_empty() {
-                let id = id.to_string();
-                let app = self.clone();
-                slint::Timer::single_shot(std::time::Duration::from_millis(100), move || app.open(&id));
-            }
-            return;
-        };
+        let (Some(ui), Some(at)) = (self.ui.upgrade(), AppId::parse(id)) else { return };
         let store = ui.global::<Store>();
+        let mine = self.game(id);
+        let listed = self.listed(&at);
+        // Asked for at the start, before the games are known: once they are.
+        if mine.is_none() && listed.is_none() && !store.get_looked() {
+            let (id, app) = (id.to_string(), self.clone());
+            slint::Timer::single_shot(std::time::Duration::from_millis(100), move || app.open(&id));
+            return;
+        }
+        let copies = match &mine {
+            Some(game) => ids(game),
+            None => std::iter::once(at.clone()).chain(self.also_at(&at)).collect(),
+        };
         // (Shown already in the TV layout, where the page was opened from.)
         store.set_game_has_wide(store.get_game().id == id && store.get_game_has_wide());
+        match (&mine, &listed) {
+            (Some(game), _) => self.show_game(&ui, game),
+            (None, Some(game)) => {
+                self.show_other(&ui, self.unowned(game, &copies[1..]));
+            }
+            // (Known by its number alone until its store answers.)
+            (None, None) => self.show_other(&ui, GameCard { id: id.into(), ..GameCard::default() }),
+        }
         store.set_game_open(true);
-        self.show_game(&ui, &game);
-        self.show_wide(&game);
+        let shown = store.get_game().id;
+        self.show_wide(&shown, copies.clone());
+        self.ask_about(&ui, copies, listed);
     }
 
     /// The game's wide picture, once it is here.
-    pub(crate) fn show_wide(self: &Arc<Self>, game: &Game) {
-        let shown = game.first().id.to_string();
-        self.wide_picture(game, move |ui, picture| {
+    pub(crate) fn show_wide(self: &Arc<Self>, shown: &str, ids: Vec<AppId>) {
+        let shown = shown.to_string();
+        self.wide_picture(ids, move |ui, picture| {
             let store = ui.global::<Store>();
             // (Another game's page may be open by now.)
             if store.get_game().id == shown.as_str() {
@@ -372,6 +416,16 @@ impl App {
                 store.set_game_wide(picture.unwrap_or_default());
             }
         });
+    }
+
+    /// A game that is not the person's.
+    fn show_other(self: &Arc<Self>, ui: &AppWindow, card: GameCard) {
+        let store = ui.global::<Store>();
+        store.set_game(card);
+        store.set_game_who(Default::default());
+        store.set_game_played(Default::default());
+        store.set_game_last(Default::default());
+        store.set_can_install(false);
     }
 
     pub(crate) fn show_game(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
@@ -388,6 +442,11 @@ impl App {
             ui.global::<Store>().set_game_open(false);
         }
     }
+}
+
+/// Every copy of it, by its id.
+pub(crate) fn ids(game: &Game) -> Vec<AppId> {
+    game.copies.iter().map(|copy| copy.id.clone()).collect()
 }
 
 /// Is this the game one of whose copies has this id?

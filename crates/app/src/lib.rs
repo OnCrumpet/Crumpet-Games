@@ -20,17 +20,24 @@ use std::sync::{Arc, Mutex};
 slint::include_modules!();
 
 mod accounts;
+mod choose;
 mod demo;
 mod find;
+mod front;
 mod i18n;
 mod pictures;
 mod play;
+mod retro;
 mod settings;
 mod shelf;
 mod sofa;
 
 /// The stores games are looked for in.
 pub(crate) const STORES: [SourceKind; 3] = [SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub];
+
+/// What the library is made of: those, and the person's own files.
+pub(crate) const SHELVES: [SourceKind; 4] =
+    [SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub, SourceKind::Retro];
 
 /// How it was started.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -109,10 +116,20 @@ pub(crate) struct App {
     /// Every game the person has, by name.
     games: Mutex<Vec<Game>>,
     wanted: Mutex<(Wanted, Order)>,
+    retro: Mutex<retro::Retro>,
     pictures: pictures::Pictures,
-    /// What the store page shows: each game, and why it is there where nothing was
-    /// searched for.
-    found: Mutex<Vec<(crumpet_fetch::model::AppSummary, String)>>,
+    /// What was found on the store page.
+    found: Mutex<Vec<front::Listed>>,
+    /// The store page as it opens.
+    front: Mutex<front::Front>,
+    /// What was learnt of the games on it, one by one.
+    extras: Mutex<std::collections::HashMap<crumpet_fetch::model::AppId, front::Extra>>,
+    /// What is known of the game whose page is open.
+    told: Mutex<choose::Told>,
+    /// Keys pressed while an arrow is being followed.
+    waiting: Mutex<std::collections::VecDeque<slint::SharedString>>,
+    /// Counts games asked about, so that an answer about an earlier one is let go.
+    asked: std::sync::atomic::AtomicUsize,
     /// Counts searches, so that an answer to an older one is let go.
     search: std::sync::atomic::AtomicUsize,
     /// Counts notices, so that a line goes away only if it is still the one shown.
@@ -145,10 +162,12 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     let _ = slint::select_bundled_translation(i18n::language());
     let app = App::new(&ui, options, dirs, files, settings);
     wire(&ui, &app);
-    ui.global::<Theme>().set_honey(true);
+    ui.global::<Theme>().set_jam(true);
     if let Some((width, height)) = options.size {
         ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
     }
+    ui.global::<Store>().set_device_name(i18n::tr(app.platform.friendly()).into());
+    app.show_kinds(&ui);
     app.show_settings(&ui);
     app.show_layout(&ui);
     app.look();
@@ -224,8 +243,14 @@ impl App {
             files,
             games: Mutex::default(),
             wanted: Mutex::default(),
+            retro: Mutex::default(),
             pictures: Default::default(),
             found: Mutex::default(),
+            front: Mutex::default(),
+            extras: Mutex::default(),
+            told: Mutex::default(),
+            waiting: Mutex::default(),
+            asked: Default::default(),
             search: Default::default(),
             notices: Default::default(),
         })
@@ -324,6 +349,8 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     }
     on!(on_go, |app, page| app.turn_to(page));
     on!(on_move_to, |app, way, fresh| app.move_to(way, fresh));
+    on!(on_wait, |app, key, repeats| app.wait(key, repeats));
+    on!(on_waited, |app| app.waited());
     on!(on_resized, |app| if let Some(ui) = app.ui.upgrade() {
         app.fit(&ui)
     });
@@ -340,6 +367,9 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_open, |app, id| app.open(&id));
     on!(on_close, |app| app.close());
     on!(on_search, |app, words| app.find(&words));
+    on!(on_set_kind, |app, kind| app.set_kind(kind));
+    on!(on_open_shelf, |app, at| app.open_shelf(at));
+    on!(on_set_still, |app, still| app.set_still(still));
     on!(on_open_in_store, |app, id| app.see_page(&id));
     on!(on_steam_sign_in, |app, by_code| if by_code { app.steam_code() } else { app.steam_window() });
     on!(on_steam_stop, |app| app.steam_stop());
@@ -353,7 +383,14 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_set_installed, |app, only| app.narrow(|wanted, _| wanted.installed = only));
     on!(on_set_who, |app, who| app.narrow(|wanted, _| wanted.players = shelf::who(who)));
     on!(on_set_order, |app, order| app.narrow(|_, now| *now = shelf::order(order)));
-    on!(on_set_store, |app, at| app.narrow(|wanted, _| wanted.source = STORES.get(at as usize).copied()));
+    on!(on_set_store, |app, at| app.narrow(|wanted, _| wanted.source = SHELVES.get(at as usize).copied()));
+    on!(on_choose_folder, |app| app.choose_folder());
+    on!(on_choose_into, |app, row| app.choose_into(row));
+    on!(on_choose_up, |app| app.choose_up());
+    on!(on_choose_this, |app| app.choose_this());
+    on!(on_stop_choosing, |app| app.stop_choosing());
+    on!(on_drop_folder, |app, at| app.drop_folder(at));
+    on!(on_open_retroarch, |app| app.open_retroarch());
 }
 
 /// Once nothing has been out for a moment, a picture of the window, and the end.
@@ -363,7 +400,7 @@ fn take_picture(ui: &AppWindow, path: PathBuf) -> slint::Timer {
     timer.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(100), move || {
         let Some(ui) = weak.upgrade() else { return };
         let store = ui.global::<Store>();
-        calm = if store.get_searching() || store.get_looking() { 0 } else { calm + 1 };
+        calm = if store.get_searching() || store.get_looking() || store.get_game_asking() { 0 } else { calm + 1 };
         if calm < 12 && began.elapsed().as_secs() < 30 {
             return;
         }

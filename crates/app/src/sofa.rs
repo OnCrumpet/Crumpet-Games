@@ -48,7 +48,30 @@ fn told(ui: &AppWindow) -> Told {
 impl App {
     pub(crate) fn move_to(&self, way: i32, fresh: bool) {
         if let (Some(ui), Some(way)) = (self.ui.upgrade(), Way::from(way)) {
-            around::step(&ui, way, fresh, told);
+            ui.global::<Store>().set_going_round(true);
+            // (Found by then; and the page goes to where it is.)
+            around::step(&ui, way, fresh, told, |ui| {
+                ui.global::<Store>().set_going_round(false);
+                ui.global::<Store>().invoke_waited();
+            });
+        }
+    }
+
+    /// Keep a key for after the arrow at hand: a slow device may take longer over one than
+    /// a thumb does over the next. Of an arrow held down only the presses it keeps up with.
+    pub(crate) fn wait(&self, key: slint::SharedString, repeats: bool) {
+        if !repeats {
+            self.waiting.lock().unwrap().push_back(key);
+        }
+    }
+
+    /// Press what was kept, in turn, until one of them is an arrow to follow again.
+    pub(crate) fn waited(&self) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        while !ui.global::<Store>().get_going_round() {
+            let Some(text) = self.waiting.lock().unwrap().pop_front() else { return };
+            ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+            ui.window().dispatch_event(WindowEvent::KeyReleased { text });
         }
     }
 
@@ -131,11 +154,12 @@ impl App {
         let Some(game) = self.game(id).filter(|_| store.get_game().id != id) else { return };
         store.set_game_has_wide(false);
         self.show_game(&ui, &game);
+        self.forget_told(&ui);
         let this = self.peeks.fetch_add(1, SeqCst) + 1;
         let app = self.clone();
         slint::Timer::single_shot(REST, move || {
             if app.peeks.load(SeqCst) == this {
-                app.show_wide(&game);
+                app.show_wide(&game.first().id.to_string(), crate::shelf::ids(&game));
             }
         });
     }

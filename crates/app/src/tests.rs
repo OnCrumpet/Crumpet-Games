@@ -28,9 +28,42 @@ fn times_are_said_as_a_person_would() {
 }
 
 #[test]
+fn a_games_facts_say_what_is_known_and_colour_what_speaks_for_or_against_it() {
+    let now = 1_800_000_000;
+    let lighthouse = |change: &dyn Fn(&mut choose::Told)| {
+        let id = crumpet_fetch::model::AppId::parse("steam:9000015").unwrap();
+        let mut told = demo::told(&id, now);
+        change(&mut told);
+        told
+    };
+    let said = |told: &choose::Told, installed: bool| -> Vec<(String, String, Tone)> {
+        let facts = choose::facts(told, installed, now);
+        facts.into_iter().map(|fact| (fact.value.into(), fact.about.into(), fact.tone)).collect()
+    };
+    let fact = |value: &str, about: &str, tone| (value.to_string(), about.to_string(), tone);
+    let all = said(&lighthouse(&|_| ()), false);
+    assert_eq!(all[0], fact("96%", "41k reviews", Tone::Good));
+    assert_eq!(all[1], fact("95%", "reviews, last 30 days", Tone::Plain));
+    assert_eq!(all[2], fact("1.3k", "playing now", Tone::Plain));
+    assert!(all.contains(&fact("Gold", "through Proton, says ProtonDB", Tone::Good)));
+    assert!(all.contains(&fact("14 months", "since it came out", Tone::Plain)));
+    assert!(all.iter().any(|(_, about, _)| about == "of space needed"));
+    assert!(!said(&lighthouse(&|_| ()), true).iter().any(|(_, about, _)| about == "of space needed"));
+    // Well liked once, and not lately.
+    let worse = lighthouse(&|told| told.standing.lately.as_mut().unwrap().stars = 2.0);
+    assert_eq!(said(&worse, false)[1], fact("40%", "reviews, last 30 days", Tone::Poor));
+    let strange = lighthouse(&|told| told.standing.language = Some(crumpet_fetch::standing::Translated::No));
+    assert!(said(&strange, false).contains(&fact("Not translated", "into your language", Tone::Poor)));
+    // What is not known is not said.
+    let nothing = choose::Told { game: lighthouse(&|_| ()).game, ..Default::default() };
+    assert!(!said(&nothing, false).iter().any(|(_, about, _)| about.contains("playing") || about.contains("out")));
+    assert_eq!([870, 1_000, 1_250, 41_999, 1_240_000].map(choose::many), ["870", "1k", "1.2k", "41k", "1.2M"]);
+}
+
+#[test]
 fn the_made_up_library_has_a_game_of_every_kind_once() {
     let library = games::joined(demo::copies(1_800_000_000));
-    assert_eq!(library.len(), 15);
+    assert_eq!(library.len(), 17);
     let kite = library.iter().find(|game| game.name() == "Kite Harbour").unwrap();
     assert_eq!(kite.copies.len(), 2, "bought at two stores, and one game");
     assert_eq!(kite.first().id.source, SourceKind::Steam, "Play starts the copy that is here");
