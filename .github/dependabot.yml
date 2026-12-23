@@ -1,0 +1,28 @@
+# Dependabot opens pull requests for newer dependencies, once a week, grouped so that
+# one review covers the routine ones.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+        patterns: ["*"]
+    ignore:
+      # Slint must be the very version Crumpet Kit has, so it moves with Kit's tag and
+      # never by itself: Kit's own Dependabot says when there is a newer one.
+      - dependency-name: "slint"
+      - dependency-name: "slint-*"
+      - dependency-name: "i-slint-*"
+      # The engine and the shared parts are ours, and taken at a tag when it is ready.
+      - dependency-name: "crumpet-*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
