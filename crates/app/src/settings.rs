@@ -25,6 +25,9 @@ pub(crate) struct Settings {
     pub retro_folders: Vec<std::path::PathBuf>,
     /// What they say of their games.
     pub said: crate::marks::Said,
+    /// When games were last started from here, where nothing else writes it down: Android's,
+    /// which are not in the library Crumpet's apps share.
+    pub started: std::collections::BTreeMap<String, u64>,
 }
 
 /// The looks, in the order the page has them.

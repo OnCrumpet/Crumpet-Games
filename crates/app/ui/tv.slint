@@ -117,7 +117,7 @@ component TvPlay inherits VerticalLayout {
     }
     if Store.looked && Store.ready.length == 0 : EmptyState {
         title: @tr("Nothing installed yet");
-        body: @tr("Games you install from Steam, GOG or Flathub show here.");
+        body: Store.android ? @tr("Games you install on this device show here.") : @tr("Games you install from Steam, GOG or Flathub show here.");
         action: Store.total > 0 ? @tr("Open the library") : @tr("Find a game");
         acted => { Store.go(Store.total > 0 ? Page.library : Page.store); }
     }
@@ -209,13 +209,14 @@ component TvLibrary inherits VerticalLayout {
 
 // The way to the keyboard, as wide as the page: the first thing on it, and seen from a sofa.
 component SearchBar inherits Rectangle {
+    property <string> asks: Store.android ? @tr("Search Google Play and F-Droid games") : @tr("Search Steam, GOG and Flathub games");
     height: 46px;
     border-radius: 23px;
     background: press.has-focus ? Theme.surface-2 : Theme.surface;
     border-width: 1px;
     border-color: Theme.edge;
     accessible-role: button;
-    accessible-label: @tr("Search Steam, GOG and Flathub games");
+    accessible-label: root.asks;
     accessible-value: Store.query;
     accessible-action-default => { press.clicked(); }
     press := Press {
@@ -231,7 +232,7 @@ component SearchBar inherits Rectangle {
             alignment: center;
             Image { width: 20px; height: 20px; source: @image-url("icons/search.svg"); colorize: Theme.text-dim; accessible-role: none; }
         }
-        Text { horizontal-stretch: 1; text: Store.query == "" ? @tr("Search Steam, GOG and Flathub games") : Store.query; color: Store.query == "" ? Theme.text-dim : Theme.text; font-size: Theme.text-heading; vertical-alignment: center; overflow: elide; accessible-role: none; }
+        Text { horizontal-stretch: 1; text: Store.query == "" ? root.asks : Store.query; color: Store.query == "" ? Theme.text-dim : Theme.text; font-size: Theme.text-heading; vertical-alignment: center; overflow: elide; accessible-role: none; }
     }
 }
 

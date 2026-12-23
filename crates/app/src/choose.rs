@@ -6,7 +6,7 @@
 
 use crate::find::liked;
 use crate::shelf::{ago, marks};
-use crate::{i18n, App, AppWindow, Fact, GameCard, Offer, Store, Tone, Words, STORES};
+use crate::{i18n, App, AppWindow, Fact, GameCard, Offer, Store, Tone, Words};
 use crumpet_fetch::games::Game;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::model::{days_since, human_size, AppId, AppSummary, SourceKind};
@@ -133,11 +133,11 @@ fn ends(when: Option<u64>, now: u64) -> String {
 }
 
 /// What it costs at each store that has it.
-fn offers(told: &Told, now: u64) -> Vec<Offer> {
+fn offers(told: &Told, stores: &[SourceKind], now: u64) -> Vec<Offer> {
     let Some(game) = &told.game else { return Vec::new() };
     std::iter::once(game)
         .chain(&told.elsewhere)
-        .filter(|copy| STORES.contains(&copy.id.source))
+        .filter(|copy| stores.contains(&copy.id.source))
         .map(|copy| {
             let was = copy.discount.as_ref().map(|discount| discount.was.as_str()).unwrap_or_default();
             // (Only the store the page is on was asked until when.)
@@ -305,7 +305,11 @@ impl App {
         store.set_game_sides(model(told.sides.iter().flatten().map(|review| words(review, now)).collect()));
         let others = told.reviews.iter().filter(|review| !told.sides.iter().flatten().any(|shown| shown == *review));
         store.set_game_more(model(others.take(MORE).map(|review| words(review, now)).collect()));
-        store.set_game_offers(model(if mine.is_some() { Vec::new() } else { offers(told, now) }));
+        store.set_game_offers(model(if mine.is_some() {
+            Vec::new()
+        } else {
+            offers(told, crate::stores(self.platform.os), now)
+        }));
         // Who can play is known of a game in the library, as a rule, before it is asked.
         if mine.is_none_or(|game| game.players() == Default::default()) {
             store.set_game_who(crate::shelf::who_plays(told.standing.players).into());

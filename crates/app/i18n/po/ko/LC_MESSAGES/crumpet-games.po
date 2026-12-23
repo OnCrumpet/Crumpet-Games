@@ -112,6 +112,10 @@ msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "리뷰 접기"
 
+msgctxt "LibraryPage"
+msgid "Find a game"
+msgstr "게임 찾기"
+
 msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "게임 찾기"
@@ -147,6 +151,18 @@ msgstr "Steam, GOG, Flathub에서 설치한 게임이 여기에 표시됩니다.
 msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Steam, GOG, Flathub에서 설치한 게임이 여기에 표시됩니다."
+
+msgctxt "LibraryPage"
+msgid "Games you install on this device show here."
+msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
+
+msgctxt "PlayPage"
+msgid "Games you install on this device show here."
+msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
+
+msgctxt "TvPlay"
+msgid "Games you install on this device show here."
+msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
 
 msgctxt "Marks"
 msgid "Hidden"
@@ -495,6 +511,14 @@ msgstr "검색"
 msgctxt "TvLibrary"
 msgid "Search"
 msgstr "검색"
+
+msgctxt "SearchBar"
+msgid "Search Google Play and F-Droid games"
+msgstr "Google Play 및 F-Droid 게임 검색"
+
+msgctxt "StorePage"
+msgid "Search Google Play and F-Droid games"
+msgstr "Google Play 및 F-Droid 게임 검색"
 
 msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"

@@ -299,6 +299,8 @@ export global Store {
     callback set-still(bool);
     // What it runs on, in everyday words: "This Linux computer".
     in property <string> device-name;
+    // On a phone, a tablet or a TV of Android's, which has other stores.
+    in property <bool> android;
     // With a code to scan, or else in a window.
     callback steam-sign-in(bool);
     callback steam-stop();

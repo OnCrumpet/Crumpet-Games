@@ -27,7 +27,7 @@ fn rating(app: &AppSummary) -> String {
 pub(crate) fn price(app: &AppSummary) -> String {
     match &app.price {
         Some(price) => i18n::tr(price),
-        None if app.id.source == SourceKind::Flathub => i18n::tr("Free"),
+        None if crate::always_free(app.id.source) => i18n::tr("Free"),
         None => String::new(),
     }
 }
@@ -93,8 +93,8 @@ impl App {
                 _ => self.extra(&app.id).players,
             })
             .into(),
-            // (Nobody buys a game at Flathub: there, it is only installed or not.)
-            owned: mine.is_some_and(|game| game.copies.iter().any(|copy| copy.id.source != SourceKind::Flathub)),
+            // (Nobody buys a game at Flathub or F-Droid: there, it is only installed or not.)
+            owned: mine.is_some_and(|game| game.copies.iter().any(|copy| !crate::always_free(copy.id.source))),
             installed,
             runs: match (app.id.source, through_proton) {
                 (_, true) => i18n::tr("Windows game, through Proton").into(),

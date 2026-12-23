@@ -112,6 +112,10 @@ msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "Moins d'avis"
 
+msgctxt "LibraryPage"
+msgid "Find a game"
+msgstr "Trouver un jeu"
+
 msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "Trouver un jeu"
@@ -147,6 +151,18 @@ msgstr "Les jeux que vous installez depuis Steam, GOG ou Flathub s'affichent ici
 msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Les jeux que vous installez depuis Steam, GOG ou Flathub s'affichent ici."
+
+msgctxt "LibraryPage"
+msgid "Games you install on this device show here."
+msgstr "Les jeux que vous installez sur cet appareil apparaissent ici."
+
+msgctxt "PlayPage"
+msgid "Games you install on this device show here."
+msgstr "Les jeux que vous installez sur cet appareil apparaissent ici."
+
+msgctxt "TvPlay"
+msgid "Games you install on this device show here."
+msgstr "Les jeux que vous installez sur cet appareil apparaissent ici."
 
 msgctxt "Marks"
 msgid "Hidden"
@@ -495,6 +511,14 @@ msgstr "Rechercher"
 msgctxt "TvLibrary"
 msgid "Search"
 msgstr "Rechercher"
+
+msgctxt "SearchBar"
+msgid "Search Google Play and F-Droid games"
+msgstr "Rechercher des jeux sur Google Play et F-Droid"
+
+msgctxt "StorePage"
+msgid "Search Google Play and F-Droid games"
+msgstr "Rechercher des jeux sur Google Play et F-Droid"
 
 msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"

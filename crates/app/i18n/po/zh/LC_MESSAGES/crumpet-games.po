@@ -112,6 +112,10 @@ msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "收起评测"
 
+msgctxt "LibraryPage"
+msgid "Find a game"
+msgstr "找一款游戏"
+
 msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "找一款游戏"
@@ -147,6 +151,18 @@ msgstr "从 Steam、GOG 或 Flathub 安装的游戏会显示在这里。"
 msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "从 Steam、GOG 或 Flathub 安装的游戏会显示在这里。"
+
+msgctxt "LibraryPage"
+msgid "Games you install on this device show here."
+msgstr "您在此设备上安装的游戏会显示在这里。"
+
+msgctxt "PlayPage"
+msgid "Games you install on this device show here."
+msgstr "您在此设备上安装的游戏会显示在这里。"
+
+msgctxt "TvPlay"
+msgid "Games you install on this device show here."
+msgstr "您在此设备上安装的游戏会显示在这里。"
 
 msgctxt "Marks"
 msgid "Hidden"
@@ -495,6 +511,14 @@ msgstr "搜索"
 msgctxt "TvLibrary"
 msgid "Search"
 msgstr "搜索"
+
+msgctxt "SearchBar"
+msgid "Search Google Play and F-Droid games"
+msgstr "搜索 Google Play 和 F-Droid 游戏"
+
+msgctxt "StorePage"
+msgid "Search Google Play and F-Droid games"
+msgstr "搜索 Google Play 和 F-Droid 游戏"
 
 msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"

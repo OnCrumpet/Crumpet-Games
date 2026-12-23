@@ -3,7 +3,7 @@
 use crate::marks::Mark;
 use crate::pictures::Order as PictureOrder;
 use crate::retro::is_retro;
-use crate::{i18n, App, AppWindow, GameCard, Page, Store, StoreMark, SHELVES};
+use crate::{i18n, App, AppWindow, GameCard, Page, Store, StoreMark};
 use crumpet_fetch::games::{self, Game, Order, Wanted, Who};
 use crumpet_fetch::icons::app_key;
 use crumpet_fetch::library::now_unix;
@@ -33,6 +33,9 @@ fn hue(store: SourceKind) -> i32 {
         SourceKind::Steam => 15,
         SourceKind::Gog => 18,
         SourceKind::Retro => 5,
+        SourceKind::FDroid => 9,
+        SourceKind::GooglePlay => 12,
+        SourceKind::Own => 1,
         _ => 0,
     }
 }
@@ -46,6 +49,7 @@ pub(crate) fn marks(stores: impl IntoIterator<Item = SourceKind>) -> ModelRc<Sto
     }
     let name = |store: SourceKind| match store {
         SourceKind::Retro => i18n::tr("Retro games"),
+        SourceKind::Own => i18n::tr("From elsewhere"),
         store => store.label().to_string(),
     };
     let marks: Vec<StoreMark> =
@@ -208,12 +212,37 @@ impl App {
             cache: &self.dirs.cache,
         };
         let bought = my_games::copies(&places, self.catalog.http().as_ref(), going);
-        games::joined(bought.into_iter().chain(self.retro_copies()))
+        games::joined(bought.into_iter().chain(self.retro_copies()).chain(self.on_android()))
+    }
+
+    /// The games on an Android device, whichever store they came from, as Android has them.
+    #[cfg(target_os = "android")]
+    fn on_android(&self) -> Vec<games::Copy> {
+        let found = crate::android::games(&self.dirs.cache.join("on-this-device")); // (not shown)
+        let started = self.settings.lock().unwrap().started.clone();
+        let copies = found.into_iter().map(|game| {
+            let source = match game.from.as_str() {
+                "com.android.vending" => SourceKind::GooglePlay,
+                "org.fdroid.fdroid" | "org.fdroid.basic" => SourceKind::FDroid,
+                _ => SourceKind::Own,
+            };
+            let mut copy = games::Copy::new(source, game.package, game.name);
+            copy.installed = true;
+            copy.icon = game.icon;
+            copy.last = started.get(&copy.id.to_string()).copied().unwrap_or(0);
+            copy
+        });
+        copies.collect()
+    }
+    #[cfg(not(target_os = "android"))]
+    fn on_android(&self) -> Vec<games::Copy> {
+        Vec::new()
     }
 
     fn have(self: &Arc<Self>, ui: &AppWindow, all: Vec<Game>) {
         let retro = all.iter().any(|game| is_retro(&game.first().id));
-        let shelves = SHELVES.into_iter().filter(|shelf| retro || *shelf != SourceKind::Retro);
+        let shelves =
+            crate::shelves(self.platform.os).iter().copied().filter(|shelf| retro || *shelf != SourceKind::Retro);
         ui.global::<Store>().set_stores(marks(shelves));
         if !retro {
             // (The last of them may have gone while only they were shown.)
@@ -268,7 +297,8 @@ impl App {
         shown.retain(|game| said.fits(game, chip.as_ref()));
         store.set_games(self.cards(shown, false));
         store.set_only_installed(wanted.installed);
-        store.set_store(wanted.source.and_then(|of| SHELVES.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
+        let shelves = crate::shelves(self.platform.os);
+        store.set_store(wanted.source.and_then(|of| shelves.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
         store.set_who(match wanted.players {
             None => 0,
             Some(Who::Alone) => 1,

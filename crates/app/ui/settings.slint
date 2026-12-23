@@ -184,11 +184,12 @@ export component SettingsPage inherits Scrolled {
         padding: root.edge;
         spacing: 18px;
         Text { text: @tr("Settings"); color: Theme.text; font-size: 30px; font-weight: 800; }
-        Words { text: @tr("Signing in or out here counts in Crumpet Market too: your library is the same in both."); font-size: Theme.text-label; }
-        SteamCard { }
-        GogCard { }
-        RetroCard { }
-        Card {
+        if !Store.android : Words { text: @tr("Signing in or out here counts in Crumpet Market too: your library is the same in both."); font-size: Theme.text-label; }
+        // [Android: signing in to Steam and GOG, and retro games, are not built yet.]
+        if !Store.android : SteamCard { }
+        if !Store.android : GogCard { }
+        if !Store.android : RetroCard { }
+        if !Store.android : Card {
             title: @tr("Where sign-ins are kept");
             Words {
                 text: Store.keys-place == 1 ? @tr("No keyring was found on this system, so Crumpet Games keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login.")

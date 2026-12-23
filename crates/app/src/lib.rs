@@ -11,7 +11,7 @@ use crumpet_fetch::games::{Game, Order, Wanted};
 use crumpet_fetch::library::{Files, Library, Opened};
 use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::parental::Family;
-use crumpet_fetch::platform::Platform;
+use crumpet_fetch::platform::{Os, Platform};
 use crumpet_fetch_accounts::secrets::Keeper;
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
@@ -36,12 +36,27 @@ mod settings;
 mod shelf;
 mod sofa;
 
-/// The stores games are looked for in.
-pub(crate) const STORES: [SourceKind; 3] = [SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub];
+/// The stores games are looked for in: those with games for this device.
+pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
+    match os {
+        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid],
+        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub],
+    }
+}
 
-/// What the library is made of: those, and the person's own files.
-pub(crate) const SHELVES: [SourceKind; 4] =
-    [SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub, SourceKind::Retro];
+/// What the library is made of: those, and the person's own files. (On Android,
+/// also the games that came from neither store.)
+pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
+    match os {
+        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::Own],
+        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub, SourceKind::Retro],
+    }
+}
+
+/// Is all this store has free, though it names no price?
+pub(crate) fn always_free(store: SourceKind) -> bool {
+    matches!(store, SourceKind::Flathub | SourceKind::FDroid)
+}
 
 /// How it was started.
 #[derive(Debug, Clone, Default)]
@@ -171,6 +186,8 @@ fn android_main(app: slint::android::AndroidApp) {
     android::remember(&app);
     // A TV by Android's own word, before the layout is chosen from it.
     crumpet_fetch::platform::android_says_tv(android::is_tv(&app));
+    // (Without Google Play on it, a device is not shown its games.)
+    crumpet_fetch::platform::android_says_device(android::features(), android::has("com.android.vending"));
     slint::android::init(app).expect("Slint Android backend failed to start"); // (not shown)
     let dirs = Dirs {
         downloads: internal.join("downloads"),
@@ -222,6 +239,7 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
         ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
     }
     ui.global::<Store>().set_device_name(i18n::tr(app.platform.friendly()).into());
+    ui.global::<Store>().set_android(app.platform.os == Os::Android);
     app.show_kinds(&ui);
     app.show_settings(&ui);
     app.show_layout(&ui);
@@ -271,7 +289,8 @@ impl App {
                 Catalog::live_for(platform.clone(), None, &dirs, &country)
             }
         };
-        catalog.disabled = catalog.available_sources().into_iter().filter(|kind| !STORES.contains(kind)).collect();
+        catalog.disabled =
+            catalog.available_sources().into_iter().filter(|kind| !stores(platform.os).contains(kind)).collect();
         // Family mode is chosen once, for every Crumpet app.
         catalog.set_parental(Family::open(&files.library).policy());
         catalog.use_flatpak(dirs.flatpak_roots.clone(), i18n::language());
@@ -450,7 +469,8 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_set_installed, |app, only| app.narrow(|wanted, _| wanted.installed = only));
     on!(on_set_who, |app, who| app.narrow(|wanted, _| wanted.players = shelf::who(who)));
     on!(on_set_order, |app, order| app.narrow(|_, now| *now = shelf::order(order)));
-    on!(on_set_store, |app, at| app.narrow(|wanted, _| wanted.source = SHELVES.get(at as usize).copied()));
+    on!(on_set_store, |app, at| app
+        .narrow(|wanted, _| wanted.source = shelves(app.platform.os).get(at as usize).copied()));
     on!(on_choose_folder, |app| app.choose_folder());
     on!(on_choose_into, |app, row| app.choose_into(row));
     on!(on_choose_up, |app| app.choose_up());

@@ -112,6 +112,10 @@ msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "レビューを減らす"
 
+msgctxt "LibraryPage"
+msgid "Find a game"
+msgstr "ゲームを探す"
+
 msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "ゲームを探す"
@@ -147,6 +151,18 @@ msgstr "Steam、GOG、Flathub からインストールしたゲームがここ�
 msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Steam、GOG、Flathub からインストールしたゲームがここに表示されます。"
+
+msgctxt "LibraryPage"
+msgid "Games you install on this device show here."
+msgstr "この端末にインストールしたゲームがここに表示されます。"
+
+msgctxt "PlayPage"
+msgid "Games you install on this device show here."
+msgstr "この端末にインストールしたゲームがここに表示されます。"
+
+msgctxt "TvPlay"
+msgid "Games you install on this device show here."
+msgstr "この端末にインストールしたゲームがここに表示されます。"
 
 msgctxt "Marks"
 msgid "Hidden"
@@ -495,6 +511,14 @@ msgstr "検索"
 msgctxt "TvLibrary"
 msgid "Search"
 msgstr "検索"
+
+msgctxt "SearchBar"
+msgid "Search Google Play and F-Droid games"
+msgstr "Google Play と F-Droid のゲームを検索"
+
+msgctxt "StorePage"
+msgid "Search Google Play and F-Droid games"
+msgstr "Google Play と F-Droid のゲームを検索"
 
 msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"

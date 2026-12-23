@@ -7,6 +7,7 @@ use crumpet_fetch::games::Game;
 use crumpet_fetch::http::Http;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::model::SourceKind;
+use crumpet_fetch::platform::Os;
 use crumpet_fetch::source::steam;
 use crumpet_fetch_accounts::secrets::Keeper;
 use crumpet_fetch_install::gog_play::saves::{game_through_proton, Saves};
@@ -70,6 +71,9 @@ impl App {
         if copy.id.source == SourceKind::Gog {
             return self.play_gog(&ui, &game);
         }
+        #[cfg(target_os = "android")]
+        let started = crate::android::launch(&copy.id.key);
+        #[cfg(not(target_os = "android"))]
         let started = match copy.id.source {
             SourceKind::Steam => match steam::run_link(&copy.id.key) {
                 Some(link) => install::open_with_system(&link),
@@ -151,6 +155,11 @@ impl App {
 
     /// Written in the library Crumpet's apps share, and shown.
     pub(crate) fn played(self: &Arc<Self>, ui: &AppWindow, id: &str, seconds: u64) {
+        if self.platform.os == Os::Android {
+            self.change(ui, |settings| {
+                settings.started.insert(id.to_string(), now_unix());
+            });
+        }
         let written = self.save(|library| {
             library.note_played(id, seconds, now_unix());
         });

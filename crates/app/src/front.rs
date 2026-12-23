@@ -88,7 +88,7 @@ pub(crate) fn sorted(popular: &[Section], others: &[Section]) -> Vec<(&'static s
     };
     let of = |wanted: fn(&AppSummary) -> bool| popular.iter().filter(move |game| wanted(game)).cloned();
     let free = |game: &AppSummary| {
-        game.id.source == SourceKind::Flathub || game.price.as_deref() == Some("Free")
+        crate::always_free(game.id.source) || game.price.as_deref() == Some("Free")
         // (not shown)
     };
     // (GOG has no short list of its own of these: its popular ones that are cheaper now join.)
