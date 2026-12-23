@@ -1,5 +1,5 @@
-import { Theme, SearchField, EmptyState, Busy, Button } from "@CrumpetKit";
-import { Store, StoreRow } from "types.slint";
+import { Theme, SearchField, EmptyState, Busy, Button, Press } from "@CrumpetKit";
+import { Store, StoreRow, Layout } from "types.slint";
 import { Head, Scrolled, Heading, StoreMarks } from "pieces.slint";
 
 // What it costs, or that it is the person's already.
@@ -11,12 +11,12 @@ component Costs inherits HorizontalLayout {
     if !root.game.owned : Text { text: root.game.price; color: root.game.was != "" ? Theme.ok : Theme.text; font-size: Theme.text-heading; font-weight: 700; vertical-alignment: center; }
 }
 
-component Get inherits Button {
+component Start inherits Button {
     in property <StoreRow> game;
-    text: root.game.installed ? @tr("Play") : @tr("See its page");
-    accessible-label: root.game.installed ? @tr("Play {}", root.game.name) : @tr("See the page of {}", root.game.name);
-    primary: root.game.installed;
-    clicked => { if (root.game.installed) { Store.play(root.game.id); } else { Store.open-in-store(root.game.id); } }
+    text: @tr("Play");
+    accessible-label: @tr("Play {}", root.game.name);
+    primary: true;
+    clicked => { Store.play(root.game.id); }
 }
 
 export component Result inherits Rectangle {
@@ -26,11 +26,27 @@ export component Result inherits Rectangle {
     in property <bool> small;
     in property <bool> narrow;
     border-radius: Theme.corner-large;
-    background: Theme.surface;
     border-width: 1px;
     border-color: Theme.stroke;
-    accessible-role: groupbox;
-    accessible-label: root.game.name;
+    // Its place among the results.
+    in property <int> n;
+    background: page.has-hover ? Theme.surface-2 : Theme.surface;
+    Rectangle {
+        accessible-role: button;
+        accessible-label: @tr("See the page of {}", root.game.name);
+        accessible-description: root.game.rating;
+        accessible-action-default => { page.clicked(); }
+        page := Press {
+            ring-radius: Theme.corner-large;
+            init => { if (Store.by-keys && Store.back-on-shelf && Store.store-at == root.n) { self.focus(); } }
+            clicked => {
+                Store.store-at = root.n;
+                Store.by-keys = Store.layout == Layout.tv || self.has-focus;
+                Store.back-on-shelf = true;
+                Store.open(root.game.id);
+            }
+        }
+    }
     VerticalLayout {
         padding: 14px;
         spacing: 12px;
@@ -53,7 +69,7 @@ export component Result inherits Rectangle {
                 spacing: 6px;
                 horizontal-stretch: 1;
                 Text { text: root.game.name; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; overflow: elide; }
-                if root.game.summary != "" && !root.narrow : Text { text: root.game.summary; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; max-height: 36px; overflow: elide; }
+                if root.game.summary != "" && !root.narrow : Text { text: root.game.summary; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; height: min(self.preferred-height, 36px); overflow: elide; }
                 HorizontalLayout {
                     spacing: 14px;
                     StoreMarks { stores: root.game.stores; horizontal-stretch: 0; }
@@ -70,7 +86,7 @@ export component Result inherits Rectangle {
                 alignment: center;
                 spacing: 8px;
                 HorizontalLayout { alignment: end; Costs { game: root.game; } }
-                Get { game: root.game; }
+                if root.game.installed : Start { game: root.game; }
             }
         }
         if root.game.summary != "" && root.narrow : Text { text: root.game.summary; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
@@ -78,13 +94,14 @@ export component Result inherits Rectangle {
         if root.narrow : HorizontalLayout {
             alignment: space-between;
             Costs { game: root.game; }
-            Get { game: root.game; }
+            if root.game.installed : Start { game: root.game; }
         }
     }
 }
 
 // Games to get, one entry for each whichever stores sell it.
 export component StorePage inherits Scrolled {
+    content-y <=> Store.store-y;
     VerticalLayout {
         alignment: start;
         padding: root.edge;
@@ -100,7 +117,7 @@ export component StorePage inherits Scrolled {
         if Store.searching : Busy { }
         if Store.trouble != "" : Text { text: Store.trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
         if Store.popular && Store.results.length > 0 : Heading { text: @tr("Popular now"); note: root.compact ? "" : @tr("The first of each store's own list, then the second of each, and so on"); }
-        for found in Store.results : Result { game: found; small: root.width < 720px; narrow: root.compact; }
+        for found[at] in Store.results : Result { game: found; n: at; small: root.width < 720px; narrow: root.compact; }
         if Store.searched && !Store.searching && Store.results.length == 0 : EmptyState {
             title: @tr("No game found");
             body: @tr("Only games that run on this computer are shown.");

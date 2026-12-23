@@ -293,8 +293,73 @@ fn the_store_opens_on_what_is_popular_and_says_what_is_owned() {
 }
 
 #[test]
+fn a_game_on_the_store_page_opens_on_what_helps_to_decide() {
+    let ui = window("store");
+    let store = ui.global::<Store>();
+    press(&ui, "See the page of Lighthouse Relay");
+    assert!(store.get_game_open() && !store.get_game_mine() && !store.get_game_asking());
+    assert_eq!(
+        (store.get_game().name.as_str(), store.get_game_who().as_str()),
+        ("Lighthouse Relay", "One player · Together")
+    );
+    let offer = store.get_game_offers().row_data(0).unwrap();
+    assert_eq!((offer.price.as_str(), offer.was.as_str(), offer.ends.as_str()), ("$12.49", "$24.99", "ends in 9 days"));
+    assert!(store.get_game_facts().row_count() > 4 && store.get_game_tags().row_count() > 0);
+    let sides: Vec<bool> = store.get_game_sides().iter().map(|words| words.likes).collect();
+    assert_eq!(sides, [true, false]);
+    press(&ui, "Someone who does not");
+    // The rest are a press away, without the two above.
+    assert_eq!(store.get_game_more().row_count(), 3);
+    assert!(ElementHandle::find_by_accessible_label(&ui, "Recommended").next().is_none());
+    press(&ui, "More reviews");
+    settle();
+    assert_eq!(ElementHandle::find_by_accessible_label(&ui, "Recommended").count(), 2);
+    press(&ui, "Back");
+    // One the person has: the same to read, and nothing to buy.
+    press(&ui, "See the page of Glass Orchard");
+    assert!(store.get_game_mine());
+    assert_eq!((store.get_game_offers().row_count(), store.get_game_sides().row_count()), (0, 2));
+    // One nobody has said anything of shows nothing of the game before it.
+    press(&ui, "Library");
+    press(&ui, "Hollow Ferry");
+    assert_eq!((store.get_game_facts().row_count(), store.get_game_sides().row_count()), (0, 0));
+}
+
+#[test]
+fn a_remote_opens_a_game_of_the_store_reads_a_review_and_comes_back_to_it() {
+    let ui = laid_out("store", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    key(&ui, Key::DownArrow);
+    let mut presses = 0;
+    while !store.get_game_open() {
+        assert!(presses < 12, "never came to a game");
+        key(&ui, Key::DownArrow);
+        key(&ui, Key::DownArrow);
+        key(&ui, Key::Return);
+        if store.get_typing() {
+            key(&ui, Key::Escape);
+        }
+        presses += 1;
+    }
+    let (opened, at) = (store.get_game().name, store.get_store_at());
+    let heading = || ElementHandle::find_by_accessible_label(&ui, "Someone who likes it").next().unwrap();
+    let before = heading().absolute_position().y;
+    for _ in 0..3 {
+        key(&ui, Key::DownArrow);
+    }
+    let after = heading();
+    assert!(after.absolute_position().y < before, "the page scrolls to the reviews");
+    key(&ui, Key::Escape);
+    assert!(!store.get_game_open());
+    // Back on the same game: OK opens it again.
+    key(&ui, Key::Return);
+    assert_eq!((store.get_game().name, store.get_store_at()), (opened, at));
+    assert!(store.get_game_open());
+}
+
+#[test]
 fn everything_that_can_be_pressed_has_a_name() {
-    let pages = ["play", "library", "store", "settings", "game:steam:9000000"];
+    let pages = ["play", "library", "store", "settings", "game:steam:9000000", "game:steam:9000015"];
     for (page, layout) in pages.into_iter().flat_map(|page| [(page, "desk"), (page, "tv"), (page, "phone")]) {
         // (A phone is a desk's window, as narrow as one.)
         let ui = match layout {

@@ -30,6 +30,17 @@ fn settings_change_the_look_and_the_language_at_once() {
     press(&ui, "Hell");
     press(&ui, "Bibliothek");
     assert_eq!(store.get_games().iter().find(|game| game.name == "Brass Lion").unwrap().note, "Nicht installiert");
+    // Everything said of a game to help decide is said in German too, but what its
+    // players and its makers wrote.
+    press(&ui, "Shop");
+    let before: Vec<String> = crumpet_kit::i18n::missed();
+    let open = |id: &str| store.invoke_open(id.into());
+    ["steam:9000015", "gog:8000016", "flathub:org.example.Game19"].into_iter().for_each(open);
+    let facts: Vec<String> = store.get_game_facts().iter().map(|fact| fact.about.to_string()).collect();
+    assert!(facts.iter().any(|about| about == "seit dem Erscheinen"), "{facts:?}");
+    let missed: Vec<String> = crumpet_kit::i18n::missed().into_iter().filter(|text| !before.contains(text)).collect();
+    assert!(missed.is_empty(), "left in English: {missed:?}");
+    press(&ui, "Zurück");
     // A sign-in is asked for, and stopped.
     press(&ui, "Einstellungen");
     press(&ui, "English");

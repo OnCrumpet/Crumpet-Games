@@ -76,6 +76,10 @@ msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "फ़ैमिली मोड हर Crumpet ऐप के लिए चालू है। इसे Crumpet Market की सेटिंग में बदला जाता है।"
 
+msgctxt "Reviews"
+msgid "Fewer reviews"
+msgstr "कम समीक्षाएँ"
+
 msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "गेम ढूँढें"
@@ -171,6 +175,10 @@ msgstr "हल्का"
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "और जानकारी"
+
+msgctxt "Reviews"
+msgid "More reviews"
+msgstr "और समीक्षाएँ"
 
 msgctxt "StorePage"
 msgid "No game found"
@@ -272,10 +280,6 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "खेलें"
 
-msgctxt "Get"
-msgid "Play"
-msgstr "खेलें"
-
 msgctxt "LastWords"
 msgid "Play"
 msgstr "खेलें"
@@ -291,10 +295,6 @@ msgstr "खेलें"
 msgctxt "Tv"
 msgid "Play"
 msgstr "खेलें"
-
-msgctxt "Get"
-msgid "Play {}"
-msgstr "{} खेलें"
 
 msgctxt "LastWords"
 msgid "Play {}"
@@ -424,11 +424,11 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "अपने गेम में खोजें"
 
-msgctxt "Get"
-msgid "See its page"
-msgstr "पेज देखें"
+msgctxt "Offers"
+msgid "See it at {}"
+msgstr "{} पर देखें"
 
-msgctxt "Get"
+msgctxt "Result"
 msgid "See the page of {}"
 msgstr "{} का पेज देखें"
 
@@ -520,6 +520,14 @@ msgctxt "SettingsPage"
 msgid "Signing in or out here counts in Crumpet Market too: your library is the same in both."
 msgstr "यहाँ साइन इन या साइन आउट करना Crumpet Market में भी लागू होता है: दोनों में आपकी लाइब्रेरी एक ही है।"
 
+msgctxt "Reviews"
+msgid "Someone who does not"
+msgstr "जिसे यह पसंद नहीं"
+
+msgctxt "Reviews"
+msgid "Someone who likes it"
+msgstr "जिसे यह पसंद है"
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam का अपना साइन-इन पेज एक छोटी विंडो में खुलता है। विंडो खुद Steam से पूछती है कि आपके पास क्या है और आपके घंटे कितने हैं: Crumpet Games को आपका Steam साइन-इन कभी नहीं मिलता।"
@@ -592,6 +600,14 @@ msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam ऐप का इंतज़ार है…"
 
+msgctxt "Reviews"
+msgid "What players say"
+msgstr "खिलाड़ी क्या कहते हैं"
+
+msgctxt "Reviews"
+msgid "What players say at {}"
+msgstr "{} पर खिलाड़ी क्या कहते हैं"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "मैं क्या खेलूँ?"
@@ -637,6 +653,10 @@ msgid "time played"
 msgstr "खेलने का समय"
 
 msgctxt "Costs"
+msgid "was {}"
+msgstr "पहले {}"
+
+msgctxt "Offers"
 msgid "was {}"
 msgstr "पहले {}"
 

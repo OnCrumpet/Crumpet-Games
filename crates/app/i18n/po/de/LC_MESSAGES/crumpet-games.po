@@ -76,6 +76,10 @@ msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "Der Familienmodus ist an, für jede Crumpet-App. Geändert wird er in den Einstellungen von Crumpet Market."
 
+msgctxt "Reviews"
+msgid "Fewer reviews"
+msgstr "Weniger Rezensionen"
+
 msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "Ein Spiel finden"
@@ -171,6 +175,10 @@ msgstr "Hell"
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "Mehr Infos"
+
+msgctxt "Reviews"
+msgid "More reviews"
+msgstr "Mehr Rezensionen"
 
 msgctxt "StorePage"
 msgid "No game found"
@@ -272,10 +280,6 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "Spielen"
 
-msgctxt "Get"
-msgid "Play"
-msgstr "Spielen"
-
 msgctxt "LastWords"
 msgid "Play"
 msgstr "Spielen"
@@ -291,10 +295,6 @@ msgstr "Spielen"
 msgctxt "Tv"
 msgid "Play"
 msgstr "Spielen"
-
-msgctxt "Get"
-msgid "Play {}"
-msgstr "{} spielen"
 
 msgctxt "LastWords"
 msgid "Play {}"
@@ -424,11 +424,11 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "Deine Spiele durchsuchen"
 
-msgctxt "Get"
-msgid "See its page"
-msgstr "Seite ansehen"
+msgctxt "Offers"
+msgid "See it at {}"
+msgstr "Bei {} ansehen"
 
-msgctxt "Get"
+msgctxt "Result"
 msgid "See the page of {}"
 msgstr "Seite von {} ansehen"
 
@@ -520,6 +520,14 @@ msgctxt "SettingsPage"
 msgid "Signing in or out here counts in Crumpet Market too: your library is the same in both."
 msgstr "Wenn du dich hier an- oder abmeldest, gilt das auch in Crumpet Market: Deine Bibliothek ist in beiden dieselbe."
 
+msgctxt "Reviews"
+msgid "Someone who does not"
+msgstr "Jemand, dem es nicht gefällt"
+
+msgctxt "Reviews"
+msgid "Someone who likes it"
+msgstr "Jemand, dem es gefällt"
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steams eigene Anmeldeseite öffnet sich in einem kleinen Fenster. Das Fenster fragt Steam selbst nach dem, was du besitzt, und deinen Stunden: Crumpet Games bekommt deine Steam-Anmeldung nie."
@@ -592,6 +600,14 @@ msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "Warte auf die Steam-App…"
 
+msgctxt "Reviews"
+msgid "What players say"
+msgstr "Was Spielende sagen"
+
+msgctxt "Reviews"
+msgid "What players say at {}"
+msgstr "Was Spielende bei {} sagen"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "Was soll ich spielen?"
@@ -637,6 +653,10 @@ msgid "time played"
 msgstr "Spielzeit"
 
 msgctxt "Costs"
+msgid "was {}"
+msgstr "vorher {}"
+
+msgctxt "Offers"
 msgid "was {}"
 msgstr "vorher {}"
 

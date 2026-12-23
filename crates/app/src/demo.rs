@@ -4,6 +4,7 @@
 use crate::pictures::Pixels;
 use crumpet_fetch::games::Copy;
 use crumpet_fetch::model::{AppId, AppSummary, Discount, Rating, SourceKind};
+use crumpet_fetch::ratings::Review;
 use crumpet_fetch::steam_titles::Players;
 use slint::Rgba8Pixel;
 
@@ -113,6 +114,70 @@ pub(crate) fn store(words: &str) -> Vec<(AppSummary, String)> {
         found.push((game, if words.is_empty() { why.to_string() } else { String::new() }));
     }
     found
+}
+
+/// What the made-up stores and the people who play there say of one of them. (Of the
+/// games that are not sold, only that nobody has said anything.)
+pub(crate) fn told(id: &AppId, now: u64) -> crate::choose::Told {
+    use crumpet_fetch::model::date_from_unix;
+    use crumpet_fetch::standing::{Standing, Translated};
+    let Some((mut game, _)) = store("").into_iter().find(|(game, _)| game.id == *id) else {
+        return crate::choose::Told::default();
+    };
+    game.icon_url = None;
+    game.space = Some(3_400_000_000);
+    game.controls.gamepad = true;
+    let day = |back: u64| date_from_unix((now - back * DAY) as i64);
+    let said = |likes: bool, hours: u32, back: u64, text: &str| Review {
+        stars: if game.id.source == SourceKind::Steam { 0 } else { 1 + 4 * u8::from(likes) },
+        title: match (game.id.source, likes) {
+            (SourceKind::Steam, true) => "Recommended",
+            (SourceKind::Steam, false) => "Not recommended",
+            (_, true) => "Stayed up for it",
+            (_, false) => "Not for me",
+        }
+        .into(),
+        text: text.into(),
+        author: if game.id.source == SourceKind::Steam { format!("{hours} hours played") } else { "mossfoot".into() },
+        date: day(back),
+        version: String::new(),
+        link: String::new(),
+        cut: false,
+        language: "en".into(),
+    };
+    let steam = game.id.source == SourceKind::Steam;
+    let who = GAMES.iter().find(|made| made.0 == game.name).map_or(0, |made| made.4);
+    let rating = game.rating.unwrap();
+    let likes = said(true, 34, 40, "The first hour is slow and I nearly put it down. Then the second storm came in, the radio went quiet, and I understood what the first hour had been teaching me. Every small job you do comes back later as something you are glad you did. It runs well, the controls never got in my way, and it knows when to end.");
+    let not = said(false, 6, 12, "Lovely to look at, and I wanted to like it more than I do. By the third evening every day is the same four errands in another order, the map is no help, and saving only happens when you sleep, so a wrong turn costs twenty minutes. Wait for a sale, or for the update they keep promising.");
+    let more = [
+        said(true, 112, 3, "Played it twice, once alone and once with my sister. Better with my sister."),
+        said(true, 9, 70, "Short, kind, and finished in a weekend."),
+        said(false, 2, 200, "It would not start until I turned the overlay off."),
+    ];
+    crate::choose::Told {
+        standing: Standing {
+            // (The post office has got better since it came out.)
+            lately: steam.then(|| Rating {
+                stars: if game.name == "Cinder Post" { 4.4 } else { rating.stars - 0.05 },
+                count: rating.count / 40 + 12,
+                spread: [0; 5],
+            }),
+            playing: steam.then_some(u64::from(rating.count) / 31),
+            players: Players { alone: who > 0, others: who > 1, together: who > 1, same_screen: who > 2 },
+            released: day(420),
+            sale_ends: game.discount.as_ref().map(|_| now + 9 * DAY + HOUR),
+            language: Some(Translated::Written),
+        },
+        proton: if game.through_proton { "Gold".into() } else { String::new() },
+        tags: ["Relaxing", "Story Rich", "Hand-drawn", "Exploration", "Atmospheric", "Weather"]
+            .map(String::from)
+            .into(),
+        reviews: [likes.clone(), not.clone()].into_iter().chain(more).collect(),
+        sides: [Some(likes), Some(not)],
+        elsewhere: Vec::new(),
+        game: Some(game),
+    }
 }
 
 /// Where the made-up store has a wide picture of it: Steam and GOG do.

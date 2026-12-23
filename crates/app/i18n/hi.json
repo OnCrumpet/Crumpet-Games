@@ -1,4 +1,5 @@
 {
+ "1 hour played": "1 घंटा खेला",
  "Another one": "कोई और",
  "Appearance": "दिखावट",
  "Automatic": "अपने-आप",
@@ -19,6 +20,7 @@
  "Desktop": "डेस्कटॉप",
  "Family mode": "फ़ैमिली मोड",
  "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings.": "फ़ैमिली मोड हर Crumpet ऐप के लिए चालू है। इसे Crumpet Market की सेटिंग में बदला जाता है।",
+ "Fewer reviews": "कम समीक्षाएँ",
  "Find a game": "गेम ढूँढें",
  "Free": "मुफ़्त",
  "Free of charge": "बिना शुल्क",
@@ -36,6 +38,7 @@
  "Less than a day ago": "एक दिन से कम पहले",
  "Library": "लाइब्रेरी",
  "Light": "हल्का",
+ "More reviews": "और समीक्षाएँ",
  "Most installed on Flathub": "Flathub पर सबसे ज़्यादा इंस्टॉल",
  "No game found": "कोई गेम नहीं मिला",
  "No games found yet": "अभी तक कोई गेम नहीं मिला",
@@ -45,6 +48,8 @@
  "Not installed": "इंस्टॉल नहीं",
  "Not installed. Crumpet Market can install it.": "इंस्टॉल नहीं है। Crumpet Market इसे इंस्टॉल कर सकता है।",
  "Not played yet": "अभी तक नहीं खेला",
+ "Not recommended": "अनुशंसित नहीं",
+ "Not translated": "अनुवाद नहीं है",
  "Nothing installed yet": "अभी तक कुछ इंस्टॉल नहीं है",
  "One of the games you have installed, picked for you.": "आपके इंस्टॉल किए गए गेम में से एक, आपके लिए चुना हुआ।",
  "One player": "एक खिलाड़ी",
@@ -61,6 +66,7 @@
  "Press again to sign out": "साइन आउट करने के लिए फिर से दबाएँ",
  "QR code to scan with the Steam app": "Steam ऐप से स्कैन करने के लिए QR कोड",
  "Ready to play": "खेलने के लिए तैयार",
+ "Recommended": "अनुशंसित",
  "Same as the system": "सिस्टम जैसा",
  "Same screen": "एक ही स्क्रीन",
  "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again.": "अपने फ़ोन पर Steam ऐप से एक कोड स्कैन करें। कुछ टाइप नहीं करना। Steam, Crumpet Games को आपके खाते की एक कुंजी देता है, जिसे Crumpet Games एक बार यह पढ़ने के लिए इस्तेमाल करता है कि आपके पास क्या है और आपने कितनी देर खेला, फिर फेंक देता है। अपने घंटे अपडेट करने के लिए फिर से साइन इन करें।",
@@ -68,7 +74,7 @@
  "Scanned. Approve it in the Steam app.": "स्कैन हो गया। Steam ऐप में इसे मंज़ूर करें।",
  "Search Steam, GOG and Flathub games": "Steam, GOG और Flathub के गेम खोजें",
  "Search your games": "अपने गेम में खोजें",
- "See its page": "पेज देखें",
+ "See it at {}": "{} पर देखें",
  "See the page of {}": "{} का पेज देखें",
  "Settings": "सेटिंग्स",
  "Sign in in a browser": "ब्राउज़र में साइन इन करें",
@@ -91,6 +97,8 @@
  "Signed out of GOG on this device": "इस डिवाइस पर GOG से साइन आउट हो गया",
  "Signed out of Steam on this device": "इस डिवाइस पर Steam से साइन आउट हो गया",
  "Signing in or out here counts in Crumpet Market too: your library is the same in both.": "यहाँ साइन इन या साइन आउट करना Crumpet Market में भी लागू होता है: दोनों में आपकी लाइब्रेरी एक ही है।",
+ "Someone who does not": "जिसे यह पसंद नहीं",
+ "Someone who likes it": "जिसे यह पसंद है",
  "Steam asks where to put it, and installs it.": "Steam पूछेगा कि इसे कहाँ रखना है, और इंस्टॉल करेगा।",
  "Steam's answer could not be read.": "Steam का जवाब पढ़ा नहीं जा सका।",
  "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in.": "Steam का अपना साइन-इन पेज एक छोटी विंडो में खुलता है। विंडो खुद Steam से पूछती है कि आपके पास क्या है और आपके घंटे कितने हैं: Crumpet Games को आपका Steam साइन-इन कभी नहीं मिलता।",
@@ -100,25 +108,49 @@
  "Store": "स्टोर",
  "Switch off a choice above to see more. A game whose store does not say who can play it is left out.": "और देखने के लिए ऊपर का कोई विकल्प बंद करें। जिस गेम का स्टोर नहीं बताता कि उसे कौन खेल सकता है, वह नहीं दिखता।",
  "TV": "TV",
+ "Texts only": "केवल पाठ",
  "The code ran out, or the sign-in was refused in the Steam app. Try again.": "कोड का समय खत्म हो गया, या Steam ऐप में साइन इन मना कर दिया गया। फिर कोशिश करें।",
  "The code refreshes by itself.": "कोड अपने-आप रीफ़्रेश होता है।",
  "The first of each store's own list, then the second of each, and so on": "हर स्टोर की अपनी सूची का पहला, फिर हर एक का दूसरा, और इसी तरह आगे",
  "This game is not where it was installed any more.": "यह गेम अब वहाँ नहीं है जहाँ इसे इंस्टॉल किया गया था।",
  "Together": "साथ में",
  "Top sellers on Steam": "Steam पर सबसे ज़्यादा बिकने वाले",
+ "Voices and texts": "आवाज़ें और पाठ",
  "Waiting for the Steam app…": "Steam ऐप का इंतज़ार है…",
+ "What players say at {}": "{} पर खिलाड़ी क्या कहते हैं",
  "What shall I play?": "मैं क्या खेलूँ?",
  "Where sign-ins are kept": "साइन-इन कहाँ रखे जाते हैं",
  "Windows game, through Proton": "Windows गेम, Proton के ज़रिए",
  "With others": "दूसरों के साथ",
+ "Works": "चलता है",
+ "Works in part": "आंशिक रूप से चलता है",
  "You have it": "आपके पास है",
  "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.": "पिछली बार मेल खाने के बाद से आपके सेव यहाँ और GOG के क्लाउड, दोनों में बदल गए हैं। Crumpet Market में गेम के पेज पर चुनें कि कौन से रखने हैं।",
  "Your settings could not be written down.": "आपकी सेटिंग सहेजी नहीं जा सकीं।",
  "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files.": "आपके साइन-इन आपके सिस्टम की कीरिंग में एन्क्रिप्ट करके रखे जाते हैं, Crumpet Games की अपनी फ़ाइलों में नहीं।",
  "Your system's keyring is locked or did not answer. Unlock it and start Crumpet Games again to use the sign-ins kept there.": "आपके सिस्टम की कीरिंग लॉक है या उसने जवाब नहीं दिया। वहाँ रखे साइन-इन इस्तेमाल करने के लिए उसे अनलॉक करें और Crumpet Games दोबारा शुरू करें।",
+ "ends in {n} day": [
+  "{n} दिन में खत्म",
+  "{n} दिनों में खत्म"
+ ],
+ "ends within a day": "एक दिन के अंदर खत्म",
+ "in your language": "आपकी भाषा में",
+ "into your language": "आपकी भाषा में",
+ "is needed as well": "भी ज़रूरी है",
  "last played": "आख़िरी बार खेला",
+ "of space needed": "जगह चाहिए",
+ "playing now": "अभी खेल रहे हैं",
+ "reviews, last 30 days": "समीक्षाएँ, पिछले 30 दिन",
+ "runs this Windows game here": "इस Windows गेम को यहाँ चलाता है",
+ "since it came out": "रिलीज़ के बाद से",
+ "through Proton, says ProtonDB": "Proton के ज़रिए, ProtonDB के अनुसार",
  "time played": "खेलने का समय",
  "was {}": "पहले {}",
+ "with a controller": "कंट्रोलर के साथ",
+ "{n} day": [
+  "{n} दिन",
+  "{n} दिन"
+ ],
  "{n} day ago": [
   "{n} दिन पहले",
   "{n} दिन पहले"
@@ -135,6 +167,10 @@
   "{n} मिनट",
   "{n} मिनट"
  ],
+ "{n} month": [
+  "{n} महीना",
+  "{n} महीने"
+ ],
  "{n} month ago": [
   "{n} महीना पहले",
   "{n} महीने पहले"
@@ -143,10 +179,17 @@
   "{n} समीक्षा",
   "{n} समीक्षाएँ"
  ],
+ "{n} year": [
+  "{n} साल",
+  "{n} साल"
+ ],
  "{n} year ago": [
   "{n} साल पहले",
   "{n} साल पहले"
  ],
  "{} games and tools": "{} गेम और टूल",
- "{} played": "{} खेला"
+ "{} hours played": "{} घंटे खेला",
+ "{} played": "{} खेला",
+ "The store did not answer, so what it says of this game is missing.": "स्टोर ने जवाब नहीं दिया, इसलिए इस गेम के बारे में उसकी जानकारी यहाँ नहीं है।",
+ "What players say": "खिलाड़ी क्या कहते हैं"
 }

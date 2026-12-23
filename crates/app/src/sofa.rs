@@ -131,11 +131,12 @@ impl App {
         let Some(game) = self.game(id).filter(|_| store.get_game().id != id) else { return };
         store.set_game_has_wide(false);
         self.show_game(&ui, &game);
+        self.forget_told(&ui);
         let this = self.peeks.fetch_add(1, SeqCst) + 1;
         let app = self.clone();
         slint::Timer::single_shot(REST, move || {
             if app.peeks.load(SeqCst) == this {
-                app.show_wide(&game);
+                app.show_wide(&game.first().id.to_string(), crate::shelf::ids(&game));
             }
         });
     }

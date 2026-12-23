@@ -82,7 +82,7 @@ fn note(game: &Game, all_here: bool) -> String {
 }
 
 /// Who can play it, in a line.
-fn who_plays(players: Players) -> String {
+pub(crate) fn who_plays(players: Players) -> String {
     let said = [
         (players.alone, "One player"),
         (players.same_screen, "Same screen"),
@@ -206,7 +206,7 @@ impl App {
         if let Some(last) = last {
             store.set_last(self.card(last, true));
             let shown = last.first().id.to_string();
-            self.wide_picture(last, move |ui, picture| {
+            self.wide_picture(ids(last), move |ui, picture| {
                 let store = ui.global::<Store>();
                 // (Another game may have been played since.)
                 if store.get_last().id != shown.as_str() {
@@ -283,8 +283,11 @@ impl App {
 
     /// The store's wide picture of a game, now or when it is here; none where no store
     /// of it has one.
-    fn wide_picture(self: &Arc<Self>, game: &Game, show: impl Fn(&AppWindow, Option<slint::Image>) + Send + 'static) {
-        let ids: Vec<AppId> = game.copies.iter().map(|copy| copy.id.clone()).collect();
+    fn wide_picture(
+        self: &Arc<Self>,
+        ids: Vec<AppId>,
+        show: impl Fn(&AppWindow, Option<slint::Image>) + Send + 'static,
+    ) {
         self.job(
             move |app| {
                 ids.iter().find_map(|id| {
@@ -344,27 +347,40 @@ impl App {
     }
 
     pub(crate) fn open(self: &Arc<Self>, id: &str) {
-        let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else {
-            // Asked for at the start, before the games are known: once they are.
-            if self.games.lock().unwrap().is_empty() {
-                let id = id.to_string();
-                let app = self.clone();
-                slint::Timer::single_shot(std::time::Duration::from_millis(100), move || app.open(&id));
-            }
-            return;
-        };
+        let (Some(ui), Some(at)) = (self.ui.upgrade(), AppId::parse(id)) else { return };
         let store = ui.global::<Store>();
+        let mine = self.game(id);
+        let listed = self.listed(&at);
+        // Asked for at the start, before the games are known: once they are.
+        if mine.is_none() && listed.is_none() && !store.get_looked() {
+            let (id, app) = (id.to_string(), self.clone());
+            slint::Timer::single_shot(std::time::Duration::from_millis(100), move || app.open(&id));
+            return;
+        }
+        let copies = match &mine {
+            Some(game) => ids(game),
+            None => std::iter::once(at.clone()).chain(self.also_at(&at)).collect(),
+        };
         // (Shown already in the TV layout, where the page was opened from.)
         store.set_game_has_wide(store.get_game().id == id && store.get_game_has_wide());
+        match (&mine, &listed) {
+            (Some(game), _) => self.show_game(&ui, game),
+            (None, Some(game)) => {
+                self.show_other(&ui, self.unowned(game, &copies[1..]));
+            }
+            // (Known by its number alone until its store answers.)
+            (None, None) => self.show_other(&ui, GameCard { id: id.into(), ..GameCard::default() }),
+        }
         store.set_game_open(true);
-        self.show_game(&ui, &game);
-        self.show_wide(&game);
+        let shown = store.get_game().id;
+        self.show_wide(&shown, copies.clone());
+        self.ask_about(&ui, copies, listed);
     }
 
     /// The game's wide picture, once it is here.
-    pub(crate) fn show_wide(self: &Arc<Self>, game: &Game) {
-        let shown = game.first().id.to_string();
-        self.wide_picture(game, move |ui, picture| {
+    pub(crate) fn show_wide(self: &Arc<Self>, shown: &str, ids: Vec<AppId>) {
+        let shown = shown.to_string();
+        self.wide_picture(ids, move |ui, picture| {
             let store = ui.global::<Store>();
             // (Another game's page may be open by now.)
             if store.get_game().id == shown.as_str() {
@@ -372,6 +388,16 @@ impl App {
                 store.set_game_wide(picture.unwrap_or_default());
             }
         });
+    }
+
+    /// A game that is not the person's.
+    fn show_other(self: &Arc<Self>, ui: &AppWindow, card: GameCard) {
+        let store = ui.global::<Store>();
+        store.set_game(card);
+        store.set_game_who(Default::default());
+        store.set_game_played(Default::default());
+        store.set_game_last(Default::default());
+        store.set_can_install(false);
     }
 
     pub(crate) fn show_game(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
@@ -388,6 +414,11 @@ impl App {
             ui.global::<Store>().set_game_open(false);
         }
     }
+}
+
+/// Every copy of it, by its id.
+pub(crate) fn ids(game: &Game) -> Vec<AppId> {
+    game.copies.iter().map(|copy| copy.id.clone()).collect()
 }
 
 /// Is this the game one of whose copies has this id?

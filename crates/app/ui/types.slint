@@ -58,6 +58,37 @@ export struct StoreRow {
     stores: [StoreMark],
 }
 
+// How a fact speaks: for the game, against it, or neither.
+export enum Tone { plain, good, poor }
+
+// A fact to decide by: "97%", and under it "41k reviews".
+export struct Fact {
+    value: string,
+    about: string,
+    tone: Tone,
+}
+
+// What someone wrote of a game.
+export struct Words {
+    likes: bool,
+    // "4 ★", or that they recommend it or do not.
+    verdict: string,
+    title: string,
+    text: string,
+    // Who, and when.
+    who: string,
+}
+
+// A store that has the game, and what it costs there.
+export struct Offer {
+    id: string,
+    store: string,
+    price: string,
+    was: string,
+    // How long the lower price lasts.
+    ends: string,
+}
+
 export global Store {
     in-out property <Page> page;
     callback go(Page);
@@ -122,6 +153,21 @@ export global Store {
     in property <bool> can-install;
     in property <image> game-wide;
     in property <bool> game-has-wide;
+    // It is one the person has.
+    in property <bool> game-mine;
+    // To decide by: what it is in a line or two, facts, its players' words for it, a
+    // review from someone who likes it and one from someone who does not, further ones,
+    // and what it costs where (nothing for a game the person has).
+    in property <bool> game-asking;
+    // The store the reviews are from; "" where they are from a service several share.
+    in property <string> game-told-by;
+    in property <string> game-about;
+    in property <[Fact]> game-facts;
+    in property <[string]> game-tags;
+    in property <[Words]> game-sides;
+    in property <[Words]> game-more;
+    in-out property <bool> game-more-open;
+    in property <[Offer]> game-offers;
     callback open(string);
     // Show what is known of a game without opening its page.
     callback peek(string);
@@ -130,6 +176,10 @@ export global Store {
 
     // Store.
     in-out property <string> query;
+    // How far down it is scrolled, and which game the keyboard was on: kept while that
+    // game's page is open.
+    in-out property <length> store-y;
+    in-out property <int> store-at: -1;
     in property <[StoreRow]> results;
     in property <bool> searching;
     in property <bool> searched;

@@ -1,4 +1,5 @@
 {
+ "1 hour played": "1 heure de jeu",
  "Another one": "Un autre",
  "Appearance": "Apparence",
  "Automatic": "Automatique",
@@ -19,6 +20,7 @@
  "Desktop": "Bureau",
  "Family mode": "Mode famille",
  "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings.": "Le mode famille est activé pour toutes les applications Crumpet. Il se modifie dans les paramètres de Crumpet Market.",
+ "Fewer reviews": "Moins d'avis",
  "Find a game": "Trouver un jeu",
  "Free": "Gratuit",
  "Free of charge": "Sans frais",
@@ -36,6 +38,7 @@
  "Less than a day ago": "Il y a moins d'un jour",
  "Library": "Bibliothèque",
  "Light": "Clair",
+ "More reviews": "Plus d'avis",
  "Most installed on Flathub": "Les plus installés sur Flathub",
  "No game found": "Aucun jeu trouvé",
  "No games found yet": "Aucun jeu trouvé pour l'instant",
@@ -45,6 +48,8 @@
  "Not installed": "Non installé",
  "Not installed. Crumpet Market can install it.": "Pas installé. Crumpet Market peut l'installer.",
  "Not played yet": "Pas encore joué",
+ "Not recommended": "Non recommandé",
+ "Not translated": "Non traduit",
  "Nothing installed yet": "Rien d'installé pour l'instant",
  "One of the games you have installed, picked for you.": "Un des jeux que vous avez installés, choisi pour vous.",
  "One player": "Un joueur",
@@ -61,6 +66,7 @@
  "Press again to sign out": "Appuyez à nouveau pour vous déconnecter",
  "QR code to scan with the Steam app": "Code QR à scanner avec l’application Steam",
  "Ready to play": "Prêts à jouer",
+ "Recommended": "Recommandé",
  "Same as the system": "Comme le système",
  "Same screen": "Même écran",
  "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again.": "Scannez un code avec l'application Steam sur votre téléphone. Rien à saisir. Steam donne à Crumpet Games une clé de votre compte, que Crumpet Games utilise une fois pour lire ce que vous possédez et votre temps de jeu, puis jette. Pour mettre vos heures à jour, reconnectez-vous.",
@@ -68,7 +74,7 @@
  "Scanned. Approve it in the Steam app.": "Scanné. Approuvez la connexion dans l’application Steam.",
  "Search Steam, GOG and Flathub games": "Chercher des jeux sur Steam, GOG et Flathub",
  "Search your games": "Chercher dans vos jeux",
- "See its page": "Voir sa page",
+ "See it at {}": "Le voir sur {}",
  "See the page of {}": "Voir la page de {}",
  "Settings": "Réglages",
  "Sign in in a browser": "Se connecter dans un navigateur",
@@ -91,6 +97,8 @@
  "Signed out of GOG on this device": "Déconnecté de GOG sur cet appareil",
  "Signed out of Steam on this device": "Déconnecté de Steam sur cet appareil",
  "Signing in or out here counts in Crumpet Market too: your library is the same in both.": "Se connecter ou se déconnecter ici vaut aussi dans Crumpet Market : votre bibliothèque est la même dans les deux.",
+ "Someone who does not": "Quelqu'un qui ne l'aime pas",
+ "Someone who likes it": "Quelqu'un qui l'aime",
  "Steam asks where to put it, and installs it.": "Steam demande où le mettre, puis l'installe.",
  "Steam's answer could not be read.": "La réponse de Steam n’a pas pu être lue.",
  "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in.": "La page de connexion de Steam s'ouvre dans une petite fenêtre. La fenêtre demande elle-même à Steam ce que vous possédez et vos heures : Crumpet Games ne reçoit jamais votre connexion Steam.",
@@ -100,25 +108,49 @@
  "Store": "Boutique",
  "Switch off a choice above to see more. A game whose store does not say who can play it is left out.": "Désactivez un choix ci-dessus pour en voir plus. Un jeu dont la boutique ne dit pas qui peut y jouer n'est pas affiché.",
  "TV": "TV",
+ "Texts only": "Textes seulement",
  "The code ran out, or the sign-in was refused in the Steam app. Try again.": "Le code a expiré, ou la connexion a été refusée dans l’application Steam. Réessayez.",
  "The code refreshes by itself.": "Le code se renouvelle tout seul.",
  "The first of each store's own list, then the second of each, and so on": "Le premier de la liste de chaque boutique, puis le deuxième de chacune, et ainsi de suite",
  "This game is not where it was installed any more.": "Ce jeu n'est plus là où il a été installé.",
  "Together": "Ensemble",
  "Top sellers on Steam": "Meilleures ventes sur Steam",
+ "Voices and texts": "Voix et textes",
  "Waiting for the Steam app…": "En attente de l’application Steam…",
+ "What players say at {}": "Ce qu'en disent les joueurs sur {}",
  "What shall I play?": "À quoi jouer ?",
  "Where sign-ins are kept": "Où les connexions sont conservées",
  "Windows game, through Proton": "Jeu Windows, via Proton",
  "With others": "Avec d'autres",
+ "Works": "Fonctionne",
+ "Works in part": "Fonctionne en partie",
  "You have it": "Vous l'avez",
  "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.": "Vos sauvegardes ont changé ici et dans le cloud de GOG depuis leur dernière synchronisation. Choisissez lesquelles garder sur la page du jeu dans Crumpet Market.",
  "Your settings could not be written down.": "Vos paramètres n'ont pas pu être enregistrés.",
  "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files.": "Vos connexions sont conservées dans le trousseau de votre système, chiffrées, et non dans les fichiers de Crumpet Games.",
  "Your system's keyring is locked or did not answer. Unlock it and start Crumpet Games again to use the sign-ins kept there.": "Le trousseau de votre système est verrouillé ou n'a pas répondu. Déverrouillez-le et redémarrez Crumpet Games pour utiliser les connexions qui y sont conservées.",
+ "ends in {n} day": [
+  "se termine dans {n} jour",
+  "se termine dans {n} jours"
+ ],
+ "ends within a day": "se termine dans moins d'un jour",
+ "in your language": "dans votre langue",
+ "into your language": "dans votre langue",
+ "is needed as well": "est aussi nécessaire",
  "last played": "dernière partie",
+ "of space needed": "d'espace nécessaire",
+ "playing now": "en train d'y jouer",
+ "reviews, last 30 days": "avis, 30 derniers jours",
+ "runs this Windows game here": "fait tourner ici ce jeu Windows",
+ "since it came out": "depuis sa sortie",
+ "through Proton, says ProtonDB": "avec Proton, selon ProtonDB",
  "time played": "temps de jeu",
  "was {}": "au lieu de {}",
+ "with a controller": "avec une manette",
+ "{n} day": [
+  "{n} jour",
+  "{n} jours"
+ ],
  "{n} day ago": [
   "il y a {n} jour",
   "il y a {n} jours"
@@ -135,6 +167,10 @@
   "{n} minute",
   "{n} minutes"
  ],
+ "{n} month": [
+  "{n} mois",
+  "{n} mois"
+ ],
  "{n} month ago": [
   "il y a {n} mois",
   "il y a {n} mois"
@@ -143,10 +179,17 @@
   "{n} avis",
   "{n} avis"
  ],
+ "{n} year": [
+  "{n} an",
+  "{n} ans"
+ ],
  "{n} year ago": [
   "il y a {n} an",
   "il y a {n} ans"
  ],
  "{} games and tools": "{} jeux et outils",
- "{} played": "{} de jeu"
+ "{} hours played": "{} heures de jeu",
+ "{} played": "{} de jeu",
+ "The store did not answer, so what it says of this game is missing.": "La boutique n'a pas répondu : ce qu'elle dit de ce jeu manque ici.",
+ "What players say": "Ce qu'en disent les joueurs"
 }

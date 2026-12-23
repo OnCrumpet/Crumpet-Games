@@ -7,6 +7,7 @@ import { Theme, Press, Button, ChipRow, ChoiceChip, EmptyState, Busy } from "@Cr
 import { Store, Page, GameCard } from "types.slint";
 import { Scrolled, Shelf, Picture, StoreMarks, Heading } from "pieces.slint";
 import { Result } from "store.slint";
+import { Facts, Tags, Reviews, Offers } from "choose.slint";
 import { SettingsPage } from "settings.slint";
 
 component Tab inherits Press {
@@ -28,6 +29,8 @@ component Tab inherits Press {
 component Hero inherits HorizontalLayout {
     in property <string> above;
     in property <GameCard> game: Store.game;
+    // How wide the page is.
+    in property <length> room;
     spacing: 28px;
     height: 208px;
     VerticalLayout {
@@ -46,7 +49,7 @@ component Hero inherits HorizontalLayout {
         @children
     }
     Rectangle {
-        width: Store.game-has-wide ? min(root.width * 0.52, root.height * Store.game-wide.width / max(1, Store.game-wide.height)) : root.height * 2 / 3;
+        width: Store.game-has-wide ? min(root.room * 0.52, root.height * Store.game-wide.width / max(1, Store.game-wide.height)) : root.height * 2 / 3;
         if Store.game-has-wide : Rectangle {
             height: min(parent.height, parent.width * Store.game-wide.height / max(1, Store.game-wide.width));
             border-radius: Theme.corner-large;
@@ -76,13 +79,14 @@ component Start inherits HorizontalLayout {
         init => { if (root.first) { self.focus(); } }
         clicked => { Store.install(Store.game.id); }
     }
-    if !Store.game.installed && !Store.can-install : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
+    if !Store.game.installed && !Store.can-install && Store.game-mine : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
     @children
 }
 
 component TvPlay inherits VerticalLayout {
     spacing: 12px;
     if Store.ready.length > 0 : Hero {
+        room: root.width;
         above: Store.has-last && Store.game.id == Store.last.id ? @tr("Keep playing") : "";
         Start {
             first: Store.by-keys && !Store.back-on-shelf;
@@ -175,6 +179,7 @@ component TvLibrary inherits VerticalLayout {
 }
 
 component TvStore inherits Scrolled {
+    content-y <=> Store.store-y;
     VerticalLayout {
         alignment: start;
         padding: 6px;
@@ -193,7 +198,7 @@ component TvStore inherits Scrolled {
         if Store.searching : Busy { }
         if Store.trouble != "" : Text { text: Store.trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
         if Store.popular && Store.results.length > 0 : Heading { text: @tr("Popular now"); note: @tr("The first of each store's own list, then the second of each, and so on"); }
-        for found in Store.results : Result { game: found; }
+        for found[at] in Store.results : Result { game: found; n: at; }
         if Store.searched && !Store.searching && Store.results.length == 0 : EmptyState {
             title: @tr("No game found");
             body: @tr("Only games that run on this computer are shown.");
@@ -209,11 +214,16 @@ component Said inherits VerticalLayout {
     Text { text: root.about; color: Theme.text-dim; font-size: Theme.text-body; }
 }
 
-component TvGame inherits VerticalLayout {
+component TvGame inherits Scrolled {
+  VerticalLayout {
     alignment: start;
-    spacing: 24px;
+    padding: 6px;
+    spacing: 14px;
     Hero {
-        Start {
+        room: root.width - 12px;
+        if Store.game-offers.length > 0 : Offers { first: Store.by-keys; }
+        // (With what it costs there, there is no room for Back: the remote has one.)
+        if Store.game-offers.length == 0 : Start {
             Button {
                 text: @tr("Back");
                 init => { if (Store.by-keys && !Store.game.installed && !Store.can-install) { self.focus(); } }
@@ -227,6 +237,12 @@ component TvGame inherits VerticalLayout {
         Said { value: Store.game-played; about: @tr("time played"); }
         if Store.game-last != "" : Said { value: Store.game-last; about: @tr("last played"); }
     }
+    if Store.game-about != "" : Text { text: Store.game-about; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+    if Store.game-facts.length > 0 : Facts { }
+    if Store.game-tags.length > 0 : Tags { }
+    if Store.game-asking : Busy { }
+    Reviews { lines: 5; }
+  }
 }
 
 // The on-screen keyboard, in place of the page it types for. A real one types too.

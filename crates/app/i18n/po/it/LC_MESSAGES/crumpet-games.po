@@ -76,6 +76,10 @@ msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "La modalità famiglia è attiva in tutte le app Crumpet. Si cambia nelle impostazioni di Crumpet Market."
 
+msgctxt "Reviews"
+msgid "Fewer reviews"
+msgstr "Meno recensioni"
+
 msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "Trova un gioco"
@@ -171,6 +175,10 @@ msgstr "Chiaro"
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "Più info"
+
+msgctxt "Reviews"
+msgid "More reviews"
+msgstr "Altre recensioni"
 
 msgctxt "StorePage"
 msgid "No game found"
@@ -272,10 +280,6 @@ msgctxt "GamePage"
 msgid "Play"
 msgstr "Gioca"
 
-msgctxt "Get"
-msgid "Play"
-msgstr "Gioca"
-
 msgctxt "LastWords"
 msgid "Play"
 msgstr "Gioca"
@@ -291,10 +295,6 @@ msgstr "Gioca"
 msgctxt "Tv"
 msgid "Play"
 msgstr "Gioca"
-
-msgctxt "Get"
-msgid "Play {}"
-msgstr "Gioca a {}"
 
 msgctxt "LastWords"
 msgid "Play {}"
@@ -424,11 +424,11 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "Cerca tra i tuoi giochi"
 
-msgctxt "Get"
-msgid "See its page"
-msgstr "Vedi la pagina"
+msgctxt "Offers"
+msgid "See it at {}"
+msgstr "Vedilo su {}"
 
-msgctxt "Get"
+msgctxt "Result"
 msgid "See the page of {}"
 msgstr "Vedi la pagina di {}"
 
@@ -520,6 +520,14 @@ msgctxt "SettingsPage"
 msgid "Signing in or out here counts in Crumpet Market too: your library is the same in both."
 msgstr "Accedere o uscire qui vale anche in Crumpet Market: la tua libreria è la stessa in entrambi."
 
+msgctxt "Reviews"
+msgid "Someone who does not"
+msgstr "Qualcuno a cui non piace"
+
+msgctxt "Reviews"
+msgid "Someone who likes it"
+msgstr "Qualcuno a cui piace"
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "La pagina di accesso di Steam si apre in una piccola finestra. La finestra stessa chiede a Steam cosa possiedi e le tue ore: Crumpet Games non riceve mai il tuo accesso a Steam."
@@ -592,6 +600,14 @@ msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "In attesa dell'app Steam…"
 
+msgctxt "Reviews"
+msgid "What players say"
+msgstr "Cosa dicono i giocatori"
+
+msgctxt "Reviews"
+msgid "What players say at {}"
+msgstr "Cosa dicono i giocatori su {}"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "A cosa gioco?"
@@ -637,6 +653,10 @@ msgid "time played"
 msgstr "tempo di gioco"
 
 msgctxt "Costs"
+msgid "was {}"
+msgstr "prima {}"
+
+msgctxt "Offers"
 msgid "was {}"
 msgstr "prima {}"
 

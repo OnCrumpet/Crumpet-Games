@@ -1,4 +1,5 @@
 {
+ "1 hour played": "已游玩 1 小时",
  "Another one": "换一个",
  "Appearance": "外观",
  "Automatic": "自动",
@@ -19,6 +20,7 @@
  "Desktop": "桌面",
  "Family mode": "家庭模式",
  "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings.": "家庭模式已开启，对所有 Crumpet 应用生效。可在 Crumpet Market 的设置中更改。",
+ "Fewer reviews": "收起评测",
  "Find a game": "找一款游戏",
  "Free": "免费",
  "Free of charge": "免费",
@@ -36,6 +38,7 @@
  "Less than a day ago": "不到一天前",
  "Library": "应用库",
  "Light": "浅色",
+ "More reviews": "更多评测",
  "Most installed on Flathub": "Flathub 安装最多",
  "No game found": "未找到游戏",
  "No games found yet": "还没有找到游戏",
@@ -45,6 +48,8 @@
  "Not installed": "未安装",
  "Not installed. Crumpet Market can install it.": "未安装。可以用 Crumpet Market 安装。",
  "Not played yet": "还没玩过",
+ "Not recommended": "不推荐",
+ "Not translated": "没有翻译",
  "Nothing installed yet": "还没有安装任何游戏",
  "One of the games you have installed, picked for you.": "从已安装的游戏中为你挑一款。",
  "One player": "单人",
@@ -61,6 +66,7 @@
  "Press again to sign out": "再按一次以退出登录",
  "QR code to scan with the Steam app": "供 Steam 应用扫描的二维码",
  "Ready to play": "随时可玩",
+ "Recommended": "推荐",
  "Same as the system": "与系统相同",
  "Same screen": "同屏",
  "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again.": "用手机上的 Steam 应用扫描代码，无需输入。Steam 会给 Crumpet Games 一个你账户的密钥，Crumpet Games 只用它读取一次你拥有的游戏和游玩时长，然后丢弃。要更新时长，请重新登录。",
@@ -68,7 +74,7 @@
  "Scanned. Approve it in the Steam app.": "已扫描。请在 Steam 应用中批准。",
  "Search Steam, GOG and Flathub games": "搜索 Steam、GOG 和 Flathub 上的游戏",
  "Search your games": "搜索你的游戏",
- "See its page": "查看页面",
+ "See it at {}": "在 {} 查看",
  "See the page of {}": "查看 {} 的页面",
  "Settings": "设置",
  "Sign in in a browser": "在浏览器中登录",
@@ -91,6 +97,8 @@
  "Signed out of GOG on this device": "已在此设备上退出 GOG",
  "Signed out of Steam on this device": "已在此设备上退出 Steam",
  "Signing in or out here counts in Crumpet Market too: your library is the same in both.": "在这里登录或退出登录，在 Crumpet Market 中同样生效：两者使用同一个库。",
+ "Someone who does not": "不喜欢它的人",
+ "Someone who likes it": "喜欢它的人",
  "Steam asks where to put it, and installs it.": "Steam 会询问安装位置，然后进行安装。",
  "Steam's answer could not be read.": "无法读取 Steam 的回应。",
  "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in.": "Steam 自己的登录页面会在一个小窗口中打开。该窗口自己向 Steam 询问你拥有的游戏和时长：Crumpet Games 从不会拿到你的 Steam 登录。",
@@ -100,25 +108,47 @@
  "Store": "商店",
  "Switch off a choice above to see more. A game whose store does not say who can play it is left out.": "关闭上面的某个选项可以看到更多。商店未说明游玩人数的游戏不会列出。",
  "TV": "电视",
+ "Texts only": "仅文字",
  "The code ran out, or the sign-in was refused in the Steam app. Try again.": "二维码已过期，或登录在 Steam 应用中被拒绝。请重试。",
  "The code refreshes by itself.": "二维码会自动刷新。",
  "The first of each store's own list, then the second of each, and so on": "先列出各商店榜单的第一名，再列第二名，依此类推",
  "This game is not where it was installed any more.": "这款游戏已不在原来的安装位置。",
  "Together": "合作",
  "Top sellers on Steam": "Steam 热销榜",
+ "Voices and texts": "语音和文字",
  "Waiting for the Steam app…": "正在等待 Steam 应用…",
+ "What players say at {}": "{} 上的玩家怎么说",
  "What shall I play?": "玩什么好？",
  "Where sign-ins are kept": "登录信息保存在哪里",
  "Windows game, through Proton": "Windows 游戏，通过 Proton 运行",
  "With others": "多人",
+ "Works": "可用",
+ "Works in part": "部分可用",
  "You have it": "你已拥有",
  "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.": "自上次同步以来，本机和 GOG 云端的存档都有改动。请在 Crumpet Market 的游戏页面选择保留哪一份。",
  "Your settings could not be written down.": "无法保存你的设置。",
  "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files.": "您的登录信息加密保存在系统的密钥环中，而不在 Crumpet Games 自己的文件里。",
  "Your system's keyring is locked or did not answer. Unlock it and start Crumpet Games again to use the sign-ins kept there.": "系统的密钥环已锁定或没有响应。请解锁后重新启动 Crumpet Games，以使用保存在其中的登录信息。",
+ "ends in {n} day": [
+  "{n} 天后结束"
+ ],
+ "ends within a day": "一天内结束",
+ "in your language": "使用你的语言",
+ "into your language": "成你的语言",
+ "is needed as well": "也是必需的",
  "last played": "上次游玩",
+ "of space needed": "所需空间",
+ "playing now": "人正在玩",
+ "reviews, last 30 days": "最近 30 天的评测",
+ "runs this Windows game here": "在这里运行这款 Windows 游戏",
+ "since it came out": "自发行以来",
+ "through Proton, says ProtonDB": "通过 Proton 运行，来自 ProtonDB",
  "time played": "游戏时长",
  "was {}": "原价 {}",
+ "with a controller": "使用手柄",
+ "{n} day": [
+  "{n} 天"
+ ],
  "{n} day ago": [
   "{n} 天前"
  ],
@@ -131,15 +161,24 @@
  "{n} minute": [
   "{n} 分钟"
  ],
+ "{n} month": [
+  "{n} 个月"
+ ],
  "{n} month ago": [
   "{n} 个月前"
  ],
  "{n} review": [
   "{n} 篇评测"
  ],
+ "{n} year": [
+  "{n} 年"
+ ],
  "{n} year ago": [
   "{n} 年前"
  ],
  "{} games and tools": "{} 个游戏和工具",
- "{} played": "已玩 {}"
+ "{} hours played": "已游玩 {} 小时",
+ "{} played": "已玩 {}",
+ "The store did not answer, so what it says of this game is missing.": "商店没有回应，因此缺少它对这款游戏的说明。",
+ "What players say": "玩家怎么说"
 }

@@ -11,6 +11,7 @@
   "Desktop",
   "Family mode",
   "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings.",
+  "Fewer reviews",
   "Find a game",
   "Game controller",
   "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses.",
@@ -24,6 +25,7 @@
   "Layout",
   "Library",
   "Light",
+  "More reviews",
   "No game found",
   "No games found yet",
   "No keyring was found on this system, so Crumpet Games keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login.",
@@ -52,7 +54,7 @@
   "Search",
   "Search Steam, GOG and Flathub games",
   "Search your games",
-  "See its page",
+  "See it at {}",
   "See the page of {}",
   "Settings",
   "Sign in in a browser",
@@ -71,6 +73,8 @@
   "Signed in. Crumpet Games knows {} in your GOG library.",
   "Signed in. Crumpet Games knows {} in your Steam library, and how long you have played them.",
   "Signing in or out here counts in Crumpet Market too: your library is the same in both.",
+  "Someone who does not",
+  "Someone who likes it",
   "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in.",
   "Stop waiting",
   "Stop waiting for GOG",
@@ -82,6 +86,8 @@
   "The first of each store's own list, then the second of each, and so on",
   "Together",
   "Waiting for the Steam app…",
+  "What players say",
+  "What players say at {}",
   "What shall I play?",
   "Where sign-ins are kept",
   "You have it",
@@ -92,6 +98,14 @@
   "was {}"
  ],
  "counted": [
+  [
+   "ends in {n} day",
+   "ends in {n} days"
+  ],
+  [
+   "{n} day",
+   "{n} days"
+  ],
   [
    "{n} day ago",
    "{n} days ago"
@@ -109,6 +123,10 @@
    "{n} minutes"
   ],
   [
+   "{n} month",
+   "{n} months"
+  ],
+  [
    "{n} month ago",
    "{n} months ago"
   ],
@@ -117,11 +135,16 @@
    "{n} reviews"
   ],
   [
+   "{n} year",
+   "{n} years"
+  ],
+  [
    "{n} year ago",
    "{n} years ago"
   ]
  ],
  "messages": [
+  "1 hour played",
   "Best sellers on GOG",
   "Could not read your GOG library: {}",
   "Could not sign in to GOG: {}",
@@ -139,8 +162,11 @@
   "Nobody scanned the code in five minutes. Try again when you are ready.",
   "Not installed",
   "Not played yet",
+  "Not recommended",
+  "Not translated",
   "One player",
   "Opening {}…",
+  "Recommended",
   "Same as the system",
   "Same screen",
   "Signed in to GOG. {} games are in your library.",
@@ -149,15 +175,32 @@
   "Signed out of Steam on this device",
   "Steam asks where to put it, and installs it.",
   "Steam's answer could not be read.",
+  "Texts only",
   "The code ran out, or the sign-in was refused in the Steam app. Try again.",
+  "The store did not answer, so what it says of this game is missing.",
   "This game is not where it was installed any more.",
   "Together",
   "Top sellers on Steam",
+  "Voices and texts",
   "Windows game, through Proton",
   "With others",
+  "Works",
+  "Works in part",
   "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.",
   "Your settings could not be written down.",
+  "ends within a day",
+  "in your language",
+  "into your language",
+  "is needed as well",
+  "of space needed",
+  "playing now",
+  "reviews, last 30 days",
+  "runs this Windows game here",
+  "since it came out",
+  "through Proton, says ProtonDB",
+  "with a controller",
   "{} games and tools",
+  "{} hours played",
   "{} played"
  ]
 }

@@ -1,4 +1,5 @@
 {
+ "1 hour played": "プレイ時間 1 時間",
  "Another one": "別のゲーム",
  "Appearance": "外観",
  "Automatic": "自動",
@@ -19,6 +20,7 @@
  "Desktop": "デスクトップ",
  "Family mode": "ファミリーモード",
  "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings.": "ファミリーモードは、すべての Crumpet アプリでオンになっています。変更は Crumpet Market の設定で行います。",
+ "Fewer reviews": "レビューを減らす",
  "Find a game": "ゲームを探す",
  "Free": "無料",
  "Free of charge": "無料",
@@ -36,6 +38,7 @@
  "Less than a day ago": "1 日以内",
  "Library": "ライブラリ",
  "Light": "ライト",
+ "More reviews": "レビューをもっと見る",
  "Most installed on Flathub": "Flathub でインストール数が多い順",
  "No game found": "ゲームが見つかりません",
  "No games found yet": "まだゲームが見つかっていません",
@@ -45,6 +48,8 @@
  "Not installed": "未インストール",
  "Not installed. Crumpet Market can install it.": "インストールされていません。Crumpet Market でインストールできます。",
  "Not played yet": "未プレイ",
+ "Not recommended": "おすすめしない",
+ "Not translated": "翻訳なし",
  "Nothing installed yet": "まだ何もインストールされていません",
  "One of the games you have installed, picked for you.": "インストール済みのゲームから 1 本を選びます。",
  "One player": "1 人プレイ",
@@ -61,6 +66,7 @@
  "Press again to sign out": "もう一度押すとサインアウトします",
  "QR code to scan with the Steam app": "Steam アプリで読み取る QR コード",
  "Ready to play": "すぐに遊べる",
+ "Recommended": "おすすめ",
  "Same as the system": "システムと同じ",
  "Same screen": "同じ画面",
  "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again.": "スマートフォンの Steam アプリでコードをスキャンします。入力は不要です。Steam はアカウントの鍵を Crumpet Games に渡し、Crumpet Games は所有ゲームとプレイ時間を一度読むのに使ってから破棄します。時間を更新するには、もう一度サインインしてください。",
@@ -68,7 +74,7 @@
  "Scanned. Approve it in the Steam app.": "読み取りました。Steam アプリで承認してください。",
  "Search Steam, GOG and Flathub games": "Steam、GOG、Flathub のゲームを検索",
  "Search your games": "自分のゲームを検索",
- "See its page": "ページを見る",
+ "See it at {}": "{} で見る",
  "See the page of {}": "{} のページを見る",
  "Settings": "設定",
  "Sign in in a browser": "ブラウザーでサインイン",
@@ -91,6 +97,8 @@
  "Signed out of GOG on this device": "このデバイスで GOG からサインアウトしました",
  "Signed out of Steam on this device": "このデバイスで Steam からサインアウトしました",
  "Signing in or out here counts in Crumpet Market too: your library is the same in both.": "ここでのサインインとサインアウトは Crumpet Market にも反映されます。ライブラリは両方で共通です。",
+ "Someone who does not": "気に入らなかった人",
+ "Someone who likes it": "気に入った人",
  "Steam asks where to put it, and installs it.": "Steam が保存先をたずね、インストールします。",
  "Steam's answer could not be read.": "Steam の応答を読み取れませんでした。",
  "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in.": "Steam 自身のサインインページが小さなウィンドウで開きます。ウィンドウ自身が所有ゲームとプレイ時間を Steam に尋ねます。Crumpet Games が Steam のサインインを受け取ることはありません。",
@@ -100,25 +108,47 @@
  "Store": "ストア",
  "Switch off a choice above to see more. A game whose store does not say who can play it is left out.": "上の条件をどれか外すと、さらに表示されます。遊べる人数がストアに書かれていないゲームは含まれません。",
  "TV": "テレビ",
+ "Texts only": "テキストのみ",
  "The code ran out, or the sign-in was refused in the Steam app. Try again.": "コードの有効期限が切れたか、Steam アプリでサインインが拒否されました。もう一度お試しください。",
  "The code refreshes by itself.": "コードは自動で更新されます。",
  "The first of each store's own list, then the second of each, and so on": "各ストアのランキングの 1 位、次に 2 位、という順です",
  "This game is not where it was installed any more.": "このゲームは、インストールした場所にもうありません。",
  "Together": "協力プレイ",
  "Top sellers on Steam": "Steam の売れ筋",
+ "Voices and texts": "音声とテキスト",
  "Waiting for the Steam app…": "Steam アプリを待っています…",
+ "What players say at {}": "{} のプレイヤーの声",
  "What shall I play?": "何を遊ぶ？",
  "Where sign-ins are kept": "サインイン情報の保存場所",
  "Windows game, through Proton": "Windows のゲーム（Proton で動作）",
  "With others": "ほかの人と",
+ "Works": "対応",
+ "Works in part": "一部対応",
  "You have it": "所有しています",
  "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.": "前回の同期のあと、このデバイスと GOG クラウドの両方でセーブデータが変わりました。どちらを残すか、Crumpet Market のゲームのページで選んでください。",
  "Your settings could not be written down.": "設定を保存できませんでした。",
  "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files.": "サインイン情報はシステムのキーリングに暗号化して保存され、Crumpet Games 自身のファイルには保存されません。",
  "Your system's keyring is locked or did not answer. Unlock it and start Crumpet Games again to use the sign-ins kept there.": "システムのキーリングがロックされているか、応答しませんでした。そこに保存されたサインイン情報を使うには、ロックを解除して Crumpet Games を起動し直してください。",
+ "ends in {n} day": [
+  "あと {n} 日で終了"
+ ],
+ "ends within a day": "1 日以内に終了",
+ "in your language": "あなたの言語",
+ "into your language": "あなたの言語には",
+ "is needed as well": "も必要です",
  "last played": "最後のプレイ",
+ "of space needed": "の空き容量が必要",
+ "playing now": "人がプレイ中",
+ "reviews, last 30 days": "過去 30 日間のレビュー",
+ "runs this Windows game here": "がこの Windows ゲームをここで動かします",
+ "since it came out": "発売から",
+ "through Proton, says ProtonDB": "Proton 経由、ProtonDB による評価",
  "time played": "プレイ時間",
  "was {}": "通常 {}",
+ "with a controller": "コントローラー",
+ "{n} day": [
+  "{n} 日"
+ ],
  "{n} day ago": [
   "{n} 日前"
  ],
@@ -131,15 +161,24 @@
  "{n} minute": [
   "{n} 分"
  ],
+ "{n} month": [
+  "{n} か月"
+ ],
  "{n} month ago": [
   "{n} か月前"
  ],
  "{n} review": [
   "レビュー {n} 件"
  ],
+ "{n} year": [
+  "{n} 年"
+ ],
  "{n} year ago": [
   "{n} 年前"
  ],
  "{} games and tools": "{} 個のゲームとツール",
- "{} played": "{}プレイ"
+ "{} hours played": "プレイ時間 {} 時間",
+ "{} played": "{}プレイ",
+ "The store did not answer, so what it says of this game is missing.": "ストアから応答がなかったため、このゲームの情報を表示できません。",
+ "What players say": "プレイヤーの声"
 }

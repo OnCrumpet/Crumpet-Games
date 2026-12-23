@@ -21,13 +21,20 @@ sys.path.insert(0, os.path.join(folder("crumpet-kit"), "scripts"))
 import words  # noqa: E402
 
 # One-word texts of the Rust side, which are not told from names and marks by themselves.
-ONE_WORD = ["Together", "Free"]
+ONE_WORD = ["Together", "Free", "Works"]
 # What Crumpet Fetch calls each store's own list of what is popular.
+# What stands under a game's facts: they begin small, and look like commands.
+FACTS = [
+    "in your language", "into your language", "is needed as well", "of space needed", "reviews, last 30 days",
+    "runs this Windows game here", "since it came out", "with a controller", "ends within a day",
+]
+# And of a review at Steam, by someone who has played for so long.
+REVIEWS = ["Recommended", "Not recommended", "1 hour played", "{} hours played"]
 LISTS = ["Top sellers on Steam", "Best sellers on GOG", "Most installed on Flathub"]
 
 if __name__ == "__main__":
     slint = sorted(glob.glob(os.path.join(APP, "ui", "*.slint")))
     # (The made-up games keep their names in every language.)
     rust = [path for path in sorted(glob.glob(os.path.join(APP, "src", "*.rs"))) if not path.endswith(("demo.rs", "tests.rs"))]
-    messages = words.rust_strings(rust) + ONE_WORD + LISTS
+    messages = words.rust_strings(rust) + ONE_WORD + LISTS + REVIEWS + FACTS
     words.gather(ROOT, os.path.join(APP, "i18n"), slint, messages, words.rust_counted(rust), "crumpet-games", words.shared())

@@ -2,28 +2,35 @@
 
 use crate::pictures::Order as PictureOrder;
 use crate::shelf::marks;
-use crate::{i18n, App, AppWindow, Store, StoreRow, STORES};
+use crate::{i18n, App, AppWindow, Store, StoreRow};
 use crumpet_fetch::catalog::Catalog;
-use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
+use crumpet_fetch::model::{AppId, AppSummary, Rating, SourceKind};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
 
 /// How well liked it is, as its store says it: a share of people at Steam, stars
-/// elsewhere, and always how many said so.
-fn rating(app: &AppSummary) -> String {
-    let Some(rating) = app.rating.as_ref().filter(|rating| rating.count > 0) else { return String::new() };
-    let many = rating.count as usize;
-    let people = match many {
-        0..=999 => many.to_string(),
-        1_000..=999_999 => format!("{}k", many / 1_000),
-        _ => format!("{:.1}M", many as f32 / 1e6),
-    };
-    let liked = match app.id.source {
+/// elsewhere.
+pub(crate) fn liked(store: SourceKind, rating: &Rating) -> String {
+    match store {
         SourceKind::Steam => format!("{}%", (rating.stars * 20.0).round() as u32),
         _ => format!("{:.1} ★", rating.stars),
-    };
-    format!("{liked} · {}", crumpet_kit::i18n::trn_shown("{n} review", "{n} reviews", many, &people))
+    }
+}
+
+/// The same with how many said so.
+fn rating(app: &AppSummary) -> String {
+    let Some(rating) = app.rating.as_ref().filter(|rating| rating.count > 0) else { return String::new() };
+    format!("{} · {}", liked(app.id.source, rating), crate::choose::counted(rating.count))
+}
+
+/// What it costs, in words.
+pub(crate) fn price(app: &AppSummary) -> String {
+    match &app.price {
+        Some(price) => i18n::tr(price),
+        None if app.id.source == SourceKind::Flathub => i18n::tr("Free of charge"),
+        None => String::new(),
+    }
 }
 
 /// A game, rather than one of the tools and soundtracks a store also has. (Everything
@@ -36,16 +43,18 @@ fn is_a_game(app: &AppSummary) -> bool {
 }
 
 impl App {
-    fn row(self: &Arc<Self>, app: &AppSummary, why: &str) -> StoreRow {
-        let copies: Vec<AppSummary> = self.catalog.elsewhere(app);
-        let ids: Vec<String> = std::iter::once(app).chain(&copies).map(|copy| copy.id.to_string()).collect();
-        let mine = ids.iter().find_map(|id| self.game(id));
-        let installed = mine.as_ref().is_some_and(|game| game.installed());
+    /// Its store's picture of a game, where that is here.
+    pub(crate) fn shop_picture(self: &Arc<Self>, app: &AppSummary) -> Option<crate::pictures::Pixels> {
         let scale = self.ui.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
-        let pixels = app.icon_url.as_deref().and_then(|address| {
-            let key = format!("{}-games-row", crumpet_fetch::icons::app_key(&app.id));
-            self.picture(PictureOrder::tile(address, key, scale))
-        });
+        let key = format!("{}-games-row", crumpet_fetch::icons::app_key(&app.id));
+        self.picture(PictureOrder::tile(app.icon_url.as_deref()?, key, scale))
+    }
+
+    fn row(self: &Arc<Self>, app: &AppSummary, why: &str) -> StoreRow {
+        let ids: Vec<AppId> = std::iter::once(app.id.clone()).chain(self.also_at(&app.id)).collect();
+        let mine = ids.iter().find_map(|id| self.game(&id.to_string()));
+        let installed = mine.as_ref().is_some_and(|game| game.installed());
+        let pixels = self.shop_picture(app);
         let through_proton = app.through_proton;
         StoreRow {
             // (Play starts the copy that is here, whichever store's it is.)
@@ -56,11 +65,7 @@ impl App {
             name: app.name.as_str().into(),
             summary: app.summary.as_str().into(),
             rating: rating(app).into(),
-            price: match &app.price {
-                Some(price) => i18n::tr(price).into(),
-                None if app.id.source == SourceKind::Flathub => i18n::tr("Free of charge").into(),
-                None => Default::default(),
-            },
+            price: price(app).into(),
             was: app.discount.as_ref().map(|discount| discount.was.as_str()).unwrap_or_default().into(),
             // (Nobody buys a game at Flathub: there, it is only installed or not.)
             owned: mine.is_some_and(|game| game.copies.iter().any(|copy| copy.id.source != SourceKind::Flathub)),
@@ -73,7 +78,7 @@ impl App {
             why: i18n::tr(why).into(),
             has_picture: pixels.is_some(),
             picture: pixels.map(slint::Image::from_rgba8).unwrap_or_default(),
-            stores: marks(std::iter::once(app).chain(&copies).map(|a| a.id.source).filter(|s| STORES.contains(s))),
+            stores: marks(ids.iter().map(|id| id.source)),
         }
     }
 
@@ -100,6 +105,8 @@ impl App {
                 if app.demo {
                     return (crate::demo::store(&words), Vec::new());
                 }
+                // (Flathub's come from a service of their own.)
+                app.catalog.load_ratings(&app.dirs.cache);
                 if popular {
                     return (app.popular(), Vec::new());
                 }
@@ -139,6 +146,8 @@ impl App {
     fn show_found(self: &Arc<Self>, ui: &AppWindow, found: Vec<(AppSummary, String)>, errors: Vec<String>) {
         let store = ui.global::<Store>();
         let rows: Vec<StoreRow> = found.iter().map(|(game, why)| self.row(game, why)).collect();
+        store.set_store_y(0.0);
+        store.set_store_at(-1);
         store.set_results(ModelRc::new(VecModel::from(rows)));
         store.set_trouble(errors.iter().map(|e| i18n::tr(e)).collect::<Vec<_>>().join("\n").into());
         store.set_searched(true);
@@ -162,11 +171,19 @@ impl App {
                 rows.set_row_data(at, self.row(game, why));
             }
         }
+        self.told_picture_came(ui, address);
     }
 
-    /// The game's own page at its store, in the browser, until Crumpet Games has one.
+    /// A game of the store page's, as its store lists it.
+    pub(crate) fn listed(&self, id: &AppId) -> Option<AppSummary> {
+        self.found.lock().unwrap().iter().map(|(game, _)| game).find(|game| game.id == *id).cloned()
+    }
+
+    /// The game's own page at a store, in the browser.
     pub(crate) fn see_page(self: &Arc<Self>, id: &str) {
-        let page = AppId::parse(id).and_then(|id| crumpet_fetch::model::source_page(&id, ""));
+        let Some(id) = AppId::parse(id) else { return };
+        // (GOG's pages go by a name, which only the game's entry has.)
+        let page = crumpet_fetch::model::source_page(&id, "").or_else(|| self.told_page(&id));
         let (Some(page), false, Some(ui)) = (page, self.demo, self.ui.upgrade()) else { return };
         if let Err(e) = crumpet_fetch_install::install::open_url(&page) {
             self.say(&ui, &format!("Couldn't open it: {e}"), true);

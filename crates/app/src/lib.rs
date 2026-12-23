@@ -20,6 +20,7 @@ use std::sync::{Arc, Mutex};
 slint::include_modules!();
 
 mod accounts;
+mod choose;
 mod demo;
 mod find;
 mod i18n;
@@ -113,6 +114,10 @@ pub(crate) struct App {
     /// What the store page shows: each game, and why it is there where nothing was
     /// searched for.
     found: Mutex<Vec<(crumpet_fetch::model::AppSummary, String)>>,
+    /// What is known of the game whose page is open.
+    told: Mutex<choose::Told>,
+    /// Counts games asked about, so that an answer about an earlier one is let go.
+    asked: std::sync::atomic::AtomicUsize,
     /// Counts searches, so that an answer to an older one is let go.
     search: std::sync::atomic::AtomicUsize,
     /// Counts notices, so that a line goes away only if it is still the one shown.
@@ -226,6 +231,8 @@ impl App {
             wanted: Mutex::default(),
             pictures: Default::default(),
             found: Mutex::default(),
+            told: Mutex::default(),
+            asked: Default::default(),
             search: Default::default(),
             notices: Default::default(),
         })
@@ -363,7 +370,7 @@ fn take_picture(ui: &AppWindow, path: PathBuf) -> slint::Timer {
     timer.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(100), move || {
         let Some(ui) = weak.upgrade() else { return };
         let store = ui.global::<Store>();
-        calm = if store.get_searching() || store.get_looking() { 0 } else { calm + 1 };
+        calm = if store.get_searching() || store.get_looking() || store.get_game_asking() { 0 } else { calm + 1 };
         if calm < 12 && began.elapsed().as_secs() < 30 {
             return;
         }

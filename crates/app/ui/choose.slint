@@ -1,0 +1,109 @@
+// What a game's page says to help someone decide, in every layout.
+
+import { Theme, Button, Press, Chip } from "@CrumpetKit";
+import { Store, Fact, Words, Offer, Tone } from "types.slint";
+
+component FactMark inherits VerticalLayout {
+    in property <Fact> fact;
+    spacing: 2px;
+    accessible-role: text;
+    accessible-label: root.fact.value + " " + root.fact.about;
+    Text { text: root.fact.value; color: root.fact.tone == Tone.good ? Theme.ok : root.fact.tone == Tone.poor ? Theme.warn : Theme.text; font-size: 20px; font-weight: 700; accessible-role: none; }
+    Text { text: root.fact.about; color: Theme.text-dim; font-size: Theme.text-body; accessible-role: none; }
+}
+
+export component Facts inherits FlexboxLayout {
+    spacing-horizontal: 36px;
+    spacing-vertical: 16px;
+    for fact in Store.game-facts : FactMark { fact: fact; }
+}
+
+export component Tags inherits FlexboxLayout {
+    spacing: 8px;
+    for tag in Store.game-tags : Chip { text: tag; font-size: Theme.text-body; tone: Theme.text; }
+}
+
+// One review: its beginning, and all of it when pressed.
+component Review inherits Rectangle {
+    in property <Words> words;
+    // Over it, in place of its writer's verdict.
+    in property <string> heading;
+    in property <int> lines: 7;
+    property <bool> whole;
+    property <color> side: root.words.likes ? Theme.ok : Theme.warn;
+    property <length> most: root.lines * Theme.text-label * 1.45;
+    border-radius: Theme.corner-large;
+    background: Theme.surface;
+    accessible-role: button;
+    accessible-label: root.heading != "" ? root.heading : root.words.verdict;
+    accessible-description: root.words.title + " " + root.words.text;
+    accessible-action-default => { press.clicked(); }
+    press := Press { ring-radius: Theme.corner-large; clicked => { root.whole = !root.whole; } }
+    VerticalLayout {
+        padding: 16px;
+        spacing: 8px;
+        alignment: start;
+        Text { text: root.heading != "" ? root.heading : root.words.verdict; color: root.side; font-size: Theme.text-label; font-weight: 700; wrap: word-wrap; accessible-role: none; }
+        if root.words.title != "" : Text { text: root.words.title; color: Theme.text; font-size: Theme.text-label; font-weight: 700; wrap: word-wrap; accessible-role: none; }
+        said := Text { text: root.words.text; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; overflow: elide; height: root.whole ? self.preferred-height : min(self.preferred-height, root.most); accessible-role: none; }
+        if root.words.who != "" : Text { text: root.words.who; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; accessible-role: none; }
+    }
+}
+
+component Title inherits Text {
+    color: Theme.text;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+export component Reviews inherits VerticalLayout {
+    // One under the other, where there is no room beside.
+    in property <bool> narrow;
+    in property <int> lines: 7;
+    spacing: 12px;
+    if Store.game-sides.length > 0 : Title { text: Store.game-told-by == "" ? @tr("What players say") : @tr("What players say at {}", Store.game-told-by); }
+    if !root.narrow && Store.game-sides.length > 0 : HorizontalLayout {
+        spacing: 16px;
+        for words in Store.game-sides : Review { horizontal-stretch: 1; min-width: 0px; preferred-width: 0px; words: words; lines: root.lines; heading: words.likes ? @tr("Someone who likes it") : @tr("Someone who does not"); }
+    }
+    if root.narrow : VerticalLayout {
+        spacing: 12px;
+        for words in Store.game-sides : Review { words: words; lines: root.lines; heading: words.likes ? @tr("Someone who likes it") : @tr("Someone who does not"); }
+    }
+    if Store.game-more.length > 0 : HorizontalLayout {
+        alignment: start;
+        Button { text: Store.game-more-open ? @tr("Fewer reviews") : @tr("More reviews"); clicked => { Store.game-more-open = !Store.game-more-open; } }
+    }
+    if Store.game-more-open : VerticalLayout {
+        spacing: 12px;
+        for words in Store.game-more : Review { words: words; lines: root.lines; }
+    }
+}
+
+// The stores that sell it, and what each asks.
+export component Offers inherits VerticalLayout {
+    // Whether the keyboard goes to the first as the page opens.
+    in property <bool> first;
+    spacing: 10px;
+    for offer[at] in Store.game-offers : HorizontalLayout {
+        alignment: start;
+        spacing: 12px;
+        Button {
+            text: @tr("See it at {}", offer.store);
+            primary: at == 0;
+            init => { if (root.first && at == 0) { self.focus(); } }
+            clicked => { Store.open-in-store(offer.id); }
+        }
+        // (What it was and until when are under the price, for a phone to have room.)
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                alignment: start;
+                spacing: 8px;
+                Text { text: offer.price; color: offer.was != "" ? Theme.ok : Theme.text; font-size: Theme.text-heading; font-weight: 700; }
+                if offer.was != "" : Text { text: @tr("was {}", offer.was); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+            }
+            if offer.ends != "" : Text { text: offer.ends; color: Theme.text-dim; font-size: Theme.text-body; }
+        }
+    }
+}

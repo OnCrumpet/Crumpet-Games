@@ -107,5 +107,6 @@ impl App {
         // What was put in words already is said again.
         self.show_games(&ui);
         self.show_found_again(&ui);
+        self.tell_again(&ui);
     }
 }

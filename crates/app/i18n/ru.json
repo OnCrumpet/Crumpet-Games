@@ -1,4 +1,5 @@
 {
+ "1 hour played": "1 час в игре",
  "Another one": "Другую",
  "Appearance": "Оформление",
  "Automatic": "Автоматически",
@@ -19,6 +20,7 @@
  "Desktop": "Компьютер",
  "Family mode": "Семейный режим",
  "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings.": "Семейный режим включён для всех приложений Crumpet. Он меняется в настройках Crumpet Market.",
+ "Fewer reviews": "Меньше отзывов",
  "Find a game": "Найти игру",
  "Free": "Бесплатно",
  "Free of charge": "Без оплаты",
@@ -36,6 +38,7 @@
  "Less than a day ago": "Меньше дня назад",
  "Library": "Библиотека",
  "Light": "Светлая",
+ "More reviews": "Больше отзывов",
  "Most installed on Flathub": "Самые устанавливаемые на Flathub",
  "No game found": "Игры не найдены",
  "No games found yet": "Игр пока не найдено",
@@ -45,6 +48,8 @@
  "Not installed": "Не установлен",
  "Not installed. Crumpet Market can install it.": "Не установлена. Её может установить Crumpet Market.",
  "Not played yet": "Ещё не играли",
+ "Not recommended": "Не рекомендует",
+ "Not translated": "Не переведено",
  "Nothing installed yet": "Пока ничего не установлено",
  "One of the games you have installed, picked for you.": "Одна из установленных у вас игр, выбранная для вас.",
  "One player": "Один игрок",
@@ -61,6 +66,7 @@
  "Press again to sign out": "Нажмите ещё раз, чтобы выйти",
  "QR code to scan with the Steam app": "QR-код для сканирования в приложении Steam",
  "Ready to play": "Можно играть",
+ "Recommended": "Рекомендует",
  "Same as the system": "Как в системе",
  "Same screen": "На одном экране",
  "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again.": "Отсканируйте код приложением Steam на телефоне. Ничего вводить не нужно. Steam даёт Crumpet Games ключ к вашему аккаунту, которым Crumpet Games один раз читает, что у вас есть и сколько вы играли, а затем выбрасывает. Чтобы обновить часы, войдите снова.",
@@ -68,7 +74,7 @@
  "Scanned. Approve it in the Steam app.": "Отсканировано. Подтвердите вход в приложении Steam.",
  "Search Steam, GOG and Flathub games": "Поиск игр в Steam, GOG и Flathub",
  "Search your games": "Поиск по вашим играм",
- "See its page": "Открыть страницу",
+ "See it at {}": "Посмотреть в {}",
  "See the page of {}": "Открыть страницу {}",
  "Settings": "Настройки",
  "Sign in in a browser": "Войти через браузер",
@@ -91,6 +97,8 @@
  "Signed out of GOG on this device": "Вы вышли из GOG на этом устройстве",
  "Signed out of Steam on this device": "Вы вышли из Steam на этом устройстве",
  "Signing in or out here counts in Crumpet Market too: your library is the same in both.": "Вход и выход здесь действуют и в Crumpet Market: библиотека у них общая.",
+ "Someone who does not": "Тот, кому не нравится",
+ "Someone who likes it": "Тот, кому нравится",
  "Steam asks where to put it, and installs it.": "Steam спросит, куда её поместить, и установит.",
  "Steam's answer could not be read.": "Не удалось прочитать ответ Steam.",
  "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in.": "Страница входа Steam открывается в небольшом окне. Окно само запрашивает у Steam, что у вас есть и сколько вы играли: Crumpet Games никогда не получает ваш вход в Steam.",
@@ -100,25 +108,51 @@
  "Store": "Магазин",
  "Switch off a choice above to see more. A game whose store does not say who can play it is left out.": "Отключите один из фильтров выше, чтобы увидеть больше. Игры, для которых магазин не указал число игроков, не показаны.",
  "TV": "ТВ",
+ "Texts only": "Только тексты",
  "The code ran out, or the sign-in was refused in the Steam app. Try again.": "Срок действия кода истёк, или вход отклонили в приложении Steam. Попробуйте ещё раз.",
  "The code refreshes by itself.": "Код обновляется сам.",
  "The first of each store's own list, then the second of each, and so on": "Сначала первые места из списков каждого магазина, затем вторые и так далее",
  "This game is not where it was installed any more.": "Этой игры больше нет там, куда она была установлена.",
  "Together": "Вместе",
  "Top sellers on Steam": "Лидеры продаж Steam",
+ "Voices and texts": "Озвучка и тексты",
  "Waiting for the Steam app…": "Ожидание приложения Steam…",
+ "What players say at {}": "Что говорят игроки в {}",
  "What shall I play?": "Во что поиграть?",
  "Where sign-ins are kept": "Где хранятся данные входа",
  "Windows game, through Proton": "Игра для Windows, через Proton",
  "With others": "С другими",
+ "Works": "Работает",
+ "Works in part": "Работает частично",
  "You have it": "У вас есть",
  "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.": "Сохранения изменились и здесь, и в облаке GOG с последней синхронизации. Выберите, какие оставить, на странице игры в Crumpet Market.",
  "Your settings could not be written down.": "Не удалось сохранить настройки.",
  "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files.": "Данные входа хранятся в связке ключей вашей системы, в зашифрованном виде, а не в файлах Crumpet Games.",
  "Your system's keyring is locked or did not answer. Unlock it and start Crumpet Games again to use the sign-ins kept there.": "Связка ключей вашей системы заблокирована или не ответила. Разблокируйте её и запустите Crumpet Games снова, чтобы использовать хранящиеся в ней данные входа.",
+ "ends in {n} day": [
+  "закончится через {n} день",
+  "закончится через {n} дня",
+  "закончится через {n} дней"
+ ],
+ "ends within a day": "закончится меньше чем через день",
+ "in your language": "на вашем языке",
+ "into your language": "на ваш язык",
+ "is needed as well": "тоже требуется",
  "last played": "последний запуск",
+ "of space needed": "места нужно",
+ "playing now": "играют сейчас",
+ "reviews, last 30 days": "отзывы за 30 дней",
+ "runs this Windows game here": "запускает здесь эту игру для Windows",
+ "since it came out": "с момента выхода",
+ "through Proton, says ProtonDB": "через Proton, по данным ProtonDB",
  "time played": "время в игре",
  "was {}": "раньше {}",
+ "with a controller": "с контроллером",
+ "{n} day": [
+  "{n} день",
+  "{n} дня",
+  "{n} дней"
+ ],
  "{n} day ago": [
   "{n} день назад",
   "{n} дня назад",
@@ -139,6 +173,11 @@
   "{n} минуты",
   "{n} минут"
  ],
+ "{n} month": [
+  "{n} месяц",
+  "{n} месяца",
+  "{n} месяцев"
+ ],
  "{n} month ago": [
   "{n} месяц назад",
   "{n} месяца назад",
@@ -149,11 +188,19 @@
   "{n} обзора",
   "{n} обзоров"
  ],
+ "{n} year": [
+  "{n} год",
+  "{n} года",
+  "{n} лет"
+ ],
  "{n} year ago": [
   "{n} год назад",
   "{n} года назад",
   "{n} лет назад"
  ],
  "{} games and tools": "Игр и инструментов: {}",
- "{} played": "{} в игре"
+ "{} hours played": "{} ч в игре",
+ "{} played": "{} в игре",
+ "The store did not answer, so what it says of this game is missing.": "Магазин не ответил, поэтому его сведений об этой игре здесь нет.",
+ "What players say": "Что говорят игроки"
 }
