@@ -34,8 +34,8 @@ coming back to them, one installed meanwhile, and Back. With the real stores on 
 Google Play's and F-Droid's lists, a game's page, and opening it at Google Play (as far as
 its sign-in). Not tried: a real phone, a TV, and installing a game from either store.
 
-Known faults, whose cure needs the version of Crumpet Fetch after 0.10.6:
-
-- The store page waits for every list of both stores. The first opening took a minute and
-  a half on a day F-Droid's site was slow.
-- Searching finds none of F-Droid's games, since its search does not say what is a game.
+The store page shows each store's games as they come: the first opening took 5 to 11
+seconds there, and F-Droid's row followed. F-Droid's search does not say what is a game, so
+the app reads its lists of games in the background once the store page has opened, each time
+the app is started. A search before they are read waits for them: about 20 seconds, on a day
+its site took 5 to 15 seconds for a page.

@@ -141,7 +141,9 @@ impl App {
                     return (crate::demo::store(&words), Vec::new());
                 }
                 app.load_ratings();
-                let found = app.catalog.search(&words);
+                let mut found = app.catalog.search(&words);
+                // (F-Droid's search does not say which of its apps are games.)
+                app.catalog.file_games(&mut found.apps);
                 let games = found.apps.into_iter().filter(is_a_game).take(40);
                 (games.collect(), found.errors)
             },
