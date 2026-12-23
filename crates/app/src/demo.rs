@@ -191,7 +191,7 @@ pub(crate) fn lists(kind: Option<&str>) -> (Vec<Section>, Vec<Section>) {
 /// Who can play one of them, and what players call it.
 pub(crate) fn extra(id: &AppId) -> crate::front::Extra {
     let who = store("").iter().find(|game| game.id == *id).and_then(|game| made(&game.name)).map_or(0, |made| made.4);
-    crate::front::Extra { players: players(who), tags: TAGS.map(String::from).into(), about: String::new() }
+    crate::front::Extra { players: players(who), tags: TAGS.map(String::from).into(), about: String::new(), page: None }
 }
 
 fn made(name: &str) -> Option<&'static Made> {

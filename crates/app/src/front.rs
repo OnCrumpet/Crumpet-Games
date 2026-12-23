@@ -12,6 +12,7 @@ use crumpet_fetch::index::Section;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::meta::plain_name;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
+use crumpet_fetch::platform::Os;
 use crumpet_fetch::steam_titles::{self, Players};
 use slint::{ComponentHandle, Model, ModelNotify, ModelRc, ModelTracker, VecModel};
 use std::collections::{HashMap, HashSet};
@@ -42,13 +43,16 @@ pub(crate) struct Extra {
     pub tags: Vec<String>,
     /// The game in a line, where its store's list has none.
     pub about: String,
+    /// What its own page says of it, where its store's list gives a name and a picture only
+    /// (Google Play's).
+    pub page: Option<AppSummary>,
 }
 
 /// The stores in the order their games are shown in: those with the most to choose from
 /// first, so that a page does not open on what few have heard of.
 fn stores_in_order(lists: &mut [Section]) {
     let place = |list: &Section| match list.apps.first().map(|game| game.id.source) {
-        Some(SourceKind::Steam) => 0,
+        Some(SourceKind::Steam | SourceKind::GooglePlay) => 0,
         Some(SourceKind::Gog) => 1,
         _ => 2,
     };
@@ -260,10 +264,41 @@ impl App {
             });
             for (id, tags, about) in told {
                 let players = learnt.get(&id).map_or_else(|| self.extra(&id).players, |extra| extra.players);
-                learnt.insert(id, Extra { players, tags, about });
+                learnt.insert(id, Extra { players, tags, about, page: None });
             }
+            learnt.extend(self.read_pages(games));
         }
         self.extras.lock().unwrap().extend(learnt);
+    }
+
+    /// The pages of those games whose list says next to nothing of them, a few at a time.
+    /// (Kept on the device for a while, as everything fetched is.)
+    fn read_pages(&self, games: &[AppSummary]) -> Vec<(AppId, Extra)> {
+        let bare = |game: &&AppSummary| game.id.source == SourceKind::GooglePlay && self.extra(&game.id).page.is_none();
+        let mut seen = HashSet::new();
+        let ids: Vec<&AppId> = games.iter().filter(bare).map(|game| &game.id).filter(|id| seen.insert(*id)).collect();
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        std::thread::scope(|scope| {
+            let read = || {
+                let mut found = Vec::new();
+                while let Some(id) = ids.get(next.fetch_add(1, SeqCst)) {
+                    if let Ok(page) = self.catalog.source_summary(id) {
+                        found.push(((*id).clone(), Extra { page: Some(page), ..Default::default() }));
+                    }
+                }
+                found
+            };
+            let hands: Vec<_> = (0..4).map(|_| scope.spawn(read)).collect();
+            hands.into_iter().filter_map(|hand| hand.join().ok()).flatten().collect()
+        })
+    }
+
+    /// Flathub's stars, which come from a service of their own. (Nothing of Flathub's is
+    /// shown on Android.)
+    pub(crate) fn load_ratings(&self) {
+        if self.platform.os != Os::Android {
+            self.catalog.load_ratings(&self.dirs.cache);
+        }
     }
 
     pub(crate) fn extra(&self, id: &AppId) -> Extra {

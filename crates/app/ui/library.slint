@@ -15,6 +15,7 @@ export component LibraryPage inherits Scrolled {
             field.grab-focus();
         }
     }
+    away := FocusScope { width: 0px; height: 0px; focus-on-click: false; focus-on-tab-navigation: false; }
     VerticalLayout {
         alignment: start;
         padding: root.edge;
@@ -24,7 +25,7 @@ export component LibraryPage inherits Scrolled {
             text <=> Store.words;
             edited(words) => { Store.narrow(words); }
             leave(on) => { Store.move-to(on ? 1 : 0, false); }
-            accepted(words) => { Store.narrow(words); }
+            accepted(words) => { if (Store.android) { away.focus(); } Store.narrow(words); }
         } }
         // (In more lines where they need them: what slides out of sight is not found, and an
         // arrow does not find its way along what moves under it.)

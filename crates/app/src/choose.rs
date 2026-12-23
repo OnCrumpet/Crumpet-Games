@@ -234,7 +234,7 @@ impl App {
             self.other_copies(&game).into_iter().map(|copy| copy.id).find(|id| id.source == SourceKind::Steam)
         });
         let id = there.as_ref().unwrap_or(id);
-        catalog.load_ratings(&self.dirs.cache);
+        self.load_ratings();
         std::thread::scope(|scope| {
             let standing = scope.spawn(|| catalog.standing(id, language));
             let tags = scope.spawn(|| catalog.tags_of(id));

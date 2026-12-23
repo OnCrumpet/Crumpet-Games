@@ -423,7 +423,7 @@ export component Found inherits VerticalLayout {
     }
     if Store.searched && !Store.searching && !Store.front && Store.results.length == 0 : EmptyState {
         title: @tr("No game found");
-        body: @tr("Only games that run on this computer are shown.");
+        body: @tr("Only games that run on this device are shown.");
     }
     if Store.searched && !Store.searching && Store.front && (Store.shelves.length == 0 || Store.shelves[0].games.length == 0) : EmptyState {
         title: @tr("Nothing to show just now");
@@ -450,6 +450,8 @@ export component StorePage inherits Scrolled {
             field.grab-focus();
         }
     }
+    // (A phone's keyboard goes when what it was for has lost the keyboard to something else.)
+    away := FocusScope { width: 0px; height: 0px; focus-on-click: false; focus-on-tab-navigation: false; }
     VerticalLayout {
         alignment: start;
         padding: root.edge;
@@ -458,7 +460,7 @@ export component StorePage inherits Scrolled {
             placeholder: Store.android ? @tr("Search Google Play and F-Droid games") : @tr("Search Steam, GOG and Flathub games");
             text <=> Store.query;
             leave(on) => { Store.move-to(on ? 1 : 0, false); }
-            accepted(words) => { Store.search(words); }
+            accepted(words) => { if (Store.android) { away.focus(); } Store.search(words); }
             // (Emptied: back to the page as it opens.)
             edited(words) => { if (words == "") { Store.search(""); } }
         } }

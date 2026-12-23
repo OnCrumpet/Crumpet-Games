@@ -321,8 +321,8 @@ msgid "One player"
 msgstr "Un joueur"
 
 msgctxt "Found"
-msgid "Only games that run on this computer are shown."
-msgstr "Seuls les jeux qui fonctionnent sur cet ordinateur sont affichés."
+msgid "Only games that run on this device are shown."
+msgstr "Seuls les jeux qui fonctionnent sur cet appareil sont affichés."
 
 msgctxt "GamePage"
 msgid "Open RetroArch"

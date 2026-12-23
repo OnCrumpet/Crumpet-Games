@@ -71,6 +71,10 @@ impl App {
     }
 
     pub(crate) fn row(self: &Arc<Self>, app: &AppSummary) -> StoreRow {
+        let page = self.extra(&app.id).page;
+        // (The picture stays the list's: the page may name another.)
+        let page = page.map(|page| AppSummary { icon_url: app.icon_url.clone().or(page.icon_url), ..page });
+        let app = page.as_ref().unwrap_or(app);
         let ids: Vec<AppId> = std::iter::once(app.id.clone()).chain(self.also_at(&app.id)).collect();
         let mine = ids.iter().find_map(|id| self.game(&id.to_string()));
         let installed = mine.as_ref().is_some_and(|game| game.installed());
@@ -136,8 +140,7 @@ impl App {
                 if app.demo {
                     return (crate::demo::store(&words), Vec::new());
                 }
-                // (Flathub's come from a service of their own.)
-                app.catalog.load_ratings(&app.dirs.cache);
+                app.load_ratings();
                 let found = app.catalog.search(&words);
                 let games = found.apps.into_iter().filter(is_a_game).take(40);
                 (games.collect(), found.errors)
