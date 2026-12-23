@@ -1,4 +1,4 @@
-import { Theme, Button, ConfirmButton, ChoiceChip, ChipRow, ToggleRow, Busy } from "@CrumpetKit";
+import { Theme, Button, ConfirmButton, ChoiceChip, ChipRow, ToggleRow, Busy, Press } from "@CrumpetKit";
 import { Store } from "types.slint";
 import { Scrolled } from "pieces.slint";
 
@@ -113,6 +113,57 @@ component GogCard inherits Card {
     }
 }
 
+// The folders in the one that is shown while choosing: a press goes into one.
+component Folders inherits VerticalLayout {
+    spacing: 8px;
+    Text { text: Store.choosing-at == "" ? @tr("Where are they?") : Store.choosing-at; color: Theme.text; font-size: Theme.text-label; font-weight: 600; wrap: char-wrap; }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 10px;
+        if Store.choosing-at != "" : Button { primary: true; text: @tr("Choose this folder"); clicked => { Store.choose-this(); } }
+        if Store.choosing-at != "" : Button { text: @tr("Up"); accessible-label: @tr("Up to the folder this one is in"); clicked => { Store.choose-up(); } }
+        Button { text: @tr("Cancel"); init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.stop-choosing(); } }
+    }
+    for name[at] in Store.choosing-from : Press {
+        height: 36px;
+        accessible-role: button;
+        accessible-label: @tr("Open the folder {}", name);
+        accessible-action-default => { self.clicked(); }
+        clicked => { Store.choose-into(at); }
+        Rectangle { border-radius: Theme.corner; background: Theme.surface-2; }
+        Text { x: 14px; width: parent.width - 28px; height: 100%; text: name; color: Theme.text; font-size: Theme.text-label; vertical-alignment: center; overflow: elide; accessible-role: none; }
+    }
+    if Store.choosing-from.length == 0 : Words { text: @tr("There are no folders in this one."); }
+}
+
+component RetroCard inherits Card {
+    title: @tr("Retro games");
+    Words { text: @tr("Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."); }
+    for folder[at] in Store.retro-folders : HorizontalLayout {
+        spacing: 14px;
+        VerticalLayout {
+            alignment: center;
+            spacing: 3px;
+            horizontal-stretch: 1;
+            Text { text: folder.path; color: Theme.text; font-size: Theme.text-label; font-weight: 600; wrap: char-wrap; }
+            if folder.missing : Words { text: @tr("Not there now. Is its drive plugged in?"); color: Theme.warn; }
+        }
+        VerticalLayout {
+            alignment: center;
+            Button { text: @tr("Remove"); accessible-label: @tr("Stop showing games from {}", folder.path); clicked => { Store.drop-folder(at); } }
+        }
+    }
+    if Store.retro-folders.length > 0 : Words { text: @tr("{n} game found" | "{n} games found" % Store.retro-games); }
+    if Store.retro-unknown > 0 : Words { text: @tr("{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn." | "{n} files were left out because nothing says which console they are for. Put them in folders with the console's name, such as psx or saturn." % Store.retro-unknown); }
+    if Store.retro-too-many : Words { text: @tr("These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."); color: Theme.warn; }
+    if Store.retro-folders.length > 0 && !Store.retroarch : Words { text: @tr("RetroArch is not installed, and these games need it. Crumpet Market can install it."); color: Theme.warn; }
+    if !Store.choosing : HorizontalLayout {
+        alignment: start;
+        Button { text: @tr("Add a folder"); accessible-label: @tr("Add a folder of retro games"); clicked => { Store.choose-folder(); } }
+    }
+    if Store.choosing : Folders { }
+}
+
 // Chips in as many lines as they need.
 component Languages inherits Rectangle {
     property <int> across: max(2, floor((root.width + 8px) / 168px));
@@ -136,6 +187,7 @@ export component SettingsPage inherits Scrolled {
         Words { text: @tr("Signing in or out here counts in Crumpet Market too: your library is the same in both."); font-size: Theme.text-label; }
         SteamCard { }
         GogCard { }
+        RetroCard { }
         Card {
             title: @tr("Where sign-ins are kept");
             Words {

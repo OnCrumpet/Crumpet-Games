@@ -48,7 +48,15 @@ fn told(ui: &AppWindow) -> Told {
 impl App {
     pub(crate) fn move_to(&self, way: i32, fresh: bool) {
         if let (Some(ui), Some(way)) = (self.ui.upgrade(), Way::from(way)) {
+            ui.global::<Store>().set_going_round(true);
             around::step(&ui, way, fresh, told);
+            // Found by then; and the page goes to where it is.
+            let weak = ui.as_weak();
+            slint::Timer::single_shot(Duration::from_millis(1), move || {
+                if let Some(ui) = weak.upgrade() {
+                    ui.global::<Store>().set_going_round(false);
+                }
+            });
         }
     }
 

@@ -63,7 +63,7 @@ fn a_games_facts_say_what_is_known_and_colour_what_speaks_for_or_against_it() {
 #[test]
 fn the_made_up_library_has_a_game_of_every_kind_once() {
     let library = games::joined(demo::copies(1_800_000_000));
-    assert_eq!(library.len(), 15);
+    assert_eq!(library.len(), 17);
     let kite = library.iter().find(|game| game.name() == "Kite Harbour").unwrap();
     assert_eq!(kite.copies.len(), 2, "bought at two stores, and one game");
     assert_eq!(kite.first().id.source, SourceKind::Steam, "Play starts the copy that is here");

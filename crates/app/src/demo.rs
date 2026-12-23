@@ -11,10 +11,10 @@ use slint::Rgba8Pixel;
 const DAY: u64 = 86_400;
 const HOUR: u64 = 3_600;
 
-/// Name, stores (S, G, F: a capital where it is installed; all after a dash: not owned), hours played, days since,
+/// Name, stores (S, G, F, R for a file: a capital where it is installed; all after a dash: not owned), hours played, days since,
 /// who can play (1 alone, 2 together, 3 on one screen as well), sky, ground, sun.
 type Made = (&'static str, &'static str, u64, u64, u8, u32, u32, u32);
-const GAMES: [Made; 20] = [
+const GAMES: [Made; 22] = [
     ("Saltwick Station", "S", 41, 0, 1, 0x234a73, 0xb9543a, 0xf3e6c4),
     ("Kite Harbour", "Sg", 12, 3, 3, 0x8fd0dc, 0x2c7567, 0xf6c453),
     ("Orbit Post", "G", 5, 9, 2, 0x2a1d52, 0xef8354, 0xf4e9ff),
@@ -36,7 +36,24 @@ const GAMES: [Made; 20] = [
     ("Tidal Clock", "-s", 0, 0, 1, 0x3b8f94, 0x1d4a55, 0xf7e2b0),
     ("Cinder Post", "-s", 0, 0, 3, 0x4a2430, 0x9c3a2e, 0xffb36b),
     ("Marrow Lane", "-f", 0, 0, 1, 0xb7c9a3, 0x4e6b4a, 0xfff1c9),
+    // The person's own files, for older consoles.
+    ("Pixel Lantern", "R", 6, 30, 0, 0x2b2350, 0x3f7d4e, 0xffd25e),
+    ("Rocket Allotment", "R", 0, 0, 0, 0x101828, 0xa8452f, 0xe9e4d0),
 ];
+
+/// The consoles of the made-up files: what their folders are called, and they are.
+const CONSOLES: [(&str, &str); 2] = [("snes", "Super Nintendo"), ("psx", "PlayStation")];
+
+/// The folders of a made-up computer.
+pub(crate) fn folders(at: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let under: &[&str] = match at.to_str().unwrap_or_default() {
+        "" => &["/home/you", "/run/media/you/Cartridge"],
+        "/home/you" => &["Documents", "Games", "Pictures"],
+        "/home/you/Games" => &["psx", "snes"],
+        _ => &[],
+    };
+    under.iter().map(|name| at.join(name)).collect()
+}
 
 pub(crate) fn copies(now: u64) -> Vec<Copy> {
     let mut found = Vec::new();
@@ -47,6 +64,7 @@ pub(crate) fn copies(now: u64) -> Vec<Copy> {
             let (source, key) = match store.to_ascii_lowercase() {
                 's' => (SourceKind::Steam, (9_000_000 + at).to_string()),
                 'g' => (SourceKind::Gog, (8_000_000 + at).to_string()),
+                'r' => (SourceKind::Retro, format!("/home/you/Games/{}/{name}.zip", CONSOLES[at % 2].0)),
                 _ => (SourceKind::Flathub, format!("org.example.Game{at}")), // (not shown)
             };
             let first = found.last().is_none_or(|copy: &Copy| copy.name != *name);
@@ -59,6 +77,7 @@ pub(crate) fn copies(now: u64) -> Vec<Copy> {
                 players: Players { alone: *who > 0, others: *who > 1, together: *who > 1, same_screen: *who > 2 },
                 played: if first { hours * HOUR } else { 0 },
                 last: if first && *hours > 0 { now - days * DAY - HOUR } else { 0 },
+                system: if source == SourceKind::Retro { CONSOLES[at % 2].1 } else { "" },
                 ..Copy::new(source, key, *name)
             });
         }

@@ -1,4 +1,4 @@
-import { Theme, ChipRow, ChoiceChip, SearchField, EmptyState, Busy } from "@CrumpetKit";
+import { Theme, ChoiceChip, SearchField, EmptyState, Busy } from "@CrumpetKit";
 import { Store, Page } from "types.slint";
 import { Shelf, Head, Scrolled } from "pieces.slint";
 
@@ -16,11 +16,12 @@ export component LibraryPage inherits Scrolled {
             leave(on) => { Store.move-to(on ? 1 : 0, false); }
             accepted(words) => { Store.narrow(words); }
         } }
-        ChipRow {
-            height: 32px;
+        // (In more lines where they need them: what slides out of sight is not found, and an
+        // arrow does not find its way along what moves under it.)
+        FlexboxLayout {
+            spacing: 8px;
             ChoiceChip { text: @tr("Installed"); selected: Store.only-installed; clicked => { Store.set-installed(!Store.only-installed); } }
             for mark[at] in Store.stores : ChoiceChip { text: mark.name; selected: Store.store == at; clicked => { Store.set-store(Store.store == at ? -1 : at); } }
-            Rectangle { width: 10px; }
             ChoiceChip { text: @tr("One player"); selected: Store.who == 1; clicked => { Store.set-who(Store.who == 1 ? 0 : 1); } }
             ChoiceChip { text: @tr("Together"); selected: Store.who == 2; clicked => { Store.set-who(Store.who == 2 ? 0 : 2); } }
             ChoiceChip { text: @tr("Same screen"); selected: Store.who == 3; clicked => { Store.set-who(Store.who == 3 ? 0 : 3); } }
@@ -50,7 +51,7 @@ export component LibraryPage inherits Scrolled {
         }
         if Store.looked && Store.total == 0 : EmptyState {
             title: @tr("No games found yet");
-            body: @tr("Sign in to Steam or GOG, and the games you own show here too.");
+            body: @tr("Sign in to Steam or GOG, or choose folders of retro games, and your games show here too.");
             action: @tr("Open settings");
             acted => { Store.go(Page.settings); }
         }

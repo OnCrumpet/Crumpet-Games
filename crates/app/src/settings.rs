@@ -19,6 +19,8 @@ pub(crate) struct Settings {
     pub layout: String,
     /// Something else turns the controller into key presses already.
     pub ignore_gamepad: bool,
+    /// Where the person keeps games for older consoles.
+    pub retro_folders: Vec<std::path::PathBuf>,
 }
 
 /// The looks, in the order the page has them.
@@ -71,6 +73,7 @@ impl App {
         store.set_languages(ModelRc::new(VecModel::from(names)));
         store.set_family_mode(crumpet_fetch::parental::Family::open(&self.files.library).policy().family_mode);
         self.show_accounts(ui);
+        self.show_retro(ui);
     }
 
     pub(crate) fn set_look(self: &Arc<Self>, look: i32) {

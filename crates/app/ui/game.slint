@@ -30,7 +30,7 @@ export component GamePage inherits Scrolled {
             }
             HorizontalLayout {
                 spacing: 24px;
-                if !Store.game-has-wide : Picture { game: Store.game; width: 200px; height: 300px; }
+                if !Store.game-has-wide : Picture { game: Store.game; width: root.compact ? 120px : 200px; height: self.width * 1.5; }
                 VerticalLayout {
                     alignment: start;
                     spacing: 14px;
@@ -50,19 +50,21 @@ export component GamePage inherits Scrolled {
                         alignment: start;
                         spacing: 12px;
                         if Store.game.installed : Button { text: @tr("Play"); primary: true; init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.play(Store.game.id); } }
+                        if Store.game-retro && Store.game-trouble != "" && Store.retroarch : Button { text: @tr("Open RetroArch"); clicked => { Store.open-retroarch(); } }
                         if !Store.game.installed && Store.can-install : Button { text: @tr("Install with Steam"); primary: true; init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.install(Store.game.id); } }
                         if !Store.game.installed && !Store.can-install : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-label; vertical-alignment: center; wrap: word-wrap; }
                     }
-                    if Store.game-played != "" : HorizontalLayout {
-                        alignment: start;
-                        spacing: 36px;
+                    if Store.game-played != "" : FlexboxLayout {
+                        spacing-horizontal: 36px;
+                        spacing-vertical: 10px;
                         padding-top: 10px;
                         Said { value: Store.game-played; about: @tr("time played"); }
                         if Store.game-last != "" : Said { value: Store.game-last; about: @tr("last played"); }
                     }
                 }
             }
-            if Store.game-about != "" : Text { text: Store.game-about; color: Theme.text; font-size: Theme.text-field; wrap: word-wrap; }
+            if Store.game-trouble != "" : Text { text: Store.game-trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
+            if Store.game-about != "" : Text { text: Store.game-about; color: Store.game-retro ? Theme.text-dim : Theme.text; font-size: Store.game-retro ? Theme.text-body : Theme.text-field; wrap: word-wrap; }
             if Store.game-facts.length > 0 : Facts { }
             if Store.game-tags.length > 0 : Tags { }
             if Store.game-asking : Busy { }

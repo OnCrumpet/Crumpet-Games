@@ -26,12 +26,17 @@ mod find;
 mod i18n;
 mod pictures;
 mod play;
+mod retro;
 mod settings;
 mod shelf;
 mod sofa;
 
 /// The stores games are looked for in.
 pub(crate) const STORES: [SourceKind; 3] = [SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub];
+
+/// What the library is made of: those, and the person's own files.
+pub(crate) const SHELVES: [SourceKind; 4] =
+    [SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub, SourceKind::Retro];
 
 /// How it was started.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -110,6 +115,7 @@ pub(crate) struct App {
     /// Every game the person has, by name.
     games: Mutex<Vec<Game>>,
     wanted: Mutex<(Wanted, Order)>,
+    retro: Mutex<retro::Retro>,
     pictures: pictures::Pictures,
     /// What the store page shows: each game, and why it is there where nothing was
     /// searched for.
@@ -229,6 +235,7 @@ impl App {
             files,
             games: Mutex::default(),
             wanted: Mutex::default(),
+            retro: Mutex::default(),
             pictures: Default::default(),
             found: Mutex::default(),
             told: Mutex::default(),
@@ -360,7 +367,14 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_set_installed, |app, only| app.narrow(|wanted, _| wanted.installed = only));
     on!(on_set_who, |app, who| app.narrow(|wanted, _| wanted.players = shelf::who(who)));
     on!(on_set_order, |app, order| app.narrow(|_, now| *now = shelf::order(order)));
-    on!(on_set_store, |app, at| app.narrow(|wanted, _| wanted.source = STORES.get(at as usize).copied()));
+    on!(on_set_store, |app, at| app.narrow(|wanted, _| wanted.source = SHELVES.get(at as usize).copied()));
+    on!(on_choose_folder, |app| app.choose_folder());
+    on!(on_choose_into, |app, row| app.choose_into(row));
+    on!(on_choose_up, |app| app.choose_up());
+    on!(on_choose_this, |app| app.choose_this());
+    on!(on_stop_choosing, |app| app.stop_choosing());
+    on!(on_drop_folder, |app, at| app.drop_folder(at));
+    on!(on_open_retroarch, |app| app.open_retroarch());
 }
 
 /// Once nothing has been out for a moment, a picture of the window, and the end.

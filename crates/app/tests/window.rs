@@ -54,7 +54,7 @@ fn names(ui: &AppWindow) -> Vec<String> {
 #[test]
 fn the_library_is_narrowed_and_ordered_by_its_chips() {
     let ui = window("library");
-    assert_eq!(names(&ui).len(), 15);
+    assert_eq!(names(&ui).len(), 17);
     assert_eq!(names(&ui)[0], "Brass Lion");
     press(&ui, "Same screen");
     assert_eq!(names(&ui), ["Kite Harbour", "Night Allotment", "Pocket Rally"]);
@@ -80,18 +80,21 @@ fn the_arrows_go_from_game_to_game_and_return_opens_one() {
     while store.get_library_at() == 0 {
         assert!(stops < 30, "Tab never came to the games");
         key(Key::Tab);
-        key(Key::RightArrow);
+        // (The games are the highest thing on the page: an arrow there goes to the next.)
+        if ui.global::<crumpet_games::Reach>().get_height() > 200.0 {
+            key(Key::RightArrow);
+        }
         stops += 1;
     }
     assert_eq!(store.get_library_at(), 1);
     key(Key::End);
-    assert_eq!(store.get_library_at(), 14);
+    assert_eq!(store.get_library_at(), 16);
     assert!(store.get_library_y() < 0.0, "scrolled to where the last game is");
     let there = store.get_library_y();
     key(Key::Return);
-    assert_eq!(store.get_game().name, names(&ui)[14]);
+    assert_eq!(store.get_game().name, names(&ui)[16]);
     press(&ui, "Back");
-    assert_eq!((store.get_library_at(), store.get_library_y()), (14, there), "as it was left");
+    assert_eq!((store.get_library_at(), store.get_library_y()), (16, there), "as it was left");
     // Narrowed to other games: from the top.
     store.invoke_narrow("a".into());
     assert_eq!((store.get_library_at(), store.get_library_y()), (0, 0.0));
@@ -358,8 +361,75 @@ fn a_remote_opens_a_game_of_the_store_reads_a_review_and_comes_back_to_it() {
 }
 
 #[test]
+fn every_choice_of_the_library_is_in_sight_however_narrow_or_wordy_it_is() {
+    for (layout, size) in [("desk", (390, 1200)), ("desk", (760, 1200)), ("tv", (960, 540))] {
+        let ui = laid_out("library", layout, size);
+        for name in ["Installed", "Steam", "Retro games", "One player", "Same screen"] {
+            let chip = ElementHandle::find_by_accessible_label(&ui, name).next().unwrap_or_else(|| panic!("no {name}"));
+            let (at, width) = (chip.absolute_position().x, chip.size().width);
+            assert!(at >= 0.0 && at + width <= size.0 as f32, "{layout} {size:?}: {name} is cut off");
+        }
+    }
+}
+
+#[test]
+fn a_consoles_game_is_named_with_its_console_and_found_by_its_own_chip() {
+    let ui = window("library");
+    let store = ui.global::<Store>();
+    press(&ui, "Retro games");
+    assert_eq!(names(&ui), ["Pixel Lantern", "Rocket Allotment"]);
+    press(&ui, "Pixel Lantern");
+    assert_eq!(store.get_game().stores.row_data(0).unwrap().name, "Super Nintendo");
+    assert_eq!(store.get_game_about(), "Your file: /home/you/Games/snes/Pixel Lantern.zip");
+    assert!(!store.get_game_asking() && store.get_game_offers().row_count() == 0);
+    store.invoke_play(store.get_game().id);
+    assert_eq!(store.get_notice(), "Opening Pixel Lantern…");
+    // Another game's page says nothing of a file.
+    press(&ui, "Library");
+    press(&ui, "Retro games");
+    press(&ui, "Saltwick Station");
+    assert!(!store.get_game_retro() && !store.get_game_about().starts_with("Your file"));
+}
+
+#[test]
+fn a_folder_of_retro_games_is_chosen_with_the_arrows_and_let_go_again() {
+    let ui = window("settings");
+    let store = ui.global::<Store>();
+    store.set_by_keys(true);
+    press(&ui, "Add a folder of retro games");
+    settle();
+    assert!(store.get_choosing());
+    assert_eq!(store.get_choosing_at(), "");
+    // The remote is on Cancel, and the places are below it.
+    key(&ui, Key::DownArrow);
+    key(&ui, Key::Return);
+    assert_eq!(store.get_choosing_at(), "/home/you");
+    press(&ui, "Open the folder Games");
+    press(&ui, "Up to the folder this one is in");
+    assert_eq!(store.get_choosing_at(), "/home/you");
+    press(&ui, "Up to the folder this one is in");
+    assert_eq!(store.get_choosing_at(), "", "above the person's own folder is the start");
+    press(&ui, "Open the folder /home/you");
+    press(&ui, "Open the folder Games");
+    press(&ui, "Choose this folder");
+    assert!(!store.get_choosing());
+    let folders = || store.get_retro_folders().iter().map(|folder| folder.path.to_string()).collect::<Vec<_>>();
+    assert_eq!(folders(), ["/home/you/Games"]);
+    press(&ui, "Stop showing games from /home/you/Games");
+    assert!(folders().is_empty());
+}
+
+#[test]
 fn everything_that_can_be_pressed_has_a_name() {
-    let pages = ["play", "library", "store", "settings", "game:steam:9000000", "game:steam:9000015"];
+    let pages = [
+        "play",
+        "library",
+        "store",
+        "settings",
+        "game:steam:9000000",
+        "game:steam:9000015",
+        "game:retro:/home/you/Games/snes/Pixel Lantern.zip",
+    ];
     for (page, layout) in pages.into_iter().flat_map(|page| [(page, "desk"), (page, "tv"), (page, "phone")]) {
         // (A phone is a desk's window, as narrow as one.)
         let ui = match layout {

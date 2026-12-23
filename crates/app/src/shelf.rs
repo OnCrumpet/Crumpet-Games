@@ -1,7 +1,8 @@
 //! The games the person has, as cards: on Play, in the library, and on a page each.
 
 use crate::pictures::Order as PictureOrder;
-use crate::{i18n, App, AppWindow, GameCard, Page, Store, StoreMark, STORES};
+use crate::retro::is_retro;
+use crate::{i18n, App, AppWindow, GameCard, Page, Store, StoreMark, SHELVES};
 use crumpet_fetch::games::{self, Game, Order, Wanted, Who};
 use crumpet_fetch::icons::app_key;
 use crumpet_fetch::library::now_unix;
@@ -30,6 +31,7 @@ fn hue(store: SourceKind) -> i32 {
         SourceKind::Flathub => 2,
         SourceKind::Steam => 15,
         SourceKind::Gog => 18,
+        SourceKind::Retro => 5,
         _ => 0,
     }
 }
@@ -41,8 +43,12 @@ pub(crate) fn marks(stores: impl IntoIterator<Item = SourceKind>) -> ModelRc<Sto
             seen.push(store);
         }
     }
+    let name = |store: SourceKind| match store {
+        SourceKind::Retro => i18n::tr("Retro games"),
+        store => store.label().to_string(),
+    };
     let marks: Vec<StoreMark> =
-        seen.iter().map(|store| StoreMark { name: store.label().into(), hue: hue(*store) }).collect();
+        seen.iter().map(|store| StoreMark { name: name(*store).into(), hue: hue(*store) }).collect();
     ModelRc::new(VecModel::from(marks))
 }
 
@@ -70,7 +76,8 @@ pub(crate) fn ago(when: u64, now: u64) -> String {
 /// it says which.
 fn note(game: &Game, all_here: bool) -> String {
     let played = match long(game.played()) {
-        played if played.is_empty() => played,
+        // (Played, but for less than a minute, or by something that keeps no time.)
+        played if played.is_empty() => ago(game.last(), now_unix()),
         played => i18n::tr(&format!("{played} played")),
     };
     match (game.installed(), played.is_empty()) {
@@ -140,7 +147,14 @@ impl App {
             has_picture: pixels.is_some(),
             tall: pixels.as_ref().is_some_and(|picture| picture.height() > picture.width()),
             picture: pixels.map(slint::Image::from_rgba8).unwrap_or_default(),
-            stores: marks(game.copies.iter().map(|copy| copy.id.source)),
+            stores: match game.first().system {
+                "" => marks(game.copies.iter().map(|copy| copy.id.source)),
+                // (Of the person's own files, what each is for says more.)
+                system => {
+                    let mark = StoreMark { name: system.into(), hue: hue(SourceKind::Retro) };
+                    ModelRc::new(VecModel::from(vec![mark]))
+                }
+            },
         }
     }
 
@@ -154,12 +168,15 @@ impl App {
     pub(crate) fn look(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_looking(true);
-            ui.global::<Store>().set_stores(marks(STORES));
         }
         self.job(
             |app| {
                 let known = app.all_games(&|| false);
                 app.show(move |app, ui| app.have(ui, known));
+                if app.read_retro() {
+                    let known = app.all_games(&|| false);
+                    app.show(move |app, ui| app.have(ui, known));
+                }
                 app.all_games(&|| true)
             },
             |app, ui, all| {
@@ -187,11 +204,20 @@ impl App {
             steam_played: &self.played_file(),
             cache: &self.dirs.cache,
         };
-        games::joined(my_games::copies(&places, self.catalog.http().as_ref(), going))
+        let bought = my_games::copies(&places, self.catalog.http().as_ref(), going);
+        games::joined(bought.into_iter().chain(self.retro_copies()))
     }
 
     fn have(self: &Arc<Self>, ui: &AppWindow, all: Vec<Game>) {
+        let retro = all.iter().any(|game| is_retro(&game.first().id));
+        let shelves = SHELVES.into_iter().filter(|shelf| retro || *shelf != SourceKind::Retro);
+        ui.global::<Store>().set_stores(marks(shelves));
+        if !retro {
+            // (The last of them may have gone while only they were shown.)
+            self.wanted.lock().unwrap().0.source.take_if(|source| *source == SourceKind::Retro);
+        }
         *self.games.lock().unwrap() = all;
+        self.show_retro(ui);
         self.show_games(ui);
     }
 
@@ -230,7 +256,7 @@ impl App {
         let (wanted, order) = self.wanted.lock().unwrap().clone();
         store.set_games(self.cards(games::shown(all, &wanted, order), false));
         store.set_only_installed(wanted.installed);
-        store.set_store(wanted.source.and_then(|of| STORES.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
+        store.set_store(wanted.source.and_then(|of| SHELVES.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
         store.set_who(match wanted.players {
             None => 0,
             Some(Who::Alone) => 1,

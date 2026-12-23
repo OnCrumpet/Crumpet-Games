@@ -89,6 +89,13 @@ export struct Offer {
     ends: string,
 }
 
+// A folder the person keeps games for older consoles in; missing where it is not there
+// now, as on a drive that is not plugged in.
+export struct RetroFolder {
+    path: string,
+    missing: bool,
+}
+
 export global Store {
     in-out property <Page> page;
     callback go(Page);
@@ -100,6 +107,8 @@ export global Store {
     // An arrow nothing on the page took goes to the nearest control up, down, left or
     // right (0 to 3); to the first there is, where the keyboard is on nothing yet.
     callback move-to(int, bool);
+    // That one is being looked for.
+    in property <bool> going-round;
     in property <Layout> layout;
     // How large it is drawn is settled: pages made before that keep words of the old size.
     in property <bool> fitted: true;
@@ -168,6 +177,11 @@ export global Store {
     in property <[Words]> game-more;
     in-out property <bool> game-more-open;
     in property <[Offer]> game-offers;
+    // It is one of the person's own files, for an older console; and what is in the way of
+    // starting it, with what to do about that.
+    in property <bool> game-retro;
+    in property <string> game-trouble;
+    callback open-retroarch();
     callback open(string);
     // Show what is known of a game without opening its page.
     callback peek(string);
@@ -216,6 +230,24 @@ export global Store {
     callback gog-sign-out();
     callback set-look(int);
     callback speak(int);
+
+    // The folders of games for older consoles: how many were found, and how many files were
+    // left out because nothing tells their console.
+    in property <[RetroFolder]> retro-folders;
+    in property <int> retro-games;
+    in property <int> retro-unknown;
+    in property <bool> retro-too-many;
+    in property <bool> retroarch;
+    callback drop-folder(int);
+    // Choosing another: where it has come to ("" at the start), and the folders there.
+    in property <bool> choosing;
+    in property <string> choosing-at;
+    in property <[string]> choosing-from;
+    callback choose-folder();
+    callback choose-into(int);
+    callback choose-up();
+    callback choose-this();
+    callback stop-choosing();
 
     // 0 as the device is, 1 for a desk, 2 for a TV.
     in property <int> laid-out;

@@ -16,6 +16,7 @@ these stores.
 | Store: what is popular, and one search across the stores | Popular games and searching Steam were tried for real; searching GOG and Flathub not yet |
 | A game's page | Price at each store, reviews from both sides, how it is liked lately, how many play it now, tags and how it runs here; tried with real games from Steam, GOG and Flathub, not yet with games of a real account |
 | Starting a game | Written for Steam, Flathub and GOG (saves and time included); not yet tried with a real game |
+| Retro games | Folders you choose, listed by console and started in RetroArch, which you install and give cores yourself; nothing is searched for or downloaded. Tried with freely licensed homebrew games for the NES and the Game Boy and RetroArch from Flathub; not with disc games, not with the system's own RetroArch. Arcade games are not recognised yet |
 | Signing in to Steam or GOG | Here, and shared with Crumpet Market. The stores' sign-in pages and Steam's QR code open; nobody has signed in through them yet |
 | Settings | Accounts, light or dark, the layout, the controller and the language |
 | Signing in on Windows and macOS | Not yet; this is a Linux app so far |

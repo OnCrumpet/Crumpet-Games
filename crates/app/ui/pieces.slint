@@ -16,7 +16,7 @@ export component StoreMarks inherits HorizontalLayout {
             alignment: center;
             Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[mark.hue]; }
         }
-        Text { text: mark.name; color: Theme.text; font-size: root.font-size; font-weight: 600; vertical-alignment: center; }
+        Text { text: mark.name; color: Theme.text; font-size: root.font-size; font-weight: 600; vertical-alignment: center; overflow: elide; }
     }
 }
 
@@ -115,10 +115,12 @@ export component Scrolled inherits ScrollView {
     public function show(from: length, until: length) {
         root.content-y = Reach.scrolled(root.content-y, root.height, from, until);
     }
-    property <int> reached: Reach.tick;
+    // (Not while an arrow goes round the page to see where everything is: what moves
+    // meanwhile is not known again, and the way is lost.)
+    property <int> reached: Store.going-round ? -1 : Reach.tick;
     changed reached => {
         // (Not for what is beside the page.)
-        if (Reach.x >= root.absolute-position.x && Reach.height < root.height) {
+        if (!Store.going-round && Reach.x >= root.absolute-position.x && Reach.height < root.height) {
             root.show(Reach.y - root.absolute-position.y, Reach.y - root.absolute-position.y + Reach.height);
         }
     }

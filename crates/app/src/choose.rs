@@ -181,6 +181,11 @@ impl App {
 
     /// Ask the stores about the game whose page has just opened.
     pub(crate) fn ask_about(self: &Arc<Self>, ui: &AppWindow, ids: Vec<AppId>, known: Option<AppSummary>) {
+        // (Of the person's own files there is nobody to ask.)
+        if ids.iter().all(crate::retro::is_retro) {
+            self.forget_told(ui);
+            return self.look_at_retroarch();
+        }
         let this = self.asked.fetch_add(1, SeqCst) + 1;
         let known = Told { game: known, ..Told::default() };
         ui.global::<Store>().set_game_more_open(false);
@@ -306,6 +311,7 @@ impl App {
                 store.set_game(GameCard { id, ..self.unowned(game, &elsewhere) });
             }
         }
+        self.show_retro_game(ui);
     }
 
     pub(crate) fn told_page(&self, id: &AppId) -> Option<String> {

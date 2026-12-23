@@ -64,6 +64,9 @@ impl App {
         }
         self.catch_up();
         let copy = game.first().clone();
+        if copy.id.source == SourceKind::Retro {
+            return self.play_retro(&ui, &copy.id, &name);
+        }
         if copy.id.source == SourceKind::Gog {
             return self.play_gog(&ui, &game);
         }
@@ -147,7 +150,7 @@ impl App {
     }
 
     /// Written in the library Crumpet's apps share, and shown.
-    fn played(self: &Arc<Self>, ui: &AppWindow, id: &str, seconds: u64) {
+    pub(crate) fn played(self: &Arc<Self>, ui: &AppWindow, id: &str, seconds: u64) {
         let written = self.save(|library| {
             library.note_played(id, seconds, now_unix());
         });
