@@ -76,6 +76,10 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "खोज साफ़ करें"
 
+msgctxt "EpicCard"
+msgid "Confirm signing out of Epic"
+msgstr "Epic से साइन आउट करने की पुष्टि करें"
+
 msgctxt "GogCard"
 msgid "Confirm signing out of GOG"
 msgstr "GOG से साइन आउट करने की पुष्टि करें"
@@ -185,12 +189,12 @@ msgid "Games on your PC"
 msgstr "आपके PC के गेम"
 
 msgctxt "PlayPage"
-msgid "Games you install from Steam, GOG or Flathub show here."
-msgstr "Steam, GOG या Flathub से इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "Steam, GOG, Epic या Flathub से इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
 
 msgctxt "TvPlay"
-msgid "Games you install from Steam, GOG or Flathub show here."
-msgstr "Steam, GOG या Flathub से इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "Steam, GOG, Epic या Flathub से इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
 
 msgctxt "LibraryPage"
 msgid "Games you install on this device show here."
@@ -532,6 +536,10 @@ msgctxt "Marks"
 msgid "Playing"
 msgstr "खेल रहे हैं"
 
+msgctxt "EpicCard"
+msgid "Press again to sign out"
+msgstr "साइन आउट करने के लिए फिर से दबाएँ"
+
 msgctxt "GogCard"
 msgid "Press again to sign out"
 msgstr "साइन आउट करने के लिए फिर से दबाएँ"
@@ -553,8 +561,8 @@ msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. 
 msgstr "कीमतें, रेटिंग और तस्वीरें सीधे Google Play और F-Droid से आती हैं। किसी भी वेबसाइट की तरह, वे देखते हैं कि आप क्या खोजते और खोलते हैं, और आपका नेटवर्क पता।"
 
 msgctxt "Notice"
-msgid "Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
-msgstr "कीमतें, रेटिंग और तस्वीरें सीधे Steam, GOG और Flathub से, और ProtonDB जैसी खुली सेवाओं से आती हैं। किसी भी वेबसाइट की तरह, वे देखते हैं कि आप क्या खोजते और खोलते हैं, और आपका नेटवर्क पता।"
+msgid "Prices, ratings and pictures come straight from Steam, GOG, Epic and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
+msgstr "कीमतें, रेटिंग और तस्वीरें सीधे Steam, GOG, Epic और Flathub से, और ProtonDB जैसी खुली सेवाओं से आती हैं। किसी भी वेबसाइट की तरह, वे देखते हैं कि आप क्या खोजते और खोलते हैं, और आपका नेटवर्क पता।"
 
 msgctxt "SafetyRows"
 msgid "Publisher"
@@ -649,12 +657,12 @@ msgid "Search Google Play and F-Droid games"
 msgstr "Google Play और F-Droid के गेम खोजें"
 
 msgctxt "SearchBar"
-msgid "Search Steam, GOG and Flathub games"
-msgstr "Steam, GOG और Flathub के गेम खोजें"
+msgid "Search Steam, GOG, Epic and Flathub games"
+msgstr "Steam, GOG, Epic और Flathub के गेम खोजें"
 
 msgctxt "StorePage"
-msgid "Search Steam, GOG and Flathub games"
-msgstr "Steam, GOG और Flathub के गेम खोजें"
+msgid "Search Steam, GOG, Epic and Flathub games"
+msgstr "Steam, GOG, Epic और Flathub के गेम खोजें"
 
 msgctxt "SearchField"
 msgid "Search apps"
@@ -708,6 +716,10 @@ msgctxt "SteamCard"
 msgid "Sign in in a browser"
 msgstr "ब्राउज़र में साइन इन करें"
 
+msgctxt "EpicCard"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "जो विंडो खुली है उसमें Epic के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
+
 msgctxt "GogCard"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें GOG के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
@@ -715,6 +727,10 @@ msgstr "जो विंडो खुली है उसमें GOG के �
 msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें Steam के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
+
+msgctxt "EpicCard"
+msgid "Sign in to Epic"
+msgstr "Epic में साइन इन करें"
 
 msgctxt "GogCard"
 msgid "Sign in to GOG"
@@ -728,17 +744,21 @@ msgctxt "SteamCard"
 msgid "Sign in to Steam in a browser"
 msgstr "ब्राउज़र में Steam में साइन इन करें"
 
-msgctxt "LibraryPage"
-msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
-msgstr "Steam या GOG में साइन इन करें, या रेट्रो गेम के फ़ोल्डर चुनें, और आपके गेम भी यहाँ दिखेंगे।"
-
-msgctxt "TvLibrary"
-msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
-msgstr "Steam या GOG में साइन इन करें, या रेट्रो गेम के फ़ोल्डर चुनें, और आपके गेम भी यहाँ दिखेंगे।"
-
 msgctxt "SteamCard"
 msgid "Sign in to Steam with a QR code"
 msgstr "QR कोड से Steam में साइन इन करें"
+
+msgctxt "LibraryPage"
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "Steam, GOG या Epic में साइन इन करें, या रेट्रो गेम के फ़ोल्डर चुनें, और आपके गेम भी यहाँ दिखेंगे।"
+
+msgctxt "TvLibrary"
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "Steam, GOG या Epic में साइन इन करें, या रेट्रो गेम के फ़ोल्डर चुनें, और आपके गेम भी यहाँ दिखेंगे।"
+
+msgctxt "EpicCard"
+msgid "Sign in to see which Epic games you already own. Epic's own sign-in page opens in a small window. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it."
+msgstr "यह देखने के लिए साइन इन करें कि आपके पास पहले से कौन-से Epic गेम हैं। Epic का अपना साइन-इन पेज एक छोटी विंडो में खुलता है। Epic दूसरे ऐप को इसका कोई आधिकारिक तरीका नहीं देता, इसलिए Crumpet Games Legendary का उपयोग करता है, जो एक अलग मुफ़्त प्रोग्राम है और GitHub से डाउनलोड होता है। आपका साइन-इन बाकी साइन-इन वाली ही जगह पर रखा जाता है; साइन आउट करने पर वह हटा दिया जाता है।"
 
 msgctxt "GogCard"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
@@ -752,6 +772,10 @@ msgctxt "SteamCard"
 msgid "Sign in with a QR code"
 msgstr "QR कोड से साइन इन करें"
 
+msgctxt "EpicCard"
+msgid "Sign out"
+msgstr "साइन आउट करें"
+
 msgctxt "GogCard"
 msgid "Sign out"
 msgstr "साइन आउट करें"
@@ -759,6 +783,10 @@ msgstr "साइन आउट करें"
 msgctxt "SteamCard"
 msgid "Sign out"
 msgstr "साइन आउट करें"
+
+msgctxt "EpicCard"
+msgid "Sign out of Epic"
+msgstr "Epic से साइन आउट करें"
 
 msgctxt "GogCard"
 msgid "Sign out of GOG"
@@ -767,6 +795,10 @@ msgstr "GOG से साइन आउट करें"
 msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "Steam से साइन आउट करें"
+
+msgctxt "EpicCard"
+msgid "Signed in. Crumpet Games knows {} in your Epic library."
+msgstr "साइन इन हो गया। Crumpet Games आपकी Epic लाइब्रेरी के {} जानता है।"
 
 msgctxt "GogCard"
 msgid "Signed in. Crumpet Games knows {} in your GOG library."
@@ -804,6 +836,10 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "{} के गेम दिखाना बंद करें"
 
+msgctxt "EpicCard"
+msgid "Stop waiting"
+msgstr "इंतज़ार बंद करें"
+
 msgctxt "GogCard"
 msgid "Stop waiting"
 msgstr "इंतज़ार बंद करें"
@@ -811,6 +847,10 @@ msgstr "इंतज़ार बंद करें"
 msgctxt "SteamCard"
 msgid "Stop waiting"
 msgstr "इंतज़ार बंद करें"
+
+msgctxt "EpicCard"
+msgid "Stop waiting for Epic"
+msgstr "Epic का इंतज़ार बंद करें"
 
 msgctxt "GogCard"
 msgid "Stop waiting for GOG"

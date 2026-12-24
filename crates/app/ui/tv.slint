@@ -138,7 +138,7 @@ component TvPlay inherits VerticalLayout {
     if Store.looked && Store.ready.length == 0 : EmptyState {
         by-keys: Store.by-keys;
         title: @tr("Nothing installed yet");
-        body: Store.android ? @tr("Games you install on this device show here.") : @tr("Games you install from Steam, GOG or Flathub show here.");
+        body: Store.android ? @tr("Games you install on this device show here.") : @tr("Games you install from Steam, GOG, Epic or Flathub show here.");
         action: Store.total > 0 ? @tr("Open the library") : @tr("Find a game");
         acted => { Store.go(Store.total > 0 ? Page.library : Page.store); }
     }
@@ -220,7 +220,7 @@ component TvLibrary inherits VerticalLayout {
     if Store.looked && Store.total == 0 : EmptyState {
         by-keys: Store.by-keys;
         title: @tr("No games found yet");
-        body: Store.android ? @tr("Games you install on this device show here.") : @tr("Sign in to Steam or GOG, or choose folders of retro games, and your games show here too.");
+        body: Store.android ? @tr("Games you install on this device show here.") : @tr("Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too.");
         action: Store.android ? @tr("Find a game") : @tr("Open settings");
         acted => { Store.go(Store.android ? Page.store : Page.settings); }
     }
@@ -232,7 +232,7 @@ component TvLibrary inherits VerticalLayout {
 
 // The way to the keyboard, as wide as the page: the first thing on it, and seen from a sofa.
 component SearchBar inherits Rectangle {
-    property <string> asks: Store.android ? @tr("Search Google Play and F-Droid games") : @tr("Search Steam, GOG and Flathub games");
+    property <string> asks: Store.android ? @tr("Search Google Play and F-Droid games") : @tr("Search Steam, GOG, Epic and Flathub games");
     height: 46px;
     border-radius: 23px;
     background: press.has-focus ? Theme.surface-2 : Theme.surface;

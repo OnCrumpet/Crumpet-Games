@@ -76,6 +76,10 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "Suche löschen"
 
+msgctxt "EpicCard"
+msgid "Confirm signing out of Epic"
+msgstr "Abmelden von Epic bestätigen"
+
 msgctxt "GogCard"
 msgid "Confirm signing out of GOG"
 msgstr "Abmelden von GOG bestätigen"
@@ -185,12 +189,12 @@ msgid "Games on your PC"
 msgstr "Spiele auf deinem PC"
 
 msgctxt "PlayPage"
-msgid "Games you install from Steam, GOG or Flathub show here."
-msgstr "Hier erscheinen Spiele, die du von Steam, GOG oder Flathub installierst."
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "Hier erscheinen Spiele, die du von Steam, GOG, Epic oder Flathub installierst."
 
 msgctxt "TvPlay"
-msgid "Games you install from Steam, GOG or Flathub show here."
-msgstr "Hier erscheinen Spiele, die du von Steam, GOG oder Flathub installierst."
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "Hier erscheinen Spiele, die du von Steam, GOG, Epic oder Flathub installierst."
 
 msgctxt "LibraryPage"
 msgid "Games you install on this device show here."
@@ -532,6 +536,10 @@ msgctxt "Marks"
 msgid "Playing"
 msgstr "Spiele ich"
 
+msgctxt "EpicCard"
+msgid "Press again to sign out"
+msgstr "Noch einmal drücken zum Abmelden"
+
 msgctxt "GogCard"
 msgid "Press again to sign out"
 msgstr "Noch einmal drücken zum Abmelden"
@@ -553,8 +561,8 @@ msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. 
 msgstr "Preise, Bewertungen und Bilder kommen direkt von Google Play und F-Droid. Sie sehen, wonach du suchst und was du öffnest, und deine Netzwerkadresse, wie jede Website."
 
 msgctxt "Notice"
-msgid "Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
-msgstr "Preise, Bewertungen und Bilder kommen direkt von Steam, GOG und Flathub und von offenen Diensten wie ProtonDB. Sie sehen, wonach du suchst und was du öffnest, und deine Netzwerkadresse, wie jede Website."
+msgid "Prices, ratings and pictures come straight from Steam, GOG, Epic and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
+msgstr "Preise, Bewertungen und Bilder kommen direkt von Steam, GOG, Epic und Flathub und von offenen Diensten wie ProtonDB. Sie sehen, wonach du suchst und was du öffnest, und deine Netzwerkadresse, wie jede Website."
 
 msgctxt "SafetyRows"
 msgid "Publisher"
@@ -649,12 +657,12 @@ msgid "Search Google Play and F-Droid games"
 msgstr "Spiele bei Google Play und F-Droid suchen"
 
 msgctxt "SearchBar"
-msgid "Search Steam, GOG and Flathub games"
-msgstr "Spiele bei Steam, GOG und Flathub suchen"
+msgid "Search Steam, GOG, Epic and Flathub games"
+msgstr "Spiele bei Steam, GOG, Epic und Flathub suchen"
 
 msgctxt "StorePage"
-msgid "Search Steam, GOG and Flathub games"
-msgstr "Spiele bei Steam, GOG und Flathub suchen"
+msgid "Search Steam, GOG, Epic and Flathub games"
+msgstr "Spiele bei Steam, GOG, Epic und Flathub suchen"
 
 msgctxt "SearchField"
 msgid "Search apps"
@@ -708,6 +716,10 @@ msgctxt "SteamCard"
 msgid "Sign in in a browser"
 msgstr "Im Browser anmelden"
 
+msgctxt "EpicCard"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Melde dich im geöffneten Fenster auf der Epic-Seite an. Schließe es, um abzubrechen."
+
 msgctxt "GogCard"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "Melde dich im geöffneten Fenster auf der GOG-Seite an. Schließe es, um abzubrechen."
@@ -715,6 +727,10 @@ msgstr "Melde dich im geöffneten Fenster auf der GOG-Seite an. Schließe es, um
 msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "Melde dich im geöffneten Fenster auf der Steam-Seite an. Schließe es, um abzubrechen."
+
+msgctxt "EpicCard"
+msgid "Sign in to Epic"
+msgstr "Bei Epic anmelden"
 
 msgctxt "GogCard"
 msgid "Sign in to GOG"
@@ -728,17 +744,21 @@ msgctxt "SteamCard"
 msgid "Sign in to Steam in a browser"
 msgstr "Im Browser bei Steam anmelden"
 
-msgctxt "LibraryPage"
-msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
-msgstr "Melde dich bei Steam oder GOG an oder wähle Ordner mit Retro-Spielen, dann erscheinen deine Spiele auch hier."
-
-msgctxt "TvLibrary"
-msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
-msgstr "Melde dich bei Steam oder GOG an oder wähle Ordner mit Retro-Spielen, dann erscheinen deine Spiele auch hier."
-
 msgctxt "SteamCard"
 msgid "Sign in to Steam with a QR code"
 msgstr "Mit QR-Code bei Steam anmelden"
+
+msgctxt "LibraryPage"
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "Melde dich bei Steam, GOG oder Epic an oder wähle Ordner mit Retro-Spielen, dann erscheinen deine Spiele auch hier."
+
+msgctxt "TvLibrary"
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "Melde dich bei Steam, GOG oder Epic an oder wähle Ordner mit Retro-Spielen, dann erscheinen deine Spiele auch hier."
+
+msgctxt "EpicCard"
+msgid "Sign in to see which Epic games you already own. Epic's own sign-in page opens in a small window. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it."
+msgstr "Melde dich an, um zu sehen, welche Epic-Spiele du schon besitzt. Epics eigene Anmeldeseite öffnet sich in einem kleinen Fenster. Epic bietet anderen Apps dafür keinen offiziellen Weg, deshalb nutzt Crumpet Games Legendary, ein eigenständiges, kostenloses Programm, das es von GitHub herunterlädt. Deine Anmeldung wird am selben Ort wie die anderen aufbewahrt; beim Abmelden wird sie entfernt."
 
 msgctxt "GogCard"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
@@ -752,6 +772,10 @@ msgctxt "SteamCard"
 msgid "Sign in with a QR code"
 msgstr "Mit QR-Code anmelden"
 
+msgctxt "EpicCard"
+msgid "Sign out"
+msgstr "Abmelden"
+
 msgctxt "GogCard"
 msgid "Sign out"
 msgstr "Abmelden"
@@ -759,6 +783,10 @@ msgstr "Abmelden"
 msgctxt "SteamCard"
 msgid "Sign out"
 msgstr "Abmelden"
+
+msgctxt "EpicCard"
+msgid "Sign out of Epic"
+msgstr "Von Epic abmelden"
 
 msgctxt "GogCard"
 msgid "Sign out of GOG"
@@ -767,6 +795,10 @@ msgstr "Von GOG abmelden"
 msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "Von Steam abmelden"
+
+msgctxt "EpicCard"
+msgid "Signed in. Crumpet Games knows {} in your Epic library."
+msgstr "Angemeldet. Crumpet Games kennt {} in deiner Epic-Bibliothek."
 
 msgctxt "GogCard"
 msgid "Signed in. Crumpet Games knows {} in your GOG library."
@@ -804,6 +836,10 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "Spiele aus {} nicht mehr anzeigen"
 
+msgctxt "EpicCard"
+msgid "Stop waiting"
+msgstr "Nicht mehr warten"
+
 msgctxt "GogCard"
 msgid "Stop waiting"
 msgstr "Nicht mehr warten"
@@ -811,6 +847,10 @@ msgstr "Nicht mehr warten"
 msgctxt "SteamCard"
 msgid "Stop waiting"
 msgstr "Nicht mehr warten"
+
+msgctxt "EpicCard"
+msgid "Stop waiting for Epic"
+msgstr "Nicht mehr auf Epic warten"
 
 msgctxt "GogCard"
 msgid "Stop waiting for GOG"

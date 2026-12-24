@@ -76,6 +76,10 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "検索を消去"
 
+msgctxt "EpicCard"
+msgid "Confirm signing out of Epic"
+msgstr "Epic からのサインアウトを確認"
+
 msgctxt "GogCard"
 msgid "Confirm signing out of GOG"
 msgstr "GOG からのサインアウトを確認"
@@ -185,12 +189,12 @@ msgid "Games on your PC"
 msgstr "PC のゲーム"
 
 msgctxt "PlayPage"
-msgid "Games you install from Steam, GOG or Flathub show here."
-msgstr "Steam、GOG、Flathub からインストールしたゲームがここに表示されます。"
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "Steam、GOG、Epic、Flathub からインストールしたゲームがここに表示されます。"
 
 msgctxt "TvPlay"
-msgid "Games you install from Steam, GOG or Flathub show here."
-msgstr "Steam、GOG、Flathub からインストールしたゲームがここに表示されます。"
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "Steam、GOG、Epic、Flathub からインストールしたゲームがここに表示されます。"
 
 msgctxt "LibraryPage"
 msgid "Games you install on this device show here."
@@ -532,6 +536,10 @@ msgctxt "Marks"
 msgid "Playing"
 msgstr "プレイ中"
 
+msgctxt "EpicCard"
+msgid "Press again to sign out"
+msgstr "もう一度押すとサインアウトします"
+
 msgctxt "GogCard"
 msgid "Press again to sign out"
 msgstr "もう一度押すとサインアウトします"
@@ -553,8 +561,8 @@ msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. 
 msgstr "価格、評価、画像は Google Play と F-Droid から直接取得します。ほかのウェブサイトと同じように、検索した内容、開いたもの、ネットワークアドレスが相手に伝わります。"
 
 msgctxt "Notice"
-msgid "Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
-msgstr "価格、評価、画像は Steam、GOG、Flathub と、ProtonDB などの公開サービスから直接取得します。ほかのウェブサイトと同じように、検索した内容、開いたもの、ネットワークアドレスが相手に伝わります。"
+msgid "Prices, ratings and pictures come straight from Steam, GOG, Epic and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
+msgstr "価格、評価、画像は Steam、GOG、Epic、Flathub と、ProtonDB などの公開サービスから直接取得します。ほかのウェブサイトと同じように、検索した内容、開いたもの、ネットワークアドレスが相手に伝わります。"
 
 msgctxt "SafetyRows"
 msgid "Publisher"
@@ -649,12 +657,12 @@ msgid "Search Google Play and F-Droid games"
 msgstr "Google Play と F-Droid のゲームを検索"
 
 msgctxt "SearchBar"
-msgid "Search Steam, GOG and Flathub games"
-msgstr "Steam、GOG、Flathub のゲームを検索"
+msgid "Search Steam, GOG, Epic and Flathub games"
+msgstr "Steam、GOG、Epic、Flathub のゲームを検索"
 
 msgctxt "StorePage"
-msgid "Search Steam, GOG and Flathub games"
-msgstr "Steam、GOG、Flathub のゲームを検索"
+msgid "Search Steam, GOG, Epic and Flathub games"
+msgstr "Steam、GOG、Epic、Flathub のゲームを検索"
 
 msgctxt "SearchField"
 msgid "Search apps"
@@ -708,6 +716,10 @@ msgctxt "SteamCard"
 msgid "Sign in in a browser"
 msgstr "ブラウザーでサインイン"
 
+msgctxt "EpicCard"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "開いたウィンドウで Epic のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
 msgctxt "GogCard"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで GOG のページにサインインしてください。中止するにはウィンドウを閉じます。"
@@ -715,6 +727,10 @@ msgstr "開いたウィンドウで GOG のページにサインインしてく�
 msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで Steam のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
+msgctxt "EpicCard"
+msgid "Sign in to Epic"
+msgstr "Epic にサインイン"
 
 msgctxt "GogCard"
 msgid "Sign in to GOG"
@@ -728,17 +744,21 @@ msgctxt "SteamCard"
 msgid "Sign in to Steam in a browser"
 msgstr "ブラウザーで Steam にサインイン"
 
-msgctxt "LibraryPage"
-msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
-msgstr "Steam か GOG にサインインするか、レトロゲームのフォルダーを選ぶと、あなたのゲームもここに表示されます。"
-
-msgctxt "TvLibrary"
-msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
-msgstr "Steam か GOG にサインインするか、レトロゲームのフォルダーを選ぶと、あなたのゲームもここに表示されます。"
-
 msgctxt "SteamCard"
 msgid "Sign in to Steam with a QR code"
 msgstr "QR コードで Steam にサインイン"
+
+msgctxt "LibraryPage"
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "Steam、GOG、Epic のいずれかにサインインするか、レトロゲームのフォルダーを選ぶと、あなたのゲームもここに表示されます。"
+
+msgctxt "TvLibrary"
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "Steam、GOG、Epic のいずれかにサインインするか、レトロゲームのフォルダーを選ぶと、あなたのゲームもここに表示されます。"
+
+msgctxt "EpicCard"
+msgid "Sign in to see which Epic games you already own. Epic's own sign-in page opens in a small window. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it."
+msgstr "サインインすると、すでに持っている Epic のゲームがわかります。Epic のサインインページが小さなウィンドウで開きます。Epic はほかのアプリ向けの公式な方法を用意していないため、Crumpet Games は GitHub からダウンロードする別の無料プログラム Legendary を使います。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
 
 msgctxt "GogCard"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
@@ -752,6 +772,10 @@ msgctxt "SteamCard"
 msgid "Sign in with a QR code"
 msgstr "QR コードでサインイン"
 
+msgctxt "EpicCard"
+msgid "Sign out"
+msgstr "サインアウト"
+
 msgctxt "GogCard"
 msgid "Sign out"
 msgstr "サインアウト"
@@ -759,6 +783,10 @@ msgstr "サインアウト"
 msgctxt "SteamCard"
 msgid "Sign out"
 msgstr "サインアウト"
+
+msgctxt "EpicCard"
+msgid "Sign out of Epic"
+msgstr "Epic からサインアウト"
 
 msgctxt "GogCard"
 msgid "Sign out of GOG"
@@ -767,6 +795,10 @@ msgstr "GOG からサインアウト"
 msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "Steam からサインアウト"
+
+msgctxt "EpicCard"
+msgid "Signed in. Crumpet Games knows {} in your Epic library."
+msgstr "サインインしました。Crumpet Games は Epic ライブラリの {} を認識しています。"
 
 msgctxt "GogCard"
 msgid "Signed in. Crumpet Games knows {} in your GOG library."
@@ -804,6 +836,10 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "{} のゲームを表示しない"
 
+msgctxt "EpicCard"
+msgid "Stop waiting"
+msgstr "待つのをやめる"
+
 msgctxt "GogCard"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
@@ -811,6 +847,10 @@ msgstr "待つのをやめる"
 msgctxt "SteamCard"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
+
+msgctxt "EpicCard"
+msgid "Stop waiting for Epic"
+msgstr "Epic を待つのをやめる"
 
 msgctxt "GogCard"
 msgid "Stop waiting for GOG"

@@ -51,8 +51,8 @@ impl App {
         settings.is_some_and(|all: serde_json::Value| all["settings"][choice] == true)
     }
 
-    /// Where a game of GOG's starts from, as the library has it.
-    fn gog_program(&self, id: &str) -> Option<PathBuf> {
+    /// Where a game of GOG's or Epic's starts from, as the library has it.
+    fn program_of(&self, id: &str) -> Option<PathBuf> {
         let library = self.library.lock().unwrap();
         library.0.installed(id).and_then(|entry| entry.path.clone()).map(PathBuf::from).filter(|path| path.exists())
     }
@@ -70,6 +70,9 @@ impl App {
         }
         if copy.id.source == SourceKind::Gog {
             return self.play_gog(&ui, &game);
+        }
+        if copy.id.source == SourceKind::Epic {
+            return self.play_epic(&ui, &game);
         }
         #[cfg(target_os = "android")]
         let started = crate::android::launch(&copy.id.key);
@@ -97,7 +100,7 @@ impl App {
 
     fn play_gog(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
         let id = game.first().id.to_string();
-        let Some(program) = self.gog_program(&id) else {
+        let Some(program) = self.program_of(&id) else {
             return self.say(ui, "This game is not where it was installed any more.", true);
         };
         self.say(ui, &format!("Opening {}…", game.name()), false);
@@ -151,6 +154,35 @@ impl App {
             self.gog_play.comet_done(id);
         }
         started.map(|_| ())
+    }
+
+    /// Epic is asked for a one-time code first, with which the game knows who plays. Where
+    /// Epic cannot be reached, or nobody is signed in, it starts all the same.
+    /// [Not tried with a real game.]
+    fn play_epic(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
+        let id = game.first().id.to_string();
+        let Some(program) = self.program_of(&id) else {
+            return self.say(ui, "This game is not where it was installed any more.", true);
+        };
+        self.say(ui, &format!("Opening {}…", game.name()), false);
+        let started = id.clone();
+        self.job(
+            move |app| {
+                let words = install::epic::words_for(&app.dirs, &app.keeper, &program);
+                let (app, timed) = (app.clone(), id);
+                let played = move |seconds: u64, _ended: bool| {
+                    if seconds > 0 {
+                        let id = timed.clone();
+                        app.show(move |app, ui| app.played(ui, &id, seconds));
+                    }
+                };
+                install::launch_timed_with(&program, &words, Box::new(played)).map(|_| ())
+            },
+            move |app, ui, answer| match answer {
+                Ok(()) => app.played(ui, &started, 0),
+                Err(e) => app.say(ui, &format!("Couldn't open it. {e}"), true),
+            },
+        );
     }
 
     /// Written in the library Crumpet's apps share, and shown.

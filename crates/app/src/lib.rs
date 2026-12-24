@@ -46,7 +46,7 @@ mod welcome;
 pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
     match os {
         Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid],
-        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub],
+        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Epic, SourceKind::Flathub],
     }
 }
 
@@ -55,7 +55,7 @@ pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
 pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
     match os {
         Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::Own, SourceKind::Steam],
-        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub, SourceKind::Retro],
+        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Epic, SourceKind::Flathub, SourceKind::Retro],
     }
 }
 
@@ -105,8 +105,8 @@ impl Options {
                 "--size" => {
                     let size = value()?;
                     let parts = size.split_once('x').and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)));
-                    options.size = Some(parts.ok_or(format!("not a size: {size}"))?);
-                    // (not shown)
+                    let wrong = format!("not a size: {size}"); // (not shown)
+                    options.size = Some(parts.ok_or(wrong)?);
                 }
                 other => return Err(format!("unknown option {other}")), // (not shown)
             }
@@ -177,6 +177,8 @@ pub(crate) struct App {
     waiting: Mutex<std::collections::VecDeque<slint::SharedString>>,
     /// Counts games asked about, so that an answer about an earlier one is let go.
     asked: std::sync::atomic::AtomicUsize,
+    /// Counts sign-ins to Epic, so that what comes of one that was stopped is let go.
+    epic_asked: std::sync::atomic::AtomicUsize,
     /// Counts looks at what games there are, so that an answer to an older one is let go.
     looks: std::sync::atomic::AtomicUsize,
     /// Whether a look at where the keyboard is has been asked for.
@@ -317,6 +319,7 @@ impl App {
             let own = std::env::temp_dir().join(own);
             dirs.config = own.join("config");
             dirs.cache = own.join("cache");
+            dirs.applications = own.join("apps");
             dirs.flatpak_roots = Vec::new();
         }
         dirs
@@ -394,6 +397,7 @@ impl App {
             told: Mutex::default(),
             waiting: Mutex::default(),
             asked: Default::default(),
+            epic_asked: Default::default(),
             looks: Default::default(),
             minding: Default::default(),
             search: Default::default(),
@@ -543,6 +547,9 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_gog_sign_in, |app| app.gog_window());
     on!(on_gog_stop, |app| app.gog_stop());
     on!(on_gog_sign_out, |app| app.gog_sign_out());
+    on!(on_epic_sign_in, |app| app.epic_window());
+    on!(on_epic_stop, |app| app.epic_stop());
+    on!(on_epic_sign_out, |app| app.epic_sign_out());
     on!(on_set_look, |app, look| app.set_look(look));
     on!(on_speak, |app, at| app.speak(at));
     on!(on_narrow, |app, words| app.narrow(|wanted, _| wanted.words = words.to_string()));

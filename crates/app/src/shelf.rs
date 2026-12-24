@@ -35,6 +35,7 @@ fn hue(store: SourceKind) -> i32 {
         SourceKind::Flathub => 2,
         SourceKind::Steam => 15,
         SourceKind::Gog => 18,
+        SourceKind::Epic => 23,
         SourceKind::Retro => 5,
         SourceKind::FDroid => 9,
         SourceKind::GooglePlay => 12,
@@ -233,6 +234,7 @@ impl App {
         let places = my_games::Places {
             steam: library.steam.as_ref(),
             gog: library.gog.as_ref(),
+            epic: library.epic.as_ref(),
             library: &library.library,
             flatpak_roots: &self.dirs.flatpak_roots,
             steam_roots: &steam::roots(os),

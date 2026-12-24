@@ -33,6 +33,11 @@ const FROM_FLATHUB: usize = 60;
 const MOST: usize = 24;
 /// Fewer than this are no row of their own.
 const FEWEST: usize = 3;
+/// What Epic gives away this week. (Crumpet Fetch's words for it, and a game or two: a row
+/// all the same, since they are free for days only.)
+const GIVEN: &str = "Free on Epic right now";
+/// Epic does not say what is popular there: its own list of games is of what is new.
+const NEW_ON_EPIC: &str = "New on Epic";
 /// How many are picked each day.
 const PICKS: usize = 5;
 
@@ -100,6 +105,7 @@ fn in_time(parts: &Receiver<Part>, patience: Duration, longest: Duration) -> Vec
 /// others that are not there yet. No game that is on the page already.
 fn late_rows(shown: &Front, part: Part) -> Vec<(&'static str, Vec<AppSummary>)> {
     let mut rows = match part {
+        Part::Popular(SourceKind::Epic, lists) => vec![(NEW_ON_EPIC, in_turn(&lists))],
         Part::Popular(store, lists) => vec![(store.label(), in_turn(&lists))],
         Part::Others(lists) => sorted(&[], &lists),
     };
@@ -136,7 +142,7 @@ fn is_largest(store: SourceKind) -> bool {
 fn stores_in_order(lists: &mut [Section]) {
     let place = |list: &Section| match list.apps.first().map(|game| game.id.source) {
         Some(store) if is_largest(store) => 0,
-        Some(SourceKind::Gog) => 1,
+        Some(SourceKind::Gog | SourceKind::Epic) => 1,
         _ => 2,
     };
     lists.sort_by_key(place);
@@ -192,17 +198,20 @@ pub(crate) fn picks(listed: &[AppSummary], mine: &dyn Fn(&AppId) -> bool, day: u
 pub(crate) fn sorted(popular: &[Section], others: &[Section]) -> Vec<(&'static str, Vec<AppSummary>)> {
     // (F-Droid counts no installs and lists its games in an order of its own: they are not
     // called popular, and have a row under its name.)
-    let in_no_order = |list: &&Section| list.apps.first().is_some_and(|game| game.id.source == SourceKind::FDroid);
-    let (own, popular): (Vec<Section>, Vec<Section>) = popular.iter().cloned().partition(|list| in_no_order(&list));
-    let (mut own, popular) = (in_turn(&own), in_turn(&popular));
-    own.retain(|game| {
-        !popular.iter().any(|there| plain_name(&there.name).eq_ignore_ascii_case(&plain_name(&game.name)))
-    });
+    let from = |store: SourceKind| move |list: &Section| list.apps.first().is_some_and(|game| game.id.source == store);
+    let (own, popular): (Vec<Section>, Vec<Section>) = popular.iter().cloned().partition(from(SourceKind::FDroid));
+    let (epic, popular): (Vec<Section>, Vec<Section>) = popular.into_iter().partition(from(SourceKind::Epic));
+    let (mut own, mut epic, popular) = (in_turn(&own), in_turn(&epic), in_turn(&popular));
+    for games in [&mut own, &mut epic] {
+        games.retain(|game| {
+            !popular.iter().any(|there| plain_name(&there.name).eq_ignore_ascii_case(&plain_name(&game.name)))
+        });
+    }
     let named = |title: &str| {
         let list: Vec<Section> = others.iter().filter(|list| list.title == title).cloned().collect();
         in_turn(&list)
     };
-    let of = |wanted: fn(&AppSummary) -> bool| popular.iter().filter(move |game| wanted(game)).cloned();
+    let of = |wanted: fn(&AppSummary) -> bool| popular.iter().chain(&epic).filter(move |game| wanted(game)).cloned();
     let free = |game: &AppSummary| {
         crate::always_free(game.id.source) || game.price.as_deref() == Some("Free")
         // (not shown)
@@ -215,11 +224,16 @@ pub(crate) fn sorted(popular: &[Section], others: &[Section]) -> Vec<(&'static s
     let mut shelves = vec![
         ("On sale", sale),
         ("New on Steam", named("New on Steam")), // (not shown)
+        (NEW_ON_EPIC, epic.clone()),
         ("Free of charge", of(free).collect()),
     ];
     shelves.retain(|(_, games)| games.len() >= FEWEST);
     // (Where all that is popular is free, as on F-Droid, it would be the same row again.)
     shelves.retain(|(name, games)| *name != "Free of charge" || games.len() < popular.len());
+    let given = named(GIVEN);
+    if !given.is_empty() {
+        shelves.insert(0, (GIVEN, given));
+    }
     if !popular.is_empty() {
         shelves.insert(0, ("Popular now", popular));
     }
@@ -407,7 +421,7 @@ impl App {
         stores_in_order(&mut popular);
         if !whole {
             let mut shelves = sorted(&popular, &[]);
-            shelves.retain(|(name, _)| ["Popular now", SourceKind::FDroid.label()].contains(name));
+            shelves.retain(|(name, _)| ["Popular now", NEW_ON_EPIC, SourceKind::FDroid.label()].contains(name));
             return Front { picks: Vec::new(), shelves };
         }
         let mine = |id: &AppId| self.game(&id.to_string()).is_some();
@@ -776,5 +790,19 @@ mod tests {
         popular.push(Section { title: "As F-Droid's website lists them".into(), apps: theirs });
         let shelves = sorted(&popular, &[]);
         assert_eq!(shelves.last().map(|(name, games)| (*name, names(games))), Some(("F-Droid", vec!["Moss"])));
+    }
+
+    #[test]
+    fn what_is_new_on_epic_is_not_called_popular_and_one_free_game_is_a_row() {
+        let list = |title: &str, apps: Vec<AppSummary>| Section { title: title.into(), apps };
+        let popular = [
+            list("Top sellers on Steam", (0..5).map(|n| game(SourceKind::Steam, &format!("game {n}"), 4.5)).collect()),
+            list("Games", ["Game 1", "Tide", "Reed", "Loom"].map(|name| game(SourceKind::Epic, name, 0.0)).into()),
+        ];
+        let others = [list(GIVEN, vec![game(SourceKind::Epic, "Tide", 0.0)])];
+        let shelves = sorted(&popular, &others);
+        let rows: Vec<(&str, Vec<&str>)> = shelves.iter().map(|(name, games)| (*name, names(games))).collect();
+        assert_eq!(rows[0].1.len(), 5);
+        assert_eq!(rows[1..], [(GIVEN, vec!["Tide"]), (NEW_ON_EPIC, vec!["Tide", "Reed", "Loom"])]);
     }
 }

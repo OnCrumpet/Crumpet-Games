@@ -65,6 +65,9 @@ fn settings_change_the_look_and_the_language_at_once() {
     press(&ui, "Sign in to GOG");
     press(&ui, "Stop waiting for GOG");
     assert_eq!(store.get_gog_state(), 0);
+    press(&ui, "Sign in to Epic");
+    press(&ui, "Stop waiting for Epic");
+    assert_eq!(store.get_epic_state(), 0);
     // What the keyboard is on is brought into view: the last row of languages, at the end.
     let ui = open(&Options { size: Some((760, 480)), ..options }).unwrap();
     key(&ui, Key::DownArrow);

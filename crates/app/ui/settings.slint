@@ -121,6 +121,21 @@ component GogCard inherits Card {
     }
 }
 
+component EpicCard inherits Card {
+    title: "Epic Games";
+    Words {
+        text: Store.epic-state != 0 ? @tr("Sign in on Epic's page in the window that opened. Close it to stop.")
+            : Store.epic-in ? @tr("Signed in. Crumpet Games knows {} in your Epic library.", Store.epic-has)
+            : @tr("Sign in to see which Epic games you already own. Epic's own sign-in page opens in a small window. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it.");
+    }
+    HorizontalLayout {
+        alignment: start;
+        if !Store.epic-in && Store.epic-state == 0 : Button { primary: true; text: @tr("Sign in to Epic"); clicked => { Store.epic-sign-in(); } }
+        if Store.epic-state != 0 : Button { text: @tr("Stop waiting"); accessible-label: @tr("Stop waiting for Epic"); clicked => { Store.epic-stop(); } }
+        if Store.epic-in && Store.epic-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Epic"); ask-name: @tr("Confirm signing out of Epic"); confirmed => { Store.epic-sign-out(); } }
+    }
+}
+
 // The folders in the one that is shown while choosing: a press goes into one.
 component Folders inherits VerticalLayout {
     spacing: 8px;
@@ -212,11 +227,12 @@ export component SettingsPage inherits Scrolled {
         spacing: 18px;
         Text { text: @tr("Settings"); color: Theme.text; font-size: 30px; font-weight: 800; }
         if !Store.android : Words { text: @tr("Signing in or out here counts in Crumpet Market too: your library is the same in both."); font-size: Theme.text-label; }
-        // [Android: signing in to GOG, and retro games, are not built yet: see
+        // [Android: signing in to GOG or Epic, and retro games, are not built yet: see
         // docs/ANDROID.md.]
         if Store.android : PcCard { }
         SteamCard { }
         if !Store.android : GogCard { }
+        if !Store.android : EpicCard { }
         if !Store.android : RetroCard { }
         if !Store.android : Card {
             title: @tr("Where sign-ins are kept");

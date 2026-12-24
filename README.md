@@ -3,7 +3,7 @@
 Every game you have in one library, whichever store it came from, and help choosing what
 to play next: at a desk, on the sofa, or on a phone.
 
-It reads what you have at Steam, GOG and Flathub, shows each game once, and starts it.
+It reads what you have at Steam, GOG, Epic and Flathub, shows each game once, and starts it.
 There is no server, no account and no telemetry. It is not made or endorsed by any of
 these stores.
 
@@ -15,11 +15,12 @@ these stores.
 | Similar games on a game's page | Tried with made-up games. From Steam they are Steam's own list, elsewhere what the store files alike; not yet tried with the real stores |
 | Marking games (want to play, playing, finished, dropped, hidden) and lists of your own | Tried with made-up games. Crumpet Market does not show the marks or the lists |
 | Library: search, who can play, by store, in order | The same |
-| Store: a few picks for today, what is popular, on sale, new and good to play together, by kind of game, and one search across the stores | Tried with the real lists of Steam, GOG and Flathub on Linux; searching GOG and Flathub not yet. Each store's own short lists are what is shown, so the rows end |
+| Store: a few picks for today, what is popular, on sale, new and good to play together, by kind of game, and one search across the stores | Tried with the real lists of Steam, GOG and Flathub on Linux; searching GOG and Flathub not yet. Epic's games are there too, with what it gives away this week; tried here with made-up ones only. Each store's own short lists are what is shown, so the rows end |
 | A game's page | Price at each store, reviews from both sides, how it is liked lately, how many play it now, tags and how it runs here; tried with real games from Steam, GOG and Flathub, not yet with games of a real account |
-| Starting a game | Written for Steam, Flathub and GOG (saves and time included); not yet tried with a real game |
+| Starting a game | Written for Steam, Flathub, GOG (saves and time included) and Epic (signed in and time included, its cloud saves not); not yet tried with a real game |
 | Retro games | Folders you choose, listed by console and started in RetroArch, which you install and give cores yourself; nothing is searched for or downloaded. Tried with freely licensed homebrew games for the NES and the Game Boy and RetroArch from Flathub; not with disc games, not with the system's own RetroArch. Arcade games are not recognised yet |
 | Signing in to Steam or GOG | Here, and shared with Crumpet Market. The stores' sign-in pages and Steam's QR code open; nobody has signed in through them yet |
+| Signing in to Epic Games | Here, and shared with Crumpet Market. Epic has no official way for other apps to read a library, so this uses [Legendary](https://github.com/legendary-gl/legendary), a separate program that is fetched at the first sign-in, and can stop working when Epic changes something. On a TV the page opens in Crumpet Browser, which a remote can drive, where that is installed and new enough. Tried with stand-ins only; nobody has signed in to a real account yet |
 | Settings | Accounts, light or dark, the layout, the controller, sounds and the language |
 | The quiet sounds of moving about | Crumpet Market's, on for a TV and off elsewhere until switched on. Not yet heard on a real device |
 | Names in Chinese, Japanese and Korean | On Linux a font with the characters in common use comes along, for systems that have none; rare characters stay blank there |
@@ -27,7 +28,7 @@ these stores.
 | Installing a game | Steam's are handed to Steam; others in Crumpet Market |
 | A controller, and the TV layout | Built, with a keyboard on screen; tried with made-up games and scripted presses, not yet with a controller in a hand or on a television |
 | The phone layout | A window as narrow as a phone has it, and the Android app |
-| Android | Not released. It builds, lists the games on the device and starts them, and opens Steam Link or Moonlight for a PC's games; tried on emulated phones and an emulated Android TV, with Google Play's and F-Droid's real lists too, not on a real device. It asks about family mode, which goes by Google Play's age ratings; F-Droid gives none. The first search after starting it can take twenty seconds. Signed in with Steam's code from another phone, it lists the games owned at Steam, which are played on the PC; that part is not tried with a real account. GOG and retro games are not there yet ([more](docs/ANDROID.md)) |
+| Android | Not released. It builds, lists the games on the device and starts them, and opens Steam Link or Moonlight for a PC's games; tried on emulated phones and an emulated Android TV, with Google Play's and F-Droid's real lists too, not on a real device. It asks about family mode, which goes by Google Play's age ratings; F-Droid gives none. The first search after starting it can take twenty seconds. Signed in with Steam's code from another phone, it lists the games owned at Steam, which are played on the PC; that part is not tried with a real account. GOG, Epic and retro games are not there yet ([more](docs/ANDROID.md)) |
 
 ## Building
 

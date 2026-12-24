@@ -294,8 +294,8 @@ impl App {
         }
         let language = i18n::language();
         let catalog = &self.catalog;
-        // Of a game GOG has, Steam says more, where it has it too.
-        let there = Some(id).filter(|id| id.source == SourceKind::Gog).and_then(|id| {
+        // Of a game GOG or Epic has, Steam says more, where it has it too.
+        let there = Some(id).filter(|id| matches!(id.source, SourceKind::Gog | SourceKind::Epic)).and_then(|id| {
             let game = catalog.source_summary(id).ok()?;
             self.other_copies(&game).into_iter().map(|copy| copy.id).find(|id| id.source == SourceKind::Steam)
         });
