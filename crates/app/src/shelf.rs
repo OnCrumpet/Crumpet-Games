@@ -327,6 +327,7 @@ impl App {
 
     /// Tell the cards a picture is for that it has come.
     pub(crate) fn picture_came(self: &Arc<Self>, ui: &AppWindow, address: &str) {
+        self.pictures.shown_in(ui.window().size());
         let store = ui.global::<Store>();
         for cards in [store.get_ready(), store.get_games()] {
             let Some(cards) = cards.as_any().downcast_ref::<Cards>() else { continue };

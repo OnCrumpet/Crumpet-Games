@@ -13,6 +13,10 @@ pub(crate) type Pixels = SharedPixelBuffer<Rgba8Pixel>;
 /// The most kept in memory at once. (A cover is a third of a megabyte on a plain screen
 /// and over one on a dense one: several windows full of either.)
 const MOST_KEPT: usize = 128 * 1024 * 1024;
+/// A small window needs fewer to scroll back and forth without fetching them again: this
+/// many times what fills it, and no fewer than the least.
+const WINDOWS_KEPT: usize = 6;
+const LEAST_KEPT: usize = 48 * 1024 * 1024;
 /// How many may wait their turn. More than a window shows, so what is let go is only what
 /// the person has scrolled past.
 const MOST_WAITING: usize = 300;
@@ -25,6 +29,8 @@ pub(crate) struct Pictures(Mutex<Shelves>);
 
 #[derive(Default)]
 struct Shelves {
+    /// The most kept, once it is known how large the window is.
+    most: Option<usize>,
     /// By address: the picture, or that it was asked for and is not here (yet).
     known: HashMap<String, Known>,
     /// The newest last, and fetched first: what the person looks at now.
@@ -60,12 +66,18 @@ impl Pictures {
         shelves.bytes += size(&pixels);
         let before = shelves.known.insert(address.to_string(), Known { pixels, looked });
         shelves.bytes -= before.map_or(0, |known| size(&known.pixels));
-        while shelves.bytes > MOST_KEPT {
+        while shelves.bytes > shelves.most.unwrap_or(MOST_KEPT) {
             let kept = shelves.known.iter().filter(|(of, known)| known.pixels.is_some() && *of != address);
             let Some(oldest) = kept.min_by_key(|(_, known)| known.looked).map(|(of, _)| of.clone()) else { break };
             let gone = shelves.known.remove(&oldest);
             shelves.bytes -= gone.map_or(0, |known| size(&known.pixels));
         }
+    }
+
+    /// The window is this large, in dots.
+    pub fn shown_in(&self, window: slint::PhysicalSize) {
+        let filled = window.width as usize * window.height as usize * std::mem::size_of::<Rgba8Pixel>();
+        self.0.lock().unwrap().most = Some((WINDOWS_KEPT * filled).clamp(LEAST_KEPT, MOST_KEPT));
     }
 
     /// Put it in the line, unless it was asked for before. `true` when another hand should
@@ -218,6 +230,24 @@ mod tests {
         // The same one put again is counted once.
         pictures.put("d", big());
         assert!(pictures.get("a").is_some());
+    }
+
+    #[test]
+    fn a_small_window_keeps_fewer_and_a_large_one_no_more_than_the_most() {
+        // How many of the largest covers there are after many were looked at.
+        let kept = |width, height| {
+            let pictures = Pictures::default();
+            pictures.shown_in(slint::PhysicalSize::new(width, height));
+            let cover = Pixels::new(240, 360);
+            (0..500).for_each(|n| pictures.put(&n.to_string(), Some(cover.clone())));
+            (0..500).filter(|n| pictures.get(&n.to_string()).is_some()).count()
+        };
+        let bytes = 240 * 360 * 4;
+        assert_eq!(kept(1280, 820), LEAST_KEPT / bytes);
+        assert_eq!(kept(3840, 2160), MOST_KEPT / bytes);
+        let between = kept(2560, 1440);
+        assert!(LEAST_KEPT / bytes < between && between < MOST_KEPT / bytes);
+        assert_eq!(kept(0, 0), LEAST_KEPT / bytes, "a window not yet on screen");
     }
 
     #[test]
