@@ -41,11 +41,11 @@ pub(crate) fn off(discount: &Discount) -> String {
 }
 
 /// A game, rather than one of the tools and soundtracks a store also has. (Everything
-/// Steam, GOG and Epic are searched for is a game; Flathub has apps of every kind.)
+/// Steam, GOG, Epic and Amazon are searched for is a game; Flathub has apps of every kind.)
 pub(crate) fn is_a_game(app: &AppSummary) -> bool {
     match app.id.source {
         // (Steam says which finds are a soundtrack, a demo or an add-on.)
-        SourceKind::Steam | SourceKind::Gog | SourceKind::Epic => app.beside.is_none(),
+        SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Amazon => app.beside.is_none(),
         _ => app.game_kind.is_some() || app.categories.contains(&"games"),
     }
 }

@@ -96,7 +96,7 @@ fn the_made_up_library_has_a_game_of_every_kind_once() {
 
 #[test]
 fn signing_in_and_out_changes_the_shared_library_and_leaves_the_rest_of_it_alone() {
-    use crumpet_fetch::account::{EpicAccount, EpicGame, GogAccount, SteamAccount};
+    use crumpet_fetch::account::{AmazonAccount, AmazonGame, EpicAccount, EpicGame, GogAccount, SteamAccount};
     use crumpet_fetch::library::Library;
     use crumpet_fetch_accounts::secrets;
     i_slint_backend_testing::init_no_event_loop();
@@ -139,6 +139,14 @@ fn signing_in_and_out_changes_the_shared_library_and_leaves_the_rest_of_it_alone
     assert_eq!(kept().epic.unwrap().owned.len(), 1);
     assert!(!std::fs::read_to_string(&app.files.library).unwrap().contains("a session"));
 
+    let moss = AmazonGame { key: "0c1d".into(), title: "Mossgate".into(), ..Default::default() };
+    let account = AmazonAccount { name: "Ada".into(), owned: vec![moss] };
+    app.amazon_answered(&ui, Ok(Some(("amazon's own key".into(), account))));
+    assert_eq!((store.get_amazon_in(), store.get_amazon_has().as_str()), (true, "1 game"));
+    assert_eq!(app.keeper.take(secrets::AMAZON).as_deref(), Some("amazon's own key"));
+    assert_eq!(kept().amazon.unwrap().owned.len(), 1);
+    assert!(!std::fs::read_to_string(&app.files.library).unwrap().contains("amazon's own key"));
+
     // Closed, or refused: as it was.
     app.steam_answered(&ui, Ok(None));
     app.gog_answered(&ui, Err(crumpet_fetch::Error::NotFound("x".into())));
@@ -151,6 +159,11 @@ fn signing_in_and_out_changes_the_shared_library_and_leaves_the_rest_of_it_alone
     app.epic_sign_out();
     assert!(!store.get_epic_in() && kept().epic.is_none());
     assert_eq!(app.keeper.take(secrets::EPIC), None);
+    app.amazon_answered(&ui, Err(crumpet_fetch::Error::NotFound("x".into())));
+    assert!(store.get_amazon_in(), "a refusal signs nobody out");
+    app.amazon_sign_out();
+    assert!(!store.get_amazon_in() && kept().amazon.is_none());
+    assert_eq!(app.keeper.take(secrets::AMAZON), None);
     // A sign-in that fails leaves no key behind.
     app.keeper.put(secrets::EPIC, "half a sign-in").unwrap();
     app.epic_answered(&ui, Ok(None));
@@ -165,20 +178,20 @@ fn signing_in_and_out_changes_the_shared_library_and_leaves_the_rest_of_it_alone
 
 #[cfg(target_os = "linux")]
 #[test]
-fn on_a_tv_epics_code_comes_back_from_crumpet_browser_and_is_not_left_lying_there() {
-    use crumpet_fetch_accounts::gog_account::HandedBack;
+fn on_a_tv_a_stores_code_comes_back_from_crumpet_browser_and_is_not_left_lying_there() {
+    use crumpet_fetch_accounts::{epic_account::browser_args as args, gog_account::HandedBack};
     use std::os::unix::fs::PermissionsExt;
     i_slint_backend_testing::init_no_event_loop();
     let options = Options { demo: true, inline: true, language: Some("en".into()), ..Options::default() };
     let (_ui, app) = start(&options).unwrap();
-    assert!(app.ask_browser_for_epic(&|| true).unwrap_err().unwrap().contains("is not on this device"));
+    assert!(app.ask_browser("epic.json", args, &|| true).unwrap_err().unwrap().contains("is not on this device"));
     // A stand-in for it: says it was asked, and answers as Crumpet Browser does.
     std::fs::create_dir_all(&app.dirs.applications).unwrap();
     let program = app.dirs.applications.join("Crumpet-Browser-9.9.9.AppImage");
     let script = "#!/bin/sh\nfor a; do case $a in --hand-back-to=*) f=${a#*=};; esac; done\n: > \"$f.asked\"\nprintf '{\"code\":\"0123456789abcdef0123456789abcdef\"}' > \"$f.new\" && mv \"$f.new\" \"$f\"\nsleep 5\n";
     std::fs::write(&program, script).unwrap();
     std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
-    let answer = app.ask_browser_for_epic(&|| true).unwrap();
+    let answer = app.ask_browser("epic.json", args, &|| true).unwrap();
     assert_eq!(answer, HandedBack::Code("0123456789abcdef0123456789abcdef".into()));
     let left: Vec<_> = std::fs::read_dir(app.dirs.cache.join("hand-back")).unwrap().collect();
     assert!(left.is_empty(), "{left:?}");

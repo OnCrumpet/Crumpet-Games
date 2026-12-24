@@ -12,7 +12,7 @@ use slint::Rgba8Pixel;
 const DAY: u64 = 86_400;
 const HOUR: u64 = 3_600;
 
-/// Name, stores (S, G, E for Epic, F, R for a file: a capital where it is installed; all after a dash: not owned), hours played, days since,
+/// Name, stores (S, G, E for Epic, A for Amazon, F, R for a file: a capital where it is installed; all after a dash: not owned), hours played, days since,
 /// who can play (1 alone, 2 together, 3 on one screen as well), sky, ground, sun.
 type Made = (&'static str, &'static str, u64, u64, u8, u32, u32, u32);
 const GAMES: [Made; 30] = [
@@ -29,7 +29,7 @@ const GAMES: [Made; 30] = [
     ("Glass Orchard", "g", 19, 400, 1, 0xe4d3ee, 0x7a5aa8, 0xfff4d6),
     ("Snow Signal", "s", 0, 0, 2, 0x3f6f94, 0xb9d0dd, 0xff5d4a),
     ("Copper Reef", "f", 0, 0, 1, 0x0c5c74, 0xe07a4a, 0xf2b056),
-    ("Velvet Cipher", "s", 27, 45, 2, 0x5b1f45, 0xa5587f, 0xe9b9c9),
+    ("Velvet Cipher", "sa", 27, 45, 2, 0x5b1f45, 0xa5587f, 0xe9b9c9),
     ("Tin Meridian", "e", 0, 0, 0, 0xcf4d35, 0x22384a, 0xf3dcb8),
     // Not the person's: these are only sold.
     ("Lighthouse Relay", "-s", 0, 0, 2, 0x274b6d, 0x16384a, 0xffe08a),
@@ -75,6 +75,7 @@ pub(crate) fn copies(now: u64) -> Vec<Copy> {
                 's' => (SourceKind::Steam, (9_000_000 + at).to_string()),
                 'g' => (SourceKind::Gog, (8_000_000 + at).to_string()),
                 'e' => (SourceKind::Epic, format!("game{at}")), // (not shown)
+                'a' => (SourceKind::Amazon, format!("game{at}")), // (not shown)
                 'r' => (SourceKind::Retro, format!("/home/you/Games/{}/{name}.zip", CONSOLES[at % 2].0)),
                 _ => (SourceKind::Flathub, format!("org.example.Game{at}")), // (not shown)
             };

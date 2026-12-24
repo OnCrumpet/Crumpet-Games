@@ -1,18 +1,18 @@
-//! Signing in to Steam, GOG and Epic, for what the person owns there. A sign-in is every
+//! Signing in to Steam, GOG, Epic and Amazon, for what the person owns there. A sign-in is every
 //! Crumpet app's: made in Crumpet Market it counts here, and the other way round.
 //!
 //! Crumpet Fetch does it (`crumpet-fetch-accounts`); this shows how far it has got.
 
 use crate::{i18n, App, AppWindow, Layout, Store};
-use crumpet_fetch::account::{EpicAccount, GogAccount, SteamAccount};
+use crumpet_fetch::account::{AmazonAccount, EpicAccount, GogAccount, SteamAccount};
 use crumpet_fetch::error::{Error, Result};
 use crumpet_fetch::library::{Library, Opened};
 use crumpet_fetch::model::SourceKind;
-use crumpet_fetch_accounts::epic_account;
 use crumpet_fetch_accounts::gog_account::HandedBack;
 use crumpet_fetch_accounts::steam_qr::{self, Poll};
+use crumpet_fetch_accounts::{amazon_account, epic_account};
 use crumpet_fetch_accounts::{gog_account, my_games, secrets, steam_account, steam_played, sync};
-use crumpet_fetch_install::{install, legendary};
+use crumpet_fetch_install::{install, legendary, nile, said};
 use slint::ComponentHandle;
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
@@ -23,8 +23,9 @@ const NOT_ASKED: i32 = 0;
 const IN_WINDOW: i32 = 1;
 const BY_CODE: i32 = 2;
 
-/// The file Crumpet Browser's answer comes back in.
-const HAND_BACK: &str = "epic.json"; // (not shown)
+/// The files Crumpet Browser's answers come back in.
+const FROM_EPIC: &str = "epic.json"; // (not shown)
+const FROM_AMAZON: &str = "amazon.json"; // (not shown)
 
 fn games(many: usize) -> String {
     i18n::trn("{n} game", "{n} games", many)
@@ -86,13 +87,15 @@ impl App {
     pub(crate) fn show_accounts(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let library = self.library.lock().unwrap();
-        let (steam, gog, epic) = (&library.0.steam, &library.0.gog, &library.0.epic);
+        let (steam, gog, epic, amazon) = (&library.0.steam, &library.0.gog, &library.0.epic, &library.0.amazon);
         store.set_steam_in(steam.is_some());
         store.set_gog_in(gog.is_some());
         store.set_epic_in(epic.is_some());
+        store.set_amazon_in(amazon.is_some());
         store.set_steam_has(steam.as_ref().map(|a| games_and_tools(a.owned.len())).unwrap_or_default().into());
         store.set_gog_has(gog.as_ref().map(|a| games(a.owned.len())).unwrap_or_default().into());
         store.set_epic_has(epic.as_ref().map(|a| games(a.owned.len())).unwrap_or_default().into());
+        store.set_amazon_has(amazon.as_ref().map(|a| games(a.owned.len())).unwrap_or_default().into());
         store.set_keys_place(match () {
             _ if self.keeper.place() == secrets::Place::File => 1,
             _ if self.keeper.in_trouble() => 2,
@@ -370,7 +373,7 @@ impl App {
         self.job(
             move |app| {
                 let mut going = || app.epic_asked.load(SeqCst) == this;
-                let answer = if by_remote { app.ask_browser_for_epic(&going) } else { Err(None) };
+                let answer = if by_remote { app.ask_browser(FROM_EPIC, epic_account::browser_args, &going) } else { Err(None) };
                 let code = match answer {
                     Ok(HandedBack::Code(code)) => Some(code),
                     Ok(HandedBack::Declined) => None,
@@ -399,11 +402,13 @@ impl App {
         );
     }
 
-    /// On a TV Epic's page opens in Crumpet Browser, which a remote can drive, and the
-    /// one-time code it ends with comes back in a file only this person can read. Where
-    /// that cannot be done, why not. [Tried with a stand-in for Crumpet Browser.]
-    pub(crate) fn ask_browser_for_epic(
+    /// On a TV a store's page opens in Crumpet Browser, which a remote can drive, and the
+    /// one-time code it ends with comes back in a file (`name`) only this person can read.
+    /// Where that cannot be done, why not. [Tried with a stand-in for Crumpet Browser.]
+    pub(crate) fn ask_browser(
         &self,
+        name: &str,
+        args: fn(&std::path::Path) -> Vec<String>,
         going: &dyn Fn() -> bool,
     ) -> std::result::Result<HandedBack, Option<String>> {
         let Some(browser) = install::find_tv_browser(&self.dirs) else {
@@ -417,13 +422,13 @@ impl App {
                 use std::os::unix::fs::PermissionsExt;
                 std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o700))?;
             }
-            self.forget_hand_back();
-            let file = folder.join(HAND_BACK);
-            install::launch_with(&browser.program, &browser.args_writing(&epic_account::browser_args(&file), &folder))?;
+            self.forget_hand_back(name);
+            let file = folder.join(name);
+            install::launch_with(&browser.program, &browser.args_writing(&args(&file), &folder))?;
             // (One that knows the request says so as soon as it has started.)
             gog_account::await_hand_back(&file, Duration::from_secs(25), Duration::from_secs(600), going)
         })();
-        self.forget_hand_back();
+        self.forget_hand_back(name);
         answered.map_err(|e: Error| {
             Some(format!("Crumpet Browser could not be used to sign in ({e}). The sign-in window is opening instead."))
         })
@@ -431,8 +436,8 @@ impl App {
 
     /// Before asking, after the answer and when nobody waits any more: a Crumpet Browser
     /// that answers late must not leave a code lying there.
-    fn forget_hand_back(&self) {
-        let file = self.dirs.cache.join("hand-back").join(HAND_BACK); // (not shown)
+    fn forget_hand_back(&self, name: &str) {
+        let file = self.dirs.cache.join("hand-back").join(name); // (not shown)
         let _ = std::fs::remove_file(file.with_extension("json.asked")); // (not shown)
         let _ = std::fs::remove_file(file);
     }
@@ -446,7 +451,7 @@ impl App {
 
     pub(crate) fn epic_stop(&self) {
         self.epic_asked.fetch_add(1, SeqCst);
-        self.forget_hand_back();
+        self.forget_hand_back(FROM_EPIC);
         self.window.close();
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_epic_state(NOT_ASKED);
@@ -494,6 +499,120 @@ impl App {
         self.job(|app| legendary::signed_out(&app.dirs), |_, _, ()| {});
         self.show_accounts(&ui);
         self.say(&ui, "Signed out of Epic on this device", false);
+        self.look();
+    }
+
+    /// Amazon's own page, in the same way. What speaks to Amazon from there on is Nile, a
+    /// program of its own too, and the key it gets goes to the keyring from here.
+    /// [Nobody has signed in to a real account yet.]
+    pub(crate) fn amazon_window(self: &Arc<Self>) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        let this = self.amazon_asked.fetch_add(1, SeqCst) + 1;
+        ui.global::<Store>().set_amazon_state(IN_WINDOW);
+        if self.demo {
+            return;
+        }
+        let by_remote = ui.global::<Store>().get_layout() == Layout::Tv;
+        self.job(
+            move |app| {
+                let mut going = || app.amazon_asked.load(SeqCst) == this;
+                let answer = match by_remote {
+                    true => app.ask_browser(FROM_AMAZON, amazon_account::browser_args, &going),
+                    false => Err(None),
+                };
+                let line = match answer {
+                    Ok(HandedBack::Code(line)) => Some(line),
+                    Ok(HandedBack::Declined) => None,
+                    other => {
+                        let why = match other {
+                            Err(why) => why,
+                            Ok(_) => Some("The Crumpet Browser on this device is from before it could sign you in to Amazon. Update Crumpet Browser to sign in with the remote. The sign-in window is opening instead.".to_string()),
+                        };
+                        if let Some(why) = why {
+                            app.show(move |app, ui| app.say(ui, &why, false));
+                        }
+                        app.window.ask("amazon", &app.dirs.config.join("amazon-session"))? // (not shown)
+                    }
+                };
+                let Some(line) = line else { return Ok(None) };
+                let said = amazon_account::signed_in(&line).ok_or_else(said::sign_in_to_amazon_again)?;
+                match nile::sign_in(app.catalog.http().as_ref(), &app.dirs, &said, &mut going) {
+                    Err(Error::Cancelled) => Ok(None),
+                    answer => answer.map(Some),
+                }
+            },
+            move |app, ui, answer| match app.amazon_asked.load(SeqCst) == this {
+                true => app.amazon_answered(ui, answer),
+                // Stopped meanwhile: this device is none of the account's after all.
+                false => app.tell_amazon_no_more(answer.ok().flatten().map(|(key, _)| key)),
+            },
+        );
+    }
+
+    /// Take this device off the account's own list of them, which is where the key ends.
+    fn tell_amazon_no_more(self: &Arc<Self>, key: Option<String>) {
+        let Some(key) = key else { return };
+        self.job(
+            move |app| nile::signed_out(&app.dirs, Some(&key)),
+            |app, ui, told| {
+                if !told {
+                    app.say(ui, "Signed out of Amazon on this device, but Amazon could not be told. To end the sign-in there too, remove \"Amazon Games\" from the devices in your Amazon account.", false);
+                }
+            },
+        );
+    }
+
+    pub(crate) fn amazon_stop(&self) {
+        self.amazon_asked.fetch_add(1, SeqCst);
+        self.forget_hand_back(FROM_AMAZON);
+        self.window.close();
+        if let Some(ui) = self.ui.upgrade() {
+            ui.global::<Store>().set_amazon_state(NOT_ASKED);
+        }
+    }
+
+    pub(crate) fn amazon_answered(self: &Arc<Self>, ui: &AppWindow, answer: Result<Option<(String, AmazonAccount)>>) {
+        ui.global::<Store>().set_amazon_state(NOT_ASKED);
+        let (key, account) = match answer {
+            Ok(Some(signed_in)) => signed_in,
+            Ok(None) => return,
+            Err(e) => return self.say(ui, &format!("Could not sign in to Amazon: {e}"), true),
+        };
+        let many = account.owned.len();
+        let written = self.keeper.put(secrets::AMAZON, &key).and_then(|()| {
+            let owed = self.keeper.owed();
+            self.save(|library| {
+                library.amazon = Some(account);
+                library.sign_ins.signed_out = owed;
+            })
+        });
+        if let Err(e) = written {
+            self.keeper.forget(secrets::AMAZON);
+            self.tell_amazon_no_more(Some(key));
+            return self.say(ui, &format!("Could not sign in to Amazon: {e}"), true);
+        }
+        self.show_accounts(ui);
+        self.say(ui, &format!("Signed in to Amazon. In your library: {}.", games(many)), false);
+        self.look();
+    }
+
+    pub(crate) fn amazon_sign_out(self: &Arc<Self>) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        self.amazon_stop();
+        let key = self.keeper.look(secrets::AMAZON).flatten();
+        self.keeper.forget(secrets::AMAZON);
+        let owed = self.keeper.owed();
+        let written = self.save(|library| {
+            library.amazon = None;
+            library.sign_ins.signed_out = owed;
+        });
+        if let Err(e) = written {
+            return self.say(&ui, &format!("Could not sign out: {e}"), true);
+        }
+        let _ = std::fs::remove_dir_all(self.dirs.config.join("amazon-session"));
+        self.show_accounts(&ui);
+        self.say(&ui, "Signed out of Amazon on this device", false);
+        self.tell_amazon_no_more(key);
         self.look();
     }
 

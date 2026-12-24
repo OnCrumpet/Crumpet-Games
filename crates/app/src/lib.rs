@@ -46,7 +46,7 @@ mod welcome;
 pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
     match os {
         Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid],
-        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Epic, SourceKind::Flathub],
+        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Epic, SourceKind::Amazon, SourceKind::Flathub],
     }
 }
 
@@ -55,7 +55,14 @@ pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
 pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
     match os {
         Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::Own, SourceKind::Steam],
-        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Epic, SourceKind::Flathub, SourceKind::Retro],
+        _ => &[
+            SourceKind::Steam,
+            SourceKind::Gog,
+            SourceKind::Epic,
+            SourceKind::Amazon,
+            SourceKind::Flathub,
+            SourceKind::Retro,
+        ],
     }
 }
 
@@ -177,8 +184,9 @@ pub(crate) struct App {
     waiting: Mutex<std::collections::VecDeque<slint::SharedString>>,
     /// Counts games asked about, so that an answer about an earlier one is let go.
     asked: std::sync::atomic::AtomicUsize,
-    /// Counts sign-ins to Epic, so that what comes of one that was stopped is let go.
+    /// Count sign-ins to Epic and to Amazon, so that what comes of one that was stopped is let go.
     epic_asked: std::sync::atomic::AtomicUsize,
+    amazon_asked: std::sync::atomic::AtomicUsize,
     /// Counts looks at what games there are, so that an answer to an older one is let go.
     looks: std::sync::atomic::AtomicUsize,
     /// Whether a look at where the keyboard is has been asked for.
@@ -398,6 +406,7 @@ impl App {
             waiting: Mutex::default(),
             asked: Default::default(),
             epic_asked: Default::default(),
+            amazon_asked: Default::default(),
             looks: Default::default(),
             minding: Default::default(),
             search: Default::default(),
@@ -550,6 +559,9 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_epic_sign_in, |app| app.epic_window());
     on!(on_epic_stop, |app| app.epic_stop());
     on!(on_epic_sign_out, |app| app.epic_sign_out());
+    on!(on_amazon_sign_in, |app| app.amazon_window());
+    on!(on_amazon_stop, |app| app.amazon_stop());
+    on!(on_amazon_sign_out, |app| app.amazon_sign_out());
     on!(on_set_look, |app, look| app.set_look(look));
     on!(on_speak, |app, at| app.speak(at));
     on!(on_narrow, |app, words| app.narrow(|wanted, _| wanted.words = words.to_string()));

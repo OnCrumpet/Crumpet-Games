@@ -45,7 +45,7 @@ only: a desktop build does not check them.
   another phone, or opened in the Steam app when it is on the same one. The games owned are
   then in the library, with their pages, and "Play on your PC" opens Steam Link or Moonlight.
   Nothing of Steam's is installed on the device, and none of its games are in the store here.
-- GOG, Epic and retro games are not there yet, and Settings does not show them.
+- GOG, Epic, Amazon and retro games are not there yet, and Settings does not show them.
 
 ## What is missing in Crumpet Fetch
 
