@@ -7,6 +7,7 @@ use slint::{Rgba8Pixel, SharedPixelBuffer};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 pub(crate) type Pixels = SharedPixelBuffer<Rgba8Pixel>;
 
@@ -18,6 +19,9 @@ const MOST_KEPT: usize = 128 * 1024 * 1024;
 const MOST_WAITING: usize = 300;
 /// How many are fetched at once.
 const HANDS: usize = 4;
+/// How long one that did not come is not asked for again: the connection may be back by
+/// then, and a store that does not have it is not asked at every turn.
+const AGAIN: Duration = Duration::from_secs(60);
 
 /// The pictures asked for: here, on their way, or not to be had.
 #[derive(Default)]
@@ -39,6 +43,8 @@ struct Shelves {
 struct Known {
     pixels: Option<Pixels>,
     looked: u64,
+    /// When it was asked for and did not come.
+    failed: Option<Instant>,
 }
 
 impl Pictures {
@@ -58,7 +64,7 @@ impl Pictures {
         shelves.clock += 1;
         let looked = shelves.clock;
         shelves.bytes += size(&pixels);
-        let before = shelves.known.insert(address.to_string(), Known { pixels, looked });
+        let before = shelves.known.insert(address.to_string(), Known { pixels, looked, failed: None });
         shelves.bytes -= before.map_or(0, |known| size(&known.pixels));
         while shelves.bytes > MOST_KEPT {
             let kept = shelves.known.iter().filter(|(of, known)| known.pixels.is_some() && *of != address);
@@ -72,7 +78,8 @@ impl Pictures {
     /// start on the line.
     fn queue(&self, order: Order) -> bool {
         let mut shelves = self.0.lock().unwrap();
-        if order.address.is_empty() || shelves.known.contains_key(&order.address) {
+        let settled = |known: &Known| known.failed.is_none_or(|when| when.elapsed() < AGAIN);
+        if order.address.is_empty() || shelves.known.get(&order.address).is_some_and(settled) {
             return false;
         }
         shelves.known.insert(order.address.clone(), Known::default());
@@ -84,6 +91,13 @@ impl Pictures {
         let more = shelves.hands < HANDS;
         shelves.hands += usize::from(more);
         more
+    }
+
+    /// It did not come.
+    fn failed(&self, address: &str) {
+        if let Some(known) = self.0.lock().unwrap().known.get_mut(address) {
+            known.failed = Some(Instant::now());
+        }
     }
 
     /// The next one to fetch; with none left, this hand is done.
@@ -160,10 +174,12 @@ impl App {
             let app = self.clone();
             std::thread::spawn(move || {
                 while let Some(order) = app.pictures.next() {
-                    if let Some(pixels) = app.picture_now(&order) {
-                        app.pictures.put(&order.address, Some(pixels));
-                        app.show(move |app, ui| app.picture_came(ui, &order.address));
-                    }
+                    let Some(pixels) = app.picture_now(&order) else {
+                        app.pictures.failed(&order.address);
+                        continue;
+                    };
+                    app.pictures.put(&order.address, Some(pixels));
+                    app.show(move |app, ui| app.picture_came(ui, &order.address));
                 }
             });
         }
@@ -232,5 +248,19 @@ mod tests {
         assert_eq!(pictures.next().unwrap().address, "0", "dropped, and asked for again");
         while pictures.next().is_some() {}
         assert!(pictures.queue(order("new")), "a hand that is done is replaced");
+    }
+
+    #[test]
+    fn a_picture_that_did_not_come_is_asked_for_again_after_a_while() {
+        let pictures = Pictures::default();
+        assert!(pictures.queue(order("a")));
+        pictures.next();
+        pictures.failed("a");
+        assert!(pictures.next().is_none());
+        assert!(!pictures.queue(order("a")), "not at once");
+        let Some(earlier) = Instant::now().checked_sub(AGAIN) else { return };
+        pictures.0.lock().unwrap().known.get_mut("a").unwrap().failed = Some(earlier);
+        assert!(pictures.queue(order("a")));
+        assert!(!pictures.queue(order("a")), "on its way");
     }
 }
