@@ -62,6 +62,21 @@ fn a_games_facts_say_what_is_known_and_colour_what_speaks_for_or_against_it() {
     let nothing = choose::Told { game: lighthouse(&|_| ()).game, ..Default::default() };
     assert!(!said(&nothing, false).iter().any(|(_, about, _)| about.contains("playing") || about.contains("out")));
     assert_eq!([870, 1_000, 1_250, 41_999, 1_240_000].map(choose::many), ["870", "1k", "1.2k", "41k", "1.2M"]);
+    // Google Play's: how many installed it, what it asks for inside, and who it is for.
+    let mut game = nothing.game.unwrap();
+    game.id = crumpet_fetch::model::AppId::new(SourceKind::GooglePlay, "org.example.moss");
+    (game.downloads, game.min_age) = (Some(500_000_000), Some(12));
+    let mut phone = choose::Told { game: Some(game), ..Default::default() };
+    phone.standing.inside = crumpet_fetch::standing::Inside { ads: true, purchases: false };
+    let facts = said(&phone, false);
+    assert!(
+        facts.contains(&fact("500M+", "installs", Tone::Plain))
+            && facts.contains(&fact("12+", "age rating", Tone::Plain))
+    );
+    assert!(facts.contains(&fact("Ads", "shown in the game", Tone::Plain)));
+    assert!(!facts.iter().any(|(value, ..)| value == "Purchases"));
+    phone.game.as_mut().unwrap().min_age = Some(6);
+    assert!(!said(&phone, false).iter().any(|(_, about, _)| about == "age rating"), "for everyone");
 }
 
 #[test]

@@ -5,19 +5,23 @@
 //! The page opens with what is known already; its stores are asked for the rest meanwhile.
 
 use crate::find::liked;
+use crate::pictures::Order as PictureOrder;
 use crate::shelf::{ago, marks};
-use crate::{i18n, App, AppWindow, Fact, GameCard, Offer, Store, Tone, Words};
+use crate::{i18n, App, AppWindow, Fact, GameCard, Offer, Shot, Store, Tone, Words};
 use crumpet_fetch::games::Game;
+use crumpet_fetch::icons::app_key;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::model::{days_since, human_size, AppId, AppSummary, Rating, SourceKind};
 use crumpet_fetch::ratings::Review;
 use crumpet_fetch::standing::{Standing, Translated};
 use crumpet_kit::i18n::trn_shown;
-use slint::{ComponentHandle, ModelRc, VecModel};
+use slint::{ComponentHandle, Model, ModelNotify, ModelRc, ModelTracker, VecModel};
 use std::sync::atomic::Ordering::SeqCst;
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 
 const DAY: u64 = 86_400;
+/// How many pictures from inside a game are shown.
+const PICTURES: usize = 10;
 /// How many reviews there are to read below the two shown first.
 const MORE: usize = 8;
 
@@ -31,6 +35,8 @@ pub(crate) struct Told {
     /// ProtonDB's word for how a Windows game runs on Linux: "Gold".
     pub proton: String,
     pub tags: Vec<String>,
+    /// Where its store has pictures from inside it.
+    pub pictures: Vec<String>,
     /// From someone who likes it, and from someone who does not.
     pub sides: [Option<Review>; 2],
     pub reviews: Vec<Review>,
@@ -42,7 +48,7 @@ pub(crate) fn many(count: u64) -> String {
         0..=999 => count.to_string(),
         1_000..=9_999 => format!("{:.1}k", (count / 100) as f64 / 10.0).replace(".0k", "k"),
         10_000..=999_999 => format!("{}k", count / 1_000),
-        _ => format!("{:.1}M", count as f64 / 1e6),
+        _ => format!("{:.1}M", count as f64 / 1e6).replace(".0M", "M"),
     }
 }
 
@@ -68,6 +74,21 @@ pub(crate) fn facts(told: &Told, installed: bool, now: u64) -> Vec<Fact> {
     }
     if let Some(playing) = told.standing.playing {
         say(many(playing), i18n::tr("playing now"), Tone::Plain);
+    }
+    // (Google Play tells installs by the step: "at least this many". Elsewhere they are
+    // something else: files downloaded, or a month's.)
+    if let Some(installs) = game.downloads.filter(|_| game.id.source == SourceKind::GooglePlay) {
+        say(format!("{}+", many(installs)), i18n::tr("installs"), Tone::Plain);
+    }
+    if told.standing.inside.purchases {
+        say(i18n::tr("Purchases"), i18n::tr("offered in the game"), Tone::Plain);
+    }
+    if told.standing.inside.ads {
+        say(i18n::tr("Ads"), i18n::tr("shown in the game"), Tone::Plain);
+    }
+    // (A store's "Everyone" is kept as an age of six or less: nothing to say of it.)
+    if let Some(age) = game.min_age.filter(|age| *age > 6) {
+        say(format!("{age}+"), i18n::tr("age rating"), Tone::Plain);
     }
     if game.through_proton {
         match told.proton.as_str() {
@@ -186,6 +207,34 @@ fn words(review: &Review, now: u64) -> Words {
     }
 }
 
+/// The pictures of a game's page. One is fetched when it is first shown: most people look at
+/// two or three of them, and on a phone the others would cost data for nothing.
+struct Shots {
+    app: Weak<App>,
+    id: String,
+    pictures: Vec<String>,
+    changed: ModelNotify,
+}
+
+impl Model for Shots {
+    type Data = Shot;
+    fn row_count(&self) -> usize {
+        self.pictures.len()
+    }
+    fn row_data(&self, row: usize) -> Option<Shot> {
+        let address = self.pictures.get(row)?;
+        let order = PictureOrder::inside(address, format!("{}-games-inside-{row}", self.id));
+        let pixels = self.app.upgrade()?.picture(order);
+        Some(Shot { here: pixels.is_some(), picture: pixels.map(slint::Image::from_rgba8).unwrap_or_default() })
+    }
+    fn model_tracker(&self) -> &dyn ModelTracker {
+        &self.changed
+    }
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+}
+
 fn model<T: Clone + 'static>(all: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(all))
 }
@@ -206,6 +255,7 @@ impl App {
         let this = self.asked.fetch_add(1, SeqCst) + 1;
         let known = Told { game: known, ..Told::default() };
         ui.global::<Store>().set_game_more_open(false);
+        ui.global::<Store>().set_game_shot(0);
         ui.global::<Store>().set_game_asking(true);
         self.show_alike(ui, Default::default());
         self.tell(ui, known);
@@ -254,6 +304,7 @@ impl App {
         std::thread::scope(|scope| {
             let standing = scope.spawn(|| catalog.standing(id, language));
             let tags = scope.spawn(|| catalog.tags_of(id));
+            let pictures = scope.spawn(|| catalog.pictures(id));
             let sides = scope.spawn(|| (catalog.both_sides(id, language), catalog.reviews_in(id, language)));
             let game = catalog.source_summary(id).ok().map(|mut game| {
                 game.rating = game.rating.or_else(|| catalog.rating_for(id));
@@ -272,6 +323,7 @@ impl App {
                 standing: standing.join().unwrap_or_default(),
                 proton: proton.unwrap_or_default(),
                 tags: tags.join().unwrap_or_default(),
+                pictures: pictures.join().unwrap_or_default().into_iter().take(PICTURES).collect(),
                 sides,
                 reviews,
             }
@@ -318,6 +370,17 @@ impl App {
         store.set_game_about(told.game.as_ref().map(|game| game.summary.as_str()).unwrap_or_default().into());
         store.set_game_facts(model(facts(told, mine.as_ref().is_some_and(Game::installed), now)));
         store.set_game_tags(model(told.tags.iter().map(|tag| tag.as_str().into()).collect()));
+        // (Not made anew for a word or a picture that came: the one in sight would blink.)
+        let shown = store.get_game_shots();
+        let there = shown.as_any().downcast_ref::<Shots>().map(|shots| shots.pictures.as_slice()).unwrap_or_default();
+        if there != told.pictures.as_slice() {
+            store.set_game_shots(ModelRc::new(Shots {
+                app: Arc::downgrade(self),
+                id: told.game.as_ref().map(|game| app_key(&game.id)).unwrap_or_default(),
+                pictures: told.pictures.clone(),
+                changed: ModelNotify::default(),
+            }));
+        }
         store.set_game_sides(model(told.sides.iter().flatten().map(|review| words(review, now)).collect()));
         let others = told.reviews.iter().filter(|review| !told.sides.iter().flatten().any(|shown| shown == *review));
         store.set_game_more(model(others.take(MORE).map(|review| words(review, now)).collect()));
@@ -351,6 +414,12 @@ impl App {
         let of_it = |told: &Told| told.game.as_ref().is_some_and(|game| game.icon_url.as_deref() == Some(address));
         if of_it(&self.told.lock().unwrap()) {
             self.tell_again(ui);
+        }
+        let shots = ui.global::<Store>().get_game_shots();
+        if let Some(shots) = shots.as_any().downcast_ref::<Shots>() {
+            if let Some(row) = shots.pictures.iter().position(|picture| picture == address) {
+                shots.changed.row_changed(row);
+            }
         }
     }
 

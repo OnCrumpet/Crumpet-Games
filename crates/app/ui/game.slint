@@ -2,7 +2,7 @@ import { Theme, Button, Busy } from "@CrumpetKit";
 import { Store } from "types.slint";
 import { Scrolled, Picture, StoreMarks, Marks, Lists } from "pieces.slint";
 import { Alike } from "store.slint";
-import { Facts, Tags, Reviews, Offers } from "choose.slint";
+import { Facts, Tags, Shots, Reviews, Offers } from "choose.slint";
 
 component Said inherits VerticalLayout {
     in property <string> value;
@@ -71,6 +71,7 @@ export component GamePage inherits Scrolled {
             if Store.game-about != "" : Text { text: Store.game-about; color: Store.game-retro ? Theme.text-dim : Theme.text; font-size: Store.game-retro ? Theme.text-body : Theme.text-field; wrap: word-wrap; }
             if Store.game-facts.length > 0 : Facts { }
             if Store.game-tags.length > 0 : Tags { }
+            if Store.game-shots.length > 0 : Shots { compact: root.compact; }
             if Store.game-asking : Busy { }
             Reviews { narrow: root.compact; }
             if Store.alike.games.length > 0 : Alike { compact: root.compact; }

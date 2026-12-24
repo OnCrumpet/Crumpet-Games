@@ -7,7 +7,7 @@ import { Theme, Press, Button, ChoiceChip, EmptyState, Busy } from "@CrumpetKit"
 import { Store, Page, GameCard } from "types.slint";
 import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, Lists, PickBy, PcApps } from "pieces.slint";
 import { Picks, Kinds, Found, Alike } from "store.slint";
-import { Facts, Tags, Reviews, Offers } from "choose.slint";
+import { Facts, Tags, Shots, Reviews, Offers } from "choose.slint";
 import { SettingsPage } from "settings.slint";
 
 component Tab inherits Press {
@@ -301,6 +301,7 @@ component TvGame inherits Scrolled {
     if Store.game-about != "" : Text { text: Store.game-about; color: Store.game-retro ? Theme.text-dim : Theme.text; font-size: Store.game-retro ? Theme.text-body : Theme.text-label; wrap: word-wrap; }
     if Store.game-facts.length > 0 : Facts { }
     if Store.game-tags.length > 0 : Tags { }
+    if Store.game-shots.length > 0 : Shots { tv: true; }
     if Store.game-asking : Busy { }
     Reviews { lines: 5; }
     if Store.alike.games.length > 0 : Alike { least: 190px; }

@@ -92,6 +92,9 @@ export struct StoreShelf {
     open: bool,
 }
 
+// A picture from inside a game; its shape is known once it is here.
+export struct Shot { here: bool, picture: image }
+
 // A fact to decide by: "97%", and under it "41k reviews".
 export struct Fact {
     value: string,
@@ -255,6 +258,9 @@ export global Store {
     in property <string> game-about;
     in property <[Fact]> game-facts;
     in property <[string]> game-tags;
+    // Its pictures, each fetched as it is shown, and which of them is the first in sight.
+    in property <[Shot]> game-shots;
+    in-out property <int> game-shot;
     in property <[Words]> game-sides;
     in property <[Words]> game-more;
     in-out property <bool> game-more-open;

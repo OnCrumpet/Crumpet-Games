@@ -28,7 +28,8 @@ TIERS = ["Platinum", "Gold", "Silver", "Bronze", "Borked"]
 FACTS = [
     "in your language", "into your language", "is needed as well", "of space needed", "reviews, last 30 days",
     "runs this Windows game here", "since it came out", "with a controller", "ends within a day",
-    "{} in the last 30 days",
+    "{} in the last 30 days", "installs", "Purchases", "offered in the game", "Ads", "shown in the game",
+    "age rating",
 ]
 # And of a review at Steam, by someone who has played for so long.
 REVIEWS = ["Recommended", "Not recommended", "1 hour played", "{} hours played"]

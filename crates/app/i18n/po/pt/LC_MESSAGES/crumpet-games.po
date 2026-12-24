@@ -320,6 +320,10 @@ msgctxt "Lists"
 msgid "New list"
 msgstr "Nova lista"
 
+msgctxt "Shots"
+msgid "Next picture"
+msgstr "Imagem seguinte"
+
 msgctxt "FamilyPage"
 msgid "No children play here"
 msgstr "Nenhuma criança joga aqui"
@@ -452,6 +456,14 @@ msgctxt "TvPlay"
 msgid "Pick for me"
 msgstr "Escolha por mim"
 
+msgctxt "Shots"
+msgid "Pictures"
+msgstr "Imagens"
+
+msgctxt "Shots"
+msgid "Pictures of {}"
+msgstr "Imagens de {}"
+
 msgctxt "AppWindow"
 msgid "Play"
 msgstr "Jogar"
@@ -531,6 +543,10 @@ msgstr "Pressione de novo para sair"
 msgctxt "Picks"
 msgid "Previous pick"
 msgstr "Escolha anterior"
+
+msgctxt "Shots"
+msgid "Previous picture"
+msgstr "Imagem anterior"
 
 msgctxt "Notice"
 msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
@@ -983,6 +999,10 @@ msgstr "última vez jogado"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "tempo de jogo"
+
+msgctxt "Shots"
+msgid "{0} of {1}"
+msgstr "{0} de {1}"
 
 msgctxt "RetroCard"
 msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."

@@ -320,6 +320,10 @@ msgctxt "Lists"
 msgid "New list"
 msgstr "新建列表"
 
+msgctxt "Shots"
+msgid "Next picture"
+msgstr "下一张图片"
+
 msgctxt "FamilyPage"
 msgid "No children play here"
 msgstr "没有孩子在这里玩"
@@ -452,6 +456,14 @@ msgctxt "TvPlay"
 msgid "Pick for me"
 msgstr "帮我选"
 
+msgctxt "Shots"
+msgid "Pictures"
+msgstr "图片"
+
+msgctxt "Shots"
+msgid "Pictures of {}"
+msgstr "{} 的图片"
+
 msgctxt "AppWindow"
 msgid "Play"
 msgstr "开始游戏"
@@ -531,6 +543,10 @@ msgstr "再按一次以退出登录"
 msgctxt "Picks"
 msgid "Previous pick"
 msgstr "上一个推荐"
+
+msgctxt "Shots"
+msgid "Previous picture"
+msgstr "上一张图片"
 
 msgctxt "Notice"
 msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
@@ -983,6 +999,10 @@ msgstr "上次游玩"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "游戏时长"
+
+msgctxt "Shots"
+msgid "{0} of {1}"
+msgstr "{0}/{1}"
 
 msgctxt "RetroCard"
 msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."

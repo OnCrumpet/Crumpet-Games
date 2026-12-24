@@ -138,6 +138,10 @@ impl Order {
         let most = (420.0 * scale.clamp(1.0, 4.0)).ceil() as u32;
         Order { most: (most, most), ..Order::tile(address, key, scale) }
     }
+    /// One of several from inside a game, side by side.
+    pub fn inside(address: &str, key: String) -> Order {
+        Order { most: (1100, 1100), ..Order::wide(address, key) }
+    }
     /// Across a page.
     pub fn wide(address: &str, key: String) -> Order {
         Order { address: address.to_string(), key, most: (1920, 1080), exactly: true, of: None }

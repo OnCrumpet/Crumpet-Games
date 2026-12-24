@@ -333,6 +333,48 @@ fn a_game_on_the_store_page_opens_on_what_helps_to_decide() {
 }
 
 #[test]
+fn the_pictures_from_inside_a_game_are_whole_and_turned_by_the_arrows() {
+    for (layout, size) in [("desk", (1280, 820)), ("phone", (400, 800)), ("tv", (1280, 720))] {
+        let ui = laid_out("store", layout, size);
+        let store = ui.global::<Store>();
+        let games = store.get_shelves().row_data(0).unwrap().games;
+        let id = games.iter().find(|game| game.name == "Lighthouse Relay").unwrap().id;
+        store.set_by_keys(true);
+        store.invoke_open(id);
+        settle();
+        let shots = store.get_game_shots();
+        assert_eq!(shots.row_count(), 5, "{layout}");
+        let first = shots.row_data(0).unwrap();
+        assert!(first.here && first.picture.size().width == 960, "{layout}: in its own shape");
+        let name = "Pictures of Lighthouse Relay";
+        // (By its size: the page scrolls to it as the arrow comes.)
+        let on = || {
+            let reach = ui.global::<Reach>();
+            let its = ElementHandle::find_by_accessible_label(&ui, name).next().map(|it| it.size());
+            its.is_some_and(|its| {
+                (reach.get_width() - its.width).abs() < 1.0 && (reach.get_height() - its.height).abs() < 1.0
+            })
+        };
+        for _ in 0..40 {
+            if on() {
+                break;
+            }
+            // (A phone has no arrows; a keyboard beside it has Tab.)
+            key(&ui, if layout == "phone" { Key::Tab } else { Key::DownArrow });
+        }
+        assert!(on(), "{layout}: the keys come to it");
+        // One at a time on a phone, two elsewhere: the last ones stay in sight.
+        let last = if layout == "phone" { 4 } else { 3 };
+        for n in 1..=last {
+            key(&ui, Key::RightArrow);
+            assert_eq!(store.get_game_shot(), n, "{layout}");
+        }
+        key(&ui, Key::Return);
+        assert_eq!(store.get_game_shot(), 0, "{layout}: round again");
+    }
+}
+
+#[test]
 fn a_remote_opens_a_game_of_the_store_reads_a_review_and_comes_back_to_it() {
     let ui = laid_out("store", "tv", (960, 540));
     let store = ui.global::<Store>();
