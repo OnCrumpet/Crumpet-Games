@@ -312,6 +312,19 @@ fn family_mode_leaves_out_the_persons_own_games_for_adults_until_the_pin() {
 }
 
 #[test]
+fn a_pin_set_in_another_app_guards_the_persons_own_games_at_once() {
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    assert!(row_of(&ui, "Brass Lion").is_some_and(|game| game.has_picture));
+    choose_family(&app.files.library, &pin(false));
+    assert!(!app.look_at_family(""), "nothing else is to be shown than before");
+    some_time();
+    assert!(row_of(&ui, "Brass Lion").is_some_and(|game| !game.has_picture));
+    store.invoke_play("steam:9000009".into());
+    assert_eq!((store.get_gate(), store.get_notice().as_str()), (GateStep::Pin, ""));
+}
+
+#[test]
 fn what_a_store_said_of_the_persons_games_goes_with_the_sign_out() {
     let (_ui, app) = with_family("library", &pin(false));
     let file = app.dirs.cache.join("games-for-adults.json");

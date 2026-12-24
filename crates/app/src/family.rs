@@ -93,6 +93,11 @@ impl App {
             self.show_games(&ui);
             self.show_found_again(&ui);
         }
+        if now.has_pin() && !was.has_pin() {
+            // (It guards the person's own games too, and nobody asked until now which of them
+            // are for adults.)
+            self.look();
+        }
         false
     }
 
