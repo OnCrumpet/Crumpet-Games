@@ -150,6 +150,9 @@ export component Head inherits Rectangle {
 // A page: as wide as its place, and scrolled to whatever the keyboard is on.
 export component Scrolled inherits Rectangle {
     in-out property <length> content-y <=> flick.content-y;
+    // How far outside the page its bar is: a TV's pages go right up to their edge, with room
+    // beyond it.
+    in property <length> bar-out;
     flick := Flickable {
         content-width: self.width;
         @children
@@ -160,7 +163,7 @@ export component Scrolled inherits Rectangle {
         property <length> long: max(32px, root.height * root.height / flick.content-height);
         property <length> room: root.height - self.long - 8px;
         property <length> began;
-        x: root.width - self.width;
+        x: root.width - self.width + root.bar-out;
         width: 12px;
         accessible-role: none;
         pointer-event(event) => { if (event.kind == PointerEventKind.down) { self.began = root.content-y; } }
