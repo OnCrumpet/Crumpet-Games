@@ -9,6 +9,7 @@ person".
 ```sh
 cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
 python3 scripts/i18n.py --check
+python3 scripts/pins.py   # which Fetch and Kit it is built on; --release before one
 ```
 
 Then look at it: `cargo run -p crumpet-games -- --demo --page library --size 1280x820
@@ -31,6 +32,20 @@ there is no display).
 - **Words are checked for legal trouble.** Nothing presents a source as a way to get paid
   things free or to get round a shop, and no pirated names are used as examples.
 - Keep the README's "How ready is it" table honest.
+
+## Review before asking for a merge
+
+- A change to code is read by a Claude that did not write it before the maintainer is asked
+  to merge: `/code-review high`, which follows `REVIEW.md` as it is on `main`. Where that file
+  asks for two reviewers, start one for security and one for the tests, with the file as
+  their list, and then a third that tries to prove their findings wrong. Words, pictures and
+  translations alone need none.
+- Mend what is Important, and have the mend read again: mends have faults of their own.
+- **A new test must be seen to fail.** Run it once with the fault put back, and say so.
+- The pull request says what the review found and what was left, except a security problem,
+  which goes to the maintainer in private. It also lists what you decided without asking:
+  what, why, and how to undo it.
+- A fault that got past the review sharpens a line of `REVIEW.md`, or adds one.
 
 ## What needs the maintainer's word
 
