@@ -41,17 +41,16 @@ only: a desktop build does not check them.
   (Moonlight's in F-Droid, on a device without Google Play). The ones installed are on Play
   as well. A chosen game is not started there: Steam Link documents no way that was found,
   and Moonlight's needs the names its own list has for the PC and the game.
-- Steam, GOG and retro games are not there yet, and Settings does not show them.
+- Steam's games: Settings signs in with Steam's square code, scanned with the Steam app on
+  another phone, or opened in the Steam app when it is on the same one. The games owned are
+  then in the library, with their pages, and "Play on your PC" opens Steam Link or Moonlight.
+  Nothing of Steam's is installed on the device, and none of its games are in the store here.
+- GOG and retro games are not there yet, and Settings does not show them.
 
 ## What is missing in Crumpet Fetch
 
-- **Owned Steam and GOG games.** Steam's sign-in by QR code needs no window and would work
-  (on a TV, scanned with a phone), and so would reading what is owned. But the Steam and GOG
-  sources say they are for Windows, macOS and Linux alone (`available_on`), and the catalog
-  refuses a source that is not for the device: such a game would have no page, picture, facts
-  or reviews. Fetch would have to tell "can be read about here" from "can be installed here".
-- **Signing in on the phone itself.** A phone cannot scan its own screen, and GOG's sign-in and
-  Steam's other one need a sign-in window (`crumpet-fetch-signin`), which Android has none of.
+- **Signing in to GOG.** GOG's sign-in and Steam's other one need a sign-in window
+  (`crumpet-fetch-signin`), which Android has none of.
 
 ## What was tried
 
@@ -67,6 +66,9 @@ again, changing it in Settings, every page of the TV layout and the keyboard on 
 back, the banner on the TV's home screen, and the icon in one colour on the phone's.
 
 Built since and not tried with Google Play itself: leaving out games by their age rating.
+
+Steam's part is not tried with a real account. That the Steam app on the same phone takes the
+code's address and asks to approve it is a guess: no page of Steam's was found that says so.
 
 Not tried: a real phone or TV, hearing the quiet sounds (an emulated phone says it played them), a controller, installing a game from either store, Steam Link
 itself, and playing a PC's game through either app. A game of F-Droid's has its page opened
