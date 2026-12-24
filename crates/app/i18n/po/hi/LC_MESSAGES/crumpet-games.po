@@ -164,6 +164,10 @@ msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "इस डिवाइस पर इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
 
+msgctxt "Notice"
+msgid "Got it"
+msgstr "ठीक है"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "छिपे हुए"
@@ -428,6 +432,14 @@ msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "साइन आउट करने के लिए फिर से दबाएँ"
 
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
+msgstr "कीमतें, रेटिंग और तस्वीरें सीधे Google Play और F-Droid से आती हैं। किसी भी वेबसाइट की तरह, वे देखते हैं कि आप क्या खोजते और खोलते हैं, और आपका नेटवर्क पता।"
+
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
+msgstr "कीमतें, रेटिंग और तस्वीरें सीधे Steam, GOG और Flathub से, और ProtonDB जैसी खुली सेवाओं से आती हैं। किसी भी वेबसाइट की तरह, वे देखते हैं कि आप क्या खोजते और खोलते हैं, और आपका नेटवर्क पता।"
+
 msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "प्रकाशक"
@@ -660,6 +672,14 @@ msgctxt "Reviews"
 msgid "Someone who likes it"
 msgstr "जिसे यह पसंद है"
 
+msgctxt "SettingsPage"
+msgid "Sounds"
+msgstr "आवाज़ें"
+
+msgctxt "SettingsPage"
+msgid "Sounds: a quiet tick or pop as you move about and press things."
+msgstr "आवाज़ें: इधर-उधर जाने और कुछ दबाने पर हल्की टिक या पॉप।"
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam का अपना साइन-इन पेज एक छोटी विंडो में खुलता है। विंडो खुद Steam से पूछती है कि आपके पास क्या है और आपके घंटे कितने हैं: Crumpet Games को आपका Steam साइन-इन कभी नहीं मिलता।"
@@ -712,6 +732,10 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "कोड अपने-आप रीफ़्रेश होता है।"
 
+msgctxt "Notice"
+msgid "The games are made and sold by others. Crumpet Games does not review them, and none of these stores makes or endorses it."
+msgstr "गेम दूसरे लोग बनाते और बेचते हैं। Crumpet Games उनकी समीक्षा नहीं करता, और इनमें से कोई भी स्टोर इसे न बनाता है, न इसका समर्थन करता है।"
+
 msgctxt "Keys"
 msgid "The new list’s name"
 msgstr "नई सूची का नाम"
@@ -735,6 +759,10 @@ msgstr "स्टोर ने जवाब नहीं दिया, या �
 msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "इसके अंदर कोई फ़ोल्डर नहीं है।"
+
+msgctxt "Notice"
+msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
+msgstr "कोई टेलीमेट्री नहीं है: Crumpet Games हमें आपके बारे में या आप क्या खेलते हैं, इसके बारे में कुछ नहीं बताता।"
 
 msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
@@ -780,6 +808,10 @@ msgctxt "Marks"
 msgid "Want to play"
 msgstr "खेलना है"
 
+msgctxt "Notice"
+msgid "Welcome to Crumpet Games"
+msgstr "Crumpet Games में आपका स्वागत है"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "खिलाड़ी क्या कहते हैं"
@@ -819,6 +851,10 @@ msgstr "आपके पास है"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "आपके पास है"
+
+msgctxt "Notice"
+msgid "Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."
+msgstr "आपके गेम यहाँ एक ही लाइब्रेरी में हैं, चाहे वे किसी भी स्टोर से आए हों, और स्टोर का पेज अगला गेम चुनने में आपकी मदद करता है।"
 
 msgctxt "Lists"
 msgid "Your lists"
@@ -897,3 +933,7 @@ msgstr[1] "{n} जानने योग्य"
 msgctxt "AppWindow"
 msgid "{}. Everything shown works here."
 msgstr "{}। यहाँ दिख रहा सब कुछ इस पर चलता है।"
+
+msgctxt "Notice"
+msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
+msgstr "•  न कोई खाता है, न हमारा कोई सर्वर। आपकी लाइब्रेरी और सेटिंग्स इसी डिवाइस पर एक फ़ाइल में रहती हैं।"

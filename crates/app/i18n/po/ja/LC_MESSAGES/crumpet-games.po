@@ -164,6 +164,10 @@ msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "この端末にインストールしたゲームがここに表示されます。"
 
+msgctxt "Notice"
+msgid "Got it"
+msgstr "OK"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "非表示"
@@ -428,6 +432,14 @@ msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "もう一度押すとサインアウトします"
 
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
+msgstr "価格、評価、画像は Google Play と F-Droid から直接取得します。ほかのウェブサイトと同じように、検索した内容、開いたもの、ネットワークアドレスが相手に伝わります。"
+
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
+msgstr "価格、評価、画像は Steam、GOG、Flathub と、ProtonDB などの公開サービスから直接取得します。ほかのウェブサイトと同じように、検索した内容、開いたもの、ネットワークアドレスが相手に伝わります。"
+
 msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "公開元"
@@ -660,6 +672,14 @@ msgctxt "Reviews"
 msgid "Someone who likes it"
 msgstr "気に入った人"
 
+msgctxt "SettingsPage"
+msgid "Sounds"
+msgstr "サウンド"
+
+msgctxt "SettingsPage"
+msgid "Sounds: a quiet tick or pop as you move about and press things."
+msgstr "サウンド：移動したりボタンを押したりするときに、小さな音が鳴ります。"
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam 自身のサインインページが小さなウィンドウで開きます。ウィンドウ自身が所有ゲームとプレイ時間を Steam に尋ねます。Crumpet Games が Steam のサインインを受け取ることはありません。"
@@ -712,6 +732,10 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "コードは自動で更新されます。"
 
+msgctxt "Notice"
+msgid "The games are made and sold by others. Crumpet Games does not review them, and none of these stores makes or endorses it."
+msgstr "ゲームを制作、販売しているのは他者です。Crumpet Games はゲームを審査していません。また、これらのストアが Crumpet Games を制作、推奨しているわけではありません。"
+
 msgctxt "Keys"
 msgid "The new list’s name"
 msgstr "新しいリストの名前"
@@ -735,6 +759,10 @@ msgstr "ストアから応答がないか、ここで動くこの種類のゲー
 msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "この中にフォルダーはありません。"
+
+msgctxt "Notice"
+msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
+msgstr "テレメトリはありません。Crumpet Games が、あなたやプレイ内容について私たちに何かを伝えることはありません。"
 
 msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
@@ -780,6 +808,10 @@ msgctxt "Marks"
 msgid "Want to play"
 msgstr "プレイしたい"
 
+msgctxt "Notice"
+msgid "Welcome to Crumpet Games"
+msgstr "Crumpet Games へようこそ"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "プレイヤーの声"
@@ -819,6 +851,10 @@ msgstr "所有しています"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "所有しています"
+
+msgctxt "Notice"
+msgid "Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."
+msgstr "どのストアのゲームも、ここでは 1 つのライブラリにまとまります。ストアのページは次のゲーム選びを手伝います。"
 
 msgctxt "Lists"
 msgid "Your lists"
@@ -888,3 +924,7 @@ msgstr[0] "注意点 {n} 件"
 msgctxt "AppWindow"
 msgid "{}. Everything shown works here."
 msgstr "{}。表示中のものはすべてここで使えます。"
+
+msgctxt "Notice"
+msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
+msgstr "•  アカウントも、私たちのサーバーもありません。ライブラリと設定はこのデバイス上のファイルに保存されます。"

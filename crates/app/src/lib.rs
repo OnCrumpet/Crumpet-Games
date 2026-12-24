@@ -13,6 +13,7 @@ use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::parental::Family;
 use crumpet_fetch::platform::{Os, Platform};
 use crumpet_fetch_accounts::secrets::Keeper;
+use settings::Settings;
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -26,8 +27,8 @@ mod android;
 mod choose;
 mod demo;
 mod find;
-mod front;
 mod fonts;
+mod front;
 mod i18n;
 mod marks;
 mod pictures;
@@ -36,6 +37,8 @@ mod retro;
 mod settings;
 mod shelf;
 mod sofa;
+mod sounds;
+mod welcome;
 
 /// The stores games are looked for in: those with games for this device.
 pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
@@ -65,7 +68,8 @@ pub struct Options {
     /// Made-up games and stores: nothing of this device is read or written.
     pub demo: bool,
     /// Where to open: `play`, `library`, `store`, `settings`, `store:words to look for`,
-    /// `game:steam:620`, or `type:` for the TV's keyboard.
+    /// `game:steam:620`, `type:` for the TV's keyboard, or `welcome` for the first start's
+    /// notice, which the made-up games otherwise go without.
     pub page: String,
     pub size: Option<(u32, u32)>,
     /// Take a picture of the window here, once it has settled, and end.
@@ -121,7 +125,8 @@ pub(crate) struct App {
     library: Mutex<(Library, Library)>,
     /// Why the library's file could not be read, where it could not: it is then left alone.
     unreadable: Option<String>,
-    settings: Mutex<settings::Settings>,
+    settings: Mutex<Settings>,
+    sounds: sounds::Sounds,
     /// A store's sign-in page, while one is open.
     window: crumpet_fetch_accounts::window::SignInWindow,
     /// Counts sign-ins to Steam, so that one stopped is let go.
@@ -240,12 +245,13 @@ pub fn open(options: &Options) -> Result<AppWindow, Box<dyn std::error::Error>> 
 fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error::Error>> {
     // Before the window: its texts are put in the language as it is made.
     let ui = AppWindow::new()?;
+    fonts::carry();
     let dirs = App::folders(options);
     let files = Files::of(&dirs.config, "games", options.demo); // (not shown)
-    let mut settings = settings::Settings::open(&files.settings);
+    let mut settings = Settings::open(&files.settings);
     if options.demo {
         settings.said = demo::said();
-    fonts::carry();
+        settings.welcomed = options.page != "welcome"; // (not shown)
     }
     let language = options.language.clone().unwrap_or_else(|| i18n::chosen(&settings.language));
     i18n::set_language(&language);
@@ -264,6 +270,7 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     ui.global::<Store>().set_android(app.platform.os == Os::Android);
     app.show_kinds(&ui);
     app.show_settings(&ui);
+    app.show_welcome(&ui);
     app.show_layout(&ui);
     app.look();
     app.go_to(&options.page);
@@ -285,7 +292,7 @@ impl App {
         dirs
     }
 
-    fn new(ui: &AppWindow, options: &Options, dirs: Dirs, files: Files, settings: settings::Settings) -> Arc<App> {
+    fn new(ui: &AppWindow, options: &Options, dirs: Dirs, files: Files, settings: Settings) -> Arc<App> {
         use crumpet_fetch_accounts::secrets;
         let platform = Platform::detect();
         let (library, opened) = accounts::open_library(&files.library, options.demo);
@@ -325,6 +332,7 @@ impl App {
             library: Mutex::new((library, on_disk)),
             unreadable,
             settings: Mutex::new(settings),
+            sounds: sounds::Sounds::new(options.inline || options.screenshot.is_some()),
             window: Default::default(),
             steam_asked: Default::default(),
             asked_layout: options.layout.clone(),
@@ -477,6 +485,12 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_search, |app, words| app.find(&words));
     on!(on_set_kind, |app, kind| app.set_kind(kind));
     on!(on_open_shelf, |app, at| app.open_shelf(at));
+    on!(on_set_sounds, |app, on| app.set_sounds(on));
+    on!(on_welcome_done, |app| app.welcome_done());
+    ui.global::<Sounds>().on_play({
+        let app = app.clone();
+        move |sound| app.sound(sound)
+    });
     on!(on_set_still, |app, still| app.set_still(still));
     on!(on_open_in_store, |app, id| app.see_page(&id));
     on!(on_steam_sign_in, |app, by_code| if by_code { app.steam_code() } else { app.steam_window() });

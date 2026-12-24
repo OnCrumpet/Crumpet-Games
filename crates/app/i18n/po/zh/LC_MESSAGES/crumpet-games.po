@@ -164,6 +164,10 @@ msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "您在此设备上安装的游戏会显示在这里。"
 
+msgctxt "Notice"
+msgid "Got it"
+msgstr "知道了"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "已隐藏"
@@ -428,6 +432,14 @@ msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "再按一次以退出登录"
 
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
+msgstr "价格、评分和图片直接来自 Google Play 和 F-Droid。与任何网站一样，它们能看到您搜索和打开的内容以及您的网络地址。"
+
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
+msgstr "价格、评分和图片直接来自 Steam、GOG 和 Flathub，以及 ProtonDB 等开放服务。与任何网站一样，它们能看到您搜索和打开的内容以及您的网络地址。"
+
 msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "发布者"
@@ -660,6 +672,14 @@ msgctxt "Reviews"
 msgid "Someone who likes it"
 msgstr "喜欢它的人"
 
+msgctxt "SettingsPage"
+msgid "Sounds"
+msgstr "声音"
+
+msgctxt "SettingsPage"
+msgid "Sounds: a quiet tick or pop as you move about and press things."
+msgstr "声音：移动和按键时发出轻微的滴答声或啪嗒声。"
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam 自己的登录页面会在一个小窗口中打开。该窗口自己向 Steam 询问你拥有的游戏和时长：Crumpet Games 从不会拿到你的 Steam 登录。"
@@ -712,6 +732,10 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "二维码会自动刷新。"
 
+msgctxt "Notice"
+msgid "The games are made and sold by others. Crumpet Games does not review them, and none of these stores makes or endorses it."
+msgstr "这些游戏由他人制作和销售。Crumpet Games 不对其进行审核，这些商店也都没有制作或认可 Crumpet Games。"
+
 msgctxt "Keys"
 msgid "The new list’s name"
 msgstr "新列表的名称"
@@ -735,6 +759,10 @@ msgstr "商店没有响应，或没有能在这里运行的此类游戏。搜索
 msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "这个文件夹里没有其他文件夹。"
+
+msgctxt "Notice"
+msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
+msgstr "没有遥测：Crumpet Games 不会向我们透露任何关于您或您所玩游戏的信息。"
 
 msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
@@ -780,6 +808,10 @@ msgctxt "Marks"
 msgid "Want to play"
 msgstr "想玩"
 
+msgctxt "Notice"
+msgid "Welcome to Crumpet Games"
+msgstr "欢迎使用 Crumpet Games"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "玩家怎么说"
@@ -819,6 +851,10 @@ msgstr "你已拥有"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "你已拥有"
+
+msgctxt "Notice"
+msgid "Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."
+msgstr "无论来自哪个商店，您的游戏都在同一个游戏库里；商店页面会帮您挑选下一款。"
 
 msgctxt "Lists"
 msgid "Your lists"
@@ -888,3 +924,7 @@ msgstr[0] "{n} 项须知"
 msgctxt "AppWindow"
 msgid "{}. Everything shown works here."
 msgstr "{}。显示的内容都能在这里使用。"
+
+msgctxt "Notice"
+msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
+msgstr "•  没有账户，也没有我们的服务器。你的应用库和设置保存在此设备的一个文件中。"

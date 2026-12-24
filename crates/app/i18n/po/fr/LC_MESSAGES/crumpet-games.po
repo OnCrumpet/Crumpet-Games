@@ -164,6 +164,10 @@ msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "Les jeux que vous installez sur cet appareil apparaissent ici."
 
+msgctxt "Notice"
+msgid "Got it"
+msgstr "Compris"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "Masqués"
@@ -428,6 +432,14 @@ msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "Appuyez à nouveau pour vous déconnecter"
 
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
+msgstr "Les prix, les notes et les images viennent directement de Google Play et de F-Droid. Ils voient ce que vous cherchez et ouvrez, ainsi que votre adresse réseau, comme n’importe quel site web."
+
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
+msgstr "Les prix, les notes et les images viennent directement de Steam, de GOG et de Flathub, et de services ouverts comme ProtonDB. Ils voient ce que vous cherchez et ouvrez, ainsi que votre adresse réseau, comme n’importe quel site web."
+
 msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "Éditeur"
@@ -660,6 +672,14 @@ msgctxt "Reviews"
 msgid "Someone who likes it"
 msgstr "Quelqu'un qui l'aime"
 
+msgctxt "SettingsPage"
+msgid "Sounds"
+msgstr "Sons"
+
+msgctxt "SettingsPage"
+msgid "Sounds: a quiet tick or pop as you move about and press things."
+msgstr "Sons : un léger tic ou pop quand vous vous déplacez et appuyez sur un élément."
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "La page de connexion de Steam s'ouvre dans une petite fenêtre. La fenêtre demande elle-même à Steam ce que vous possédez et vos heures : Crumpet Games ne reçoit jamais votre connexion Steam."
@@ -712,6 +732,10 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "Le code se renouvelle tout seul."
 
+msgctxt "Notice"
+msgid "The games are made and sold by others. Crumpet Games does not review them, and none of these stores makes or endorses it."
+msgstr "Les jeux sont créés et vendus par d’autres. Crumpet Games ne les vérifie pas, et aucun de ces magasins n’en est l’auteur ni ne le soutient."
+
 msgctxt "Keys"
 msgid "The new list’s name"
 msgstr "Nom de la nouvelle liste"
@@ -735,6 +759,10 @@ msgstr "Les boutiques n’ont pas répondu, ou n’ont rien de ce genre qui fonc
 msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "Il n'y a aucun dossier dans celui-ci."
+
+msgctxt "Notice"
+msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
+msgstr "Il n’y a pas de télémétrie : Crumpet Games ne nous dit rien de vous ni de ce à quoi vous jouez."
 
 msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
@@ -780,6 +808,10 @@ msgctxt "Marks"
 msgid "Want to play"
 msgstr "À jouer"
 
+msgctxt "Notice"
+msgid "Welcome to Crumpet Games"
+msgstr "Bienvenue dans Crumpet Games"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "Ce qu'en disent les joueurs"
@@ -819,6 +851,10 @@ msgstr "Vous l'avez"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "Vous l'avez"
+
+msgctxt "Notice"
+msgid "Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."
+msgstr "Vos jeux sont ici dans une seule bibliothèque, quel que soit leur magasin d’origine, et la page du magasin vous aide à choisir le prochain."
 
 msgctxt "Lists"
 msgid "Your lists"
@@ -897,3 +933,7 @@ msgstr[1] "{n} à savoir"
 msgctxt "AppWindow"
 msgid "{}. Everything shown works here."
 msgstr "{}. Tout ce qui est affiché fonctionne ici."
+
+msgctxt "Notice"
+msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
+msgstr "•  Il n’y a ni compte ni serveur de notre côté. Votre bibliothèque et vos réglages restent dans un fichier sur cet appareil."

@@ -13,6 +13,7 @@ use crumpet_fetch::library::now_unix;
 use crumpet_fetch::meta::plain_name;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::Os;
+use crumpet_fetch::standing::Standing;
 use crumpet_fetch::steam_titles::{self, Players};
 use slint::{ComponentHandle, Model, ModelNotify, ModelRc, ModelTracker, VecModel};
 use std::collections::{HashMap, HashSet};
@@ -23,10 +24,10 @@ use std::time::{Duration, Instant};
 
 /// How many of each store's own list are asked for.
 const EACH: usize = 16;
-/// The most in a row, all of it shown.
 /// How many of Flathub's: launchers and emulators are most of what leads its list of games.
 /// (The most Crumpet Fetch gives.)
 const FROM_FLATHUB: usize = 60;
+/// The most in a row, all of it shown.
 const MOST: usize = 24;
 /// Fewer than this are no row of their own.
 const FEWEST: usize = 3;
@@ -99,6 +100,8 @@ pub(crate) struct Extra {
     pub tags: Vec<String>,
     /// The game in a line, where its store's list has none.
     pub about: String,
+    /// How it is liked lately, and until when it is cheaper.
+    pub standing: Standing,
     /// What its own page says of it, where its store's list gives a name and a picture only
     /// (Google Play's).
     pub page: Option<AppSummary>,
@@ -126,9 +129,6 @@ fn in_turn(lists: &[Section]) -> Vec<AppSummary> {
         .collect()
 }
 
-/// Today's few: well liked by many, each at a store that has a wide picture of it, and none
-/// the person has. Another day begins further down the list.
-pub(crate) fn picks(listed: &[AppSummary], mine: &dyn Fn(&AppId) -> bool, day: u64) -> Vec<AppSummary> {
 /// What Flathub files as games with a kind of its own ("Adventure"), and is an emulator, an
 /// interpreter or a launcher all the same: as its own list of games had them on 2026-12-24.
 /// [Crumpet Fetch does not say that something is filed as an emulator; once it does, this
@@ -151,6 +151,9 @@ fn helps_games_run(app: &AppSummary) -> bool {
     app.id.source == SourceKind::Flathub && (filed || HELPERS.contains(&app.id.key.as_str()))
 }
 
+/// Today's few: well liked by many, each at a store that has a wide picture of it, and none
+/// the person has. Another day begins further down the list.
+pub(crate) fn picks(listed: &[AppSummary], mine: &dyn Fn(&AppId) -> bool, day: u64) -> Vec<AppSummary> {
     let good = |game: &&AppSummary| {
         let liked = game.rating.is_some_and(|rating| rating.stars >= 4.0 && rating.count >= 100);
         liked && matches!(game.id.source, SourceKind::Steam | SourceKind::Gog) && !mine(&game.id)
@@ -373,8 +376,9 @@ impl App {
         Front { picks: picks(&listed, &mine, now_unix() / 86_400), shelves: sorted(&popular, &others) }
     }
 
-    /// Who can play each game, and what players call today's picks. (Steam says the first of
-    /// many at once, and keeps it; the second is asked game by game, so only for those few.)
+    /// Who can play each game; and of today's picks also what players call them, how they are
+    /// liked lately and how long they are cheaper. (Steam says the first of many at once, and
+    /// keeps it; the rest is asked game by game, so only for those few.)
     pub(crate) fn learn_extras(&self, games: &[AppSummary], picks: &[AppId]) {
         let mut learnt: HashMap<AppId, Extra> = HashMap::new();
         if self.demo {
@@ -393,19 +397,20 @@ impl App {
                 let id = AppId::new(SourceKind::Steam, title.id.to_string());
                 learnt.insert(id, Extra { players: title.players, ..Default::default() });
             }
-            let told: Vec<(AppId, Vec<String>, String)> = std::thread::scope(|scope| {
+            let told: Vec<(AppId, Vec<String>, String, Standing)> = std::thread::scope(|scope| {
                 let ask = |id: &AppId| {
                     // (GOG's list says no more of a game than which systems it is for.)
                     let gog = id.source == SourceKind::Gog;
                     let about = gog.then(|| self.catalog.source_summary(id).ok()).flatten();
-                    (id.clone(), self.catalog.tags_of(id), about.map(|game| game.summary).unwrap_or_default())
+                    let about = about.map(|game| game.summary).unwrap_or_default();
+                    (id.clone(), self.catalog.tags_of(id), about, self.catalog.standing(id, i18n::language()))
                 };
                 let asked: Vec<_> = picks.iter().map(|id| scope.spawn(move || ask(id))).collect();
                 asked.into_iter().filter_map(|asked| asked.join().ok()).collect()
             });
-            for (id, tags, about) in told {
+            for (id, tags, about, standing) in told {
                 let players = learnt.get(&id).map_or_else(|| self.extra(&id).players, |extra| extra.players);
-                learnt.insert(id, Extra { players, tags, about, page: None });
+                learnt.insert(id, Extra { players, tags, about, standing, page: None });
             }
             learnt.extend(self.read_pages(games));
         }
@@ -479,7 +484,17 @@ impl App {
         if !extra.about.is_empty() {
             row.summary = extra.about.into();
         }
-        DayPick { game: row, tags: ModelRc::new(VecModel::from(tags)), wide: Default::default(), has_wide: false }
+        let (lately, lately_tone) = crate::choose::lately(game, &extra.standing);
+        let cheaper = extra.standing.sale_ends.filter(|_| game.discount.is_some());
+        DayPick {
+            game: row,
+            tags: ModelRc::new(VecModel::from(tags)),
+            wide: Default::default(),
+            has_wide: false,
+            lately: lately.into(),
+            lately_tone,
+            ends: crate::choose::ends(cheaper, now_unix()).into(),
+        }
     }
 
     /// What was learnt of the games since they were shown; and those to play with others,
@@ -576,21 +591,6 @@ mod tests {
         Section { title: title.to_string(), apps }
     }
 
-    /// One slow store does not hold back the others, and what it has comes in a row of its
-    /// own at the end.
-    #[test]
-    fn a_slow_store_is_not_waited_for_and_comes_at_the_end() {
-        let popular = |store, name| Part::Popular(store, vec![list("popular", vec![game(store, name, 4.0)])]);
-        let (tell, parts) = std::sync::mpsc::channel();
-        tell.send(Part::Popular(SourceKind::Gog, Vec::new())).unwrap();
-        tell.send(popular(SourceKind::GooglePlay, "Lantern")).unwrap();
-        let came = in_time(&parts, Duration::from_millis(30));
-        assert_eq!(came.len(), 2, "the store that has not answered is left for later");
-        let shown = Front {
-            picks: Vec::new(),
-            shelves: vec![("Popular now", vec![game(SourceKind::GooglePlay, "Lantern", 4.0)])],
-        };
-        let late = vec![list(
     /// As Flathub files them, read by Crumpet Fetch as it reads its lists.
     #[test]
     fn launchers_and_emulators_are_not_shown_among_the_games() {
@@ -611,6 +611,21 @@ mod tests {
         assert!(!helps_games_run(&game(SourceKind::Steam, "Says no kind", 4.0)), "Steam sells games alone");
     }
 
+    /// One slow store does not hold back the others, and what it has comes in a row of its
+    /// own at the end.
+    #[test]
+    fn a_slow_store_is_not_waited_for_and_comes_at_the_end() {
+        let popular = |store, name| Part::Popular(store, vec![list("popular", vec![game(store, name, 4.0)])]);
+        let (tell, parts) = std::sync::mpsc::channel();
+        tell.send(Part::Popular(SourceKind::Gog, Vec::new())).unwrap();
+        tell.send(popular(SourceKind::GooglePlay, "Lantern")).unwrap();
+        let came = in_time(&parts, Duration::from_millis(30));
+        assert_eq!(came.len(), 2, "the store that has not answered is left for later");
+        let shown = Front {
+            picks: Vec::new(),
+            shelves: vec![("Popular now", vec![game(SourceKind::GooglePlay, "Lantern", 4.0)])],
+        };
+        let late = vec![list(
             "popular",
             vec![game(SourceKind::FDroid, "lantern", 4.0), game(SourceKind::FDroid, "Moss", 4.0)],
         )];

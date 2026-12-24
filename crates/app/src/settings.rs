@@ -21,6 +21,10 @@ pub(crate) struct Settings {
     pub ignore_gamepad: bool,
     /// Pages change at once instead of moving, and nothing turns by itself.
     pub still: bool,
+    /// The quiet sounds of moving about: as chosen, else as the layout has them.
+    pub sounds: Option<bool>,
+    /// The first-run notice was read.
+    pub welcomed: bool,
     /// Where the person keeps games for older consoles.
     pub retro_folders: Vec<std::path::PathBuf>,
     /// What they say of their games.
@@ -75,6 +79,7 @@ impl App {
         store.set_look(settings.mode());
         store.set_laid_out(LAYOUTS.iter().position(|layout| *layout == settings.layout).unwrap_or(0) as i32);
         store.set_gamepad(!settings.ignore_gamepad);
+        self.show_sounds(ui, &settings);
         ui.global::<crate::Theme>().set_reduce_motion(settings.still);
         store.set_language(languages.iter().position(|(code, _)| *code == settings.language).unwrap_or(0) as i32);
         let names: Vec<SharedString> = languages.into_iter().map(|(_, name)| name.into()).collect();

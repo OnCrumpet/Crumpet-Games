@@ -20,7 +20,9 @@ these stores.
 | Starting a game | Written for Steam, Flathub and GOG (saves and time included); not yet tried with a real game |
 | Retro games | Folders you choose, listed by console and started in RetroArch, which you install and give cores yourself; nothing is searched for or downloaded. Tried with freely licensed homebrew games for the NES and the Game Boy and RetroArch from Flathub; not with disc games, not with the system's own RetroArch. Arcade games are not recognised yet |
 | Signing in to Steam or GOG | Here, and shared with Crumpet Market. The stores' sign-in pages and Steam's QR code open; nobody has signed in through them yet |
-| Settings | Accounts, light or dark, the layout, the controller and the language |
+| Settings | Accounts, light or dark, the layout, the controller, sounds and the language |
+| The quiet sounds of moving about | Crumpet Market's, on for a TV and off elsewhere until switched on. Not yet heard on a real device, and not on Android |
+| Names in Chinese, Japanese and Korean | On Linux a font with the characters in common use comes along, for systems that have none; rare characters stay blank there |
 | Signing in on Windows and macOS | Not yet; this is a Linux app so far |
 | Installing a game | Steam's are handed to Steam; others in Crumpet Market |
 | A controller, and the TV layout | Built, with a keyboard on screen; tried with made-up games and scripted presses, not yet with a controller in a hand or on a television |
@@ -39,4 +41,6 @@ through Crumpet Kit. The root `Cargo.toml` says how to work on them together.
 
 ## Licence
 
-GPL-3.0-only.
+GPL-3.0-only. The font for Chinese, Japanese and Korean is Noto Sans CJK, cut down
+(`scripts/cjk-font.py`), under the
+[SIL Open Font License](crates/app/ui/fonts/NotoSansCJK-LICENSE.txt).

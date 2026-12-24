@@ -52,6 +52,10 @@ fn a_games_facts_say_what_is_known_and_colour_what_speaks_for_or_against_it() {
     // Well liked once, and not lately.
     let worse = lighthouse(&|told| told.standing.lately.as_mut().unwrap().stars = 2.0);
     assert_eq!(said(&worse, false)[1], fact("40%", "reviews, last 30 days", Tone::Poor));
+    let line = |told: &choose::Told| choose::lately(told.game.as_ref().unwrap(), &told.standing);
+    assert_eq!(line(&worse), ("Liked less lately: 40% in the last 30 days".to_string(), Tone::Poor));
+    assert_eq!(line(&lighthouse(&|_| ())), ("95% in the last 30 days".to_string(), Tone::Plain));
+    assert_eq!(line(&lighthouse(&|told| told.standing.lately = None)).0, "", "not known, not said");
     let strange = lighthouse(&|told| told.standing.language = Some(crumpet_fetch::standing::Translated::No));
     assert!(said(&strange, false).contains(&fact("Not translated", "into your language", Tone::Poor)));
     // What is not known is not said.

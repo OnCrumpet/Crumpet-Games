@@ -1,14 +1,15 @@
 import { Theme, Sounds, Press, Reach } from "@CrumpetKit";
-import { Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap } from "types.slint";
+import { Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap, WelcomeStep } from "types.slint";
 import { PlayPage } from "play.slint";
 import { LibraryPage } from "library.slint";
 import { StorePage } from "store.slint";
 import { GamePage } from "game.slint";
 import { SettingsPage } from "settings.slint";
+import { Welcome } from "welcome.slint";
 
 import { Tv } from "tv.slint";
 
-export { Theme, Sounds, Reach, Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap }
+export { Theme, Sounds, Reach, Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap, WelcomeStep }
 
 component Way inherits Press {
     in property <string> text;
@@ -94,6 +95,8 @@ export component AppWindow inherits Window {
         // (What had the keyboard is gone with the page it was on.)
         property <bool> game-open: Store.game-open;
         property <bool> typing: Store.typing;
+        property <bool> welcoming: Store.welcome != WelcomeStep.none;
+        changed welcoming => { self.focus(); }
         changed game-open => { if (!Store.by-keys) { self.focus(); } }
         init => { self.focus(); }
         // (Tab is how the way is found; see `Store.wait`.)
@@ -101,6 +104,13 @@ export component AppWindow inherits Window {
             if (Store.going-round && event.text != Key.Tab && !event.modifiers.control && !event.modifiers.alt) {
                 Store.wait(event.text, event.repeat);
                 return accept;
+            }
+            // A quiet sound for each press of the remote, unless it is typing. (A finger's
+            // and a mouse's are the controls' own.)
+            if (Store.layout == Layout.tv && !Store.typing) {
+                if (event.text == Key.UpArrow || event.text == Key.DownArrow || event.text == Key.LeftArrow || event.text == Key.RightArrow) { Sounds.play(0); }
+                if (event.text == Key.Return) { Sounds.play(1); }
+                if (event.text == Key.Escape || event.text == Key.Back) { Sounds.play(2); }
             }
             reject
         }
@@ -112,7 +122,7 @@ export component AppWindow inherits Window {
             if (event.text == Key.RightArrow) { Store.move-to(3, self.has-focus); return accept; }
             // The search, from anywhere, as in Crumpet Market.
             if ((event.modifiers.control && event.text == "k") || (event.text == "/" && !event.modifiers.control && !event.modifiers.alt)) {
-                if (Store.typing) { return accept; }
+                if (Store.typing || self.welcoming) { return accept; }
                 if (Store.layout == Layout.tv) { Store.type(Store.page == Page.library && !Store.game-open); return accept; }
                 Store.by-keys = true;
                 if (Store.game-open || (Store.page != Page.library && Store.page != Page.store)) { Store.go(Page.store); }
@@ -122,6 +132,7 @@ export component AppWindow inherits Window {
             // (Back is Android's: a button on the screen, or a swipe, as often as a remote's.)
             if (event.text == Key.Escape || event.text == Key.Back) {
                 if (event.text == Key.Escape || Store.layout == Layout.tv) { Store.by-keys = true; }
+                if (Store.welcome == WelcomeStep.notice) { Store.welcome-done(); return accept; }
                 if (Store.typing) { self.focus(); Store.typing = false; return accept; }
                 if (Store.game-open) { self.focus(); Store.close(); return accept; }
                 // (From the first page, Android's Back leaves the app.)
@@ -129,8 +140,13 @@ export component AppWindow inherits Window {
             }
             reject
         }
-        if Store.layout == Layout.tv && Store.fitted : Tv { width: 100%; height: 100%; }
-        if Store.layout == Layout.desk && !root.narrow && Store.fitted : HorizontalLayout {
+        if self.welcoming && Store.fitted : Welcome {
+            y: root.safe-area-insets.top;
+            width: 100%;
+            height: parent.height - root.safe-area-insets.top - root.safe-area-insets.bottom;
+        }
+        if !self.welcoming && Store.layout == Layout.tv && Store.fitted : Tv { width: 100%; height: 100%; }
+        if !self.welcoming && Store.layout == Layout.desk && !root.narrow && Store.fitted : HorizontalLayout {
             padding-top: root.safe-area-insets.top;
             padding-bottom: root.safe-area-insets.bottom;
             padding-left: root.safe-area-insets.left;
@@ -175,7 +191,7 @@ export component AppWindow inherits Window {
             }
             Pages { horizontal-stretch: 1; }
         }
-        if Store.layout == Layout.desk && root.narrow && Store.fitted : VerticalLayout {
+        if !self.welcoming && Store.layout == Layout.desk && root.narrow && Store.fitted : VerticalLayout {
             padding-top: root.safe-area-insets.top;
             Pages { vertical-stretch: 1; }
             Rectangle {

@@ -164,6 +164,10 @@ msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "تظهر هنا الألعاب التي تثبّتها على هذا الجهاز."
 
+msgctxt "Notice"
+msgid "Got it"
+msgstr "فهمت"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "المخفية"
@@ -428,6 +432,14 @@ msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "اضغط مرة أخرى لتسجيل الخروج"
 
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
+msgstr "تأتي الأسعار والتقييمات والصور مباشرة من Google Play وF-Droid. ويرى كل منهما ما تبحث عنه وتفتحه وعنوان شبكتك، كما يفعل أي موقع ويب."
+
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
+msgstr "تأتي الأسعار والتقييمات والصور مباشرة من Steam وGOG وFlathub، ومن خدمات مفتوحة مثل ProtonDB. وهي ترى ما تبحث عنه وتفتحه وعنوان شبكتك، كما يفعل أي موقع ويب."
+
 msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "الناشر"
@@ -660,6 +672,14 @@ msgctxt "Reviews"
 msgid "Someone who likes it"
 msgstr "شخص تعجبه"
 
+msgctxt "SettingsPage"
+msgid "Sounds"
+msgstr "الأصوات"
+
+msgctxt "SettingsPage"
+msgid "Sounds: a quiet tick or pop as you move about and press things."
+msgstr "الأصوات: نقرة أو فرقعة هادئة أثناء التنقل والضغط على الأشياء."
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "تُفتح صفحة تسجيل الدخول الخاصة بـ Steam في نافذة صغيرة. تسأل النافذة Steam بنفسها عمّا تملكه وعن ساعاتك: لا يحصل Crumpet Games أبدًا على تسجيل دخولك إلى Steam."
@@ -712,6 +732,10 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "يتجدد الرمز تلقائيًا."
 
+msgctxt "Notice"
+msgid "The games are made and sold by others. Crumpet Games does not review them, and none of these stores makes or endorses it."
+msgstr "الألعاب من صنع آخرين وهم من يبيعونها. لا يراجعها Crumpet Games، ولا يصنعه أي من هذه المتاجر ولا يدعمه."
+
 msgctxt "Keys"
 msgid "The new list’s name"
 msgstr "اسم القائمة الجديدة"
@@ -735,6 +759,10 @@ msgstr "لم تُجب المتاجر، أو ليس لديها شيء من هذا
 msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "لا توجد مجلدات داخل هذا المجلد."
+
+msgctxt "Notice"
+msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
+msgstr "لا يوجد قياس عن بُعد: لا يخبرنا Crumpet Games بأي شيء عنك أو عمّا تلعبه."
 
 msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
@@ -780,6 +808,10 @@ msgctxt "Marks"
 msgid "Want to play"
 msgstr "أريد لعبها"
 
+msgctxt "Notice"
+msgid "Welcome to Crumpet Games"
+msgstr "مرحبًا بك في Crumpet Games"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "ماذا يقول اللاعبون"
@@ -819,6 +851,10 @@ msgstr "لديك"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "لديك"
+
+msgctxt "Notice"
+msgid "Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."
+msgstr "ألعابك هنا في مكتبة واحدة، أيًّا كان المتجر الذي جاءت منه، وتساعدك صفحة المتجر على اختيار اللعبة التالية."
 
 msgctxt "Lists"
 msgid "Your lists"
@@ -933,3 +969,7 @@ msgstr[5] "{n} للمعرفة"
 msgctxt "AppWindow"
 msgid "{}. Everything shown works here."
 msgstr "{}. كل ما يظهر يعمل هنا."
+
+msgctxt "Notice"
+msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
+msgstr "•  لا حساب ولا خادم تابع لنا. تبقى مكتبتك وإعداداتك في ملف على هذا الجهاز."

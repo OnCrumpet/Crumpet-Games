@@ -26,6 +26,7 @@ ONE_WORD = ["Together", "Free", "Works"]
 FACTS = [
     "in your language", "into your language", "is needed as well", "of space needed", "reviews, last 30 days",
     "runs this Windows game here", "since it came out", "with a controller", "ends within a day",
+    "{} in the last 30 days",
 ]
 # And of a review at Steam, by someone who has played for so long.
 REVIEWS = ["Recommended", "Not recommended", "1 hour played", "{} hours played"]
