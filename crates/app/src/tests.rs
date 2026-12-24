@@ -189,6 +189,14 @@ fn a_game_no_crumpet_app_installed_was_still_played_after_a_restart() {
     assert_eq!(copies[0].last, last, "what its store knows later stands");
 }
 
+#[test]
+fn only_steams_own_word_says_that_a_key_is_gone() {
+    assert!(accounts::is_gone(Some("{\"state\":\"revoked\"}\n")));
+    for line in [None, Some(""), Some("revoked"), Some("{\"state\":\"unknown\"}"), Some("{\"state\":\"signed-out\"}")] {
+        assert!(!accounts::is_gone(line), "{line:?}");
+    }
+}
+
 /// As on a system without any: Slint asks for them what it is told to.
 #[cfg(target_os = "linux")]
 #[test]

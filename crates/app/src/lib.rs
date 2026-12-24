@@ -265,6 +265,7 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
         ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
     }
     let app = begin(&ui, options, None);
+    app.finish_signing_out(&ui);
     // (Where that is still to be asked, looking begins with the answer.)
     if !app.asks_about_family() {
         app.look();

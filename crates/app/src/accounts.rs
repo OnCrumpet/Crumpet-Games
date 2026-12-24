@@ -8,8 +8,9 @@ use crumpet_fetch::account::{GogAccount, SteamAccount};
 use crumpet_fetch::error::{Error, Result};
 use crumpet_fetch::library::{Library, Opened};
 use crumpet_fetch::model::SourceKind;
+use crumpet_fetch_accounts::steam_key::Owed;
 use crumpet_fetch_accounts::steam_qr::{self, Poll};
-use crumpet_fetch_accounts::{gog_account, my_games, secrets, steam_account, steam_played, sync};
+use crumpet_fetch_accounts::{gog_account, my_games, secrets, steam_account, steam_key, steam_played, sync, window};
 use slint::ComponentHandle;
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
@@ -19,6 +20,15 @@ use std::time::{Duration, Instant};
 const NOT_ASKED: i32 = 0;
 const IN_WINDOW: i32 = 1;
 const BY_CODE: i32 = 2;
+
+/// A key could not be taken away on Steam.
+const KEY_STAYS: &str = "A Steam Web API key Crumpet Market made may still be on your Steam account. You can remove it on Steam's own page for it.";
+
+/// Did the window say that Steam took the key away? Only Steam's own word counts.
+pub(crate) fn is_gone(line: Option<&str>) -> bool {
+    let said = line.and_then(|line| serde_json::from_str::<serde_json::Value>(line.trim()).ok());
+    said.is_some_and(|said| said["state"] == "revoked")
+}
 
 fn games(many: usize) -> String {
     i18n::trn("{n} game", "{n} games", many)
@@ -221,12 +231,16 @@ impl App {
             Err(e) => return self.say(ui, &e.to_string(), true),
         };
         let (many, played) = (account.owned.len(), account.played.clone());
+        let mut key_stays = false;
         let another = self.library.lock().unwrap().0.steam.as_ref().is_some_and(|was| was.steamid != account.steamid);
         if let Err(e) = self.save(|library| library.steam = Some(account)) {
             return self.say(ui, &format!("Could not sign in to Steam: {e}"), true);
         }
-        if another {
-            self.forget_steam_key();
+        // (The window is signed in as the new account by now: it cannot take away a key of
+        // the other's.)
+        if another && self.forget_steam_key() {
+            steam_key::settled(&self.dirs.config);
+            key_stays = true;
         }
         // How long each game was played, where Steam said, beside what the Steam app's own
         // files here say.
@@ -236,24 +250,102 @@ impl App {
             false => steam_played::keep(&hours, &played),
         };
         self.show_accounts(ui);
-        self.say(ui, &format!("Signed in to Steam. In your library: {}.", games_and_tools(many)), false);
+        match key_stays {
+            true => self.say(ui, KEY_STAYS, true),
+            false => self.say(ui, &format!("Signed in to Steam. In your library: {}.", games_and_tools(many)), false),
+        }
         self.look();
     }
 
     /// The Steam key Crumpet Market may keep for the account, to bring the hours up to
-    /// date: with the account gone from here, so is its key.
-    fn forget_steam_key(&self) {
-        let marker = self.dirs.config.join("steam-key"); // (not shown)
-        if marker.exists() {
-            self.keeper.forget(secrets::STEAM_KEY);
-            let _ = std::fs::remove_file(marker);
+    /// date: with the account gone from here, so is its key. Says whether Crumpet Market had
+    /// Steam make it: it is then to be taken away there too, and that is noted.
+    fn forget_steam_key(&self) -> bool {
+        if steam_key::kept(&self.dirs.config).is_none() {
+            return false;
         }
+        self.keeper.forget(secrets::STEAM_KEY);
+        steam_key::forget(&self.dirs.config)
+    }
+
+    /// The folder in which the sign-in window keeps a store's session.
+    fn session(&self, site: &str) -> std::path::PathBuf {
+        self.dirs.config.join(format!("{site}-session")) // (not shown)
+    }
+
+    /// Clear the window's session of a store that was signed out of: it must not be there
+    /// for whoever signs in next.
+    fn clear_session(self: &Arc<Self>, site: &'static str) {
+        if self.demo {
+            let _ = std::fs::remove_dir_all(self.session(site));
+            return;
+        }
+        self.window.sign_out(&self.session(site));
+        self.job(
+            move |app| app.window.settle(site, &app.session(site)),
+            |app, ui, cleared| {
+                if let Err(e) = cleared {
+                    app.say(ui, &e.to_string(), true);
+                }
+            },
+        );
+    }
+
+    /// At start: what the app was closed in the middle of. A key that is still to be taken
+    /// away on Steam, and a session that could not be cleared.
+    pub(crate) fn finish_signing_out(self: &Arc<Self>, ui: &AppWindow) {
+        if self.demo || self.platform.os == crumpet_fetch::platform::Os::Android {
+            return;
+        }
+        let signed_in = self.library.lock().unwrap().0.steam.as_ref().map(|account| account.steamid.clone());
+        let session = window::session_kept(&self.session("steam")); // (not shown)
+        match steam_key::owed(&self.dirs.config, signed_in.as_deref(), session) {
+            Owed::Nothing => {}
+            Owed::Ask => self.take_key_away(),
+            Owed::Tell => {
+                steam_key::settled(&self.dirs.config);
+                self.say(ui, KEY_STAYS, true);
+            }
+        }
+        self.job(
+            |app| {
+                // (Said as a window opens on it, if it still cannot be cleared then.)
+                let _ = app.window.settle("steam", &app.session("steam")); // (not shown)
+                let _ = app.window.settle("gog", &app.session("gog")); // (not shown)
+            },
+            |_, _, ()| {},
+        );
+    }
+
+    /// Have Steam take away the key Crumpet Market made, in the window that is still signed
+    /// in there, and clear its session then. Where that does not get through, the person is
+    /// told: with the session gone nobody can ask again.
+    fn take_key_away(self: &Arc<Self>) {
+        let this = self.steam_asked.load(SeqCst);
+        self.job(
+            |app| {
+                let session = app.session("steam"); // (not shown)
+                let said = window::session_kept(&session).then(|| app.window.ask("steam-key-revoke", &session)); // (not shown)
+                is_gone(said.and_then(|said| said.ok()).flatten().as_deref())
+            },
+            move |app, ui, gone| {
+                steam_key::settled(&app.dirs.config);
+                // (Signed in again meanwhile: the session is the new sign-in's.)
+                let signed_in = app.library.lock().unwrap().0.steam.is_some();
+                if app.steam_asked.load(SeqCst) == this && !signed_in {
+                    app.clear_session("steam"); // (not shown)
+                }
+                if !gone {
+                    app.say(ui, KEY_STAYS, true);
+                }
+            },
+        );
     }
 
     pub(crate) fn steam_sign_out(self: &Arc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
         self.steam_stop();
-        self.forget_steam_key();
+        let made = self.forget_steam_key();
         let owed = self.keeper.owed();
         let written = self.save(|library| {
             library.steam = None;
@@ -262,7 +354,10 @@ impl App {
         if let Err(e) = written {
             return self.say(&ui, &format!("Could not sign out: {e}"), true);
         }
-        let _ = std::fs::remove_dir_all(self.dirs.config.join("steam-session"));
+        match made {
+            true => self.take_key_away(),
+            false => self.clear_session("steam"), // (not shown)
+        }
         let _ = std::fs::remove_file(self.played_file());
         my_games::forget(&self.dirs.cache, SourceKind::Steam);
         self.show_accounts(&ui);
@@ -341,7 +436,7 @@ impl App {
         if let Err(e) = written {
             return self.say(&ui, &format!("Could not sign out: {e}"), true);
         }
-        let _ = std::fs::remove_dir_all(self.dirs.config.join("gog-session"));
+        self.clear_session("gog"); // (not shown)
         my_games::forget(&self.dirs.cache, SourceKind::Gog);
         self.show_accounts(&ui);
         self.say(&ui, "Signed out of GOG on this device", false);
