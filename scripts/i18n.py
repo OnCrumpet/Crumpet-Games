@@ -44,6 +44,8 @@ DEVICES = [
 ]
 # The rows of the store page.
 ROWS = ["Popular now", "On sale", "New on Steam", "New on Epic", "Free on Epic right now", "Free of charge", "To play together", "Similar games"]
+# What a game costs, where that is a membership.
+PRICES = ["Included with Xbox Game Pass"]
 # What the person says of a game, and what one is picked by.
 MARKS = ["Want to play", "Playing", "Finished", "Dropped", "Hidden", "Installed", "Not played yet"]
 # What of a found game the words are in.
@@ -77,5 +79,5 @@ if __name__ == "__main__":
     # (The made-up games keep their names in every language.)
     rust = [path for path in sorted(glob.glob(os.path.join(APP, "src", "*.rs"))) if not path.endswith(("demo.rs", "tests.rs"))]
     fetch = [os.path.join(folder(crate), "src", path) for crate, paths in FETCH.items() for path in paths]
-    messages = words.rust_strings(rust) + ONE_WORD + FOUND + SAID + REVIEWS + FACTS + KINDS + DEVICES + ROWS + MARKS + TIERS + words.rust_strings(fetch)
+    messages = words.rust_strings(rust) + ONE_WORD + FOUND + SAID + REVIEWS + FACTS + KINDS + DEVICES + ROWS + PRICES + MARKS + TIERS + words.rust_strings(fetch)
     words.gather(ROOT, os.path.join(APP, "i18n"), slint, messages, words.rust_counted(rust + fetch), "crumpet-games", words.shared())

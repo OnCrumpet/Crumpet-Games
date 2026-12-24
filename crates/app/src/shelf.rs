@@ -38,6 +38,7 @@ fn hue(store: SourceKind) -> i32 {
         SourceKind::Epic => 23,
         SourceKind::Amazon => 14,
         SourceKind::Launchers => 19,
+        SourceKind::XboxCloud => 17,
         SourceKind::Retro => 5,
         SourceKind::FDroid => 9,
         SourceKind::GooglePlay => 12,

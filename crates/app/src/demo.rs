@@ -169,6 +169,15 @@ pub(crate) fn store(words: &str) -> Vec<AppSummary> {
             ..AppSummary::new(AppId::new(SourceKind::Launchers, "battle-net/copper-tides"), name)
         });
     }
+    // One that is only played in a browser, with a membership.
+    let name = "Paper Comets"; // (not shown)
+    if !words.is_empty() && words.split_whitespace().all(|word| name.to_lowercase().contains(word)) {
+        found.push(AppSummary {
+            categories: vec!["games"],
+            price: Some("Included with Xbox Game Pass".into()),
+            ..AppSummary::new(AppId::new(SourceKind::XboxCloud, "9NBLGGH00001"), name)
+        });
+    }
     found
 }
 

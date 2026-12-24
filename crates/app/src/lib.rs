@@ -45,13 +45,14 @@ mod welcome;
 /// The stores games are looked for in: those with games for this device.
 pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
     match os {
-        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid],
+        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::XboxCloud],
         _ => &[
             SourceKind::Steam,
             SourceKind::Gog,
             SourceKind::Epic,
             SourceKind::Amazon,
             SourceKind::Launchers,
+            SourceKind::XboxCloud,
             SourceKind::Flathub,
         ],
     }

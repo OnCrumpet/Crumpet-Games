@@ -1263,7 +1263,7 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 [[package]]
 name = "crumpet-fetch"
 version = "0.10.8"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4c11df2#4c11df2519817c1f044970b4b2354ff1df9390a5"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4d8666c399fe0e897fb1fa689954510dd9589e23#4d8666c399fe0e897fb1fa689954510dd9589e23"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1283,7 +1283,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-accounts"
 version = "0.10.8"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4c11df2#4c11df2519817c1f044970b4b2354ff1df9390a5"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4d8666c399fe0e897fb1fa689954510dd9589e23#4d8666c399fe0e897fb1fa689954510dd9589e23"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1298,7 +1298,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-install"
 version = "0.10.8"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4c11df2#4c11df2519817c1f044970b4b2354ff1df9390a5"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4d8666c399fe0e897fb1fa689954510dd9589e23#4d8666c399fe0e897fb1fa689954510dd9589e23"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1318,7 +1318,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-signin"
 version = "0.10.8"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4c11df2#4c11df2519817c1f044970b4b2354ff1df9390a5"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4d8666c399fe0e897fb1fa689954510dd9589e23#4d8666c399fe0e897fb1fa689954510dd9589e23"
 dependencies = [
  "serde_json",
  "tao",
@@ -1356,7 +1356,7 @@ dependencies = [
 [[package]]
 name = "crumpet-kit"
 version = "0.3.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?tag=v0.3.0#12cc109b688158387bfeef97252f5b8fb46ee0a6"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=e30d0f69b9c3861c2b14be5796bdfee2e9ad0738#e30d0f69b9c3861c2b14be5796bdfee2e9ad0738"
 dependencies = [
  "gilrs",
  "jni 0.22.4",

@@ -41,13 +41,17 @@ pub(crate) fn off(discount: &Discount) -> String {
 }
 
 /// A game, rather than one of the tools and soundtracks a store also has. (Everything
-/// Steam, GOG, Epic, Amazon and the launchers' list are searched for is a game; Flathub has apps of every kind.)
+/// Steam, GOG, Epic, Amazon, the launchers' list and Xbox Cloud Gaming are searched for is a
+/// game; Flathub has apps of every kind.)
 pub(crate) fn is_a_game(app: &AppSummary) -> bool {
     match app.id.source {
         // (Steam says which finds are a soundtrack, a demo or an add-on.)
-        SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Amazon | SourceKind::Launchers => {
-            app.beside.is_none()
-        }
+        SourceKind::Steam
+        | SourceKind::Gog
+        | SourceKind::Epic
+        | SourceKind::Amazon
+        | SourceKind::Launchers
+        | SourceKind::XboxCloud => app.beside.is_none(),
         _ => app.game_kind.is_some() || app.categories.contains(&"games"),
     }
 }
@@ -249,8 +253,10 @@ impl App {
         if id.source == SourceKind::Launchers {
             return self.open_launcher(id);
         }
-        // (GOG's pages go by a name, which only the game's entry has.)
-        let page = crumpet_fetch::model::source_page(&id, "").or_else(|| self.told_page(&id));
+        // (GOG's pages go by a name, which only the game's entry has. Xbox's have it in them
+        // for people.)
+        let name = self.listed(&id).map(|game| game.name).unwrap_or_default();
+        let page = crumpet_fetch::model::source_page(&id, &name).or_else(|| self.told_page(&id));
         let (Some(page), false, Some(ui)) = (page, self.demo, self.ui.upgrade()) else { return };
         if let Err(e) = crate::open_address(&page) {
             self.say(&ui, &format!("Couldn't open it: {e}"), true);
