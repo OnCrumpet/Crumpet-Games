@@ -4,7 +4,8 @@ Every game you have in one library, whichever store it came from, and help choos
 to play next: at a desk, on the sofa, or on a phone.
 
 It reads what you have at Steam, GOG and Flathub, shows each game once, and starts it.
-There is no server, no account and no telemetry. It is not made or endorsed by any of
+There is no server, no account and no telemetry; [PRIVACY.md](PRIVACY.md) says whom it talks
+to and what it keeps. It is not made or endorsed by any of
 these stores.
 
 **This is an early version and nothing is released yet.**
