@@ -107,8 +107,8 @@ impl Options {
                 "--size" => {
                     let size = value()?;
                     let parts = size.split_once('x').and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)));
-                    options.size = Some(parts.ok_or(format!("not a size: {size}"))?);
-                    // (not shown)
+                    let parts = parts.ok_or(format!("not a size: {size}")); // (not shown)
+                    options.size = Some(parts?);
                 }
                 other => return Err(format!("unknown option {other}")), // (not shown)
             }
@@ -545,9 +545,6 @@ impl App {
         });
     }
 
-    fn go_to(self: &Arc<Self>, page: &str) {
-        let Some(ui) = self.ui.upgrade() else { return };
-        let store = ui.global::<Store>();
     /// Started again to show a page, while something else may be on screen: a game's page, for
     /// one, which would stay in front of it.
     #[cfg(not(target_os = "android"))]
@@ -569,12 +566,15 @@ impl App {
         }
     }
 
+    fn go_to(self: &Arc<Self>, page: &str) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        let store = ui.global::<Store>();
         let (page, rest) = page.split_once(':').unwrap_or((page, ""));
         match page {
+            "play" => store.set_page(Page::Play),
             "library" => store.set_page(Page::Library),
             "settings" => store.set_page(Page::Settings),
             "type" => {
-            "play" => store.set_page(Page::Play),
                 store.set_page(Page::Store);
                 store.set_query(rest.into());
                 self.type_for(sofa::For::Store);
