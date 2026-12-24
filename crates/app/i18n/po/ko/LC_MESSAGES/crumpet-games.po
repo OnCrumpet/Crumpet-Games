@@ -136,6 +136,10 @@ msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "게임 찾기"
 
+msgctxt "TvLibrary"
+msgid "Find a game"
+msgstr "게임 찾기"
+
 msgctxt "TvPlay"
 msgid "Find a game"
 msgstr "게임 찾기"
@@ -189,6 +193,10 @@ msgid "Games you install on this device show here."
 msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
 
 msgctxt "PlayPage"
+msgid "Games you install on this device show here."
+msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
+
+msgctxt "TvLibrary"
 msgid "Games you install on this device show here."
 msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
 

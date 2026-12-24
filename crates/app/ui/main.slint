@@ -89,6 +89,8 @@ export component AppWindow inherits Window {
     // Arrows reach everything, for a remote and a controller, which have no Tab: a page
     // takes those it has a use for (its shelf of games), and the rest come here.
     changed height => { Store.resized(); }
+    // What the keyboard was on is going, and nothing takes its place: arrows come here.
+    public function let-go() { keys.focus(); }
     keys := FocusScope {
         focus-on-click: false;
         focus-on-tab-navigation: false;

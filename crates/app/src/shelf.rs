@@ -221,7 +221,9 @@ impl App {
     fn on_android(&self) -> Vec<games::Copy> {
         let found = crate::android::games(&self.dirs.cache.join("on-this-device")); // (not shown)
         let started = self.settings.lock().unwrap().started.clone();
-        let copies = found.into_iter().map(|game| {
+        // (Steam Link and Moonlight say they are games. They are shown as what they are.)
+        let found = found.into_iter().filter(|game| !crate::pc::shows_a_pc(&game.package));
+        let copies = found.map(|game| {
             let source = match game.from.as_str() {
                 "com.android.vending" => SourceKind::GooglePlay,
                 "org.fdroid.fdroid" | "org.fdroid.basic" => SourceKind::FDroid,

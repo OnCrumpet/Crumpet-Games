@@ -85,7 +85,11 @@ impl App {
             store.set_results(Default::default());
             store.set_game(Default::default());
             let next = crate::begin(&ui, &app.options, Some(&app));
-            store.set_asking_family(false);
+            if store.get_asking_family() {
+                // (Its button is gone with it, and an empty page has nothing to come to.)
+                ui.invoke_let_go();
+                store.set_asking_family(false);
+            }
             next.look();
             if asked {
                 next.go_to(&next.options.page);

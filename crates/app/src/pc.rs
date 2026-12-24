@@ -15,6 +15,12 @@ const APPS: [(&str, &str); 2] = [
     ("Moonlight", "com.limelight"),
 ];
 
+/// Is this one of them?
+#[cfg(target_os = "android")]
+pub(crate) fn shows_a_pc(package: &str) -> bool {
+    APPS.iter().any(|(_, app)| *app == package)
+}
+
 impl App {
     pub(crate) fn show_pc_apps(&self, ui: &AppWindow) {
         if self.platform.os == Os::Android {

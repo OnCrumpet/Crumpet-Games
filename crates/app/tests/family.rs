@@ -44,6 +44,18 @@ fn whether_children_play_is_asked_once_and_changed_in_settings() {
         language: Some("en".into()),
         ..Options::default()
     };
+    // The keyboard is on the answer, which goes: the arrows still lead somewhere.
+    let ui = open(&options("desk", (390, 900))).unwrap();
+    settle();
+    key(&ui, Key::DownArrow);
+    key(&ui, Key::DownArrow);
+    key(&ui, Key::Return);
+    assert_eq!(kept(), Some((true, None)));
+    let before = ui.global::<Reach>().get_tick();
+    key(&ui, Key::DownArrow);
+    assert!(ui.global::<Reach>().get_tick() > before, "the arrows are lost");
+    std::fs::remove_dir_all(&config).unwrap();
+
     // On a TV: nothing else is there to come to, and the arrows and OK are enough.
     let ui = open(&options("tv", (960, 540))).unwrap();
     settle();
