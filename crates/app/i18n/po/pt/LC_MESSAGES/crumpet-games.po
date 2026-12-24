@@ -32,6 +32,10 @@ msgctxt "TvPlay"
 msgid "Another one"
 msgstr "Outro"
 
+msgctxt "Ages"
+msgid "Any age"
+msgstr "Qualquer idade"
+
 msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "Aparência"
@@ -88,6 +92,10 @@ msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "Computador"
 
+msgctxt "FamilyPage"
+msgid "Do children play on this device?"
+msgstr "Crianças jogam neste dispositivo?"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "Verificação do download"
@@ -108,6 +116,14 @@ msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "O modo família está ligado em todos os aplicativos Crumpet. Ele é alterado nas configurações do Crumpet Market."
 
+msgctxt "FamilyPage"
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "O modo família deixa de fora os jogos marcados como só para adultos e, com uma idade, os classificados para crianças mais velhas. O F-Droid não dá essa classificação aos seus jogos, então eles continuam aparecendo: use também o controle dos pais do Google Play. Você pode mudar isso nas configurações."
+
+msgctxt "SettingsPage"
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "Modo família: os jogos marcados como só para adultos ficam de fora e, com uma idade, também os classificados para crianças mais velhas. O F-Droid não dá essa classificação aos seus jogos, então eles continuam aparecendo. Ainda não há PIN aqui: qualquer pessoa que use este dispositivo pode desativá-lo."
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "Menos avaliações"
@@ -117,6 +133,10 @@ msgid "Find a game"
 msgstr "Encontrar um jogo"
 
 msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "Encontrar um jogo"
+
+msgctxt "TvLibrary"
 msgid "Find a game"
 msgstr "Encontrar um jogo"
 
@@ -132,6 +152,10 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "Encontrados pelo que dizem de si mesmos, então alguns podem ser bem diferentes."
 
+msgctxt "PcCard"
+msgid "Free and open source, for a PC with the free program Sunshine."
+msgstr "Gratuito e de código aberto, para um PC com o programa gratuito Sunshine."
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "Comando de jogo"
@@ -143,6 +167,22 @@ msgstr "Controle de jogo: o direcional ou o analógico movem, o botão de baixo 
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "Jogos"
+
+msgctxt "Shelf"
+msgid "Games"
+msgstr "Jogos"
+
+msgctxt "FromPc"
+msgid "Games on your PC"
+msgstr "Jogos do seu PC"
+
+msgctxt "PcCard"
+msgid "Games on your PC"
+msgstr "Jogos do seu PC"
+
+msgctxt "PlayPage"
+msgid "Games on your PC"
+msgstr "Jogos do seu PC"
 
 msgctxt "PlayPage"
 msgid "Games you install from Steam, GOG or Flathub show here."
@@ -160,9 +200,25 @@ msgctxt "PlayPage"
 msgid "Games you install on this device show here."
 msgstr "Os jogos que você instala neste dispositivo aparecem aqui."
 
+msgctxt "TvLibrary"
+msgid "Games you install on this device show here."
+msgstr "Os jogos que você instala neste dispositivo aparecem aqui."
+
 msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "Os jogos que você instala neste dispositivo aparecem aqui."
+
+msgctxt "PcCard"
+msgid "Get Moonlight"
+msgstr "Obter o Moonlight"
+
+msgctxt "PcCard"
+msgid "Get Steam Link"
+msgstr "Obter o Steam Link"
+
+msgctxt "Notice"
+msgid "Got it"
+msgstr "Entendi"
 
 msgctxt "Marks"
 msgid "Hidden"
@@ -175,6 +231,10 @@ msgstr "Ocultar"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "Como é compilado"
+
+msgctxt "FamilyPage"
+msgid "How old is the youngest?"
+msgstr "Qual é a idade do mais novo?"
 
 msgctxt "GamePage"
 msgid "Install with Steam"
@@ -256,6 +316,10 @@ msgctxt "Lists"
 msgid "New list"
 msgstr "Nova lista"
 
+msgctxt "FamilyPage"
+msgid "No children play here"
+msgstr "Nenhuma criança joga aqui"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "Nenhum jogo encontrado"
@@ -324,6 +388,14 @@ msgctxt "Found"
 msgid "Only games that run on this device are shown."
 msgstr "Só aparecem jogos que funcionam neste dispositivo."
 
+msgctxt "PcApps"
+msgid "Open Moonlight"
+msgstr "Abrir o Moonlight"
+
+msgctxt "PcCard"
+msgid "Open Moonlight"
+msgstr "Abrir o Moonlight"
+
 msgctxt "GamePage"
 msgid "Open RetroArch"
 msgstr "Abrir o RetroArch"
@@ -331,6 +403,14 @@ msgstr "Abrir o RetroArch"
 msgctxt "TvGame"
 msgid "Open RetroArch"
 msgstr "Abrir o RetroArch"
+
+msgctxt "PcApps"
+msgid "Open Steam Link"
+msgstr "Abrir o Steam Link"
+
+msgctxt "PcCard"
+msgid "Open Steam Link"
+msgstr "Abrir o Steam Link"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -388,6 +468,10 @@ msgctxt "Tv"
 msgid "Play"
 msgstr "Jogar"
 
+msgctxt "PcCard"
+msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"
+msgstr "Jogue os jogos do seu PC neste dispositivo, pela rede de casa. É o PC que os executa, então ele precisa estar ligado. Estes aplicativos, de outros desenvolvedores, fazem isso:"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "Jogar {}"
@@ -427,6 +511,14 @@ msgstr "Pressione de novo para sair"
 msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "Pressione de novo para sair"
+
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
+msgstr "Preços, avaliações e imagens vêm diretamente do Google Play e do F-Droid. Eles veem o que você procura e abre, e o seu endereço de rede, como qualquer site."
+
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
+msgstr "Preços, avaliações e imagens vêm diretamente da Steam, da GOG e do Flathub, e de serviços abertos como o ProtonDB. Eles veem o que você procura e abre, e o seu endereço de rede, como qualquer site."
 
 msgctxt "SafetyRows"
 msgid "Publisher"
@@ -660,6 +752,14 @@ msgctxt "Reviews"
 msgid "Someone who likes it"
 msgstr "Alguém que gosta"
 
+msgctxt "SettingsPage"
+msgid "Sounds"
+msgstr "Sons"
+
+msgctxt "SettingsPage"
+msgid "Sounds: a quiet tick or pop as you move about and press things."
+msgstr "Sons: um clique ou estalo suave ao navegar e pressionar as coisas."
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "A página de login do próprio Steam abre em uma janela pequena. A própria janela pede ao Steam o que você tem e suas horas: o Crumpet Games nunca recebe seu login do Steam."
@@ -712,6 +812,10 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "O código se renova sozinho."
 
+msgctxt "Notice"
+msgid "The games are made and sold by others. Crumpet Games does not review them, and none of these stores makes or endorses it."
+msgstr "Os jogos são feitos e vendidos por outros. O Crumpet Games não os analisa, e nenhuma dessas lojas o faz nem o endossa."
+
 msgctxt "Keys"
 msgid "The new list’s name"
 msgstr "Nome da nova lista"
@@ -735,6 +839,10 @@ msgstr "As lojas não responderam ou não têm nada desse tipo que funcione aqui
 msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "Não há pastas dentro desta."
+
+msgctxt "Notice"
+msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
+msgstr "Não há telemetria: o Crumpet Games não nos conta nada sobre você nem sobre o que você joga."
 
 msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
@@ -764,6 +872,10 @@ msgctxt "Folders"
 msgid "Up to the folder this one is in"
 msgstr "Subir para a pasta que contém esta"
 
+msgctxt "Ages"
+msgid "Up to {}"
+msgstr "Até {}"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Atualizações"
@@ -772,6 +884,10 @@ msgctxt "Cost"
 msgid "Usually {}"
 msgstr "Preço normal: {}"
 
+msgctxt "PcCard"
+msgid "Valve's own app, for a PC with Steam running."
+msgstr "O aplicativo da própria Valve, para um PC com o Steam aberto."
+
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "Aguardando o app Steam…"
@@ -779,6 +895,10 @@ msgstr "Aguardando o app Steam…"
 msgctxt "Marks"
 msgid "Want to play"
 msgstr "Quero jogar"
+
+msgctxt "Notice"
+msgid "Welcome to Crumpet Games"
+msgstr "Boas-vindas ao Crumpet Games"
 
 msgctxt "Reviews"
 msgid "What players say"
@@ -812,6 +932,10 @@ msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "Vale saber"
 
+msgctxt "FamilyPage"
+msgid "Yes, switch on family mode"
+msgstr "Sim, ativar o modo família"
+
 msgctxt "Costs"
 msgid "You have it"
 msgstr "Você já tem"
@@ -819,6 +943,10 @@ msgstr "Você já tem"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "Você já tem"
+
+msgctxt "Notice"
+msgid "Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."
+msgstr "Aqui os seus jogos ficam em uma só biblioteca, venham de que loja vierem, e a página da loja ajuda você a escolher o próximo."
 
 msgctxt "Lists"
 msgid "Your lists"
@@ -897,3 +1025,7 @@ msgstr[1] "{n} a saber"
 msgctxt "AppWindow"
 msgid "{}. Everything shown works here."
 msgstr "{}. Tudo o que aparece funciona aqui."
+
+msgctxt "Notice"
+msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
+msgstr "•  Não há conta nem servidor nosso. Sua biblioteca e suas configurações ficam em um arquivo neste dispositivo."

@@ -5,12 +5,13 @@
 
 import { Theme, Press, Button, ChoiceChip, EmptyState, Busy } from "@CrumpetKit";
 import { Store, Page, GameCard } from "types.slint";
-import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, Lists, PickBy } from "pieces.slint";
+import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, Lists, PickBy, PcApps } from "pieces.slint";
 import { Picks, Kinds, Found, Alike } from "store.slint";
 import { Facts, Tags, Reviews, Offers } from "choose.slint";
 import { SettingsPage } from "settings.slint";
 
 component Tab inherits Press {
+    page-scrolled: Store.scrolled;
     in property <string> text;
     in property <bool> here;
     width: words.preferred-width + 8px;
@@ -85,19 +86,30 @@ component Start inherits HorizontalLayout {
     @children
 }
 
+component FromPc inherits HorizontalLayout {
+    spacing: 12px;
+    alignment: start;
+    Text { text: @tr("Games on your PC"); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+    PcApps { }
+}
+
 component TvPlay inherits VerticalLayout {
     spacing: 12px;
     if Store.ready.length > 0 : Hero {
         room: root.width;
         above: Store.has-last && Store.game.id == Store.last.id ? @tr("Keep playing") : "";
         Start {
-            first: Store.by-keys && !Store.back-on-shelf;
+            // (Not from "Another one", which the remote is on as games are picked.)
+            first: Store.by-keys && !Store.back-on-shelf && !Store.picking;
             if Store.total > 1 : Button { text: Store.picking && Store.has-picked ? @tr("Another one") : @tr("Pick for me"); clicked => { Store.pick(); } }
         }
     }
     // (Only once one is asked for: until then they would be in the way of the games.)
     if Store.ready.length > 0 && Store.picking : PickBy { }
-    if Store.ready.length > 0 : Heading { text: @tr("Ready to play"); note: @tr("Installed here"); }
+    if Store.ready.length > 0 : HorizontalLayout {
+        Heading { text: @tr("Ready to play"); note: @tr("Installed here"); horizontal-stretch: 1; }
+        if Store.android && (Store.steam-link || Store.moonlight) : FromPc { }
+    }
     if Store.ready.length > 0 : tiles := Scrolled {
         vertical-stretch: 1;
         VerticalLayout {
@@ -115,7 +127,9 @@ component TvPlay inherits VerticalLayout {
             }
         }
     }
+    if Store.looked && Store.ready.length == 0 && Store.android && (Store.steam-link || Store.moonlight) : FromPc { }
     if Store.looked && Store.ready.length == 0 : EmptyState {
+        by-keys: Store.by-keys;
         title: @tr("Nothing installed yet");
         body: Store.android ? @tr("Games you install on this device show here.") : @tr("Games you install from Steam, GOG or Flathub show here.");
         action: Store.total > 0 ? @tr("Open the library") : @tr("Find a game");
@@ -129,8 +143,8 @@ component TvLibrary inherits VerticalLayout {
     // arrow does not find its way along what moves under it.)
     FlexboxLayout {
         spacing: 8px;
-        ChoiceChip { text: Store.words == "" ? @tr("Search") : "“" + Store.words + "”"; selected: Store.words != ""; init => { if (Store.by-keys && !(Store.back-on-shelf && Store.games.length > 0)) { self.focus(); } } clicked => { Store.type(true); } }
-        ChoiceChip { text: Store.order == 0 ? @tr("By name") : Store.order == 1 ? @tr("Played last") : @tr("Played longest"); clicked => { Store.set-order(mod(Store.order + 1, 3)); } }
+        ChoiceChip { text: Store.words == "" ? @tr("Search") : "“" + Store.words + "”"; selected: Store.words != ""; choice: false; init => { if (Store.by-keys && !(Store.back-on-shelf && Store.games.length > 0)) { self.focus(); } } clicked => { Store.type(true); } }
+        ChoiceChip { text: Store.order == 0 ? @tr("By name") : Store.order == 1 ? @tr("Played last") : @tr("Played longest"); choice: false; clicked => { Store.set-order(mod(Store.order + 1, 3)); } }
         ChoiceChip { text: @tr("Installed"); selected: Store.only-installed; clicked => { Store.set-installed(!Store.only-installed); } }
         for mark[at] in Store.stores : ChoiceChip { text: mark.name; selected: Store.store == at; clicked => { Store.set-store(Store.store == at ? -1 : at); } }
         ChoiceChip { text: @tr("One player"); selected: Store.who == 1; clicked => { Store.set-who(Store.who == 1 ? 0 : 1); } }
@@ -196,10 +210,11 @@ component TvLibrary inherits VerticalLayout {
         }
     }
     if Store.looked && Store.total == 0 : EmptyState {
+        by-keys: Store.by-keys;
         title: @tr("No games found yet");
-        body: @tr("Sign in to Steam or GOG, or choose folders of retro games, and your games show here too.");
-        action: @tr("Open settings");
-        acted => { Store.go(Page.settings); }
+        body: Store.android ? @tr("Games you install on this device show here.") : @tr("Sign in to Steam or GOG, or choose folders of retro games, and your games show here too.");
+        action: Store.android ? @tr("Find a game") : @tr("Open settings");
+        acted => { Store.go(Store.android ? Page.store : Page.settings); }
     }
     if Store.total > 0 && Store.games.length == 0 : EmptyState {
         title: @tr("None of your games fit");
@@ -244,9 +259,10 @@ component TvStore inherits Scrolled {
         padding: 6px;
         spacing: 16px;
         SearchBar { }
-        if !Store.front || Store.day-picks.length == 0 : Kinds { }
         if Store.front && Store.day-picks.length > 0 : Picks { tv: true; }
-        if Store.front && Store.day-picks.length > 0 : Kinds { }
+        // (The same chips with and without the picks: the remote is on one of them when it
+        // makes the picks go.)
+        Kinds { }
         Found { least: 190px; }
     }
 }
@@ -286,6 +302,10 @@ component Keys inherits FocusScope {
     property <length> half: min(26px, root.width / 24);
     focus-on-click: false;
     init => { self.focus(); }
+    // (For a screen reader the key that is lit has the keyboard, not all of them.)
+    accessible-role: groupbox;
+    accessible-label: Store.typing-list ? @tr("The new list’s name") : @tr("Search");
+    accessible-delegate-focus: Store.key-line * 100 + Store.key-at;
     key-pressed(event) => {
         if (event.text == Key.UpArrow) { Store.key-move(0); return accept; }
         if (event.text == Key.DownArrow) { Store.key-move(1); return accept; }
@@ -312,6 +332,7 @@ component Keys inherits FocusScope {
                 accessible-role: text;
                 accessible-label: Store.typing-list ? @tr("The new list’s name") : @tr("Search");
                 accessible-value: Store.typed;
+                accessible-live-region: polite;
                 Text { x: 16px; width: parent.width - 32px; height: 100%; text: Store.typed == "" && Store.typing-list ? @tr("The new list’s name") : Store.typed + "|"; color: Store.typed == "" && Store.typing-list ? Theme.text-dim : Theme.text; font-size: 20px; vertical-alignment: center; overflow: elide; accessible-role: none; }
             }
         }
@@ -323,6 +344,7 @@ component Keys inherits FocusScope {
                 width: cap.span * root.half;
                 accessible-role: button;
                 accessible-label: cap.label;
+                accessible-item-index: line * 100 + n;
                 accessible-action-default => { Store.key-press(line, n); }
                 Rectangle {
                     x: 3px;

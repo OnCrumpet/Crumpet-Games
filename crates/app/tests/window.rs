@@ -1,6 +1,6 @@
 //! The window, pressed as a person presses it (with the made-up games).
 
-use crumpet_games::{open, AppWindow, Options, Page, Store};
+use crumpet_games::{open, AppWindow, Options, Page, Reach, Store, WelcomeStep};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, Model};
@@ -347,13 +347,19 @@ fn a_remote_opens_a_game_of_the_store_reads_a_review_and_comes_back_to_it() {
         presses += 1;
     }
     let (opened, at) = (store.get_game().name, store.get_store_at());
-    let heading = || ElementHandle::find_by_accessible_label(&ui, "Someone who likes it").next().unwrap();
-    let before = heading().absolute_position().y;
-    for _ in 0..3 {
+    // (Found only while it is in the window. How far down it is differs with the system's
+    // typeface, so it is not gone by how many presses it takes.)
+    let heading = || {
+        let found = ElementHandle::find_by_accessible_label(&ui, "Someone who likes it").next();
+        found.map(|heading| heading.absolute_position().y)
+    };
+    let before = heading();
+    let mut presses = 0;
+    while !heading().is_some_and(|now| before.is_none_or(|before| now < before)) {
+        assert!(presses < 6, "the page scrolls to the reviews");
         key(&ui, Key::DownArrow);
+        presses += 1;
     }
-    let after = heading();
-    assert!(after.absolute_position().y < before, "the page scrolls to the reviews");
     key(&ui, Key::Escape);
     assert!(!store.get_game_open());
     // Back on the same game: OK opens it again.
@@ -457,10 +463,27 @@ fn a_game_is_put_on_a_list_of_the_persons_own() {
     press(&ui, "Brass Lion");
     press(&ui, "Rainy days");
     assert_eq!(lists()[0], on("Rainy days", false));
-    press(&ui, "Back");
+    press(&ui, "Library");
     assert_eq!(names(&ui).len(), 17);
     press(&ui, "Brass Lion");
     assert_eq!(lists(), [on("Short ones", true), on("With the kids", false)]);
+}
+
+#[test]
+fn escape_leaves_the_name_of_a_new_list_before_it_leaves_the_page() {
+    let ui = window("library");
+    let store = ui.global::<Store>();
+    press(&ui, "Brass Lion");
+    settle();
+    press(&ui, "New list");
+    settle();
+    let field = || ElementHandle::find_by_accessible_label(&ui, "The new list’s name").count();
+    assert_eq!(field(), 1);
+    key(&ui, Key::Escape);
+    assert!(store.get_game_open());
+    assert_eq!(field(), 0);
+    key(&ui, Key::Escape);
+    assert!(!store.get_game_open());
 }
 
 #[test]
@@ -613,6 +636,108 @@ fn a_folder_of_retro_games_is_chosen_with_the_arrows_and_let_go_again() {
     assert!(folders().is_empty());
 }
 
+/// Go round with Tab until the keyboard is on what a screen reader calls this.
+fn come_to(ui: &AppWindow, name: &str) {
+    let place = ElementHandle::find_by_accessible_label(ui, name).next().expect(name).absolute_position();
+    let reach = ui.global::<Reach>();
+    for _ in 0..200 {
+        key(ui, Key::Tab);
+        let now = ElementHandle::find_by_accessible_label(ui, name).next().map_or(place, |it| it.absolute_position());
+        if (reach.get_x() - now.x).abs() < 1.0 && (reach.get_y() - now.y).abs() < 1.0 {
+            return;
+        }
+    }
+    panic!("Tab never came to {name}");
+}
+
+#[test]
+fn a_remote_that_chose_a_kind_of_game_goes_on_from_it() {
+    let ui = laid_out("store", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    assert!(store.get_day_picks().row_count() > 0);
+    come_to(&ui, "Puzzle and word");
+    key(&ui, Key::Return);
+    assert!(store.get_kind() > 0 && store.get_day_picks().row_count() == 0);
+    // Down is a game of that kind.
+    for _ in 0..3 {
+        key(&ui, Key::DownArrow);
+        if store.get_game_open() {
+            break;
+        }
+        key(&ui, Key::Return);
+        assert!(store.get_kind() > 0, "went to the start of the page");
+    }
+    assert!(store.get_game_open());
+}
+
+#[test]
+fn the_library_on_a_tv_is_as_it_was_after_a_games_page() {
+    let ui = laid_out("library", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    let game = store.get_games().row_data(0).unwrap().name;
+    let place = || ElementHandle::find_by_accessible_label(&ui, &game).next().map(|it| it.absolute_position().y);
+    let was = place();
+    while !store.get_game_open() {
+        key(&ui, Key::DownArrow);
+        if (ui.global::<Reach>().get_y() - place().unwrap()).abs() < 1.0 {
+            key(&ui, Key::Return);
+        }
+    }
+    key(&ui, Key::Escape);
+    assert_eq!((store.get_library_at(), store.get_library_y(), place()), (0, 0.0, was));
+}
+
+#[test]
+fn play_on_a_tv_shows_a_game_to_play_not_the_one_looked_at_in_the_store() {
+    let ui = laid_out("store", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    key(&ui, Key::DownArrow);
+    key(&ui, Key::Return);
+    assert!(store.get_game_open());
+    let looked_at = store.get_game().name;
+    key(&ui, Key::Escape);
+    key(&ui, Key::Escape);
+    assert_eq!(store.get_page(), Page::Play);
+    assert_ne!(looked_at, "Saltwick Station");
+    assert_eq!(store.get_game().name, "Saltwick Station");
+    key(&ui, Key::Return);
+    assert_eq!(store.get_notice(), "Opening Saltwick Station…");
+    assert_eq!(store.get_game_last(), "Less than a day ago");
+}
+
+/// Slint gives keys to nothing at all once what had the keyboard is gone.
+#[test]
+fn a_remote_is_not_left_dead_by_a_control_that_goes_when_it_is_pressed() {
+    let ui = window("settings");
+    let store = ui.global::<Store>();
+    store.set_by_keys(true);
+    press(&ui, "Add a folder of retro games");
+    settle();
+    press(&ui, "Open the folder /home/you");
+    settle();
+    let lives = |what: &str| {
+        let before = ui.global::<Reach>().get_tick();
+        key(&ui, Key::DownArrow);
+        assert!(ui.global::<Reach>().get_tick() > before, "dead after {what}");
+        assert_eq!(store.get_page(), Page::Settings, "{what}");
+    };
+    come_to(&ui, "Up to the folder this one is in");
+    key(&ui, Key::Return);
+    lives("Up");
+    press(&ui, "Open the folder /home/you");
+    settle();
+    come_to(&ui, "Choose this folder");
+    key(&ui, Key::Return);
+    assert!(!store.get_choosing());
+    lives("choosing a folder");
+    come_to(&ui, "Stop showing games from /home/you");
+    key(&ui, Key::Return);
+    assert_eq!(store.get_retro_folders().row_count(), 0);
+    lives("letting a folder go");
+    // (Another language is in `language.rs`: it is one for the whole process, and would be
+    // the other tests' too.)
+}
+
 #[test]
 fn everything_that_can_be_pressed_has_a_name() {
     let pages = [
@@ -636,4 +761,181 @@ fn everything_that_can_be_pressed_has_a_name() {
             }
         }
     }
+}
+
+/// Read once on every layout, by a press or with the remote; then the app is there, and an
+/// arrow finds its way in it.
+#[test]
+fn the_first_start_says_what_this_is_and_what_it_contacts() {
+    let shown = |ui: &AppWindow, name: &str| ElementHandle::find_by_accessible_label(ui, name).next().is_some();
+    for (layout, size) in [("desk", (1280, 800)), ("desk", (360, 640)), ("tv", (1920, 1080))] {
+        let ui = laid_out("welcome", layout, size);
+        let store = ui.global::<Store>();
+        assert_eq!(store.get_welcome(), WelcomeStep::Notice);
+        assert!(shown(&ui, "Welcome to Crumpet Games") && !shown(&ui, "Library"), "{layout} {size:?}");
+        if layout == "tv" {
+            // (The button has the remote already.)
+            key(&ui, Key::Return);
+        } else {
+            press(&ui, "Got it");
+            settle();
+        }
+        assert_eq!(store.get_welcome(), WelcomeStep::None, "{layout} {size:?}");
+        assert!(shown(&ui, "Library") && !shown(&ui, "Welcome to Crumpet Games"));
+    }
+    // Back is a yes too: there is nothing to choose.
+    let ui = laid_out("welcome", "tv", (1920, 1080));
+    key(&ui, Key::Escape);
+    assert_eq!(ui.global::<Store>().get_welcome(), WelcomeStep::None);
+    assert_eq!(laid_out("", "desk", (1280, 800)).global::<Store>().get_welcome(), WelcomeStep::None);
+}
+
+#[test]
+fn sounds_are_on_for_a_tv_until_the_person_says_otherwise() {
+    // (No layout asked for: that would go before the one chosen.)
+    let ui = laid_out("settings", "", (1280, 2400));
+    let store = ui.global::<Store>();
+    assert!(!store.get_sounds());
+    store.invoke_lay_out(2);
+    settle();
+    assert!(store.get_sounds(), "a TV has them of its own accord");
+    store.invoke_lay_out(1);
+    settle();
+    press(&ui, "Sounds");
+    assert!(store.get_sounds());
+    press(&ui, "Sounds");
+    store.invoke_lay_out(2);
+    settle();
+    assert!(!store.get_sounds(), "what was chosen counts on every layout");
+}
+
+/// A pick says how it is liked lately where that is another story than its rating, and how
+/// long it is cheaper.
+#[test]
+fn todays_picks_say_how_they_are_liked_lately_and_until_when_they_are_cheaper() {
+    let ui = window("store");
+    let picks: Vec<_> = ui.global::<Store>().get_day_picks().iter().collect();
+    assert!(!picks.is_empty());
+    for pick in &picks {
+        let steam = pick.game.id.starts_with("steam:");
+        assert_eq!(pick.lately.contains("in the last 30 days"), steam, "{}: {}", pick.game.name, pick.lately);
+        assert_eq!(!pick.ends.is_empty(), !pick.game.off.is_empty(), "{}", pick.game.name);
+    }
+}
+
+/// Where the control is that the keyboard came to last.
+fn reached(ui: &AppWindow) -> (f32, f32) {
+    let reach = ui.global::<Reach>();
+    (reach.get_x(), reach.get_y())
+}
+
+fn is_on(ui: &AppWindow, name: &str) -> bool {
+    let (x, y) = reached(ui);
+    let places = ElementHandle::find_by_accessible_label(ui, name).map(|it| it.absolute_position());
+    places.into_iter().any(|at| (at.x - x).abs() < 1.0 && (at.y - y).abs() < 1.0)
+}
+
+#[test]
+fn back_leads_out_of_the_folders_before_it_leaves_the_settings() {
+    let ui = laid_out("settings", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    // (What is out of sight is not found by its name.)
+    for _ in 0..40 {
+        if ElementHandle::find_by_accessible_label(&ui, "Add a folder of retro games").next().is_some() {
+            break;
+        }
+        key(&ui, Key::DownArrow);
+    }
+    press(&ui, "Add a folder of retro games");
+    settle();
+    press(&ui, "Open the folder /home/you");
+    settle();
+    assert_ne!(store.get_choosing_at(), "");
+    key(&ui, Key::Escape);
+    assert!(store.get_choosing() && store.get_choosing_at() == "");
+    key(&ui, Key::Escape);
+    assert!(!store.get_choosing() && store.get_page() == Page::Settings);
+    key(&ui, Key::Escape);
+    assert_eq!(store.get_page(), Page::Play);
+}
+
+#[test]
+fn an_arrow_up_a_scrolled_page_goes_to_what_is_above_and_not_to_the_pages_names() {
+    let ui = laid_out("settings", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    for _ in 0..30 {
+        key(&ui, Key::DownArrow);
+    }
+    settle();
+    assert!(store.get_scrolled() > 200.0, "{}", store.get_scrolled());
+    let mut before = store.get_scrolled();
+    // Up all the way: never past what lies between.
+    for _ in 0..60 {
+        key(&ui, Key::UpArrow);
+        settle();
+        let now = store.get_scrolled();
+        assert!(before - now < 400.0, "from {before} to {now}");
+        before = now;
+    }
+    assert_eq!(before, 0.0);
+    let names = ["Play", "Library", "Store", "Settings"];
+    assert!(names.iter().any(|name| is_on(&ui, name)));
+    // And past the last of them there is nothing.
+    for _ in 0..6 {
+        key(&ui, Key::RightArrow);
+    }
+    assert!(is_on(&ui, "Settings"));
+}
+
+#[test]
+fn back_from_the_keyboard_on_screen_is_to_the_search_it_was_opened_from() {
+    let ui = laid_out("library", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    while !store.get_game_open() {
+        key(&ui, Key::DownArrow);
+        key(&ui, Key::Return);
+        if store.get_typing() {
+            key(&ui, Key::Escape);
+        }
+    }
+    key(&ui, Key::Escape);
+    press(&ui, "Search");
+    settle();
+    assert!(store.get_typing());
+    key(&ui, Key::Escape);
+    settle();
+    assert!(!store.get_typing() && is_on(&ui, "Search"));
+}
+
+#[test]
+fn after_naming_a_list_the_remote_is_on_it() {
+    let ui = laid_out("library", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    store.invoke_open(store.get_games().row_data(0).unwrap().id);
+    settle();
+    press(&ui, "New list");
+    settle();
+    assert!(store.get_typing_list());
+    for letter in "Rain".chars() {
+        store.invoke_key_type(letter.to_string().into());
+    }
+    press(&ui, "Add");
+    settle();
+    settle();
+    assert!(!store.get_typing() && is_on(&ui, "Rain"));
+}
+
+#[test]
+fn a_screen_reader_is_told_what_is_drawn_beside_a_game() {
+    let ui = laid_out("store", "desk", (1280, 2400));
+    let said: Vec<String> = i_slint_backend_testing::ElementQuery::from_root(&ui)
+        .match_predicate(|it| it.accessible_label().is_some_and(|label| label.starts_with("See the page of ")))
+        .find_all()
+        .iter()
+        .map(|it| it.accessible_description().unwrap_or_default().to_string())
+        .collect();
+    let some = |parts: &[&str]| said.iter().any(|said| parts.iter().all(|part| said.contains(part)));
+    assert!(some(&["Installed"]) && some(&["You have it"]), "{said:?}");
+    assert!(some(&["Usually ", "%", "Steam"]), "{said:?}");
+    assert!(!said.iter().any(|said| said.contains("You have it") && said.contains('$')), "{said:?}");
 }

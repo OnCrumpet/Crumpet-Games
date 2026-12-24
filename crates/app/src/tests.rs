@@ -52,6 +52,10 @@ fn a_games_facts_say_what_is_known_and_colour_what_speaks_for_or_against_it() {
     // Well liked once, and not lately.
     let worse = lighthouse(&|told| told.standing.lately.as_mut().unwrap().stars = 2.0);
     assert_eq!(said(&worse, false)[1], fact("40%", "reviews, last 30 days", Tone::Poor));
+    let line = |told: &choose::Told| choose::lately(told.game.as_ref().unwrap(), &told.standing);
+    assert_eq!(line(&worse), ("Liked less lately: 40% in the last 30 days".to_string(), Tone::Poor));
+    assert_eq!(line(&lighthouse(&|_| ())), ("95% in the last 30 days".to_string(), Tone::Plain));
+    assert_eq!(line(&lighthouse(&|told| told.standing.lately = None)).0, "", "not known, not said");
     let strange = lighthouse(&|told| told.standing.language = Some(crumpet_fetch::standing::Translated::No));
     assert!(said(&strange, false).contains(&fact("Not translated", "into your language", Tone::Poor)));
     // What is not known is not said.
@@ -125,4 +129,82 @@ fn signing_in_and_out_changes_the_shared_library_and_leaves_the_rest_of_it_alone
     assert!(library.steam.is_none() && library.gog.is_none());
     assert_eq!(library.sign_ins.github_token, "theirs");
     let _ = std::fs::remove_dir_all(app.dirs.config.parent().unwrap());
+}
+
+#[test]
+fn a_look_begun_before_a_later_one_does_not_have_the_last_word() {
+    i_slint_backend_testing::init_no_event_loop();
+    let options = Options { demo: true, inline: true, language: Some("en".into()), ..Options::default() };
+    let (ui, app) = start(&options).unwrap();
+    let older = app.looks.load(std::sync::atomic::Ordering::SeqCst);
+    app.look();
+    let many = app.games.lock().unwrap().len();
+    assert!(!app.looked(&ui, older, Vec::new()));
+    assert_eq!(app.games.lock().unwrap().len(), many);
+    assert!(app.looked(&ui, older + 1, Vec::new()));
+    assert!(app.games.lock().unwrap().is_empty());
+}
+
+#[test]
+fn settings_that_are_there_and_cannot_be_read_are_not_written_over() {
+    let file = std::env::temp_dir().join(format!("crumpet-games-unread-{}", std::process::id()));
+    assert!(!settings::Settings::open(&file).1, "none yet: a first start");
+    // (A folder in its place is one way for that to be so on every system.)
+    std::fs::create_dir_all(&file).unwrap();
+    assert!(settings::Settings::open(&file).1);
+    let _ = std::fs::remove_dir_all(file);
+}
+
+#[test]
+fn a_game_no_crumpet_app_installed_was_still_played_after_a_restart() {
+    i_slint_backend_testing::init_no_event_loop();
+    let options = Options { demo: true, inline: true, language: Some("en".into()), ..Options::default() };
+    let (ui, app) = start(&options).unwrap();
+    let mut copy = demo::copies(1_800_000_000).remove(0);
+    copy.last = 0;
+    let id = copy.id.to_string();
+    app.played(&ui, &id, 0);
+    // As it is read when the app is next started.
+    let kept = settings::Settings::open(&app.files.settings).0.started;
+    let mut copies = [copy];
+    shelf::recall(&mut copies, &kept);
+    assert!(copies[0].last > 0);
+    let last = copies[0].last;
+    shelf::recall(&mut copies, &[(id, 5)].into());
+    assert_eq!(copies[0].last, last, "what its store knows later stands");
+}
+
+/// As on a system without any: Slint asks for them what it is told to.
+#[cfg(target_os = "linux")]
+#[test]
+fn the_font_carried_is_asked_for_chinese_japanese_and_korean_letters() {
+    use slint::fontique_012::fontique::{Collection, CollectionOptions, FallbackKey, Script};
+    let mut system = Collection::new(CollectionOptions { shared: false, system_fonts: false });
+    fonts::offer(&mut system);
+    for script in [b"Hani", b"Hira", b"Kana", b"Hang"] {
+        let key = FallbackKey::new(Script::from_bytes(*script), None);
+        let asked: Vec<_> = system.fallback_families(key).collect();
+        assert_eq!(asked.len(), 1);
+        assert_eq!(system.family_name(asked[0]), Some("Noto Sans CJK SC"));
+    }
+}
+
+/// The font carried stands for Android's own here: it has the same name.
+#[cfg(target_os = "linux")]
+#[test]
+fn androids_fonts_are_asked_for_the_scripts_they_are_for() {
+    use slint::fontique_012::fontique::{Collection, CollectionOptions, FallbackKey, Script};
+    let mut system = Collection::new(CollectionOptions { shared: false, system_fonts: false });
+    fonts::offer(&mut system);
+    for script in [b"Hani", b"Arab"] {
+        system.set_fallbacks(FallbackKey::new(Script::from_bytes(*script), None), std::iter::empty());
+    }
+    fonts::name_androids(&mut system);
+    let mut asked = |script: &[u8; 4]| -> Vec<_> {
+        system.fallback_families(FallbackKey::new(Script::from_bytes(*script), None)).collect()
+    };
+    let (chinese, arabic) = (asked(b"Hani"), asked(b"Arab"));
+    assert_eq!(chinese.len(), 1);
+    assert_eq!(system.family_name(chinese[0]), Some("Noto Sans CJK SC"));
+    assert!(arabic.is_empty(), "a font that is not there is not named");
 }

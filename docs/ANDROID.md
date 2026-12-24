@@ -13,7 +13,13 @@ export ANDROID_HOME=~/Android/Sdk ANDROID_NDK_ROOT=~/Android/Sdk/ndk/<version>
 cd crates/app
 cargo apk build --lib                                  # a phone (64-bit ARM)
 cargo apk build --lib --target x86_64-linux-android    # an emulator on a PC
+cd ../..
+python3 scripts/android-finish.py target/debug/apk     # the banner a TV shows
 ```
+
+The last adds what cargo-apk cannot say in the manifest, and signs the package again. CI
+builds the package too (the job `android`), and looks for the banner, the entry a TV's
+home screen needs and the icon in one colour.
 
 `android_main` in `crates/app/src/lib.rs` and `src/android.rs` are compiled for Android
 only: a desktop build does not check them.
@@ -25,14 +31,48 @@ only: a desktop build does not check them.
   Play are found by searching.
 - The library is the games on the device, as Android itself knows them: an app says of
   itself that it is a game. One that does not say so is not listed.
+- Family mode is asked about on the first start and changed in Settings. Elsewhere it is
+  one choice for every Crumpet app; on Android an app's files are its own, so Crumpet Games
+  cannot see what was chosen in Crumpet Market. There is no PIN for it here yet. It goes
+  by the age rating on a game's page at Google Play, which is read before the game is
+  listed, so the store takes a few seconds longer in family mode. F-Droid gives its games no
+  such rating, and they are still shown; so is a game whose page did not come.
+- "Games on your PC" in Settings opens Steam Link or Moonlight, or their page in Google Play
+  (Moonlight's in F-Droid, on a device without Google Play). The ones installed are on Play
+  as well. A chosen game is not started there: Steam Link documents no way that was found,
+  and Moonlight's needs the names its own list has for the PC and the game.
 - Steam, GOG and retro games are not there yet, and Settings does not show them.
+
+## What is missing in Crumpet Fetch
+
+- **Owned Steam and GOG games.** Steam's sign-in by QR code needs no window and would work
+  (on a TV, scanned with a phone), and so would reading what is owned. But the Steam and GOG
+  sources say they are for Windows, macOS and Linux alone (`available_on`), and the catalog
+  refuses a source that is not for the device: such a game would have no page, picture, facts
+  or reviews. Fetch would have to tell "can be read about here" from "can be installed here".
+- **Signing in on the phone itself.** A phone cannot scan its own screen, and GOG's sign-in and
+  Steam's other one need a sign-in window (`crumpet-fetch-signin`), which Android has none of.
 
 ## What was tried
 
 On emulated phones. With made-up games on Android 10: the pages, listing, starting and
 coming back to them, one installed meanwhile, and Back. With the real stores on Android 17:
 Google Play's and F-Droid's lists, a game's page, and opening it at Google Play (as far as
-its sign-in). Not tried: a real phone, a TV, and installing a game from either store.
+its sign-in).
+
+On 24 December 2026, on an emulated Android TV (Android 16) with remote key presses, and an
+emulated Android 17 phone by touch: the question about family mode, that it is not asked
+again, changing it in Settings, every page of the TV layout and the keyboard on screen,
+"Get Steam Link" (Google Play opens, as far as its sign-in), opening Moonlight and coming
+back, the banner on the TV's home screen, and the icon in one colour on the phone's.
+
+Built since: leaving out games by their age rating. The ages were read from Google Play's own
+pages on a Linux computer standing in for a phone: all 114 games of four of its lists had one.
+The app itself was not tried with them.
+
+Not tried: a real phone or TV, hearing the quiet sounds (an emulated phone says it played them), a controller, installing a game from either store, Steam Link
+itself, and playing a PC's game through either app. A game of F-Droid's has its page opened
+in a browser; most TVs have none, and Android then says that no app can do it.
 
 The store page shows each store's games as they come: the first opening took 5 to 11
 seconds there, and F-Droid's row followed. F-Droid's search does not say what is a game, so

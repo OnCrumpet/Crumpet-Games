@@ -1,9 +1,9 @@
 //! The games the person has, as cards: on Play, in the library, and on a page each.
 
-use crate::marks::Mark;
+use crate::marks::{renewed, Mark};
 use crate::pictures::Order as PictureOrder;
 use crate::retro::is_retro;
-use crate::{i18n, App, AppWindow, GameCard, Page, Store, StoreMark};
+use crate::{i18n, App, AppWindow, GameCard, Layout, Page, Store, StoreMark};
 use crumpet_fetch::games::{self, Game, Order, Wanted, Who};
 use crumpet_fetch::icons::app_key;
 use crumpet_fetch::library::now_unix;
@@ -12,6 +12,8 @@ use crumpet_fetch::source::steam;
 use crumpet_fetch::steam_titles::Players;
 use crumpet_fetch_accounts::my_games;
 use slint::{ComponentHandle, Model, ModelNotify, ModelRc, ModelTracker, VecModel};
+use std::collections::BTreeMap;
+use std::sync::atomic::Ordering::SeqCst;
 use std::sync::{Arc, Weak};
 
 /// The library's choices, by the numbers the page has for them.
@@ -55,6 +57,13 @@ pub(crate) fn marks(stores: impl IntoIterator<Item = SourceKind>) -> ModelRc<Sto
     let marks: Vec<StoreMark> =
         seen.iter().map(|store| StoreMark { name: name(*store).into(), hue: hue(*store) }).collect();
     ModelRc::new(VecModel::from(marks))
+}
+
+/// When each was last started, where only Crumpet Games wrote it down.
+pub(crate) fn recall(copies: &mut [games::Copy], started: &BTreeMap<String, u64>) {
+    for copy in copies {
+        copy.last = copy.last.max(started.get(&copy.id.to_string()).copied().unwrap_or(0));
+    }
 }
 
 /// "41 hours", "25 minutes"; nothing for less than a minute.
@@ -175,23 +184,40 @@ impl App {
     pub(crate) fn look(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_looking(true);
+            self.show_pc_apps(&ui);
         }
+        let this = self.looks.fetch_add(1, SeqCst) + 1;
         self.job(
-            |app| {
+            move |app| {
                 let known = app.all_games(&|| false);
-                app.show(move |app, ui| app.have(ui, known));
+                app.show(move |app, ui| {
+                    app.looked(ui, this, known);
+                });
                 if app.read_retro() {
                     let known = app.all_games(&|| false);
-                    app.show(move |app, ui| app.have(ui, known));
+                    app.show(move |app, ui| {
+                        app.looked(ui, this, known);
+                    });
                 }
-                app.all_games(&|| true)
+                app.all_games(&|| app.looks.load(SeqCst) == this)
             },
-            |app, ui, all| {
-                app.have(ui, all);
-                ui.global::<Store>().set_looked(true);
-                ui.global::<Store>().set_looking(false);
+            move |app, ui, all| {
+                if app.looked(ui, this, all) {
+                    ui.global::<Store>().set_looked(true);
+                    ui.global::<Store>().set_looking(false);
+                }
             },
         );
+    }
+
+    /// What a look at the games found, if it is the latest one: one begun before a sign-in
+    /// may end after the one the sign-in began, and knows nothing of the new account's games.
+    pub(crate) fn looked(self: &Arc<Self>, ui: &AppWindow, this: usize, all: Vec<Game>) -> bool {
+        let latest = self.looks.load(SeqCst) == this;
+        if latest {
+            self.have(ui, all);
+        }
+        latest
     }
 
     fn all_games(&self, going: &dyn Fn() -> bool) -> Vec<Game> {
@@ -212,15 +238,18 @@ impl App {
             cache: &self.dirs.cache,
         };
         let bought = my_games::copies(&places, self.catalog.http().as_ref(), going);
-        games::joined(bought.into_iter().chain(self.retro_copies()).chain(self.on_android()))
+        let mut copies: Vec<_> = bought.into_iter().chain(self.retro_copies()).chain(self.on_android()).collect();
+        recall(&mut copies, &self.settings.lock().unwrap().started);
+        games::joined(copies)
     }
 
     /// The games on an Android device, whichever store they came from, as Android has them.
     #[cfg(target_os = "android")]
     fn on_android(&self) -> Vec<games::Copy> {
         let found = crate::android::games(&self.dirs.cache.join("on-this-device")); // (not shown)
-        let started = self.settings.lock().unwrap().started.clone();
-        let copies = found.into_iter().map(|game| {
+                                                                                    // (Steam Link and Moonlight say they are games. They are shown as what they are.)
+        let found = found.into_iter().filter(|game| !crate::pc::shows_a_pc(&game.package));
+        let copies = found.map(|game| {
             let source = match game.from.as_str() {
                 "com.android.vending" => SourceKind::GooglePlay,
                 "org.fdroid.fdroid" | "org.fdroid.basic" => SourceKind::FDroid,
@@ -229,7 +258,6 @@ impl App {
             let mut copy = games::Copy::new(source, game.package, game.name);
             copy.installed = true;
             copy.icon = game.icon;
-            copy.last = started.get(&copy.id.to_string()).copied().unwrap_or(0);
             copy
         });
         copies.collect()
@@ -243,7 +271,8 @@ impl App {
         let retro = all.iter().any(|game| is_retro(&game.first().id));
         let shelves =
             crate::shelves(self.platform.os).iter().copied().filter(|shelf| retro || *shelf != SourceKind::Retro);
-        ui.global::<Store>().set_stores(marks(shelves));
+        let store = ui.global::<Store>();
+        store.set_stores(renewed(store.get_stores(), marks(shelves).iter().collect()));
         if !retro {
             // (The last of them may have gone while only they were shown.)
             self.wanted.lock().unwrap().0.source.take_if(|source| *source == SourceKind::Retro);
@@ -282,7 +311,9 @@ impl App {
         self.show_picking(ui, &all, &said);
         self.show_library(ui, &all);
         let open = store.get_game();
-        if let Some(game) = all.iter().find(|game| store.get_game_open() && has(game, &open.id)) {
+        // (A TV shows one large with no page open too.)
+        let shown = store.get_game_open() || store.get_layout() == Layout::Tv;
+        if let Some(game) = all.iter().find(|game| shown && has(game, &open.id)) {
             self.show_game(ui, game);
         }
         self.peek_first(ui);
@@ -384,6 +415,7 @@ impl App {
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_game_open(false);
             self.trail.lock().unwrap().clear();
+            self.let_empty_lists_go(&ui);
             ui.global::<Store>().set_page(page);
             ui.global::<Store>().set_back_on_shelf(false);
             match page {
@@ -393,7 +425,14 @@ impl App {
                     self.catch_up();
                     self.show_settings(&ui);
                 }
-                _ => {}
+                Page::Play | Page::Library => {
+                    // (On a TV these show one game large: not the one looked at in the store.)
+                    let shown = self.game(&ui.global::<Store>().get_game().id);
+                    if !shown.is_some_and(|game| game.installed() || page == Page::Library) {
+                        ui.global::<Store>().set_game(GameCard::default());
+                        self.peek_first(&ui);
+                    }
+                }
             }
         }
     }

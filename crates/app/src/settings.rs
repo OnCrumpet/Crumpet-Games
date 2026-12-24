@@ -2,10 +2,11 @@
 //! Kept in a file of its own; what every Crumpet app shares (the library, sign-ins,
 //! family mode) is not here.
 
+use crate::marks::renewed;
 use crate::{i18n, App, AppWindow, Store};
-use crumpet_fetch::library::{read, write_private};
+use crumpet_fetch::library::{read, write_private, Opened};
 use serde::{Deserialize, Serialize};
-use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, SharedString};
 use std::sync::Arc;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -21,13 +22,20 @@ pub(crate) struct Settings {
     pub ignore_gamepad: bool,
     /// Pages change at once instead of moving, and nothing turns by itself.
     pub still: bool,
+    /// The quiet sounds of moving about: as chosen, else as the layout has them.
+    pub sounds: Option<bool>,
+    /// The first-run notice was read.
+    pub welcomed: bool,
     /// Where the person keeps games for older consoles.
     pub retro_folders: Vec<std::path::PathBuf>,
     /// What they say of their games.
     pub said: crate::marks::Said,
-    /// When games were last started from here, where nothing else writes it down: Android's,
-    /// which are not in the library Crumpet's apps share.
+    /// When games were last started from here, where nothing else writes it down: those no
+    /// Crumpet app installed (all of Android's, for one), which are not in the library
+    /// Crumpet's apps share.
     pub started: std::collections::BTreeMap<String, u64>,
+    /// The person was asked about family mode, and answered.
+    pub family_asked: bool,
 }
 
 /// The looks, in the order the page has them.
@@ -37,9 +45,13 @@ const LOOKS: [&str; 3] = ["", "light", "dark"]; // (not shown)
 pub(crate) const LAYOUTS: [&str; 3] = ["", "desk", "tv"]; // (not shown)
 
 impl Settings {
-    /// As kept; as they come where there are none, or they cannot be read.
-    pub fn open(file: &std::path::Path) -> Settings {
-        read(file).ok().flatten().unwrap_or_default()
+    /// As kept; as they come where there are none. And whether the file is there and could
+    /// not be read: written over, the person's marks and lists in it would be lost.
+    pub fn open(file: &std::path::Path) -> (Settings, bool) {
+        match read(file) {
+            Ok(kept) => (kept.unwrap_or_default(), false),
+            Err(wrong) => (Settings::default(), matches!(wrong, Opened::Unreadable(_))),
+        }
     }
 
     /// The number the theme has for the look.
@@ -61,7 +73,8 @@ impl App {
             change(&mut settings);
             serde_json::to_vec_pretty(&*settings).ok()
         };
-        let written = kept.is_some_and(|text| write_private(&self.files.settings, &text).is_ok());
+        let written =
+            !self.settings_unread && kept.is_some_and(|text| write_private(&self.files.settings, &text).is_ok());
         if !written {
             self.say(ui, "Your settings could not be written down.", true);
         }
@@ -75,11 +88,12 @@ impl App {
         store.set_look(settings.mode());
         store.set_laid_out(LAYOUTS.iter().position(|layout| *layout == settings.layout).unwrap_or(0) as i32);
         store.set_gamepad(!settings.ignore_gamepad);
+        self.show_sounds(ui, &settings);
         ui.global::<crate::Theme>().set_reduce_motion(settings.still);
         store.set_language(languages.iter().position(|(code, _)| *code == settings.language).unwrap_or(0) as i32);
         let names: Vec<SharedString> = languages.into_iter().map(|(_, name)| name.into()).collect();
-        store.set_languages(ModelRc::new(VecModel::from(names)));
-        store.set_family_mode(crumpet_fetch::parental::Family::open(&self.files.library).policy().family_mode);
+        store.set_languages(renewed(store.get_languages(), names));
+        self.show_family(ui);
         self.show_accounts(ui);
         self.show_retro(ui);
     }

@@ -43,7 +43,7 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
 
-  # Linux alone, as the app is so far (see the README): Windows, macOS and Android are
+  # On a desktop, Linux alone, as the app is so far (see the README): Windows and macOS are
   # to be added here as it comes to them.
   test:
     runs-on: ubuntu-latest
@@ -67,6 +67,40 @@ jobs:
           test -s desk.png && test -s tv.png && test -s phone.png
         env:
           SLINT_BACKEND: winit-software
+
+  # The Android package. What is written for Android alone is not compiled by any other job.
+  android:
+    runs-on: ubuntu-latest
+    env:
+      # The drawing library underneath comes ready-built against this NDK and no older one.
+      NDK: 30.0.16248370
+      BUILD_TOOLS: 35.0.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, stable
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          # cargo-apk is installed into ~/.cargo/bin, which this keeps between runs.
+          cache-all-crates: true
+      - name: Android NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-34" "build-tools;$BUILD_TOOLS" > /dev/null
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+      - run: command -v cargo-apk || cargo install cargo-apk --version 0.10.0 --locked
+      - run: cargo apk build --lib
+        working-directory: crates/app
+      # The banner a TV shows goes into the manifest; and it is there, with the icons and
+      # the entry a TV's home screen looks for.
+      - run: python3 scripts/android-finish.py target/debug/apk
+      - name: The package says what a phone and a TV look for
+        run: |
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2" dump badging target/debug/apk/crumpet-games.apk > badging.txt
+          grep "^leanback-launchable-activity:" badging.txt | grep "banner='res/"
+          grep "^launchable-activity:" badging.txt
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2" dump xmltree --file res/mipmap-anydpi-v26/ic_launcher.xml target/debug/apk/crumpet-games.apk | grep "E: monochrome"
 
   # The oldest Rust that Cargo.toml promises (`rust-version`) still builds everything.
   oldest-rust:
