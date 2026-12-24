@@ -38,7 +38,7 @@ slint = { version = "=1.19.0", default-features = false, features = ["backend-wi
 slint = { version = "=1.19.0", default-features = false, features = ["unstable-fontique-012"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
-slint = { version = "=1.19.0", default-features = false, features = ["backend-android-activity-06"] }
+slint = { version = "=1.19.0", default-features = false, features = ["backend-android-activity-06", "unstable-fontique-012"] }
 # Asking Android's Java side to open things (see src/android.rs).
 jni = "0.22"
 

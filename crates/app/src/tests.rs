@@ -188,3 +188,23 @@ fn the_font_carried_is_asked_for_chinese_japanese_and_korean_letters() {
         assert_eq!(system.family_name(asked[0]), Some("Noto Sans CJK SC"));
     }
 }
+
+/// The font carried stands for Android's own here: it has the same name.
+#[cfg(target_os = "linux")]
+#[test]
+fn androids_fonts_are_asked_for_the_scripts_they_are_for() {
+    use slint::fontique_012::fontique::{Collection, CollectionOptions, FallbackKey, Script};
+    let mut system = Collection::new(CollectionOptions { shared: false, system_fonts: false });
+    fonts::offer(&mut system);
+    for script in [b"Hani", b"Arab"] {
+        system.set_fallbacks(FallbackKey::new(Script::from_bytes(*script), None), std::iter::empty());
+    }
+    fonts::name_androids(&mut system);
+    let mut asked = |script: &[u8; 4]| -> Vec<_> {
+        system.fallback_families(FallbackKey::new(Script::from_bytes(*script), None)).collect()
+    };
+    let (chinese, arabic) = (asked(b"Hani"), asked(b"Arab"));
+    assert_eq!(chinese.len(), 1);
+    assert_eq!(system.family_name(chinese[0]), Some("Noto Sans CJK SC"));
+    assert!(arabic.is_empty(), "a font that is not there is not named");
+}

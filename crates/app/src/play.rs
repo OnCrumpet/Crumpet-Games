@@ -7,6 +7,7 @@ use crumpet_fetch::games::Game;
 use crumpet_fetch::http::Http;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::model::SourceKind;
+#[cfg(not(target_os = "android"))]
 use crumpet_fetch::source::steam;
 use crumpet_fetch_accounts::secrets::Keeper;
 use crumpet_fetch_install::gog_play::saves::{game_through_proton, Saves};

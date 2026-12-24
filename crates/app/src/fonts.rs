@@ -5,8 +5,12 @@
 //! is carried, cut down to the characters in common use (`scripts/cjk-font.py`), and asked
 //! last: a font the system has goes first, as it has more of them and is the person's own.
 //! (Windows, macOS and Android come with theirs, so there nothing is carried.)
+//!
+//! On Android, Slint does not find most of the system's own: what it uses (fontique 0.12)
+//! knows a script's font only where `fonts.xml` gives its PostScript name, which Android 10
+//! never does, and never for Japan's syllabaries or Korean. So it is told their names.
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use slint::fontique_012::fontique::{self, Collection};
 
 /// Tell Slint of the font, for what no other has. (Once there is a window.)
@@ -66,7 +70,50 @@ fn has_all(
     all
 }
 
-#[cfg(not(target_os = "linux"))]
+/// Tell Slint which of Android's fonts is for which script. (Once there is a window.)
+#[cfg(target_os = "android")]
+pub(crate) fn carry() {
+    name_androids(&mut slint::fontique_012::shared_collection());
+}
+
+/// The first that is there of those named goes before whatever Slint had found.
+#[cfg(any(target_os = "android", all(test, target_os = "linux")))]
+pub(crate) fn name_androids(fonts: &mut Collection) {
+    for (script, names) in ANDROIDS {
+        let Some(named) = names.iter().find_map(|name| fonts.family_id(name)) else { continue };
+        let key = fontique::FallbackKey::new(fontique::Script::from_bytes(*script), None);
+        let found: Vec<fontique::FamilyId> = fonts.fallback_families(key).filter(|family| *family != named).collect();
+        fonts.set_fallbacks(key, std::iter::once(named).chain(found));
+    }
+}
+
+/// The scripts of Crumpet Games' own languages, and those of the other fonts Android has
+/// long come with, for the names of games. A maker's phone may have others: what is not
+/// there is passed over. (One made for "UI" is less tall, and fits its line.)
+#[cfg(any(target_os = "android", all(test, target_os = "linux")))]
+const ANDROIDS: [(&[u8; 4], &[&str]); 19] = [
+    (b"Hani", &["Noto Sans CJK SC", "Noto Sans CJK JP"]),
+    (b"Hira", &["Noto Sans CJK JP"]),
+    (b"Kana", &["Noto Sans CJK JP"]),
+    (b"Hang", &["Noto Sans CJK KR", "Noto Sans CJK JP"]),
+    (b"Arab", &["Noto Naskh Arabic UI", "Noto Naskh Arabic"]),
+    (b"Deva", &["Noto Sans Devanagari UI", "Noto Sans Devanagari"]),
+    (b"Thai", &["Noto Sans Thai UI", "Noto Sans Thai"]),
+    (b"Hebr", &["Noto Sans Hebrew"]),
+    (b"Beng", &["Noto Sans Bengali UI", "Noto Sans Bengali"]),
+    (b"Taml", &["Noto Sans Tamil UI", "Noto Sans Tamil"]),
+    (b"Telu", &["Noto Sans Telugu UI", "Noto Sans Telugu"]),
+    (b"Gujr", &["Noto Sans Gujarati UI", "Noto Sans Gujarati"]),
+    (b"Guru", &["Noto Sans Gurmukhi UI", "Noto Sans Gurmukhi"]),
+    (b"Knda", &["Noto Sans Kannada UI", "Noto Sans Kannada"]),
+    (b"Mlym", &["Noto Sans Malayalam UI", "Noto Sans Malayalam"]),
+    (b"Geor", &["Noto Sans Georgian"]),
+    (b"Armn", &["Noto Sans Armenian"]),
+    (b"Khmr", &["Noto Sans Khmer UI", "Noto Sans Khmer"]),
+    (b"Sinh", &["Noto Sans Sinhala UI", "Noto Sans Sinhala"]),
+];
+
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
 pub(crate) fn carry() {}
 
 /// Chinese characters, the two Japanese syllabaries, and Korean's letters: each with some
