@@ -95,6 +95,17 @@ pub(crate) fn copies(now: u64) -> Vec<Copy> {
     found
 }
 
+/// What a made-up person says of some of them.
+pub(crate) fn said() -> crate::marks::Said {
+    use crate::marks::Mark::{Dropped, Finished, Playing, Want};
+    let marks = [(0, Playing), (5, Want), (11, Want), (4, Want), (7, Finished), (13, Dropped)];
+    let id = |at: usize| AppId::new(SourceKind::Steam, (9_000_000 + at).to_string()).to_string();
+    let lists = [("Short ones", [11, 4]), ("With the kids", [4, 7])]
+        .map(|(name, games)| (name.to_string(), games.map(id).into())) // (not shown)
+        .into();
+    crate::marks::Said { marks: marks.map(|(at, mark)| (id(at), mark)).into(), lists, ..Default::default() }
+}
+
 /// The made-up stores' own list: a line about it, share of people who like it, how many
 /// said so, price, usual price (0: the same), runs through Proton.
 type Sold = (usize, &'static str, u32, u32, u32, u32, bool);
@@ -119,13 +130,14 @@ const SOLD: [Sold; 17] = [
 ];
 
 /// What they answer to these words; with none, their most popular.
-pub(crate) fn store(words: &str) -> Vec<(AppSummary, String)> {
+pub(crate) fn store(words: &str) -> Vec<AppSummary> {
     let words = words.to_lowercase();
     let price = |cents: u32| format!("${}.{:02}", cents / 100, cents % 100);
     let mut found = Vec::new();
     for (at, about, liked, said, now, usual, proton) in SOLD {
         let (name, stores, ..) = GAMES[at];
-        if !words.split_whitespace().all(|word| name.to_lowercase().contains(word)) {
+        let text = format!("{name} {about}").to_lowercase();
+        if !words.split_whitespace().all(|word| text.contains(word)) {
             continue;
         }
         let (source, key) = match stores.trim_start_matches('-').to_lowercase().chars().next() {
@@ -133,12 +145,7 @@ pub(crate) fn store(words: &str) -> Vec<(AppSummary, String)> {
             Some('g') => (SourceKind::Gog, (8_000_000 + at).to_string()),
             _ => (SourceKind::Flathub, format!("org.example.Game{at}")), // (not shown)
         };
-        let why = match source {
-            SourceKind::Steam => "Top sellers on Steam",
-            SourceKind::Gog => "Best sellers on GOG",
-            _ => "Most installed on Flathub",
-        };
-        let game = AppSummary {
+        found.push(AppSummary {
             summary: about.into(),
             rating: Some(Rating { stars: liked as f32 / 20.0, count: said, spread: [0; 5] }),
             price: (source != SourceKind::Flathub).then(|| price(now)),
@@ -147,8 +154,7 @@ pub(crate) fn store(words: &str) -> Vec<(AppSummary, String)> {
             through_proton: proton,
             icon_url: Some(format!("shop:{at}")),
             ..AppSummary::new(AppId::new(source, key), name)
-        };
-        found.push((game, if words.is_empty() { why.to_string() } else { String::new() }));
+        });
     }
     found
 }
@@ -165,11 +171,13 @@ pub(crate) fn lists(kind: Option<&str>) -> (Vec<Section>, Vec<Section>) {
             at % 3 == 0
         });
     }
-    let popular = ["Top sellers on Steam", "Best sellers on GOG", "Most installed on Flathub"].map(|title| {
-        section(title, all.iter().filter(|(_, why)| why == title).map(|(game, _)| game.clone()).collect())
-    });
-    let steam =
-        |from: usize| all.iter().skip(from).map(|(game, _)| game).filter(|game| game.id.source == SourceKind::Steam);
+    let popular = [
+        ("Top sellers on Steam", SourceKind::Steam),
+        ("Best sellers on GOG", SourceKind::Gog),
+        ("Most installed on Flathub", SourceKind::Flathub),
+    ]
+    .map(|(title, source)| section(title, all.iter().filter(|game| game.id.source == source).cloned().collect()));
+    let steam = |from: usize| all.iter().skip(from).filter(|game| game.id.source == SourceKind::Steam);
     let others = match kind {
         Some(_) => Vec::new(),
         None => vec![
@@ -182,12 +190,8 @@ pub(crate) fn lists(kind: Option<&str>) -> (Vec<Section>, Vec<Section>) {
 
 /// Who can play one of them, and what players call it.
 pub(crate) fn extra(id: &AppId) -> crate::front::Extra {
-    let who = store("")
-        .iter()
-        .find(|(game, _)| game.id == *id)
-        .and_then(|(game, _)| made(&game.name))
-        .map_or(0, |made| made.4);
-    crate::front::Extra { players: players(who), tags: TAGS.map(String::from).into(), about: String::new() }
+    let who = store("").iter().find(|game| game.id == *id).and_then(|game| made(&game.name)).map_or(0, |made| made.4);
+    crate::front::Extra { players: players(who), tags: TAGS.map(String::from).into(), about: String::new(), page: None }
 }
 
 fn made(name: &str) -> Option<&'static Made> {
@@ -205,7 +209,7 @@ const TAGS: [&str; 6] = ["Relaxing", "Story Rich", "Hand-drawn", "Exploration", 
 pub(crate) fn told(id: &AppId, now: u64) -> crate::choose::Told {
     use crumpet_fetch::model::date_from_unix;
     use crumpet_fetch::standing::{Standing, Translated};
-    let Some((mut game, _)) = store("").into_iter().find(|(game, _)| game.id == *id) else {
+    let Some(mut game) = store("").into_iter().find(|game| game.id == *id) else {
         return crate::choose::Told::default();
     };
     game.icon_url = None;
@@ -260,6 +264,14 @@ pub(crate) fn told(id: &AppId, now: u64) -> crate::choose::Told {
         elsewhere: Vec::new(),
         game: Some(game),
     }
+}
+
+/// The ones like it: whichever come next in the made-up store.
+pub(crate) fn alike(id: &AppId) -> crate::alike::Alike {
+    let all = store("");
+    let at = all.iter().position(|game| game.id == *id).map_or(0, |at| at + 1);
+    let games = all.iter().cycle().skip(at).take(6).cloned().collect();
+    crate::alike::Alike { games, guessed: id.source == SourceKind::Flathub }
 }
 
 /// Where the made-up store has a wide picture of it: Steam and GOG do.

@@ -8,20 +8,34 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+# (A library Android loads, besides the one the program is made from.)
+[lib]
+crate-type = ["lib", "cdylib"]
+
 [lints]
 workspace = true
 
 [dependencies]
 crumpet-fetch.workspace = true
-crumpet-fetch-accounts = { workspace = true, features = ["keyring"] }
+crumpet-fetch-accounts.workspace = true
 crumpet-fetch-install.workspace = true
 crumpet-kit.workspace = true
-slint = { version = "=1.19.0", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "renderer-femtovg", "accessibility"] }
+slint = { version = "=1.19.0", default-features = false, features = ["std", "compat-1-2", "accessibility"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sys-locale = "0.3"
 # Covers are PNGs or JPEGs; and the pictures `--screenshot` takes are PNGs.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+# Sign-ins are kept in the system's keyring, which a phone does not have.
+crumpet-fetch-accounts = { workspace = true, features = ["keyring"] }
+slint = { version = "=1.19.0", default-features = false, features = ["backend-winit", "renderer-software", "renderer-femtovg"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+slint = { version = "=1.19.0", default-features = false, features = ["backend-android-activity-06"] }
+# Asking Android's Java side to open things (see src/android.rs).
+jni = "0.22"
 
 [dev-dependencies]
 i-slint-backend-testing = "=1.19.0"
@@ -29,3 +43,51 @@ i-slint-backend-testing = "=1.19.0"
 [build-dependencies]
 # The exact version Crumpet Kit has (see its README).
 slint-build = { version = "=1.19.0", features = ["experimental-module-builds"] }
+
+# The Android package (`cargo apk build --lib`, see docs/ANDROID.md). One package serves
+# phones, tablets and TVs, as Crumpet Market's does.
+[package.metadata.android]
+package = "io.github.oncrumpet.games"
+apk_name = "crumpet-games"
+# 64-bit ARM only: Skia, which draws it, comes ready-built for that and not for 32-bit ARM.
+# An emulator on a PC is built for by name: `--target x86_64-linux-android`.
+build_targets = ["aarch64-linux-android"]
+resources = "../../packaging/android/res"
+
+[package.metadata.android.sdk]
+min_sdk_version = 24
+target_sdk_version = 34
+
+# Which apps are games, and starting them: Android shows an app only the other apps it
+# names a use for, and those with an entry in the launcher are all that is wanted.
+[[package.metadata.android.queries.intent]]
+actions = ["android.intent.action.MAIN"]
+categories = ["android.intent.category.LAUNCHER"]
+
+[[package.metadata.android.queries.intent]]
+actions = ["android.intent.action.MAIN"]
+categories = ["android.intent.category.LEANBACK_LAUNCHER"]
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
+
+# A TV has no touch screen, and a phone is not a TV: neither is required.
+[[package.metadata.android.uses_feature]]
+name = "android.hardware.touchscreen"
+required = false
+
+[[package.metadata.android.uses_feature]]
+name = "android.software.leanback"
+required = false
+
+[package.metadata.android.application]
+label = "Crumpet Games"
+icon = "@mipmap/ic_launcher"
+
+[package.metadata.android.application.activity]
+label = "Crumpet Games"
+launch_mode = "singleTask"
+config_changes = "orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
+
+[[package.metadata.android.application.activity.intent_filter]]
+actions = ["android.intent.action.MAIN"]
+categories = ["android.intent.category.LAUNCHER", "android.intent.category.LEANBACK_LAUNCHER"]

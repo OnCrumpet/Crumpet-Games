@@ -22,7 +22,6 @@ import words  # noqa: E402
 
 # One-word texts of the Rust side, which are not told from names and marks by themselves.
 ONE_WORD = ["Together", "Free", "Works"]
-# What Crumpet Fetch calls each store's own list of what is popular.
 # What stands under a game's facts: they begin small, and look like commands.
 FACTS = [
     "in your language", "into your language", "is needed as well", "of space needed", "reviews, last 30 days",
@@ -40,12 +39,15 @@ DEVICES = [
     "This Android device", "This iPhone or iPad",
 ]
 # The rows of the store page.
-ROWS = ["Popular now", "On sale", "New on Steam", "Free of charge", "To play together"]
-LISTS = ["Top sellers on Steam", "Best sellers on GOG", "Most installed on Flathub"]
+ROWS = ["Popular now", "On sale", "New on Steam", "Free of charge", "To play together", "Similar games"]
+# What the person says of a game, and what one is picked by.
+MARKS = ["Want to play", "Playing", "Finished", "Dropped", "Hidden", "Installed", "Not played yet"]
+# What of a found game the words are in.
+FOUND = ["Developer", "Tag", "Description", "Games"]
 
 if __name__ == "__main__":
     slint = sorted(glob.glob(os.path.join(APP, "ui", "*.slint")))
     # (The made-up games keep their names in every language.)
     rust = [path for path in sorted(glob.glob(os.path.join(APP, "src", "*.rs"))) if not path.endswith(("demo.rs", "tests.rs"))]
-    messages = words.rust_strings(rust) + ONE_WORD + LISTS + REVIEWS + FACTS + KINDS + DEVICES + ROWS
+    messages = words.rust_strings(rust) + ONE_WORD + FOUND + REVIEWS + FACTS + KINDS + DEVICES + ROWS + MARKS
     words.gather(ROOT, os.path.join(APP, "i18n"), slint, messages, words.rust_counted(rust), "crumpet-games", words.shared())

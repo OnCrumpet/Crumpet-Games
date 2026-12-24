@@ -7,16 +7,19 @@
 
 use crate::{i18n, App, AppWindow, DayPick, Store, StoreRow, StoreShelf};
 use crumpet_fetch::catalog::Catalog;
-use crumpet_fetch::categories::GAME_KINDS;
+use crumpet_fetch::categories::{GameKind, GAME_KINDS};
 use crumpet_fetch::index::Section;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::meta::plain_name;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
+use crumpet_fetch::platform::Os;
 use crumpet_fetch::steam_titles::{self, Players};
 use slint::{ComponentHandle, Model, ModelNotify, ModelRc, ModelTracker, VecModel};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Weak};
+use std::time::{Duration, Instant};
 
 /// How many of each store's own list are asked for.
 const EACH: usize = 16;
@@ -27,15 +30,63 @@ const FEWEST: usize = 3;
 /// How many are picked each day.
 const PICKS: usize = 5;
 
-/// A game of a store's, and why it is shown where nothing was searched for.
-pub(crate) type Listed = (AppSummary, String);
-
 /// What the stores' lists hold, sorted into rows.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Front {
     pub picks: Vec<AppSummary>,
     /// Each with its name, in English.
-    pub shelves: Vec<(&'static str, Vec<Listed>)>,
+    pub shelves: Vec<(&'static str, Vec<AppSummary>)>,
+}
+
+/// How long the first stores to answer wait for the others.
+const PATIENCE: Duration = Duration::from_secs(4);
+
+/// What one store, or one question, came to.
+enum Part {
+    Popular(SourceKind, Vec<Section>),
+    /// What is on sale and what is new, from all of them.
+    Others(Vec<Section>),
+}
+
+impl Part {
+    fn has_games(&self) -> bool {
+        let (Part::Popular(_, lists) | Part::Others(lists)) = self;
+        lists.iter().any(|list| !list.apps.is_empty())
+    }
+}
+
+/// What came within `patience`; or, where nothing had, the first that has games to show.
+fn in_time(parts: &Receiver<Part>, patience: Duration) -> Vec<Part> {
+    let until = Instant::now() + patience;
+    let mut came: Vec<Part> = Vec::new();
+    loop {
+        let next = if came.iter().any(Part::has_games) {
+            parts.recv_timeout(until.saturating_duration_since(Instant::now())).ok()
+        } else {
+            parts.recv().ok()
+        };
+        match next {
+            Some(part) => came.push(part),
+            None => return came,
+        }
+    }
+}
+
+/// The rows to add for what came late: a store's games under the store's name, and the
+/// others that are not there yet. No game that is on the page already.
+fn late_rows(shown: &Front, part: Part) -> Vec<(&'static str, Vec<AppSummary>)> {
+    let mut rows = match part {
+        Part::Popular(store, lists) => vec![(store.label(), in_turn(&lists))],
+        Part::Others(lists) => sorted(&[], &lists),
+    };
+    rows.retain(|(name, _)| !shown.shelves.iter().any(|(there, _)| there == name));
+    let there: HashSet<String> = shown.games().map(|game| plain_name(&game.name).to_lowercase()).collect();
+    for (_, games) in &mut rows {
+        games.retain(|game| !there.contains(&plain_name(&game.name).to_lowercase()));
+        games.truncate(MOST);
+    }
+    rows.retain(|(_, games)| !games.is_empty());
+    rows
 }
 
 /// What is asked about the games of a page once they are shown.
@@ -45,13 +96,16 @@ pub(crate) struct Extra {
     pub tags: Vec<String>,
     /// The game in a line, where its store's list has none.
     pub about: String,
+    /// What its own page says of it, where its store's list gives a name and a picture only
+    /// (Google Play's).
+    pub page: Option<AppSummary>,
 }
 
 /// The stores in the order their games are shown in: those with the most to choose from
 /// first, so that a page does not open on what few have heard of.
 fn stores_in_order(lists: &mut [Section]) {
     let place = |list: &Section| match list.apps.first().map(|game| game.id.source) {
-        Some(SourceKind::Steam) => 0,
+        Some(SourceKind::Steam | SourceKind::GooglePlay) => 0,
         Some(SourceKind::Gog) => 1,
         _ => 2,
     };
@@ -59,47 +113,46 @@ fn stores_in_order(lists: &mut [Section]) {
 }
 
 /// One from each list in turn, and each game once, whichever stores it is in.
-fn in_turn(lists: &[Section]) -> Vec<Listed> {
+fn in_turn(lists: &[Section]) -> Vec<AppSummary> {
     let most = lists.iter().map(|list| list.apps.len()).max().unwrap_or(0);
     let mut seen = HashSet::new();
     (0..most)
-        .flat_map(|at| lists.iter().filter_map(move |list| Some((list.apps.get(at)?, &list.title))))
-        .filter(|(game, _)| seen.insert(plain_name(&game.name).to_lowercase()))
-        .map(|(game, why)| (game.clone(), why.clone()))
+        .flat_map(|at| lists.iter().filter_map(move |list| list.apps.get(at)))
+        .filter(|game| seen.insert(plain_name(&game.name).to_lowercase()))
+        .cloned()
         .collect()
 }
 
 /// Today's few: well liked by many, each at a store that has a wide picture of it, and none
 /// the person has. Another day begins further down the list.
-pub(crate) fn picks(listed: &[Listed], mine: &dyn Fn(&AppId) -> bool, day: u64) -> Vec<AppSummary> {
+pub(crate) fn picks(listed: &[AppSummary], mine: &dyn Fn(&AppId) -> bool, day: u64) -> Vec<AppSummary> {
     let good = |game: &&AppSummary| {
         let liked = game.rating.is_some_and(|rating| rating.stars >= 4.0 && rating.count >= 100);
         liked && matches!(game.id.source, SourceKind::Steam | SourceKind::Gog) && !mine(&game.id)
     };
-    let good: Vec<&AppSummary> = listed.iter().map(|(game, _)| game).filter(good).collect();
+    let good: Vec<&AppSummary> = listed.iter().filter(good).collect();
     let from = (day as usize).wrapping_mul(PICKS) % good.len().max(1);
     good.iter().cycle().skip(from).take(good.len().min(PICKS)).map(|game| (*game).clone()).collect()
 }
 
 /// The rows of the page. `popular` is each store's own list of what sells or is installed
 /// most; `others` are its lists of what is on sale and what is new.
-pub(crate) fn sorted(popular: &[Section], others: &[Section]) -> Vec<(&'static str, Vec<Listed>)> {
+pub(crate) fn sorted(popular: &[Section], others: &[Section]) -> Vec<(&'static str, Vec<AppSummary>)> {
     let popular = in_turn(popular);
     let named = |title: &str| {
         let list: Vec<Section> = others.iter().filter(|list| list.title == title).cloned().collect();
-        // (What each is here for is the row's name.)
-        in_turn(&list).into_iter().map(|(game, _)| (game, String::new())).collect::<Vec<Listed>>()
+        in_turn(&list)
     };
-    let of = |wanted: fn(&AppSummary) -> bool| popular.iter().filter(move |(game, _)| wanted(game)).cloned();
+    let of = |wanted: fn(&AppSummary) -> bool| popular.iter().filter(move |game| wanted(game)).cloned();
     let free = |game: &AppSummary| {
-        game.id.source == SourceKind::Flathub || game.price.as_deref() == Some("Free")
+        crate::always_free(game.id.source) || game.price.as_deref() == Some("Free")
         // (not shown)
     };
     // (GOG has no short list of its own of these: its popular ones that are cheaper now join.)
-    let mut sale: Vec<Listed> = of(|game| game.discount.is_some()).chain(named("On sale")).collect(); // (not shown)
+    let mut sale: Vec<AppSummary> = of(|game| game.discount.is_some()).chain(named("On sale")).collect(); // (not shown)
     let mut seen = HashSet::new();
-    sale.retain(|(game, _)| seen.insert(plain_name(&game.name).to_lowercase()));
-    sale.sort_by_key(|(game, _)| std::cmp::Reverse(game.discount.as_ref().map_or(0, |discount| discount.percent)));
+    sale.retain(|game| seen.insert(plain_name(&game.name).to_lowercase()));
+    sale.sort_by_key(|game| std::cmp::Reverse(game.discount.as_ref().map_or(0, |discount| discount.percent)));
     let mut shelves = vec![
         ("On sale", sale),
         ("New on Steam", named("New on Steam")), // (not shown)
@@ -118,8 +171,16 @@ pub(crate) fn sorted(popular: &[Section], others: &[Section]) -> Vec<(&'static s
 /// A row's games, each made when it is shown.
 struct Rows {
     app: Weak<App>,
-    games: Vec<Listed>,
+    games: Vec<AppSummary>,
     changed: ModelNotify,
+}
+
+/// These games of a row are to be shown afresh.
+pub(crate) fn changed(shelf: &StoreShelf, which: &dyn Fn(&AppSummary) -> bool) {
+    let Some(rows) = shelf.games.as_any().downcast_ref::<Rows>() else { return };
+    for (at, _) in rows.games.iter().enumerate().filter(|(_, game)| which(game)) {
+        rows.changed.row_changed(at);
+    }
 }
 
 impl Model for Rows {
@@ -128,8 +189,7 @@ impl Model for Rows {
         self.games.len()
     }
     fn row_data(&self, row: usize) -> Option<StoreRow> {
-        let (game, why) = self.games.get(row)?;
-        Some(self.app.upgrade()?.row(game, why))
+        Some(self.app.upgrade()?.row(self.games.get(row)?))
     }
     fn model_tracker(&self) -> &dyn ModelTracker {
         &self.changed
@@ -170,29 +230,24 @@ impl App {
         self.show_front(ui, Front::default(), false);
         self.job(
             move |app| match (app.demo, kind) {
-                (true, kind) => app.front_of(crate::demo::lists(kind.map(|kind| kind.key)), kind.is_none()),
+                (true, kind) => {
+                    let (popular, others) = crate::demo::lists(kind.map(|kind| kind.key));
+                    (app.front_of((popular, others), kind.is_none()), None)
+                }
                 (false, kind) => {
-                    // (Flathub's come from a service of their own.)
-                    app.catalog.load_ratings(&app.dirs.cache);
-                    let title = kind.map_or("Games", |kind| kind.title); // (not shown)
-                    let (popular, others) = std::thread::scope(|scope| {
-                        let others = scope.spawn(|| match kind {
-                            None => app.catalog.collections(EACH),
-                            Some(_) => Vec::new(),
-                        });
-                        let mut popular = app.catalog.category_lists(title, if kind.is_some() { MOST } else { EACH });
-                        popular.retain(|list| list.title != Catalog::PICKS);
-                        for list in &mut popular {
-                            // (Flathub lists what helps games run among them. A game says
-                            // what kind it is.)
-                            list.apps.retain(|game| game.id.source != SourceKind::Flathub || game.game_kind.is_some());
+                    app.load_ratings();
+                    let parts = app.ask_stores(kind);
+                    let (mut popular, mut others) = (Vec::new(), Vec::new());
+                    for part in in_time(&parts, PATIENCE) {
+                        match part {
+                            Part::Popular(_, lists) => popular.extend(lists),
+                            Part::Others(lists) => others.extend(lists),
                         }
-                        (popular, others.join().unwrap_or_default())
-                    });
-                    app.front_of((popular, others), kind.is_none())
+                    }
+                    (app.front_of((popular, others), kind.is_none()), Some(parts))
                 }
             },
-            move |app, ui, front| {
+            move |app, ui, (front, late)| {
                 if app.search.load(SeqCst) != this {
                     return;
                 }
@@ -210,6 +265,73 @@ impl App {
                         }
                     },
                 );
+                if let Some(late) = late {
+                    let app = app.clone();
+                    std::thread::spawn(move || {
+                        for part in late {
+                            app.show(move |app, ui| {
+                                if app.search.load(SeqCst) == this {
+                                    app.add_late(ui, part, kind.is_some());
+                                }
+                            });
+                        }
+                    });
+                }
+            },
+        );
+    }
+
+    /// Ask every store for its games at the same time, each on its own: what it lists of
+    /// this kind and, for the page as it opens, what is on sale and new.
+    fn ask_stores(self: &Arc<Self>, kind: Option<&'static GameKind>) -> Receiver<Part> {
+        let (tell, parts) = std::sync::mpsc::channel();
+        let title = kind.map_or("Games", |kind| kind.title); // (not shown)
+        let most = if kind.is_some() { MOST } else { EACH };
+        for &store in crate::stores(self.platform.os) {
+            let (app, tell) = (self.clone(), tell.clone());
+            std::thread::spawn(move || {
+                let mut popular = app.catalog.category_lists_from(store, title, most);
+                popular.retain(|list| list.title != Catalog::PICKS);
+                for list in &mut popular {
+                    // (Flathub lists what helps games run among them. A game says
+                    // what kind it is.)
+                    list.apps.retain(|game| game.id.source != SourceKind::Flathub || game.game_kind.is_some());
+                }
+                let _ = tell.send(Part::Popular(store, popular));
+                drop(tell);
+                // (Its search needs them. After its lists, not beside them: its site is slow.)
+                if store == SourceKind::FDroid {
+                    app.catalog.learn_games();
+                }
+            });
+        }
+        if kind.is_none() {
+            let app = self.clone();
+            std::thread::spawn(move || {
+                let _ = tell.send(Part::Others(app.catalog.collections(EACH)));
+            });
+        }
+        parts
+    }
+
+    /// What came after the page was shown goes at its end, in rows of its own: nothing the
+    /// person may be reaching for moves.
+    fn add_late(self: &Arc<Self>, ui: &AppWindow, part: Part, open: bool) {
+        let shown = self.front.lock().unwrap().clone();
+        let rows = late_rows(&shown, part);
+        let shelves = ui.global::<Store>().get_shelves();
+        let Some(shelves) = shelves.as_any().downcast_ref::<VecModel<StoreShelf>>() else { return };
+        let games: Vec<AppSummary> = rows.iter().flat_map(|(_, games)| games).cloned().collect();
+        for (name, games) in rows {
+            shelves.push(self.shelf(name, games.clone(), open));
+            self.front.lock().unwrap().shelves.push((name, games));
+        }
+        let ids: HashSet<AppId> = games.iter().map(|game| game.id.clone()).collect();
+        self.job(
+            move |app| app.learn_extras(&games, &[]),
+            move |app, ui, ()| {
+                let front = app.front.lock().unwrap().clone();
+                app.front_changed(ui, &front, &|game| ids.contains(&game.id));
             },
         );
     }
@@ -227,7 +349,7 @@ impl App {
 
     /// Who can play each game, and what players call today's picks. (Steam says the first of
     /// many at once, and keeps it; the second is asked game by game, so only for those few.)
-    fn learn_extras(&self, games: &[AppSummary], picks: &[AppId]) {
+    pub(crate) fn learn_extras(&self, games: &[AppSummary], picks: &[AppId]) {
         let mut learnt: HashMap<AppId, Extra> = HashMap::new();
         if self.demo {
             for game in games {
@@ -257,17 +379,48 @@ impl App {
             });
             for (id, tags, about) in told {
                 let players = learnt.get(&id).map_or_else(|| self.extra(&id).players, |extra| extra.players);
-                learnt.insert(id, Extra { players, tags, about });
+                learnt.insert(id, Extra { players, tags, about, page: None });
             }
+            learnt.extend(self.read_pages(games));
         }
         self.extras.lock().unwrap().extend(learnt);
+    }
+
+    /// The pages of those games whose list says next to nothing of them, a few at a time.
+    /// (Kept on the device for a while, as everything fetched is.)
+    fn read_pages(&self, games: &[AppSummary]) -> Vec<(AppId, Extra)> {
+        let bare = |game: &&AppSummary| game.id.source == SourceKind::GooglePlay && self.extra(&game.id).page.is_none();
+        let mut seen = HashSet::new();
+        let ids: Vec<&AppId> = games.iter().filter(bare).map(|game| &game.id).filter(|id| seen.insert(*id)).collect();
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        std::thread::scope(|scope| {
+            let read = || {
+                let mut found = Vec::new();
+                while let Some(id) = ids.get(next.fetch_add(1, SeqCst)) {
+                    if let Ok(page) = self.catalog.source_summary(id) {
+                        found.push(((*id).clone(), Extra { page: Some(page), ..Default::default() }));
+                    }
+                }
+                found
+            };
+            let hands: Vec<_> = (0..4).map(|_| scope.spawn(read)).collect();
+            hands.into_iter().filter_map(|hand| hand.join().ok()).flatten().collect()
+        })
+    }
+
+    /// Flathub's stars, which come from a service of their own. (Nothing of Flathub's is
+    /// shown on Android.)
+    pub(crate) fn load_ratings(&self) {
+        if self.platform.os != Os::Android {
+            self.catalog.load_ratings(&self.dirs.cache);
+        }
     }
 
     pub(crate) fn extra(&self, id: &AppId) -> Extra {
         self.extras.lock().unwrap().get(id).cloned().unwrap_or_default()
     }
 
-    fn shelf(self: &Arc<Self>, name: &str, games: Vec<Listed>, open: bool) -> StoreShelf {
+    pub(crate) fn shelf(self: &Arc<Self>, name: &str, games: Vec<AppSummary>, open: bool) -> StoreShelf {
         let rows = Rows { app: Arc::downgrade(self), games, changed: ModelNotify::default() };
         StoreShelf { title: i18n::tr(name).into(), games: ModelRc::new(rows), open }
     }
@@ -296,7 +449,7 @@ impl App {
     fn day_pick(self: &Arc<Self>, game: &AppSummary) -> DayPick {
         let extra = self.extra(&game.id);
         let tags: Vec<slint::SharedString> = extra.tags.iter().take(4).map(|tag| tag.into()).collect();
-        let mut row = self.row(game, "");
+        let mut row = self.row(game);
         if !extra.about.is_empty() {
             row.summary = extra.about.into();
         }
@@ -313,13 +466,10 @@ impl App {
             let players = self.extra(&game.id).players;
             players.together || players.same_screen
         };
-        let mut games: Vec<Listed> = front.shelves.iter().flat_map(|(_, games)| games).cloned().collect();
-        games.retain(|(game, _)| together(game) && seen.insert(plain_name(&game.name).to_lowercase()));
+        let mut games: Vec<AppSummary> = front.shelves.iter().flat_map(|(_, games)| games).cloned().collect();
+        games.retain(|game| together(game) && seen.insert(plain_name(&game.name).to_lowercase()));
         games.truncate(MOST);
         if whole && games.len() >= FEWEST {
-            for (_, why) in &mut games {
-                why.clear();
-            }
             let shelves = ui.global::<Store>().get_shelves();
             if let Some(shelves) = shelves.as_any().downcast_ref::<VecModel<StoreShelf>>() {
                 shelves.push(self.shelf("To play together", games.clone(), false)); // (not shown)
@@ -338,10 +488,7 @@ impl App {
             }
         }
         for shelf in store.get_shelves().iter() {
-            let Some(rows) = shelf.games.as_any().downcast_ref::<Rows>() else { continue };
-            for (at, _) in rows.games.iter().enumerate().filter(|(_, (game, _))| which(game)) {
-                rows.changed.row_changed(at);
-            }
+            changed(&shelf, which);
         }
     }
 
@@ -366,6 +513,10 @@ impl App {
     /// All of a row, or its beginning again.
     pub(crate) fn open_shelf(&self, at: i32) {
         let Some(ui) = self.ui.upgrade() else { return };
+        // (Below zero, the one on a game's own page.)
+        if at < 0 {
+            return self.turn_alike(&ui);
+        }
         let shelves = ui.global::<Store>().get_shelves();
         if let Some(shelf) = shelves.row_data(at as usize) {
             shelves.set_row_data(at as usize, StoreShelf { open: !shelf.open, ..shelf });
@@ -375,7 +526,7 @@ impl App {
 
 impl Front {
     pub fn games(&self) -> impl Iterator<Item = &AppSummary> {
-        self.shelves.iter().flat_map(|(_, games)| games).map(|(game, _)| game)
+        self.shelves.iter().flat_map(|(_, games)| games)
     }
 }
 
@@ -391,20 +542,58 @@ mod tests {
         }
     }
 
-    fn names(listed: &[Listed]) -> Vec<&str> {
-        listed.iter().map(|(game, _)| game.name.as_str()).collect()
+    fn names(listed: &[AppSummary]) -> Vec<&str> {
+        listed.iter().map(|game| game.name.as_str()).collect()
+    }
+
+    fn list(title: &str, apps: Vec<AppSummary>) -> Section {
+        Section { title: title.to_string(), apps }
+    }
+
+    /// One slow store does not hold back the others, and what it has comes in a row of its
+    /// own at the end.
+    #[test]
+    fn a_slow_store_is_not_waited_for_and_comes_at_the_end() {
+        let popular = |store, name| Part::Popular(store, vec![list("popular", vec![game(store, name, 4.0)])]);
+        let (tell, parts) = std::sync::mpsc::channel();
+        tell.send(Part::Popular(SourceKind::Gog, Vec::new())).unwrap();
+        tell.send(popular(SourceKind::GooglePlay, "Lantern")).unwrap();
+        let came = in_time(&parts, Duration::from_millis(30));
+        assert_eq!(came.len(), 2, "the store that has not answered is left for later");
+        let shown = Front {
+            picks: Vec::new(),
+            shelves: vec![("Popular now", vec![game(SourceKind::GooglePlay, "Lantern", 4.0)])],
+        };
+        let late = vec![list(
+            "popular",
+            vec![game(SourceKind::FDroid, "lantern", 4.0), game(SourceKind::FDroid, "Moss", 4.0)],
+        )];
+        let rows = late_rows(&shown, Part::Popular(SourceKind::FDroid, late));
+        assert_eq!(rows.len(), 1);
+        assert_eq!((rows[0].0, names(&rows[0].1)), ("F-Droid", vec!["Moss"]), "not what is there already");
+        // Where nobody has answered in time, the first with a game is waited for.
+        let (tell, parts) = std::sync::mpsc::channel();
+        let slow = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(60));
+            tell.send(popular(SourceKind::Steam, "Moss")).unwrap();
+        });
+        assert_eq!(in_time(&parts, Duration::ZERO).len(), 1);
+        slow.join().unwrap();
+        // And where none answers at all, that is the end of it.
+        let (tell, parts) = std::sync::mpsc::channel();
+        drop(tell);
+        assert!(in_time(&parts, Duration::ZERO).is_empty());
     }
 
     #[test]
     fn todays_picks_are_well_liked_not_the_persons_and_others_tomorrow() {
-        let listed: Vec<Listed> = (0..14)
+        let listed: Vec<AppSummary> = (0..14)
             .map(|n| match n {
                 0 => game(SourceKind::Steam, "disliked", 2.0),
                 1 => game(SourceKind::Flathub, "without a wide picture", 5.0),
                 2 => game(SourceKind::Steam, "mine", 5.0),
                 n => game(SourceKind::Gog, &format!("game {n}"), 4.5),
             })
-            .map(|game| (game, String::new()))
             .collect();
         let on = |day| -> Vec<String> {
             let mine = |id: &AppId| id.key == "mine";

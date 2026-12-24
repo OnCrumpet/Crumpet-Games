@@ -27,7 +27,7 @@ fn rating(app: &AppSummary) -> String {
 pub(crate) fn price(app: &AppSummary) -> String {
     match &app.price {
         Some(price) => i18n::tr(price),
-        None if app.id.source == SourceKind::Flathub => i18n::tr("Free"),
+        None if crate::always_free(app.id.source) => i18n::tr("Free"),
         None => String::new(),
     }
 }
@@ -42,10 +42,23 @@ pub(crate) fn off(discount: &Discount) -> String {
 
 /// A game, rather than one of the tools and soundtracks a store also has. (Everything
 /// Steam and GOG are searched for is a game; Flathub has apps of every kind.)
-fn is_a_game(app: &AppSummary) -> bool {
+pub(crate) fn is_a_game(app: &AppSummary) -> bool {
     match app.id.source {
         SourceKind::Steam | SourceKind::Gog => true,
         _ => app.game_kind.is_some() || app.categories.contains(&"games"),
+    }
+}
+
+/// What of a found game the words are in, where that is not its name, which shows it by
+/// itself: "Description: lamps".
+fn matched(words: &str, app: &AppSummary) -> String {
+    use crumpet_fetch::rank::Matched;
+    match crumpet_fetch::rank::why(words, app, None) {
+        None | Some(Matched::Name | Matched::Family(_)) => String::new(),
+        Some(Matched::Developer) => format!("{}: {}", i18n::tr("Developer"), app.author),
+        Some(Matched::Tag(kind)) => format!("{}: {}", i18n::tr("Tag"), i18n::tr(kind)),
+        Some(Matched::Description(word)) => format!("{}: {word}", i18n::tr("Description")),
+        Some(Matched::Source) => i18n::tr(&format!("{}’s own search", app.id.source.label())),
     }
 }
 
@@ -57,7 +70,11 @@ impl App {
         self.picture(PictureOrder::shop(app.icon_url.as_deref()?, key, scale))
     }
 
-    pub(crate) fn row(self: &Arc<Self>, app: &AppSummary, why: &str) -> StoreRow {
+    pub(crate) fn row(self: &Arc<Self>, app: &AppSummary) -> StoreRow {
+        let page = self.extra(&app.id).page;
+        // (The picture stays the list's: the page may name another.)
+        let page = page.map(|page| AppSummary { icon_url: app.icon_url.clone().or(page.icon_url), ..page });
+        let app = page.as_ref().unwrap_or(app);
         let ids: Vec<AppId> = std::iter::once(app.id.clone()).chain(self.also_at(&app.id)).collect();
         let mine = ids.iter().find_map(|id| self.game(&id.to_string()));
         let installed = mine.as_ref().is_some_and(|game| game.installed());
@@ -80,15 +97,15 @@ impl App {
                 _ => self.extra(&app.id).players,
             })
             .into(),
-            // (Nobody buys a game at Flathub: there, it is only installed or not.)
-            owned: mine.is_some_and(|game| game.copies.iter().any(|copy| copy.id.source != SourceKind::Flathub)),
+            // (Nobody buys a game at Flathub or F-Droid: there, it is only installed or not.)
+            owned: mine.is_some_and(|game| game.copies.iter().any(|copy| !crate::always_free(copy.id.source))),
             installed,
             runs: match (app.id.source, through_proton) {
                 (_, true) => i18n::tr("Windows game, through Proton").into(),
                 _ => Default::default(),
             },
             runs_well: !through_proton,
-            why: i18n::tr(why).into(),
+            why: Default::default(),
             has_picture: pixels.is_some(),
             picture: pixels.map(slint::Image::from_rgba8).unwrap_or_default(),
             stores: marks(ids.iter().map(|id| id.source)),
@@ -114,6 +131,7 @@ impl App {
             return self.open_front(&ui);
         }
         let this = self.search.fetch_add(1, SeqCst) + 1;
+        let looked_for = words.clone();
         store.set_front(false);
         store.set_searching(true);
         store.set_trouble(Default::default());
@@ -122,38 +140,44 @@ impl App {
                 if app.demo {
                     return (crate::demo::store(&words), Vec::new());
                 }
-                // (Flathub's come from a service of their own.)
-                app.catalog.load_ratings(&app.dirs.cache);
-                let found = app.catalog.search(&words);
+                app.load_ratings();
+                let mut found = app.catalog.search(&words);
+                // (F-Droid's search does not say which of its apps are games.)
+                app.catalog.file_games(&mut found.apps);
                 let games = found.apps.into_iter().filter(is_a_game).take(40);
-                (games.map(|game| (game, String::new())).collect(), found.errors)
+                (games.collect(), found.errors)
             },
             move |app, ui, (found, errors)| {
                 if app.search.load(SeqCst) == this {
+                    *app.looked_for.lock().unwrap() = looked_for;
                     app.show_found(ui, found, errors);
                 }
             },
         );
     }
 
-    fn show_found(self: &Arc<Self>, ui: &AppWindow, found: Vec<(AppSummary, String)>, errors: Vec<String>) {
+    /// The games found, each with what was found in it.
+    fn found_rows(self: &Arc<Self>) -> Vec<StoreRow> {
+        let found = self.found.lock().unwrap().clone();
+        let words = self.looked_for.lock().unwrap().clone();
+        found.iter().map(|game| StoreRow { why: matched(&words, game).into(), ..self.row(game) }).collect()
+    }
+
+    fn show_found(self: &Arc<Self>, ui: &AppWindow, found: Vec<AppSummary>, errors: Vec<String>) {
         let store = ui.global::<Store>();
-        let rows: Vec<StoreRow> = found.iter().map(|(game, why)| self.row(game, why)).collect();
+        *self.found.lock().unwrap() = found;
         store.set_store_y(0.0);
         store.set_store_top(store.get_store_top() + 1);
         store.set_store_at(-1);
-        store.set_results(ModelRc::new(VecModel::from(rows)));
+        store.set_results(ModelRc::new(VecModel::from(self.found_rows())));
         store.set_trouble(errors.iter().map(|e| i18n::tr(e)).collect::<Vec<_>>().join("\n").into());
         store.set_searched(true);
         store.set_searching(false);
-        *self.found.lock().unwrap() = found;
     }
 
     /// The same games, in another language.
     pub(crate) fn show_found_again(self: &Arc<Self>, ui: &AppWindow) {
-        let found = self.found.lock().unwrap().clone();
-        let rows: Vec<StoreRow> = found.iter().map(|(game, why)| self.row(game, why)).collect();
-        ui.global::<Store>().set_results(ModelRc::new(VecModel::from(rows)));
+        ui.global::<Store>().set_results(ModelRc::new(VecModel::from(self.found_rows())));
         self.show_front_again(ui);
     }
 
@@ -161,19 +185,22 @@ impl App {
     pub(crate) fn found_picture_came(self: &Arc<Self>, ui: &AppWindow, address: &str) {
         let rows = ui.global::<Store>().get_results();
         let found = self.found.lock().unwrap().clone();
-        for (at, (game, why)) in found.iter().enumerate().take(rows.row_count()) {
+        for (at, game) in found.iter().enumerate().take(rows.row_count()) {
             if game.icon_url.as_deref() == Some(address) {
-                rows.set_row_data(at, self.row(game, why));
+                let why = rows.row_data(at).unwrap_or_default().why;
+                rows.set_row_data(at, StoreRow { why, ..self.row(game) });
             }
         }
         self.front_picture_came(ui, address);
         self.told_picture_came(ui, address);
+        self.alike_picture_came(ui, address);
     }
 
     /// A game of the store page's, as its store lists it.
     pub(crate) fn listed(&self, id: &AppId) -> Option<AppSummary> {
-        let found = self.found.lock().unwrap().iter().map(|(game, _)| game).find(|game| game.id == *id).cloned();
-        found.or_else(|| {
+        let found = self.found.lock().unwrap().iter().find(|game| game.id == *id).cloned();
+        let alike = || self.alike.lock().unwrap().games.iter().find(|game| game.id == *id).cloned();
+        found.or_else(alike).or_else(|| {
             let front = self.front.lock().unwrap();
             let mut there = front.picks.iter().chain(front.games());
             there.find(|game| game.id == *id).cloned()
@@ -186,7 +213,7 @@ impl App {
         // (GOG's pages go by a name, which only the game's entry has.)
         let page = crumpet_fetch::model::source_page(&id, "").or_else(|| self.told_page(&id));
         let (Some(page), false, Some(ui)) = (page, self.demo, self.ui.upgrade()) else { return };
-        if let Err(e) = crumpet_fetch_install::install::open_url(&page) {
+        if let Err(e) = crate::open_address(&page) {
             self.say(&ui, &format!("Couldn't open it: {e}"), true);
         }
     }

@@ -24,7 +24,11 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "레트로 게임 폴더 추가"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
+msgid "Another one"
+msgstr "다른 게임"
+
+msgctxt "TvPlay"
 msgid "Another one"
 msgstr "다른 게임"
 
@@ -88,6 +92,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "다운로드 확인"
 
+msgctxt "Marks"
+msgid "Dropped"
+msgstr "그만둠"
+
 msgctxt "AppWindow"
 msgid "Everything shown works here"
 msgstr "표시된 항목은 모두 이 기기에서 작동합니다"
@@ -104,6 +112,10 @@ msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "리뷰 접기"
 
+msgctxt "LibraryPage"
+msgid "Find a game"
+msgstr "게임 찾기"
+
 msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "게임 찾기"
@@ -111,6 +123,14 @@ msgstr "게임 찾기"
 msgctxt "TvPlay"
 msgid "Find a game"
 msgstr "게임 찾기"
+
+msgctxt "Marks"
+msgid "Finished"
+msgstr "완료"
+
+msgctxt "Alike"
+msgid "Found by what they say of themselves, so some may be quite different."
+msgstr "게임의 자체 설명을 바탕으로 찾았으므로 꽤 다른 게임도 있을 수 있습니다."
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -131,6 +151,26 @@ msgstr "Steam, GOG, Flathub에서 설치한 게임이 여기에 표시됩니다.
 msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Steam, GOG, Flathub에서 설치한 게임이 여기에 표시됩니다."
+
+msgctxt "LibraryPage"
+msgid "Games you install on this device show here."
+msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
+
+msgctxt "PlayPage"
+msgid "Games you install on this device show here."
+msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
+
+msgctxt "TvPlay"
+msgid "Games you install on this device show here."
+msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
+
+msgctxt "Marks"
+msgid "Hidden"
+msgstr "숨김"
+
+msgctxt "Marks"
+msgid "Hide"
+msgstr "숨기기"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -212,6 +252,10 @@ msgctxt "Reviews"
 msgid "More reviews"
 msgstr "리뷰 더 보기"
 
+msgctxt "Lists"
+msgid "New list"
+msgstr "새 목록"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "게임을 찾지 못했습니다"
@@ -229,6 +273,10 @@ msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins
 msgstr "이 시스템에서 키링을 찾지 못해 Crumpet Games는 로그인 정보를 본인만 읽을 수 있는 비공개 파일에 보관합니다. 키링은 이를 암호화해 보관하고 시스템에 로그인하면 열립니다."
 
 msgctxt "LibraryPage"
+msgid "None of your games fit"
+msgstr "조건에 맞는 게임이 없습니다"
+
+msgctxt "PlayPage"
 msgid "None of your games fit"
 msgstr "조건에 맞는 게임이 없습니다"
 
@@ -261,8 +309,8 @@ msgid "Nothing to show just now"
 msgstr "지금은 표시할 항목이 없습니다"
 
 msgctxt "PlayPage"
-msgid "One of the games you have installed, picked for you."
-msgstr "설치된 게임 중 하나를 골라 드립니다."
+msgid "One of your games, picked for you. Finished and dropped ones are left out."
+msgstr "내 게임 중 하나를 골라 드립니다. 완료했거나 그만둔 게임은 제외됩니다."
 
 msgctxt "LibraryPage"
 msgid "One player"
@@ -273,8 +321,8 @@ msgid "One player"
 msgstr "1인 플레이"
 
 msgctxt "Found"
-msgid "Only games that run on this computer are shown."
-msgstr "이 컴퓨터에서 실행되는 게임만 표시됩니다."
+msgid "Only games that run on this device are shown."
+msgstr "이 기기에서 실행되는 게임만 표시됩니다."
 
 msgctxt "GamePage"
 msgid "Open RetroArch"
@@ -308,7 +356,7 @@ msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "요청하는 권한"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Pick for me"
 msgstr "골라 주세요"
 
@@ -328,7 +376,7 @@ msgctxt "LastWords"
 msgid "Play"
 msgstr "플레이"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play"
 msgstr "플레이"
 
@@ -344,7 +392,7 @@ msgctxt "LastWords"
 msgid "Play {}"
 msgstr "{} 플레이"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play {}"
 msgstr "{} 플레이"
 
@@ -367,6 +415,10 @@ msgstr "오래 플레이한 순"
 msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "오래 플레이한 순"
+
+msgctxt "Marks"
+msgid "Playing"
+msgstr "하는 중"
 
 msgctxt "GogCard"
 msgid "Press again to sign out"
@@ -461,6 +513,14 @@ msgid "Search"
 msgstr "검색"
 
 msgctxt "SearchBar"
+msgid "Search Google Play and F-Droid games"
+msgstr "Google Play 및 F-Droid 게임 검색"
+
+msgctxt "StorePage"
+msgid "Search Google Play and F-Droid games"
+msgstr "Google Play 및 F-Droid 게임 검색"
+
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam, GOG, Flathub 게임 검색"
 
@@ -484,7 +544,15 @@ msgctxt "Offers"
 msgid "See it at {}"
 msgstr "{}에서 보기"
 
+msgctxt "PickButtons"
+msgid "See more"
+msgstr "자세히 보기"
+
 msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "{} 페이지 보기"
+
+msgctxt "PickButtons"
 msgid "See the page of {}"
 msgstr "{} 페이지 보기"
 
@@ -644,6 +712,14 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "코드는 자동으로 새로 고쳐집니다."
 
+msgctxt "Keys"
+msgid "The new list’s name"
+msgstr "새 목록의 이름"
+
+msgctxt "Lists"
+msgid "The new list’s name"
+msgstr "새 목록의 이름"
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "다음 추천"
@@ -700,6 +776,10 @@ msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam 앱을 기다리는 중…"
 
+msgctxt "Marks"
+msgid "Want to play"
+msgstr "하고 싶음"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "플레이어들의 이야기"
@@ -720,6 +800,10 @@ msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
 msgstr "로그인 정보가 보관되는 곳"
 
+msgctxt "Lists"
+msgid "With the kids"
+msgstr "아이들과 함께"
+
 msgctxt "Busy"
 msgid "Working"
 msgstr "작업 중"
@@ -735,6 +819,10 @@ msgstr "보유 중"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "보유 중"
+
+msgctxt "Lists"
+msgid "Your lists"
+msgstr "내 목록"
 
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
@@ -758,6 +846,11 @@ msgid_plural "{n} files were left out because nothing says which console they ar
 msgstr[0] "어느 게임기용인지 알 수 없어 파일 {n}개를 제외했습니다. psx나 saturn처럼 게임기 이름으로 된 폴더에 넣으세요."
 
 msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "게임 {n}개"
+
+msgctxt "PickBy"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "게임 {n}개"

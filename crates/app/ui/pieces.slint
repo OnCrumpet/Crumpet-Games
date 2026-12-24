@@ -1,6 +1,6 @@
 // What more than one page draws.
 
-import { Theme, Reach } from "@CrumpetKit";
+import { Theme, Reach, ChoiceChip, TextField } from "@CrumpetKit";
 import { ScrollView } from "std-widgets.slint";
 import { Store, GameCard, StoreMark, Layout } from "types.slint";
 
@@ -263,4 +263,39 @@ export component Heading inherits HorizontalLayout {
     spacing: 12px;
     Text { text: root.text; color: Theme.text; font-size: 20px; font-weight: 700; vertical-alignment: center; }
     Text { text: root.note; color: Theme.text-dim; min-width: 0px; font-size: Theme.text-label; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+}
+
+// What the person says of the game that is shown, and whether the library shows it.
+export component Marks inherits FlexboxLayout {
+    spacing: 8px;
+    for name[at] in [@tr("Want to play"), @tr("Playing"), @tr("Finished"), @tr("Dropped")] : ChoiceChip {
+        text: name;
+        selected: Store.game-mark == at + 1;
+        clicked => { Store.set-mark(Store.game-mark == at + 1 ? 0 : at + 1); }
+    }
+    ChoiceChip { text: Store.game-hidden ? @tr("Hidden") : @tr("Hide"); selected: Store.game-hidden; clicked => { Store.hide(!Store.game-hidden); } }
+}
+
+// The person's own lists, and which of them the game is on.
+export component Lists inherits FlexboxLayout {
+    property <bool> adding;
+    spacing: 8px;
+    Text { text: @tr("Your lists"); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; height: 32px; }
+    for list in Store.game-lists : ChoiceChip { text: list.name; selected: list.on; clicked => { Store.turn-list(list.at); } }
+    another := ChoiceChip { text: @tr("New list"); selected: root.adding; clicked => { if (Store.layout == Layout.tv) { Store.type-list(); } else { root.adding = !root.adding; } } }
+    if root.adding : TextField {
+        width: 220px;
+        height: 32px;
+        placeholder: @tr("With the kids");
+        label: @tr("The new list’s name");
+        init => { self.focus(); }
+        accepted(name) => { another.focus(); root.adding = false; Store.add-to-list(name); }
+    }
+}
+
+// What a game to play is picked by, and how many there are to pick from.
+export component PickBy inherits FlexboxLayout {
+    spacing: 8px;
+    for choice in Store.pick-by : ChoiceChip { text: choice.name; selected: choice.on; clicked => { Store.turn-pick-by(choice.at); } }
+    Text { height: 32px; text: @tr("{n} game" | "{n} games" % Store.pick-from); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
 }

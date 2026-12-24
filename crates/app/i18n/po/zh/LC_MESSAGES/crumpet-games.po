@@ -24,7 +24,11 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "添加复古游戏文件夹"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
+msgid "Another one"
+msgstr "换一个"
+
+msgctxt "TvPlay"
 msgid "Another one"
 msgstr "换一个"
 
@@ -88,6 +92,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "下载检查"
 
+msgctxt "Marks"
+msgid "Dropped"
+msgstr "已弃坑"
+
 msgctxt "AppWindow"
 msgid "Everything shown works here"
 msgstr "显示的内容都能在这里使用"
@@ -104,6 +112,10 @@ msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "收起评测"
 
+msgctxt "LibraryPage"
+msgid "Find a game"
+msgstr "找一款游戏"
+
 msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "找一款游戏"
@@ -111,6 +123,14 @@ msgstr "找一款游戏"
 msgctxt "TvPlay"
 msgid "Find a game"
 msgstr "找一款游戏"
+
+msgctxt "Marks"
+msgid "Finished"
+msgstr "已通关"
+
+msgctxt "Alike"
+msgid "Found by what they say of themselves, so some may be quite different."
+msgstr "根据游戏自己的介绍找到，有些可能差别很大。"
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -131,6 +151,26 @@ msgstr "从 Steam、GOG 或 Flathub 安装的游戏会显示在这里。"
 msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "从 Steam、GOG 或 Flathub 安装的游戏会显示在这里。"
+
+msgctxt "LibraryPage"
+msgid "Games you install on this device show here."
+msgstr "您在此设备上安装的游戏会显示在这里。"
+
+msgctxt "PlayPage"
+msgid "Games you install on this device show here."
+msgstr "您在此设备上安装的游戏会显示在这里。"
+
+msgctxt "TvPlay"
+msgid "Games you install on this device show here."
+msgstr "您在此设备上安装的游戏会显示在这里。"
+
+msgctxt "Marks"
+msgid "Hidden"
+msgstr "已隐藏"
+
+msgctxt "Marks"
+msgid "Hide"
+msgstr "隐藏"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -212,6 +252,10 @@ msgctxt "Reviews"
 msgid "More reviews"
 msgstr "更多评测"
 
+msgctxt "Lists"
+msgid "New list"
+msgstr "新建列表"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "未找到游戏"
@@ -229,6 +273,10 @@ msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins
 msgstr "此系统上未找到密钥环，因此 Crumpet Games 将您的登录信息保存在只有您能读取的私有文件中。密钥环会加密保存它们，并在您登录系统时打开。"
 
 msgctxt "LibraryPage"
+msgid "None of your games fit"
+msgstr "没有符合条件的游戏"
+
+msgctxt "PlayPage"
 msgid "None of your games fit"
 msgstr "没有符合条件的游戏"
 
@@ -261,8 +309,8 @@ msgid "Nothing to show just now"
 msgstr "暂时没有可显示的内容"
 
 msgctxt "PlayPage"
-msgid "One of the games you have installed, picked for you."
-msgstr "从已安装的游戏中为你挑一款。"
+msgid "One of your games, picked for you. Finished and dropped ones are left out."
+msgstr "从你的游戏中为你挑选一款。已通关和已弃坑的不在其中。"
 
 msgctxt "LibraryPage"
 msgid "One player"
@@ -273,8 +321,8 @@ msgid "One player"
 msgstr "单人"
 
 msgctxt "Found"
-msgid "Only games that run on this computer are shown."
-msgstr "只显示能在这台电脑上运行的游戏。"
+msgid "Only games that run on this device are shown."
+msgstr "只显示能在此设备上运行的游戏。"
 
 msgctxt "GamePage"
 msgid "Open RetroArch"
@@ -308,7 +356,7 @@ msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "它申请的权限"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Pick for me"
 msgstr "帮我选"
 
@@ -328,7 +376,7 @@ msgctxt "LastWords"
 msgid "Play"
 msgstr "开始游戏"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play"
 msgstr "开始游戏"
 
@@ -344,7 +392,7 @@ msgctxt "LastWords"
 msgid "Play {}"
 msgstr "开始玩 {}"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play {}"
 msgstr "开始玩 {}"
 
@@ -367,6 +415,10 @@ msgstr "玩得最久"
 msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "玩得最久"
+
+msgctxt "Marks"
+msgid "Playing"
+msgstr "在玩"
 
 msgctxt "GogCard"
 msgid "Press again to sign out"
@@ -461,6 +513,14 @@ msgid "Search"
 msgstr "搜索"
 
 msgctxt "SearchBar"
+msgid "Search Google Play and F-Droid games"
+msgstr "搜索 Google Play 和 F-Droid 游戏"
+
+msgctxt "StorePage"
+msgid "Search Google Play and F-Droid games"
+msgstr "搜索 Google Play 和 F-Droid 游戏"
+
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "搜索 Steam、GOG 和 Flathub 上的游戏"
 
@@ -484,7 +544,15 @@ msgctxt "Offers"
 msgid "See it at {}"
 msgstr "在 {} 查看"
 
+msgctxt "PickButtons"
+msgid "See more"
+msgstr "查看详情"
+
 msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "查看 {} 的页面"
+
+msgctxt "PickButtons"
 msgid "See the page of {}"
 msgstr "查看 {} 的页面"
 
@@ -644,6 +712,14 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "二维码会自动刷新。"
 
+msgctxt "Keys"
+msgid "The new list’s name"
+msgstr "新列表的名称"
+
+msgctxt "Lists"
+msgid "The new list’s name"
+msgstr "新列表的名称"
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "下一个推荐"
@@ -700,6 +776,10 @@ msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "正在等待 Steam 应用…"
 
+msgctxt "Marks"
+msgid "Want to play"
+msgstr "想玩"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "玩家怎么说"
@@ -720,6 +800,10 @@ msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
 msgstr "登录信息保存在哪里"
 
+msgctxt "Lists"
+msgid "With the kids"
+msgstr "和孩子一起"
+
 msgctxt "Busy"
 msgid "Working"
 msgstr "处理中"
@@ -735,6 +819,10 @@ msgstr "你已拥有"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "你已拥有"
+
+msgctxt "Lists"
+msgid "Your lists"
+msgstr "你的列表"
 
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
@@ -758,6 +846,11 @@ msgid_plural "{n} files were left out because nothing says which console they ar
 msgstr[0] "有 {n} 个文件未列出，因为看不出属于哪种主机。请把它们放进以主机命名的文件夹，例如 psx 或 saturn。"
 
 msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} 款游戏"
+
+msgctxt "PickBy"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} 款游戏"

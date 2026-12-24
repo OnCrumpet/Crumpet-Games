@@ -1,12 +1,13 @@
 //! The games the person has, as cards: on Play, in the library, and on a page each.
 
+use crate::marks::Mark;
 use crate::pictures::Order as PictureOrder;
 use crate::retro::is_retro;
-use crate::{i18n, App, AppWindow, GameCard, Page, Store, StoreMark, SHELVES};
+use crate::{i18n, App, AppWindow, GameCard, Page, Store, StoreMark};
 use crumpet_fetch::games::{self, Game, Order, Wanted, Who};
 use crumpet_fetch::icons::app_key;
 use crumpet_fetch::library::now_unix;
-use crumpet_fetch::model::{AppId, SourceKind};
+use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::source::steam;
 use crumpet_fetch::steam_titles::Players;
 use crumpet_fetch_accounts::my_games;
@@ -32,6 +33,9 @@ fn hue(store: SourceKind) -> i32 {
         SourceKind::Steam => 15,
         SourceKind::Gog => 18,
         SourceKind::Retro => 5,
+        SourceKind::FDroid => 9,
+        SourceKind::GooglePlay => 12,
+        SourceKind::Own => 1,
         _ => 0,
     }
 }
@@ -45,6 +49,7 @@ pub(crate) fn marks(stores: impl IntoIterator<Item = SourceKind>) -> ModelRc<Sto
     }
     let name = |store: SourceKind| match store {
         SourceKind::Retro => i18n::tr("Retro games"),
+        SourceKind::Own => i18n::tr("From elsewhere"),
         store => store.label().to_string(),
     };
     let marks: Vec<StoreMark> =
@@ -131,7 +136,9 @@ impl Model for Cards {
 }
 
 impl App {
-    fn card(self: &Arc<Self>, game: &Game, all_here: bool) -> GameCard {
+    pub(crate) fn card(self: &Arc<Self>, game: &Game, all_here: bool) -> GameCard {
+        let mark = self.settings.lock().unwrap().said.mark(game);
+        let marked = mark.map(|mark| i18n::tr(mark.name()) + " · ").unwrap_or_default();
         let (address, tall) = game.picture();
         let kind = if tall { "cover" } else { "logo" };
         let scale = self.ui.upgrade().map_or(1.0, |ui| ui.window().scale_factor());
@@ -142,7 +149,7 @@ impl App {
         GameCard {
             id: game.first().id.to_string().into(),
             name: game.name().into(),
-            note: note(game, all_here).into(),
+            note: (marked + &note(game, all_here)).into(),
             installed: game.installed(),
             has_picture: pixels.is_some(),
             tall: pixels.as_ref().is_some_and(|picture| picture.height() > picture.width()),
@@ -205,12 +212,37 @@ impl App {
             cache: &self.dirs.cache,
         };
         let bought = my_games::copies(&places, self.catalog.http().as_ref(), going);
-        games::joined(bought.into_iter().chain(self.retro_copies()))
+        games::joined(bought.into_iter().chain(self.retro_copies()).chain(self.on_android()))
+    }
+
+    /// The games on an Android device, whichever store they came from, as Android has them.
+    #[cfg(target_os = "android")]
+    fn on_android(&self) -> Vec<games::Copy> {
+        let found = crate::android::games(&self.dirs.cache.join("on-this-device")); // (not shown)
+        let started = self.settings.lock().unwrap().started.clone();
+        let copies = found.into_iter().map(|game| {
+            let source = match game.from.as_str() {
+                "com.android.vending" => SourceKind::GooglePlay,
+                "org.fdroid.fdroid" | "org.fdroid.basic" => SourceKind::FDroid,
+                _ => SourceKind::Own,
+            };
+            let mut copy = games::Copy::new(source, game.package, game.name);
+            copy.installed = true;
+            copy.icon = game.icon;
+            copy.last = started.get(&copy.id.to_string()).copied().unwrap_or(0);
+            copy
+        });
+        copies.collect()
+    }
+    #[cfg(not(target_os = "android"))]
+    fn on_android(&self) -> Vec<games::Copy> {
+        Vec::new()
     }
 
     fn have(self: &Arc<Self>, ui: &AppWindow, all: Vec<Game>) {
         let retro = all.iter().any(|game| is_retro(&game.first().id));
-        let shelves = SHELVES.into_iter().filter(|shelf| retro || *shelf != SourceKind::Retro);
+        let shelves =
+            crate::shelves(self.platform.os).iter().copied().filter(|shelf| retro || *shelf != SourceKind::Retro);
         ui.global::<Store>().set_stores(marks(shelves));
         if !retro {
             // (The last of them may have gone while only they were shown.)
@@ -225,7 +257,9 @@ impl App {
     pub(crate) fn show_games(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let all = self.games.lock().unwrap().clone();
-        let ready = games::shown(&all, &Wanted { installed: true, ..Wanted::default() }, Order::Recent);
+        let said = self.said();
+        let mut ready = games::shown(&all, &Wanted { installed: true, ..Wanted::default() }, Order::Recent);
+        ready.retain(|game| !said.hides(game));
         store.set_ready(self.cards(ready.clone(), true));
         let last = ready.first().filter(|game| game.last() > 0);
         store.set_has_last(last.is_some());
@@ -242,7 +276,10 @@ impl App {
                 store.set_last_wide(picture.unwrap_or_default());
             });
         }
-        store.set_total(all.len() as i32);
+        // (With every one of them hidden, there are still some.)
+        let in_sight = all.iter().filter(|game| !said.hides(game)).count();
+        store.set_total(if in_sight == 0 { all.len() } else { in_sight } as i32);
+        self.show_picking(ui, &all, &said);
         self.show_library(ui, &all);
         let open = store.get_game();
         if let Some(game) = all.iter().find(|game| store.get_game_open() && has(game, &open.id)) {
@@ -254,9 +291,14 @@ impl App {
     fn show_library(self: &Arc<Self>, ui: &AppWindow, all: &[Game]) {
         let store = ui.global::<Store>();
         let (wanted, order) = self.wanted.lock().unwrap().clone();
-        store.set_games(self.cards(games::shown(all, &wanted, order), false));
+        let said = self.said();
+        let chip = self.show_mark_chips(ui, all, &said);
+        let mut shown = games::shown(all, &wanted, order);
+        shown.retain(|game| said.fits(game, chip.as_ref()));
+        store.set_games(self.cards(shown, false));
         store.set_only_installed(wanted.installed);
-        store.set_store(wanted.source.and_then(|of| SHELVES.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
+        let shelves = crate::shelves(self.platform.os);
+        store.set_store(wanted.source.and_then(|of| shelves.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
         store.set_who(match wanted.players {
             None => 0,
             Some(Who::Alone) => 1,
@@ -338,6 +380,7 @@ impl App {
     pub(crate) fn turn_to(self: &Arc<Self>, page: Page) {
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_game_open(false);
+            self.trail.lock().unwrap().clear();
             ui.global::<Store>().set_page(page);
             ui.global::<Store>().set_back_on_shelf(false);
             match page {
@@ -352,33 +395,22 @@ impl App {
         }
     }
 
-    /// One of the installed games, and not the one offered just before.
-    pub(crate) fn pick(self: &Arc<Self>) {
-        let Some(ui) = self.ui.upgrade() else { return };
-        let store = ui.global::<Store>();
-        let ready: Vec<GameCard> = store.get_ready().iter().collect();
-        let before = store.get_picked().id;
-        let others: Vec<&GameCard> = ready
-            .iter()
-            .filter(|card| card.id != before && (card.id != store.get_last().id || ready.len() < 3))
-            .collect();
-        // (The clock is chance enough for this.)
-        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.subsec_nanos());
-        if let Some(card) = others.get((now / 1000) as usize % others.len().max(1)) {
-            store.set_picked((*card).clone());
-            store.set_has_picked(true);
-        }
-    }
-
     pub(crate) fn game(&self, id: &str) -> Option<Game> {
         self.games.lock().unwrap().iter().find(|game| has(game, id)).cloned()
     }
 
     pub(crate) fn open(self: &Arc<Self>, id: &str) {
         let (Some(ui), Some(at)) = (self.ui.upgrade(), AppId::parse(id)) else { return };
+        let listed = self.listed(&at);
+        self.remember_page(&ui, id);
+        self.open_known(id, listed);
+    }
+
+    /// Its page, with what its store's list said of it.
+    fn open_known(self: &Arc<Self>, id: &str, listed: Option<AppSummary>) {
+        let (Some(ui), Some(at)) = (self.ui.upgrade(), AppId::parse(id)) else { return };
         let store = ui.global::<Store>();
         let mine = self.game(id);
-        let listed = self.listed(&at);
         // Asked for at the start, before the games are known: once they are.
         if mine.is_none() && listed.is_none() && !store.get_looked() {
             let (id, app) = (id.to_string(), self.clone());
@@ -398,6 +430,10 @@ impl App {
             }
             // (Known by its number alone until its store answers.)
             (None, None) => self.show_other(&ui, GameCard { id: id.into(), ..GameCard::default() }),
+        }
+        if store.get_game_open() {
+            // (Opened from another game's page: it begins at its top.)
+            store.set_other_page(!store.get_other_page());
         }
         store.set_game_open(true);
         let shown = store.get_game().id;
@@ -431,6 +467,10 @@ impl App {
     pub(crate) fn show_game(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
         let store = ui.global::<Store>();
         store.set_game(self.card(game, true));
+        let said = self.said();
+        store.set_game_mark(Mark::number(said.mark(game)));
+        store.set_game_hidden(said.hides(game));
+        self.show_lists(ui, game, &said);
         store.set_game_who(who_plays(game.players()).into());
         store.set_game_played(long(game.played()).into());
         store.set_game_last(ago(game.last(), now_unix()).into());
@@ -439,7 +479,11 @@ impl App {
 
     pub(crate) fn close(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
-            ui.global::<Store>().set_game_open(false);
+            self.let_empty_lists_go(&ui);
+            match self.page_before() {
+                Some((id, known)) => self.open_known(&id, known),
+                None => ui.global::<Store>().set_game_open(false),
+            }
         }
     }
 }

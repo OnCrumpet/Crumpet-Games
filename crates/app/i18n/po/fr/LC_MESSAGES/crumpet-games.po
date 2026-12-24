@@ -24,7 +24,11 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "Ajouter un dossier de jeux rétro"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
+msgid "Another one"
+msgstr "Un autre"
+
+msgctxt "TvPlay"
 msgid "Another one"
 msgstr "Un autre"
 
@@ -88,6 +92,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "Vérification du téléchargement"
 
+msgctxt "Marks"
+msgid "Dropped"
+msgstr "Abandonné"
+
 msgctxt "AppWindow"
 msgid "Everything shown works here"
 msgstr "Tout ce qui est affiché fonctionne ici"
@@ -104,6 +112,10 @@ msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "Moins d'avis"
 
+msgctxt "LibraryPage"
+msgid "Find a game"
+msgstr "Trouver un jeu"
+
 msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "Trouver un jeu"
@@ -111,6 +123,14 @@ msgstr "Trouver un jeu"
 msgctxt "TvPlay"
 msgid "Find a game"
 msgstr "Trouver un jeu"
+
+msgctxt "Marks"
+msgid "Finished"
+msgstr "Terminé"
+
+msgctxt "Alike"
+msgid "Found by what they say of themselves, so some may be quite different."
+msgstr "Trouvés d’après leur propre description : certains peuvent être bien différents."
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -131,6 +151,26 @@ msgstr "Les jeux que vous installez depuis Steam, GOG ou Flathub s'affichent ici
 msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Les jeux que vous installez depuis Steam, GOG ou Flathub s'affichent ici."
+
+msgctxt "LibraryPage"
+msgid "Games you install on this device show here."
+msgstr "Les jeux que vous installez sur cet appareil apparaissent ici."
+
+msgctxt "PlayPage"
+msgid "Games you install on this device show here."
+msgstr "Les jeux que vous installez sur cet appareil apparaissent ici."
+
+msgctxt "TvPlay"
+msgid "Games you install on this device show here."
+msgstr "Les jeux que vous installez sur cet appareil apparaissent ici."
+
+msgctxt "Marks"
+msgid "Hidden"
+msgstr "Masqués"
+
+msgctxt "Marks"
+msgid "Hide"
+msgstr "Masquer"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -212,6 +252,10 @@ msgctxt "Reviews"
 msgid "More reviews"
 msgstr "Plus d'avis"
 
+msgctxt "Lists"
+msgid "New list"
+msgstr "Nouvelle liste"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "Aucun jeu trouvé"
@@ -229,6 +273,10 @@ msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins
 msgstr "Aucun trousseau n'a été trouvé sur ce système : Crumpet Games conserve donc vos connexions dans un fichier privé que vous seul pouvez lire. Un trousseau les conserve chiffrées et s'ouvre avec votre session."
 
 msgctxt "LibraryPage"
+msgid "None of your games fit"
+msgstr "Aucun de vos jeux ne correspond"
+
+msgctxt "PlayPage"
 msgid "None of your games fit"
 msgstr "Aucun de vos jeux ne correspond"
 
@@ -261,8 +309,8 @@ msgid "Nothing to show just now"
 msgstr "Rien à afficher pour l’instant"
 
 msgctxt "PlayPage"
-msgid "One of the games you have installed, picked for you."
-msgstr "Un des jeux que vous avez installés, choisi pour vous."
+msgid "One of your games, picked for you. Finished and dropped ones are left out."
+msgstr "Un de vos jeux, choisi pour vous. Les jeux terminés ou abandonnés sont laissés de côté."
 
 msgctxt "LibraryPage"
 msgid "One player"
@@ -273,8 +321,8 @@ msgid "One player"
 msgstr "Un joueur"
 
 msgctxt "Found"
-msgid "Only games that run on this computer are shown."
-msgstr "Seuls les jeux qui fonctionnent sur cet ordinateur sont affichés."
+msgid "Only games that run on this device are shown."
+msgstr "Seuls les jeux qui fonctionnent sur cet appareil sont affichés."
 
 msgctxt "GamePage"
 msgid "Open RetroArch"
@@ -308,7 +356,7 @@ msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "Permissions demandées"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Pick for me"
 msgstr "Choisir pour moi"
 
@@ -328,7 +376,7 @@ msgctxt "LastWords"
 msgid "Play"
 msgstr "Jouer"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play"
 msgstr "Jouer"
 
@@ -344,7 +392,7 @@ msgctxt "LastWords"
 msgid "Play {}"
 msgstr "Jouer à {}"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play {}"
 msgstr "Jouer à {}"
 
@@ -367,6 +415,10 @@ msgstr "Les plus joués"
 msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "Les plus joués"
+
+msgctxt "Marks"
+msgid "Playing"
+msgstr "En cours"
 
 msgctxt "GogCard"
 msgid "Press again to sign out"
@@ -461,6 +513,14 @@ msgid "Search"
 msgstr "Rechercher"
 
 msgctxt "SearchBar"
+msgid "Search Google Play and F-Droid games"
+msgstr "Rechercher des jeux sur Google Play et F-Droid"
+
+msgctxt "StorePage"
+msgid "Search Google Play and F-Droid games"
+msgstr "Rechercher des jeux sur Google Play et F-Droid"
+
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Chercher des jeux sur Steam, GOG et Flathub"
 
@@ -484,7 +544,15 @@ msgctxt "Offers"
 msgid "See it at {}"
 msgstr "Le voir sur {}"
 
+msgctxt "PickButtons"
+msgid "See more"
+msgstr "En voir plus"
+
 msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "Voir la page de {}"
+
+msgctxt "PickButtons"
 msgid "See the page of {}"
 msgstr "Voir la page de {}"
 
@@ -644,6 +712,14 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "Le code se renouvelle tout seul."
 
+msgctxt "Keys"
+msgid "The new list’s name"
+msgstr "Nom de la nouvelle liste"
+
+msgctxt "Lists"
+msgid "The new list’s name"
+msgstr "Nom de la nouvelle liste"
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "La suggestion suivante"
@@ -700,6 +776,10 @@ msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "En attente de l’application Steam…"
 
+msgctxt "Marks"
+msgid "Want to play"
+msgstr "À jouer"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "Ce qu'en disent les joueurs"
@@ -720,6 +800,10 @@ msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
 msgstr "Où les connexions sont conservées"
 
+msgctxt "Lists"
+msgid "With the kids"
+msgstr "Avec les enfants"
+
 msgctxt "Busy"
 msgid "Working"
 msgstr "En cours"
@@ -735,6 +819,10 @@ msgstr "Vous l'avez"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "Vous l'avez"
+
+msgctxt "Lists"
+msgid "Your lists"
+msgstr "Vos listes"
 
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
@@ -759,6 +847,12 @@ msgstr[0] "{n} fichier a été laissé de côté, car rien n'indique pour quelle
 msgstr[1] "{n} fichiers ont été laissés de côté, car rien n'indique pour quelle console ils sont. Mettez-les dans des dossiers au nom de la console, comme psx ou saturn."
 
 msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} jeu"
+msgstr[1] "{n} jeux"
+
+msgctxt "PickBy"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} jeu"

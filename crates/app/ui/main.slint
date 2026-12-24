@@ -1,5 +1,5 @@
 import { Theme, Sounds, Press, Reach } from "@CrumpetKit";
-import { Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Layout, KeyRow, KeyCap } from "types.slint";
+import { Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap } from "types.slint";
 import { PlayPage } from "play.slint";
 import { LibraryPage } from "library.slint";
 import { StorePage } from "store.slint";
@@ -8,7 +8,7 @@ import { SettingsPage } from "settings.slint";
 
 import { Tv } from "tv.slint";
 
-export { Theme, Sounds, Reach, Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Layout, KeyRow, KeyCap }
+export { Theme, Sounds, Reach, Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap }
 
 component Way inherits Press {
     in property <string> text;
@@ -68,7 +68,8 @@ component Pages inherits Rectangle {
     if Store.page == Page.library && !Store.game-open : LibraryPage { width: 100%; height: 100%; }
     if Store.page == Page.store && !Store.game-open : StorePage { width: 100%; height: 100%; }
     if Store.page == Page.settings && !Store.game-open : SettingsPage { width: 100%; height: 100%; }
-    if Store.game-open : GamePage { width: 100%; height: 100%; }
+    if Store.game-open && !Store.other-page : GamePage { width: 100%; height: 100%; }
+    if Store.game-open && Store.other-page : GamePage { width: 100%; height: 100%; }
 }
 
 export component AppWindow inherits Window {
@@ -118,16 +119,22 @@ export component AppWindow inherits Window {
                 Store.want-search = true;
                 return accept;
             }
-            if (event.text == Key.Escape) {
-                Store.by-keys = true;
+            // (Back is Android's: a button on the screen, or a swipe, as often as a remote's.)
+            if (event.text == Key.Escape || event.text == Key.Back) {
+                if (event.text == Key.Escape || Store.layout == Layout.tv) { Store.by-keys = true; }
                 if (Store.typing) { self.focus(); Store.typing = false; return accept; }
                 if (Store.game-open) { self.focus(); Store.close(); return accept; }
-                if (Store.layout == Layout.tv && Store.page != Page.play) { self.focus(); Store.go(Page.play); return accept; }
+                // (From the first page, Android's Back leaves the app.)
+                if ((Store.layout == Layout.tv || event.text == Key.Back) && Store.page != Page.play) { self.focus(); Store.go(Page.play); return accept; }
             }
             reject
         }
         if Store.layout == Layout.tv && Store.fitted : Tv { width: 100%; height: 100%; }
         if Store.layout == Layout.desk && !root.narrow && Store.fitted : HorizontalLayout {
+            padding-top: root.safe-area-insets.top;
+            padding-bottom: root.safe-area-insets.bottom;
+            padding-left: root.safe-area-insets.left;
+            padding-right: root.safe-area-insets.right;
             Rectangle {
                 width: 210px;
                 background: Theme.surface;
@@ -169,11 +176,13 @@ export component AppWindow inherits Window {
             Pages { horizontal-stretch: 1; }
         }
         if Store.layout == Layout.desk && root.narrow && Store.fitted : VerticalLayout {
+            padding-top: root.safe-area-insets.top;
             Pages { vertical-stretch: 1; }
             Rectangle {
-                height: 60px;
+                height: 60px + root.safe-area-insets.bottom;
                 background: Theme.surface;
                 HorizontalLayout {
+                    padding-bottom: root.safe-area-insets.bottom;
                     Foot { text: @tr("Play"); icon: @image-url("icons/play.svg"); here: Store.page == Page.play; clicked => { Store.go(Page.play); } }
                     Foot { text: @tr("Library"); icon: @image-url("icons/library.svg"); here: Store.page == Page.library; clicked => { Store.go(Page.library); } }
                     Foot { text: @tr("Store"); icon: @image-url("icons/search.svg"); here: Store.page == Page.store; clicked => { Store.go(Page.store); } }
@@ -183,7 +192,7 @@ export component AppWindow inherits Window {
         }
         if Store.notice != "" : Rectangle {
             x: (parent.width - self.width) / 2;
-            y: parent.height - self.height - (root.narrow ? 72px : 24px);
+            y: parent.height - self.height - (root.narrow ? 72px : 24px) - root.safe-area-insets.bottom;
             width: min(parent.width - 48px, words.preferred-width + 36px);
             height: words.preferred-height + 24px;
             border-radius: Theme.corner-large;

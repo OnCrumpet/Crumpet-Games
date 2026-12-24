@@ -278,7 +278,7 @@ fn the_store_opens_on_rows_that_say_what_is_owned_and_on_sale() {
     assert_eq!((sold.price.as_str(), sold.was.as_str(), sold.off.as_str()), ("$12.49", "$24.99", "−50%"));
     assert!(row("Saltwick Station").owned && row("Saltwick Station").installed);
     assert!(row("Glass Orchard").owned && !row("Glass Orchard").installed);
-    store.invoke_search("clock".into());
+    store.invoke_search("tidal".into());
     assert!(!store.get_front());
     assert_eq!(store.get_results().row_count(), 1);
     store.invoke_search("nothing like it".into());
@@ -377,6 +377,146 @@ fn keys_pressed_faster_than_an_arrow_is_followed_wait_for_it() {
     let store = ui.global::<Store>();
     assert!(store.get_game_open() && !store.get_typing(), "OK was for the pick, not for the search");
     assert_eq!(store.get_game().name, store.get_day_picks().row_data(2).unwrap().game.name);
+}
+
+#[test]
+fn a_game_is_marked_hidden_and_found_again() {
+    let ui = window("library");
+    let store = ui.global::<Store>();
+    let chips = || store.get_marks().iter().map(|chip| chip.name.to_string()).collect::<Vec<_>>();
+    let shown = ["Want to play", "Playing", "Finished", "Dropped", "Short ones", "With the kids"];
+    assert_eq!(chips(), shown, "nothing is hidden, so no chip for it");
+    press(&ui, "Brass Lion");
+    assert_eq!(store.get_game_mark(), 0);
+    store.invoke_set_mark(2);
+    assert_eq!((store.get_game_mark(), store.get_game().note.as_str()), (2, "Playing · Not installed"));
+    press(&ui, "Back");
+    store.invoke_show_mark(2);
+    assert_eq!(names(&ui), ["Brass Lion", "Saltwick Station"]);
+    press(&ui, "Brass Lion");
+    press(&ui, "Hide");
+    press(&ui, "Back");
+    assert_eq!((names(&ui), store.get_total()), (vec!["Saltwick Station".to_string()], 16));
+    store.invoke_show_mark(5);
+    assert_eq!(names(&ui), ["Brass Lion"]);
+    // Shown again, there is nothing left under that chip: all are there.
+    press(&ui, "Brass Lion");
+    press(&ui, "Hidden");
+    press(&ui, "Back");
+    assert_eq!((names(&ui).len(), chips().len()), (17, 6));
+}
+
+#[test]
+fn a_game_to_play_is_picked_by_what_the_person_chose() {
+    let ui = window("play");
+    let store = ui.global::<Store>();
+    assert_eq!(store.get_pick_from(), 7, "the installed ones");
+    press(&ui, "Want to play");
+    assert!(!store.get_has_picked(), "not before it is asked for");
+    press(&ui, "Pick for me");
+    assert_eq!(store.get_picked().name, "Pocket Rally");
+    // Any of theirs: another may be offered, which is not there to be started.
+    press(&ui, "Installed");
+    press(&ui, "Another one");
+    assert!(!store.get_picked().installed);
+    let picked = store.get_picked().name;
+    press(&ui, &format!("See the page of {picked}"));
+    assert_eq!(store.get_game().name, picked);
+    // Finished, it is offered no more.
+    store.invoke_set_mark(3);
+    assert_ne!(store.get_picked().name, picked);
+}
+
+#[test]
+fn a_found_game_says_what_the_words_are_in_unless_its_name_shows_it() {
+    let ui = window("store");
+    let store = ui.global::<Store>();
+    let found = |words: &str| {
+        store.invoke_search(words.into());
+        store.get_results().iter().map(|game| (game.name.to_string(), game.why.to_string())).collect::<Vec<_>>()
+    };
+    assert_eq!(found("lamps"), [("Knots and Lanterns".to_string(), "Description: lamps".to_string())]);
+    assert_eq!(found("lanterns"), [("Knots and Lanterns".to_string(), String::new())]);
+}
+
+#[test]
+fn a_game_is_put_on_a_list_of_the_persons_own() {
+    let ui = window("library");
+    let store = ui.global::<Store>();
+    let lists = || store.get_game_lists().iter().map(|list| (list.name.to_string(), list.on)).collect::<Vec<_>>();
+    let on = |name: &str, on: bool| (name.to_string(), on);
+    press(&ui, "Brass Lion");
+    assert_eq!(lists(), [on("Short ones", false), on("With the kids", false)]);
+    press(&ui, "Short ones");
+    store.invoke_add_to_list(" Rainy  days ".into());
+    assert_eq!(lists(), [on("Rainy days", true), on("Short ones", true), on("With the kids", false)]);
+    press(&ui, "Back");
+    press(&ui, "Rainy days");
+    assert_eq!(names(&ui), ["Brass Lion"]);
+    // The last game off it: the list is there until the page is left.
+    press(&ui, "Brass Lion");
+    press(&ui, "Rainy days");
+    assert_eq!(lists()[0], on("Rainy days", false));
+    press(&ui, "Back");
+    assert_eq!(names(&ui).len(), 17);
+    press(&ui, "Brass Lion");
+    assert_eq!(lists(), [on("Short ones", true), on("With the kids", false)]);
+}
+
+#[test]
+fn back_leads_through_the_pages_of_similar_games() {
+    let ui = window("store");
+    let store = ui.global::<Store>();
+    let id = |name: &str| {
+        let shelves = store.get_shelves();
+        shelves
+            .iter()
+            .flat_map(|shelf| shelf.games.iter().collect::<Vec<_>>())
+            .find(|game| game.name == name)
+            .unwrap()
+            .id
+    };
+    store.invoke_open(id("Lighthouse Relay"));
+    let alike = store.get_alike();
+    assert_eq!((alike.title.as_str(), store.get_alike_guessed()), ("Similar games", false));
+    let next = alike.games.row_data(0).unwrap();
+    assert_ne!(next.name, "Lighthouse Relay");
+    press(&ui, &format!("See the page of {}", next.name));
+    assert_eq!(store.get_game().name, next.name);
+    let own = alike.games.iter().find(|game| game.owned).unwrap();
+    store.invoke_open(own.id);
+    assert!(store.get_game_mine());
+    press(&ui, "Back");
+    assert_eq!((store.get_game().name, store.get_game_mine()), (next.name, false));
+    press(&ui, "Back");
+    assert_eq!(store.get_game().name, "Lighthouse Relay");
+    press(&ui, "Back");
+    assert!(!store.get_game_open());
+    // Left for another part of the app, the way back is forgotten.
+    store.invoke_open(id("Lighthouse Relay"));
+    store.invoke_open(id("Marrow Lane"));
+    press(&ui, "Library");
+    press(&ui, "Brass Lion");
+    press(&ui, "Back");
+    assert!(!store.get_game_open());
+}
+
+#[test]
+fn a_chip_that_was_pressed_keeps_the_keyboard() {
+    let ui = window("library");
+    let store = ui.global::<Store>();
+    let marks = store.get_marks();
+    store.invoke_show_mark(2);
+    assert_eq!(store.get_marks(), marks, "the same chips, not new ones in their place");
+    store.invoke_show_mark(0);
+    press(&ui, "Brass Lion");
+    let lists = store.get_game_lists();
+    press(&ui, "Short ones");
+    assert_eq!(store.get_game_lists(), lists);
+    store.invoke_turn_pick_by(1);
+    let choices = store.get_pick_by();
+    store.invoke_turn_pick_by(2);
+    assert_eq!(store.get_pick_by(), choices);
 }
 
 /// Looking for the nearest control walks through all of them, and Slint scrolls to each:

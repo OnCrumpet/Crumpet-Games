@@ -1,6 +1,7 @@
 import { Theme, Button, Busy } from "@CrumpetKit";
 import { Store } from "types.slint";
-import { Scrolled, Picture, StoreMarks } from "pieces.slint";
+import { Scrolled, Picture, StoreMarks, Marks, Lists } from "pieces.slint";
+import { Alike } from "store.slint";
 import { Facts, Tags, Reviews, Offers } from "choose.slint";
 
 component Said inherits VerticalLayout {
@@ -54,6 +55,8 @@ export component GamePage inherits Scrolled {
                         if !Store.game.installed && Store.can-install : Button { text: @tr("Install with Steam"); primary: true; init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.install(Store.game.id); } }
                         if !Store.game.installed && !Store.can-install : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-label; vertical-alignment: center; wrap: word-wrap; }
                     }
+                    if Store.game-mine : Marks { }
+                    if Store.game-mine : Lists { }
                     if Store.game-played != "" : FlexboxLayout {
                         spacing-horizontal: 36px;
                         spacing-vertical: 10px;
@@ -69,6 +72,7 @@ export component GamePage inherits Scrolled {
             if Store.game-tags.length > 0 : Tags { }
             if Store.game-asking : Busy { }
             Reviews { narrow: root.compact; }
+            if Store.alike.games.length > 0 : Alike { compact: root.compact; }
         }
     }
 }

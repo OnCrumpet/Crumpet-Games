@@ -24,7 +24,11 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "रेट्रो गेम का फ़ोल्डर जोड़ें"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
+msgid "Another one"
+msgstr "कोई और"
+
+msgctxt "TvPlay"
 msgid "Another one"
 msgstr "कोई और"
 
@@ -88,6 +92,10 @@ msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "डाउनलोड की जाँच"
 
+msgctxt "Marks"
+msgid "Dropped"
+msgstr "छोड़ दिया"
+
 msgctxt "AppWindow"
 msgid "Everything shown works here"
 msgstr "यहाँ दिख रहा सब कुछ इस पर चलता है"
@@ -104,6 +112,10 @@ msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "कम समीक्षाएँ"
 
+msgctxt "LibraryPage"
+msgid "Find a game"
+msgstr "गेम ढूँढें"
+
 msgctxt "PlayPage"
 msgid "Find a game"
 msgstr "गेम ढूँढें"
@@ -111,6 +123,14 @@ msgstr "गेम ढूँढें"
 msgctxt "TvPlay"
 msgid "Find a game"
 msgstr "गेम ढूँढें"
+
+msgctxt "Marks"
+msgid "Finished"
+msgstr "पूरा किया"
+
+msgctxt "Alike"
+msgid "Found by what they say of themselves, so some may be quite different."
+msgstr "ये उनके अपने विवरण से खोजे गए हैं, इसलिए कुछ काफ़ी अलग हो सकते हैं।"
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -131,6 +151,26 @@ msgstr "Steam, GOG या Flathub से इंस्टॉल किए गए 
 msgctxt "TvPlay"
 msgid "Games you install from Steam, GOG or Flathub show here."
 msgstr "Steam, GOG या Flathub से इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
+
+msgctxt "LibraryPage"
+msgid "Games you install on this device show here."
+msgstr "इस डिवाइस पर इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
+
+msgctxt "PlayPage"
+msgid "Games you install on this device show here."
+msgstr "इस डिवाइस पर इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
+
+msgctxt "TvPlay"
+msgid "Games you install on this device show here."
+msgstr "इस डिवाइस पर इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
+
+msgctxt "Marks"
+msgid "Hidden"
+msgstr "छिपे हुए"
+
+msgctxt "Marks"
+msgid "Hide"
+msgstr "छिपाएँ"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -212,6 +252,10 @@ msgctxt "Reviews"
 msgid "More reviews"
 msgstr "और समीक्षाएँ"
 
+msgctxt "Lists"
+msgid "New list"
+msgstr "नई सूची"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "कोई गेम नहीं मिला"
@@ -229,6 +273,10 @@ msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins
 msgstr "इस सिस्टम पर कोई कीरिंग नहीं मिली, इसलिए Crumpet Games आपके साइन-इन एक निजी फ़ाइल में रखता है जिसे केवल आप पढ़ सकते हैं। कीरिंग उन्हें एन्क्रिप्ट करके रखती है और आपके लॉगिन के साथ खुलती है।"
 
 msgctxt "LibraryPage"
+msgid "None of your games fit"
+msgstr "आपका कोई गेम मेल नहीं खाता"
+
+msgctxt "PlayPage"
 msgid "None of your games fit"
 msgstr "आपका कोई गेम मेल नहीं खाता"
 
@@ -261,8 +309,8 @@ msgid "Nothing to show just now"
 msgstr "अभी दिखाने के लिए कुछ नहीं है"
 
 msgctxt "PlayPage"
-msgid "One of the games you have installed, picked for you."
-msgstr "आपके इंस्टॉल किए गए गेम में से एक, आपके लिए चुना हुआ।"
+msgid "One of your games, picked for you. Finished and dropped ones are left out."
+msgstr "आपके गेम में से एक, आपके लिए चुना हुआ। पूरे किए और छोड़े हुए गेम शामिल नहीं हैं।"
 
 msgctxt "LibraryPage"
 msgid "One player"
@@ -273,8 +321,8 @@ msgid "One player"
 msgstr "एक खिलाड़ी"
 
 msgctxt "Found"
-msgid "Only games that run on this computer are shown."
-msgstr "केवल वही गेम दिखते हैं जो इस कंप्यूटर पर चलते हैं।"
+msgid "Only games that run on this device are shown."
+msgstr "केवल वही गेम दिखते हैं जो इस डिवाइस पर चलते हैं।"
 
 msgctxt "GamePage"
 msgid "Open RetroArch"
@@ -308,7 +356,7 @@ msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "यह जो अनुमतियाँ माँगता है"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Pick for me"
 msgstr "मेरे लिए चुनें"
 
@@ -328,7 +376,7 @@ msgctxt "LastWords"
 msgid "Play"
 msgstr "खेलें"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play"
 msgstr "खेलें"
 
@@ -344,7 +392,7 @@ msgctxt "LastWords"
 msgid "Play {}"
 msgstr "{} खेलें"
 
-msgctxt "PlayPage"
+msgctxt "PickButtons"
 msgid "Play {}"
 msgstr "{} खेलें"
 
@@ -367,6 +415,10 @@ msgstr "सबसे ज़्यादा खेले गए"
 msgctxt "TvLibrary"
 msgid "Played longest"
 msgstr "सबसे ज़्यादा खेले गए"
+
+msgctxt "Marks"
+msgid "Playing"
+msgstr "खेल रहे हैं"
 
 msgctxt "GogCard"
 msgid "Press again to sign out"
@@ -461,6 +513,14 @@ msgid "Search"
 msgstr "खोजें"
 
 msgctxt "SearchBar"
+msgid "Search Google Play and F-Droid games"
+msgstr "Google Play और F-Droid के गेम खोजें"
+
+msgctxt "StorePage"
+msgid "Search Google Play and F-Droid games"
+msgstr "Google Play और F-Droid के गेम खोजें"
+
+msgctxt "SearchBar"
 msgid "Search Steam, GOG and Flathub games"
 msgstr "Steam, GOG और Flathub के गेम खोजें"
 
@@ -484,7 +544,15 @@ msgctxt "Offers"
 msgid "See it at {}"
 msgstr "{} पर देखें"
 
+msgctxt "PickButtons"
+msgid "See more"
+msgstr "और देखें"
+
 msgctxt "Opens"
+msgid "See the page of {}"
+msgstr "{} का पेज देखें"
+
+msgctxt "PickButtons"
 msgid "See the page of {}"
 msgstr "{} का पेज देखें"
 
@@ -644,6 +712,14 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "कोड अपने-आप रीफ़्रेश होता है।"
 
+msgctxt "Keys"
+msgid "The new list’s name"
+msgstr "नई सूची का नाम"
+
+msgctxt "Lists"
+msgid "The new list’s name"
+msgstr "नई सूची का नाम"
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "अगली पसंद"
@@ -700,6 +776,10 @@ msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam ऐप का इंतज़ार है…"
 
+msgctxt "Marks"
+msgid "Want to play"
+msgstr "खेलना है"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "खिलाड़ी क्या कहते हैं"
@@ -720,6 +800,10 @@ msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
 msgstr "साइन-इन कहाँ रखे जाते हैं"
 
+msgctxt "Lists"
+msgid "With the kids"
+msgstr "बच्चों के साथ"
+
 msgctxt "Busy"
 msgid "Working"
 msgstr "काम चल रहा है"
@@ -735,6 +819,10 @@ msgstr "आपके पास है"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "आपके पास है"
+
+msgctxt "Lists"
+msgid "Your lists"
+msgstr "आपकी सूचियाँ"
 
 msgctxt "SettingsPage"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Games' own files."
@@ -759,6 +847,12 @@ msgstr[0] "{n} फ़ाइल छोड़ दी गई क्योंकि 
 msgstr[1] "{n} फ़ाइलें छोड़ दी गईं क्योंकि कहीं नहीं लिखा कि ये किस कंसोल की हैं। इन्हें कंसोल के नाम वाले फ़ोल्डरों में रखें, जैसे psx या saturn।"
 
 msgctxt "LibraryPage"
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} गेम"
+msgstr[1] "{n} गेम"
+
+msgctxt "PickBy"
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} गेम"

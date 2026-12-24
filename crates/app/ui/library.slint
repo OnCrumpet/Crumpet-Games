@@ -15,6 +15,7 @@ export component LibraryPage inherits Scrolled {
             field.grab-focus();
         }
     }
+    away := FocusScope { width: 0px; height: 0px; focus-on-click: false; focus-on-tab-navigation: false; }
     VerticalLayout {
         alignment: start;
         padding: root.edge;
@@ -24,7 +25,7 @@ export component LibraryPage inherits Scrolled {
             text <=> Store.words;
             edited(words) => { Store.narrow(words); }
             leave(on) => { Store.move-to(on ? 1 : 0, false); }
-            accepted(words) => { Store.narrow(words); }
+            accepted(words) => { if (Store.android) { away.focus(); } Store.narrow(words); }
         } }
         // (In more lines where they need them: what slides out of sight is not found, and an
         // arrow does not find its way along what moves under it.)
@@ -35,6 +36,7 @@ export component LibraryPage inherits Scrolled {
             ChoiceChip { text: @tr("One player"); selected: Store.who == 1; clicked => { Store.set-who(Store.who == 1 ? 0 : 1); } }
             ChoiceChip { text: @tr("Together"); selected: Store.who == 2; clicked => { Store.set-who(Store.who == 2 ? 0 : 2); } }
             ChoiceChip { text: @tr("Same screen"); selected: Store.who == 3; clicked => { Store.set-who(Store.who == 3 ? 0 : 3); } }
+            for mark in Store.marks : ChoiceChip { text: mark.name; selected: mark.on; clicked => { Store.show-mark(mark.on ? 0 : mark.at); } }
         }
         HorizontalLayout {
             spacing: 8px;
@@ -61,9 +63,9 @@ export component LibraryPage inherits Scrolled {
         }
         if Store.looked && Store.total == 0 : EmptyState {
             title: @tr("No games found yet");
-            body: @tr("Sign in to Steam or GOG, or choose folders of retro games, and your games show here too.");
-            action: @tr("Open settings");
-            acted => { Store.go(Page.settings); }
+            body: Store.android ? @tr("Games you install on this device show here.") : @tr("Sign in to Steam or GOG, or choose folders of retro games, and your games show here too.");
+            action: Store.android ? @tr("Find a game") : @tr("Open settings");
+            acted => { Store.go(Store.android ? Page.store : Page.settings); }
         }
         if Store.total > 0 && Store.games.length == 0 : EmptyState {
             title: @tr("None of your games fit");

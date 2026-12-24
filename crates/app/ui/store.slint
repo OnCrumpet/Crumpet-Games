@@ -51,11 +51,11 @@ component Opens inherits Rectangle {
     page := Press {
         ring-radius: Theme.corner-large;
         ring-inside: root.inside;
-        init => { if (Store.by-keys && Store.back-on-shelf && Store.store-at == root.place) { self.focus(); } }
+        init => { if (Store.by-keys && Store.back-on-shelf && Store.store-at == root.place && !Store.game-open) { self.focus(); } }
         clicked => {
-            Store.store-at = root.place;
             Store.by-keys = Store.layout == Layout.tv || self.has-focus;
-            Store.back-on-shelf = true;
+            // (On a game's own page, Back still leads to where the first was opened from.)
+            if (!Store.game-open) { Store.store-at = root.place; Store.back-on-shelf = true; }
             Store.open(root.game.id);
         }
     }
@@ -93,6 +93,7 @@ export component Result inherits Rectangle {
                 Text { text: root.game.who; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; horizontal-stretch: 1; }
             }
             if root.game.runs != "" : Text { text: root.game.runs; color: root.game.runs-well ? Theme.ok : Theme.warn; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
+            if root.game.why != "" : Text { text: root.game.why; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
         }
         VerticalLayout {
             alignment: center;
@@ -133,7 +134,7 @@ component Line inherits Rectangle {
             HorizontalLayout {
                 spacing: 8px;
                 // (A price on sale needs the room.)
-                Text { text: root.game.off != "" && !root.game.owned ? "" : root.game.who; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; overflow: elide; min-width: 0px; horizontal-stretch: 1; }
+                Text { text: root.game.off != "" && !root.game.owned ? "" : root.game.why != "" ? root.game.why : root.game.who; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; overflow: elide; min-width: 0px; horizontal-stretch: 1; }
                 if root.game.installed : Text { text: @tr("Installed"); color: Theme.ok; font-size: Theme.text-body; font-weight: 700; }
                 if !root.game.installed : Costs { game: root.game; font-size: Theme.text-label; }
             }
@@ -198,7 +199,7 @@ component Shelves inherits Rectangle {
         height: 40px;
         spacing: 12px;
         Heading { text: root.shelf.title; horizontal-stretch: 1; }
-        if root.shelf.games.length > root.beginning && Store.kind == 0 : VerticalLayout {
+        if root.shelf.games.length > root.beginning && (Store.kind == 0 || root.at < 0) : VerticalLayout {
             alignment: center;
             Button {
                 font-size: Theme.text-body;
@@ -225,6 +226,15 @@ component Shelves inherits Rectangle {
             place: (root.at + 1) * 1000 + n;
         }
     }
+}
+
+// Games like the one whose page this is on.
+export component Alike inherits VerticalLayout {
+    in property <bool> compact;
+    in property <length> least: 214px;
+    spacing: 8px;
+    Shelves { shelf: Store.alike; at: -2; compact: root.compact; least: root.least; }
+    if Store.alike-guessed : Text { text: @tr("Found by what they say of themselves, so some may be quite different."); color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
 }
 
 component Dot inherits Press {
@@ -413,7 +423,7 @@ export component Found inherits VerticalLayout {
     }
     if Store.searched && !Store.searching && !Store.front && Store.results.length == 0 : EmptyState {
         title: @tr("No game found");
-        body: @tr("Only games that run on this computer are shown.");
+        body: @tr("Only games that run on this device are shown.");
     }
     if Store.searched && !Store.searching && Store.front && (Store.shelves.length == 0 || Store.shelves[0].games.length == 0) : EmptyState {
         title: @tr("Nothing to show just now");
@@ -440,15 +450,17 @@ export component StorePage inherits Scrolled {
             field.grab-focus();
         }
     }
+    // (A phone's keyboard goes when what it was for has lost the keyboard to something else.)
+    away := FocusScope { width: 0px; height: 0px; focus-on-click: false; focus-on-tab-navigation: false; }
     VerticalLayout {
         alignment: start;
         padding: root.edge;
         spacing: 18px;
         Head { text: @tr("Store"); compact: root.compact; field := SearchField {
-            placeholder: @tr("Search Steam, GOG and Flathub games");
+            placeholder: Store.android ? @tr("Search Google Play and F-Droid games") : @tr("Search Steam, GOG and Flathub games");
             text <=> Store.query;
             leave(on) => { Store.move-to(on ? 1 : 0, false); }
-            accepted(words) => { Store.search(words); }
+            accepted(words) => { if (Store.android) { away.focus(); } Store.search(words); }
             // (Emptied: back to the page as it opens.)
             edited(words) => { if (words == "") { Store.search(""); } }
         } }

@@ -11,7 +11,7 @@ use crumpet_fetch::games::{Game, Order, Wanted};
 use crumpet_fetch::library::{Files, Library, Opened};
 use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::parental::Family;
-use crumpet_fetch::platform::Platform;
+use crumpet_fetch::platform::{Os, Platform};
 use crumpet_fetch_accounts::secrets::Keeper;
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
@@ -20,11 +20,15 @@ use std::sync::{Arc, Mutex};
 slint::include_modules!();
 
 mod accounts;
+mod alike;
+#[cfg(target_os = "android")]
+mod android;
 mod choose;
 mod demo;
 mod find;
 mod front;
 mod i18n;
+mod marks;
 mod pictures;
 mod play;
 mod retro;
@@ -32,15 +36,30 @@ mod settings;
 mod shelf;
 mod sofa;
 
-/// The stores games are looked for in.
-pub(crate) const STORES: [SourceKind; 3] = [SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub];
+/// The stores games are looked for in: those with games for this device.
+pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
+    match os {
+        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid],
+        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub],
+    }
+}
 
-/// What the library is made of: those, and the person's own files.
-pub(crate) const SHELVES: [SourceKind; 4] =
-    [SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub, SourceKind::Retro];
+/// What the library is made of: those, and the person's own files. (On Android,
+/// also the games that came from neither store.)
+pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
+    match os {
+        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::Own],
+        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub, SourceKind::Retro],
+    }
+}
+
+/// Is all this store has free, though it names no price?
+pub(crate) fn always_free(store: SourceKind) -> bool {
+    matches!(store, SourceKind::Flathub | SourceKind::FDroid)
+}
 
 /// How it was started.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default)]
 pub struct Options {
     /// Made-up games and stores: nothing of this device is read or written.
     pub demo: bool,
@@ -57,6 +76,8 @@ pub struct Options {
     /// Do everything on one thread, one thing after another, so that a test sees what
     /// each press led to.
     pub inline: bool,
+    /// The folders to keep things in, where they are not those of a user of a computer.
+    pub dirs: Option<Dirs>,
 }
 
 impl Options {
@@ -116,10 +137,19 @@ pub(crate) struct App {
     /// Every game the person has, by name.
     games: Mutex<Vec<Game>>,
     wanted: Mutex<(Wanted, Order)>,
+    /// Which of the library's chips for marks and lists is on.
+    marked: Mutex<Option<marks::Chip>>,
+    /// What a game to play is picked by.
+    picking: Mutex<marks::Picking>,
     retro: Mutex<retro::Retro>,
     pictures: pictures::Pictures,
     /// What was found on the store page.
-    found: Mutex<Vec<front::Listed>>,
+    found: Mutex<Vec<crumpet_fetch::model::AppSummary>>,
+    /// Games like the one whose page is open, and the pages it was opened from.
+    alike: Mutex<alike::Alike>,
+    trail: Mutex<Vec<alike::Page>>,
+    /// The words it was found with.
+    looked_for: Mutex<String>,
     /// The store page as it opens.
     front: Mutex<front::Front>,
     /// What was learnt of the games on it, one by one.
@@ -139,11 +169,66 @@ pub(crate) struct App {
 pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     let ui = open(&options)?;
     // A controller's arrows, OK and Back are a keyboard's: `main.slint` says where they go.
+    // (Android makes keys of them itself.)
+    #[cfg(not(target_os = "android"))]
     crumpet_kit::gamepad::listen(&ui, |ui: &AppWindow| ui.global::<Store>().get_gamepad().then_some(true));
     let timer = options.screenshot.clone().map(|path| take_picture(&ui, path));
     ui.run()?;
     drop(timer);
     Ok(())
+}
+
+/// What is running, for Android to tell that the person has come back to it. (Left and
+/// opened again, it may be started afresh in the same process.)
+#[cfg(target_os = "android")]
+static RUNNING: Mutex<std::sync::Weak<App>> = Mutex::new(std::sync::Weak::new());
+
+/// Where Android starts it.
+#[cfg(target_os = "android")]
+#[no_mangle]
+fn android_main(app: slint::android::AndroidApp) {
+    use slint::android::android_activity::{MainEvent, PollEvent};
+    let internal = app.internal_data_path().unwrap_or_else(std::env::temp_dir);
+    android::remember(&app);
+    // A TV by Android's own word, before the layout is chosen from it.
+    crumpet_fetch::platform::android_says_tv(android::is_tv(&app));
+    // (Without Google Play on it, a device is not shown its games.)
+    crumpet_fetch::platform::android_says_device(android::features(), android::has("com.android.vending"));
+    // Come back to from another app, a store for one: a game may have been installed there,
+    // or removed. (Android says so as it starts, too, before there is anything to ask.)
+    let listener = |event: &PollEvent| {
+        if let PollEvent::Main(MainEvent::GainedFocus) = event {
+            let running = RUNNING.lock().unwrap().upgrade();
+            if let Some(app) = running {
+                app.look();
+            }
+        }
+    };
+    slint::android::init_with_event_listener(app, listener).expect("Slint Android backend failed to start"); // (not shown)
+    let dirs = Dirs {
+        downloads: internal.join("downloads"),
+        applications: internal.join("apps"),
+        menu: internal.join("menu"),
+        flatpak: internal.join("flatpak-program"),
+        elevate: internal.join("elevate-program"),
+        terminal: None,
+        flatpak_roots: Vec::new(),
+        programs: Vec::new(),
+        cache: internal.join("cache"),
+        config: internal.join("config"),
+        desktop: None,
+    };
+    if let Err(e) = run(Options { dirs: Some(dirs), ..Options::default() }) {
+        eprintln!("crumpet-games: {e}");
+    }
+}
+
+/// Show an address: in the browser, or in the app it belongs to.
+pub(crate) fn open_address(address: &str) -> crumpet_fetch::Result<()> {
+    #[cfg(target_os = "android")]
+    return android::view(address);
+    #[cfg(not(target_os = "android"))]
+    crumpet_fetch_install::install::open_url(address)
 }
 
 /// The window, ready to be shown.
@@ -154,19 +239,27 @@ pub fn open(options: &Options) -> Result<AppWindow, Box<dyn std::error::Error>> 
 fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error::Error>> {
     // Before the window: its texts are put in the language as it is made.
     let ui = AppWindow::new()?;
-    let dirs = App::folders(options.demo);
+    let dirs = App::folders(options);
     let files = Files::of(&dirs.config, "games", options.demo); // (not shown)
-    let settings = settings::Settings::open(&files.settings);
+    let mut settings = settings::Settings::open(&files.settings);
+    if options.demo {
+        settings.said = demo::said();
+    }
     let language = options.language.clone().unwrap_or_else(|| i18n::chosen(&settings.language));
     i18n::set_language(&language);
     let _ = slint::select_bundled_translation(i18n::language());
     let app = App::new(&ui, options, dirs, files, settings);
+    #[cfg(target_os = "android")]
+    {
+        *RUNNING.lock().unwrap() = Arc::downgrade(&app);
+    }
     wire(&ui, &app);
     ui.global::<Theme>().set_jam(true);
     if let Some((width, height)) = options.size {
         ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
     }
     ui.global::<Store>().set_device_name(i18n::tr(app.platform.friendly()).into());
+    ui.global::<Store>().set_android(app.platform.os == Os::Android);
     app.show_kinds(&ui);
     app.show_settings(&ui);
     app.show_layout(&ui);
@@ -177,9 +270,9 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
 
 impl App {
     /// The folders of whoever is using the device; a demonstration has its own.
-    fn folders(demo: bool) -> Dirs {
-        let mut dirs = Dirs::for_current_user();
-        if demo {
+    fn folders(options: &Options) -> Dirs {
+        let mut dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
+        if options.demo {
             // Nothing real is read: not the settings, nor the device's own Flatpaks. (And
             // each is as the first was.)
             let own = std::env::temp_dir().join(format!("crumpet-games-demo-{}", std::process::id())); // (not shown)
@@ -216,7 +309,8 @@ impl App {
                 Catalog::live_for(platform.clone(), None, &dirs, &country)
             }
         };
-        catalog.disabled = catalog.available_sources().into_iter().filter(|kind| !STORES.contains(kind)).collect();
+        catalog.disabled =
+            catalog.available_sources().into_iter().filter(|kind| !stores(platform.os).contains(kind)).collect();
         // Family mode is chosen once, for every Crumpet app.
         catalog.set_parental(Family::open(&files.library).policy());
         catalog.use_flatpak(dirs.flatpak_roots.clone(), i18n::language());
@@ -243,9 +337,14 @@ impl App {
             files,
             games: Mutex::default(),
             wanted: Mutex::default(),
+            marked: Mutex::default(),
+            picking: Mutex::default(),
             retro: Mutex::default(),
             pictures: Default::default(),
             found: Mutex::default(),
+            alike: Mutex::default(),
+            trail: Mutex::default(),
+            looked_for: Mutex::default(),
             front: Mutex::default(),
             extras: Mutex::default(),
             told: Mutex::default(),
@@ -323,7 +422,7 @@ impl App {
             "type" => {
                 store.set_page(Page::Store);
                 store.set_query(rest.into());
-                self.type_for(false);
+                self.type_for(sofa::For::Store);
             }
             "store" => {
                 store.set_page(Page::Store);
@@ -357,11 +456,18 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_peek, |app, id| app.peek(&id));
     on!(on_lay_out, |app, layout| app.lay_out(layout));
     on!(on_set_gamepad, |app, on| app.set_gamepad(on));
-    on!(on_type, |app, library| app.type_for(library));
+    on!(on_type, |app, library| app.type_for(if library { sofa::For::Library } else { sofa::For::Store }));
+    on!(on_type_list, |app| app.type_for(sofa::For::List));
+    on!(on_turn_list, |app, at| app.turn_list(at));
+    on!(on_add_to_list, |app, name| app.add_to_list(&name));
     on!(on_key_move, |app, way| app.key_move(way));
     on!(on_key_press, |app, line, at| app.key_press(line, at));
     on!(on_key_type, |app, text| app.key_type(&text));
     on!(on_pick, |app| app.pick());
+    on!(on_turn_pick_by, |app, at| app.pick_by(at));
+    on!(on_set_mark, |app, mark| app.set_mark(mark));
+    on!(on_hide, |app, hide| app.hide(hide));
+    on!(on_show_mark, |app, at| app.show_mark(at));
     on!(on_play, |app, id| app.play(&id));
     on!(on_install, |app, id| app.install(&id));
     on!(on_open, |app, id| app.open(&id));
@@ -383,7 +489,8 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_set_installed, |app, only| app.narrow(|wanted, _| wanted.installed = only));
     on!(on_set_who, |app, who| app.narrow(|wanted, _| wanted.players = shelf::who(who)));
     on!(on_set_order, |app, order| app.narrow(|_, now| *now = shelf::order(order)));
-    on!(on_set_store, |app, at| app.narrow(|wanted, _| wanted.source = SHELVES.get(at as usize).copied()));
+    on!(on_set_store, |app, at| app
+        .narrow(|wanted, _| wanted.source = shelves(app.platform.os).get(at as usize).copied()));
     on!(on_choose_folder, |app| app.choose_folder());
     on!(on_choose_into, |app, row| app.choose_into(row));
     on!(on_choose_up, |app| app.choose_up());

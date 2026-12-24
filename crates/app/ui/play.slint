@@ -1,6 +1,6 @@
 import { Theme, Button, EmptyState } from "@CrumpetKit";
 import { Store, Page } from "types.slint";
-import { Heading, Picture, Shelf, StoreMarks, Scrolled } from "pieces.slint";
+import { Heading, Picture, Shelf, StoreMarks, Scrolled, PickBy } from "pieces.slint";
 
 // What is said of the game played last, and its Play button.
 component LastWords inherits VerticalLayout {
@@ -34,6 +34,18 @@ component LastWords inherits VerticalLayout {
             Button { text: @tr("Play"); accessible-label: @tr("Play {}", Store.last.name); primary: true; clicked => { Store.play(Store.last.id); } }
         }
     }
+}
+
+component PickButtons inherits HorizontalLayout {
+    alignment: start;
+    spacing: 12px;
+    if Store.has-picked : Button {
+        text: Store.picked.installed ? @tr("Play") : @tr("See more");
+        accessible-label: Store.picked.installed ? @tr("Play {}", Store.picked.name) : @tr("See the page of {}", Store.picked.name);
+        primary: true;
+        clicked => { if (Store.picked.installed) { Store.play(Store.picked.id); } else { Store.open(Store.picked.id); } }
+    }
+    if !Store.has-picked || Store.pick-from > 1 : Button { text: Store.has-picked ? @tr("Another one") : @tr("Pick for me"); enabled: Store.pick-from > 0; clicked => { Store.pick(); } }
 }
 
 // What to play now: the game played last, one picked for the person, and everything
@@ -77,35 +89,36 @@ export component PlayPage inherits Scrolled {
                 }
             }
         }
-        if Store.ready.length > 1 : Rectangle {
+        if Store.total > 1 : Rectangle {
             border-radius: 16px;
             background: Theme.surface;
             border-width: 1px;
             border-color: Theme.stroke;
-            HorizontalLayout {
+            VerticalLayout {
                 padding: 20px;
-                spacing: 20px;
-                if Store.has-picked : Picture { game: Store.picked; width: 80px; height: 120px; }
-                VerticalLayout {
-                    alignment: center;
-                    spacing: 5px;
-                    horizontal-stretch: 1;
-                    Text { text: @tr("What shall I play?"); color: Theme.text; font-size: 20px; font-weight: 700; }
-                    Text {
-                        text: Store.has-picked ? Store.picked.name : @tr("One of the games you have installed, picked for you.");
-                        color: Theme.text-dim;
-                        font-size: Theme.text-label;
-                        wrap: word-wrap;
+                spacing: 16px;
+                HorizontalLayout {
+                    spacing: 20px;
+                    if Store.has-picked : Picture { game: Store.picked; width: 80px; height: 120px; }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 5px;
+                        horizontal-stretch: 1;
+                        Text { text: @tr("What shall I play?"); color: Store.has-picked ? Theme.text-dim : Theme.text; font-size: Store.has-picked ? Theme.text-label : 20px; font-weight: Store.has-picked ? 600 : 700; }
+                        if Store.has-picked : Text { text: Store.picked.name; color: Theme.text; font-size: 20px; font-weight: 700; wrap: word-wrap; }
+                        if Store.has-picked : Text { text: Store.picked.note; color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
+                        if Store.has-picked : StoreMarks { stores: Store.picked.stores; }
+                        if !Store.has-picked : Text {
+                            text: Store.pick-from == 0 ? @tr("None of your games fit") : @tr("One of your games, picked for you. Finished and dropped ones are left out.");
+                            color: Theme.text-dim;
+                            font-size: Theme.text-label;
+                            wrap: word-wrap;
+                        }
                     }
+                    if !root.compact : VerticalLayout { alignment: center; PickButtons { } }
                 }
-                if Store.has-picked : VerticalLayout {
-                    alignment: center;
-                    Button { text: @tr("Play"); accessible-label: @tr("Play {}", Store.picked.name); primary: true; clicked => { Store.play(Store.picked.id); } }
-                }
-                VerticalLayout {
-                    alignment: center;
-                    Button { text: Store.has-picked ? @tr("Another one") : @tr("Pick for me"); clicked => { Store.pick(); } }
-                }
+                if root.compact : PickButtons { }
+                PickBy { }
             }
         }
         if Store.ready.length > 0 : VerticalLayout {
@@ -122,7 +135,7 @@ export component PlayPage inherits Scrolled {
         }
         if Store.looked && Store.ready.length == 0 : EmptyState {
             title: @tr("Nothing installed yet");
-            body: @tr("Games you install from Steam, GOG or Flathub show here.");
+            body: Store.android ? @tr("Games you install on this device show here.") : @tr("Games you install from Steam, GOG or Flathub show here.");
             action: Store.total > 0 ? @tr("Open the library") : @tr("Find a game");
             acted => { Store.go(Store.total > 0 ? Page.library : Page.store); }
         }
