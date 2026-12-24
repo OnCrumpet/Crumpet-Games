@@ -817,3 +817,120 @@ fn todays_picks_say_how_they_are_liked_lately_and_until_when_they_are_cheaper() 
         assert_eq!(!pick.ends.is_empty(), !pick.game.off.is_empty(), "{}", pick.game.name);
     }
 }
+
+/// Where the control is that the keyboard came to last.
+fn reached(ui: &AppWindow) -> (f32, f32) {
+    let reach = ui.global::<Reach>();
+    (reach.get_x(), reach.get_y())
+}
+
+fn is_on(ui: &AppWindow, name: &str) -> bool {
+    let (x, y) = reached(ui);
+    let places = ElementHandle::find_by_accessible_label(ui, name).map(|it| it.absolute_position());
+    places.into_iter().any(|at| (at.x - x).abs() < 1.0 && (at.y - y).abs() < 1.0)
+}
+
+#[test]
+fn back_leads_out_of_the_folders_before_it_leaves_the_settings() {
+    let ui = laid_out("settings", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    // (What is out of sight is not found by its name.)
+    for _ in 0..40 {
+        if ElementHandle::find_by_accessible_label(&ui, "Add a folder of retro games").next().is_some() {
+            break;
+        }
+        key(&ui, Key::DownArrow);
+    }
+    press(&ui, "Add a folder of retro games");
+    settle();
+    press(&ui, "Open the folder /home/you");
+    settle();
+    assert_ne!(store.get_choosing_at(), "");
+    key(&ui, Key::Escape);
+    assert!(store.get_choosing() && store.get_choosing_at() == "");
+    key(&ui, Key::Escape);
+    assert!(!store.get_choosing() && store.get_page() == Page::Settings);
+    key(&ui, Key::Escape);
+    assert_eq!(store.get_page(), Page::Play);
+}
+
+#[test]
+fn an_arrow_up_a_scrolled_page_goes_to_what_is_above_and_not_to_the_pages_names() {
+    let ui = laid_out("settings", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    for _ in 0..30 {
+        key(&ui, Key::DownArrow);
+    }
+    settle();
+    assert!(store.get_scrolled() > 200.0, "{}", store.get_scrolled());
+    let mut before = store.get_scrolled();
+    // Up all the way: never past what lies between.
+    for _ in 0..60 {
+        key(&ui, Key::UpArrow);
+        settle();
+        let now = store.get_scrolled();
+        assert!(before - now < 400.0, "from {before} to {now}");
+        before = now;
+    }
+    assert_eq!(before, 0.0);
+    let names = ["Play", "Library", "Store", "Settings"];
+    assert!(names.iter().any(|name| is_on(&ui, name)));
+    // And past the last of them there is nothing.
+    for _ in 0..6 {
+        key(&ui, Key::RightArrow);
+    }
+    assert!(is_on(&ui, "Settings"));
+}
+
+#[test]
+fn back_from_the_keyboard_on_screen_is_to_the_search_it_was_opened_from() {
+    let ui = laid_out("library", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    while !store.get_game_open() {
+        key(&ui, Key::DownArrow);
+        key(&ui, Key::Return);
+        if store.get_typing() {
+            key(&ui, Key::Escape);
+        }
+    }
+    key(&ui, Key::Escape);
+    press(&ui, "Search");
+    settle();
+    assert!(store.get_typing());
+    key(&ui, Key::Escape);
+    settle();
+    assert!(!store.get_typing() && is_on(&ui, "Search"));
+}
+
+#[test]
+fn after_naming_a_list_the_remote_is_on_it() {
+    let ui = laid_out("library", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    store.invoke_open(store.get_games().row_data(0).unwrap().id);
+    settle();
+    press(&ui, "New list");
+    settle();
+    assert!(store.get_typing_list());
+    for letter in "Rain".chars() {
+        store.invoke_key_type(letter.to_string().into());
+    }
+    press(&ui, "Add");
+    settle();
+    settle();
+    assert!(!store.get_typing() && is_on(&ui, "Rain"));
+}
+
+#[test]
+fn a_screen_reader_is_told_what_is_drawn_beside_a_game() {
+    let ui = laid_out("store", "desk", (1280, 2400));
+    let said: Vec<String> = i_slint_backend_testing::ElementQuery::from_root(&ui)
+        .match_predicate(|it| it.accessible_label().is_some_and(|label| label.starts_with("See the page of ")))
+        .find_all()
+        .iter()
+        .map(|it| it.accessible_description().unwrap_or_default().to_string())
+        .collect();
+    let some = |parts: &[&str]| said.iter().any(|said| parts.iter().all(|part| said.contains(part)));
+    assert!(some(&["Installed"]) && some(&["You have it"]), "{said:?}");
+    assert!(some(&["Usually ", "%", "Steam"]), "{said:?}");
+    assert!(!said.iter().any(|said| said.contains("You have it") && said.contains('$')), "{said:?}");
+}

@@ -118,8 +118,8 @@ component GogCard inherits Card {
 component Folders inherits VerticalLayout {
     spacing: 8px;
     Text { text: Store.choosing-at == "" ? @tr("Where are they?") : Store.choosing-at; color: Theme.text; font-size: Theme.text-label; font-weight: 600; wrap: char-wrap; }
-    HorizontalLayout {
-        alignment: start;
+    // (In more lines where a phone, or a language with longer words, needs them.)
+    FlexboxLayout {
         spacing: 10px;
         if Store.choosing-at != "" : Button { primary: true; text: @tr("Choose this folder"); clicked => { Store.choose-this(); } }
         if Store.choosing-at != "" : Button { text: @tr("Up"); accessible-label: @tr("Up to the folder this one is in"); clicked => { Store.choose-up(); } }

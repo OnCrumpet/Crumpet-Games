@@ -88,7 +88,12 @@ impl App {
         let installed = mine.as_ref().is_some_and(|game| game.installed());
         let pixels = self.shop_picture(app);
         let through_proton = app.through_proton;
+        // (Nobody buys a game at Flathub or F-Droid: there, it is only installed or not.)
+        let owned =
+            mine.as_ref().is_some_and(|game| game.copies.iter().any(|copy| !crate::always_free(copy.id.source)));
+        let stores: Vec<SourceKind> = ids.iter().map(|id| id.source).collect();
         StoreRow {
+            told: self.told(app, owned, installed, &stores).into(),
             // (Play starts the copy that is here, whichever store's it is.)
             id: match (&mine, installed) {
                 (Some(game), true) => game.first().id.to_string().into(),
@@ -105,8 +110,7 @@ impl App {
                 _ => self.extra(&app.id).players,
             })
             .into(),
-            // (Nobody buys a game at Flathub or F-Droid: there, it is only installed or not.)
-            owned: mine.is_some_and(|game| game.copies.iter().any(|copy| !crate::always_free(copy.id.source))),
+            owned,
             installed,
             runs: match (app.id.source, through_proton) {
                 (_, true) => i18n::tr("Windows game, through Proton").into(),
@@ -116,8 +120,28 @@ impl App {
             why: Default::default(),
             has_picture: pixels.is_some(),
             picture: pixels.map(slint::Image::from_rgba8).unwrap_or_default(),
-            stores: marks(ids.iter().map(|id| id.source)),
+            stores: marks(stores),
         }
+    }
+
+    /// What a screen reader says of a game among others, after its name: all that is drawn
+    /// there, in one breath.
+    fn told(&self, app: &AppSummary, owned: bool, installed: bool, stores: &[SourceKind]) -> String {
+        let mut said = vec![rating(app)];
+        match (installed, owned) {
+            (true, _) => said.push(i18n::tr("Installed")),
+            (_, true) => said.push(i18n::tr("You have it")),
+            _ => {
+                said.push(price(app));
+                if let Some(discount) = &app.discount {
+                    said.push(off(discount));
+                    said.push(i18n::tr(&format!("Usually {}", discount.was)));
+                }
+            }
+        }
+        said.extend(marks(stores.iter().copied()).iter().map(|mark| mark.name.to_string()));
+        said.retain(|part| !part.is_empty());
+        said.join(", ")
     }
 
     /// The store page: as it opens, unless something was looked for.

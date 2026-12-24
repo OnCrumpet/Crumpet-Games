@@ -1,7 +1,6 @@
 // What more than one page draws.
 
 import { Theme, Reach, ChoiceChip, TextField } from "@CrumpetKit";
-import { ScrollView } from "std-widgets.slint";
 import { Store, GameCard, StoreMark, Layout } from "types.slint";
 
 // The stores a game is from: a dot in each one's colour, and its name.
@@ -105,8 +104,11 @@ export component GameTile inherits Rectangle {
     in property <GameCard> game;
     in property <bool> here;
     in property <bool> bare;
+    // Its place among all of them.
+    in property <int> n;
     callback clicked();
     accessible-role: button;
+    accessible-item-index: root.n;
     accessible-label: root.game.name;
     accessible-description: root.game.note;
     accessible-action-default => { root.clicked(); }
@@ -146,12 +148,39 @@ export component Head inherits Rectangle {
 }
 
 // A page: as wide as its place, and scrolled to whatever the keyboard is on.
-export component Scrolled inherits ScrollView {
+export component Scrolled inherits Rectangle {
+    in-out property <length> content-y <=> flick.content-y;
+    flick := Flickable {
+        content-width: self.width;
+        @children
+    }
+    // How far down the page is, for the pointer to pull too. (Slint's own bar goes by the
+    // system's light or dark, not by the look chosen here, and was hard to see.)
+    if flick.content-height > root.height + 1px : bar := TouchArea {
+        property <length> long: max(32px, root.height * root.height / flick.content-height);
+        property <length> room: root.height - self.long - 8px;
+        property <length> began;
+        x: root.width - self.width;
+        width: 12px;
+        accessible-role: none;
+        pointer-event(event) => { if (event.kind == PointerEventKind.down) { self.began = root.content-y; } }
+        moved => {
+            if (self.pressed) {
+                root.content-y = clamp(self.began - (self.mouse-y - self.pressed-y) * (flick.content-height - root.height) / max(1px, self.room), root.height - flick.content-height, 0px);
+            }
+        }
+        Rectangle {
+            x: parent.width - self.width - 3px;
+            y: 4px + bar.room * clamp(-root.content-y / (flick.content-height - root.height), 0, 1);
+            width: bar.has-hover || bar.pressed ? 7px : 5px;
+            height: bar.long;
+            border-radius: self.width / 2;
+            background: Theme.edge;
+        }
+    }
     // As narrow as a phone held upright.
     out property <bool> compact: root.width < 600px;
     out property <length> edge: root.compact ? 16px : 28px;
-    content-width: self.width;
-    mouse-drag-pan-enabled: true;
     public function show(from: length, until: length) {
         root.content-y = Reach.scrolled(root.content-y, root.height, from, until);
     }
@@ -166,12 +195,13 @@ export component Scrolled inherits ScrollView {
     init => {
         root.of-game = Store.game-open;
         root.content-y = root.kept;
+        Store.scrolled = -root.kept;
     }
     // (A page that is on its way out as a game's opens over it, or the other way about, is
     // still told of the first control of the new one: it must not go there, nor keep that.)
     property <bool> of-game;
     property <bool> leaving: root.of-game != Store.game-open;
-    changed content-y => { if (!Store.going-round && !root.leaving) { root.kept = root.content-y; } }
+    changed content-y => { if (!Store.going-round && !root.leaving) { root.kept = root.content-y; Store.scrolled = -root.content-y; } }
     changed top => { root.content-y = 0px; }
     // (While an arrow goes round the page to see where everything is, Slint begins to scroll
     // to each control it passes. That is stopped where it began, and the page goes only to
@@ -244,6 +274,11 @@ export component Shelf inherits Rectangle {
         }
     }
 
+    // (For a screen reader the game that is ringed has the keyboard, not the shelf.)
+    accessible-role: list;
+    accessible-label: @tr("Games");
+    accessible-item-count: root.games.length;
+    accessible-delegate-focus: root.at;
     forward-focus: keys;
     keys := FocusScope {
         focus-on-click: false;
@@ -264,7 +299,7 @@ export component Shelf inherits Rectangle {
     // (A tile keeps its game for as long as that is in view, so nothing is made again but
     // the row that comes in.)
     for slot in root.made : GameTile {
-        property <int> n: root.first + mod(slot - root.first, max(1, root.made));
+        n: root.first + mod(slot - root.first, max(1, root.made));
         game: root.games[self.n];
         bare: root.bare;
         here: keys.has-focus && root.at == self.n;
@@ -288,8 +323,8 @@ export component Heading inherits HorizontalLayout {
 export component PcApps inherits HorizontalLayout {
     alignment: start;
     spacing: 8px;
-    if Store.android && Store.steam-link : ChoiceChip { text: "Steam Link"; accessible-label: @tr("Open Steam Link"); clicked => { Store.open-pc-app(0); } }
-    if Store.android && Store.moonlight : ChoiceChip { text: "Moonlight"; accessible-label: @tr("Open Moonlight"); clicked => { Store.open-pc-app(1); } }
+    if Store.android && Store.steam-link : ChoiceChip { text: "Steam Link"; choice: false; accessible-label: @tr("Open Steam Link"); clicked => { Store.open-pc-app(0); } }
+    if Store.android && Store.moonlight : ChoiceChip { text: "Moonlight"; choice: false; accessible-label: @tr("Open Moonlight"); clicked => { Store.open-pc-app(1); } }
 }
 
 // What the person says of the game that is shown, and whether the library shows it.
@@ -308,8 +343,8 @@ export component Lists inherits FlexboxLayout {
     property <bool> adding;
     spacing: 8px;
     Text { text: @tr("Your lists"); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; height: 32px; }
-    for list in Store.game-lists : ChoiceChip { text: list.name; selected: list.on; clicked => { Store.turn-list(list.at); } }
-    another := ChoiceChip { text: @tr("New list"); selected: root.adding; clicked => { if (Store.layout == Layout.tv) { Store.type-list(); } else { root.adding = !root.adding; } } }
+    for list in Store.game-lists : ChoiceChip { text: list.name; selected: list.on; init => { if (Store.new-list != "" && Store.new-list == list.name) { Store.new-list = ""; self.focus(); } } clicked => { Store.turn-list(list.at); } }
+    another := ChoiceChip { text: @tr("New list"); selected: root.adding; choice: false; clicked => { if (Store.layout == Layout.tv) { Store.type-list(); } else { root.adding = !root.adding; } } }
     if root.adding : FocusScope {
         width: 220px;
         height: 32px;
@@ -326,6 +361,7 @@ export component Lists inherits FlexboxLayout {
             placeholder: @tr("With the kids");
             label: @tr("The new list’s name");
             init => { self.focus(); }
+            leave(on) => { Store.move-to(on ? 1 : 0, false); }
             accepted(name) => { another.focus(); root.adding = false; Store.add-to-list(name); }
         }
     }

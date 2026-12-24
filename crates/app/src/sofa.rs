@@ -120,7 +120,10 @@ impl App {
             ui.global::<Store>().set_going_round(true);
             ui.global::<Reach>().set_going_round(true);
             // (Found by then; and the page goes to where it is.)
-            around::step(&ui, way, fresh, told, |ui| {
+            // (On a TV the pages are named along the top, not at the side: an arrow stays in
+            // its row.)
+            let out_of_row = ui.global::<Store>().get_layout() != Layout::Tv;
+            around::step(&ui, way, fresh, out_of_row, told, |ui| {
                 ui.global::<Store>().set_going_round(false);
                 ui.global::<Reach>().set_going_round(false);
                 ui.global::<Store>().invoke_waited();
@@ -271,6 +274,8 @@ impl App {
         };
         *self.typing.lock().unwrap() = Typing { keys: osk::Model::default(), text: text.to_string(), what };
         store.set_typing_list(what == For::List);
+        // (Back is to where it was asked for, not to a game that was open before.)
+        store.set_back_on_shelf(false);
         self.show_keys(&ui);
         store.set_typing(true);
     }
@@ -376,7 +381,10 @@ impl App {
                 store.set_query(text.as_str().into());
                 self.find(&text);
             }
-            For::List => self.add_to_list(&text),
+            For::List => {
+                store.set_new_list(text.as_str().into());
+                self.add_to_list(&text)
+            }
         }
     }
 }

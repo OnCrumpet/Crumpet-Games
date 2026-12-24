@@ -11,6 +11,7 @@ import { Facts, Tags, Reviews, Offers } from "choose.slint";
 import { SettingsPage } from "settings.slint";
 
 component Tab inherits Press {
+    page-scrolled: Store.scrolled;
     in property <string> text;
     in property <bool> here;
     width: words.preferred-width + 8px;
@@ -98,7 +99,8 @@ component TvPlay inherits VerticalLayout {
         room: root.width;
         above: Store.has-last && Store.game.id == Store.last.id ? @tr("Keep playing") : "";
         Start {
-            first: Store.by-keys && !Store.back-on-shelf;
+            // (Not from "Another one", which the remote is on as games are picked.)
+            first: Store.by-keys && !Store.back-on-shelf && !Store.picking;
             if Store.total > 1 : Button { text: Store.picking && Store.has-picked ? @tr("Another one") : @tr("Pick for me"); clicked => { Store.pick(); } }
         }
     }
@@ -141,8 +143,8 @@ component TvLibrary inherits VerticalLayout {
     // arrow does not find its way along what moves under it.)
     FlexboxLayout {
         spacing: 8px;
-        ChoiceChip { text: Store.words == "" ? @tr("Search") : "“" + Store.words + "”"; selected: Store.words != ""; init => { if (Store.by-keys && !(Store.back-on-shelf && Store.games.length > 0)) { self.focus(); } } clicked => { Store.type(true); } }
-        ChoiceChip { text: Store.order == 0 ? @tr("By name") : Store.order == 1 ? @tr("Played last") : @tr("Played longest"); clicked => { Store.set-order(mod(Store.order + 1, 3)); } }
+        ChoiceChip { text: Store.words == "" ? @tr("Search") : "“" + Store.words + "”"; selected: Store.words != ""; choice: false; init => { if (Store.by-keys && !(Store.back-on-shelf && Store.games.length > 0)) { self.focus(); } } clicked => { Store.type(true); } }
+        ChoiceChip { text: Store.order == 0 ? @tr("By name") : Store.order == 1 ? @tr("Played last") : @tr("Played longest"); choice: false; clicked => { Store.set-order(mod(Store.order + 1, 3)); } }
         ChoiceChip { text: @tr("Installed"); selected: Store.only-installed; clicked => { Store.set-installed(!Store.only-installed); } }
         for mark[at] in Store.stores : ChoiceChip { text: mark.name; selected: Store.store == at; clicked => { Store.set-store(Store.store == at ? -1 : at); } }
         ChoiceChip { text: @tr("One player"); selected: Store.who == 1; clicked => { Store.set-who(Store.who == 1 ? 0 : 1); } }
@@ -300,6 +302,10 @@ component Keys inherits FocusScope {
     property <length> half: min(26px, root.width / 24);
     focus-on-click: false;
     init => { self.focus(); }
+    // (For a screen reader the key that is lit has the keyboard, not all of them.)
+    accessible-role: groupbox;
+    accessible-label: Store.typing-list ? @tr("The new list’s name") : @tr("Search");
+    accessible-delegate-focus: Store.key-line * 100 + Store.key-at;
     key-pressed(event) => {
         if (event.text == Key.UpArrow) { Store.key-move(0); return accept; }
         if (event.text == Key.DownArrow) { Store.key-move(1); return accept; }
@@ -326,6 +332,7 @@ component Keys inherits FocusScope {
                 accessible-role: text;
                 accessible-label: Store.typing-list ? @tr("The new list’s name") : @tr("Search");
                 accessible-value: Store.typed;
+                accessible-live-region: polite;
                 Text { x: 16px; width: parent.width - 32px; height: 100%; text: Store.typed == "" && Store.typing-list ? @tr("The new list’s name") : Store.typed + "|"; color: Store.typed == "" && Store.typing-list ? Theme.text-dim : Theme.text; font-size: 20px; vertical-alignment: center; overflow: elide; accessible-role: none; }
             }
         }
@@ -337,6 +344,7 @@ component Keys inherits FocusScope {
                 width: cap.span * root.half;
                 accessible-role: button;
                 accessible-label: cap.label;
+                accessible-item-index: line * 100 + n;
                 accessible-action-default => { Store.key-press(line, n); }
                 Rectangle {
                     x: 3px;

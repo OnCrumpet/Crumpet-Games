@@ -46,7 +46,7 @@ component Opens inherits Rectangle {
     out property <bool> has-hover: page.has-hover;
     accessible-role: button;
     accessible-label: @tr("See the page of {}", root.game.name);
-    accessible-description: root.game.rating + (root.game.price != "" ? ", " + root.game.price : "");
+    accessible-description: root.game.told;
     accessible-action-default => { page.clicked(); }
     page := Press {
         ring-radius: Theme.corner-large;

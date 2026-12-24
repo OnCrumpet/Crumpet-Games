@@ -168,6 +168,10 @@ msgctxt "AppWindow"
 msgid "Games"
 msgstr "الألعاب"
 
+msgctxt "Shelf"
+msgid "Games"
+msgstr "الألعاب"
+
 msgctxt "FromPc"
 msgid "Games on your PC"
 msgstr "ألعاب حاسوبك"

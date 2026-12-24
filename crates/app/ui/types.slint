@@ -53,6 +53,8 @@ export struct StoreRow {
     off: string,
     // Who can play it: "One player · Together"; "" where nobody says.
     who: string,
+    // All of these in one line, for a screen reader.
+    told: string,
     owned: bool,
     installed: bool,
     // Whether it runs here, in a few words, and whether that is a plain yes.
@@ -141,6 +143,8 @@ export global Store {
     in-out property <bool> by-keys;
     // Back from a game's page leads to the game it was opened from.
     in-out property <bool> back-on-shelf;
+    // How far the page is scrolled: what stays above it is that much further up for an arrow.
+    in-out property <length> scrolled;
     // An arrow nothing on the page took goes to the nearest control up, down, left or
     // right (0 to 3); to the first there is, where the keyboard is on nothing yet.
     callback move-to(int, bool);
@@ -376,6 +380,8 @@ export global Store {
     callback type(bool);
     // It is for the name of a list.
     in property <bool> typing-list;
+    // The list just named there, for the remote to go on from it.
+    in-out property <string> new-list;
     callback key-move(int);
     callback key-press(int, int);
     // From a real keyboard: what to add, or "" to take the last away.

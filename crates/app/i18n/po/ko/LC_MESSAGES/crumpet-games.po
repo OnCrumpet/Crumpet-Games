@@ -168,6 +168,10 @@ msgctxt "AppWindow"
 msgid "Games"
 msgstr "게임"
 
+msgctxt "Shelf"
+msgid "Games"
+msgstr "게임"
+
 msgctxt "FromPc"
 msgid "Games on your PC"
 msgstr "PC에 있는 게임"
