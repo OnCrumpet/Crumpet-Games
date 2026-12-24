@@ -32,6 +32,10 @@ msgctxt "TvPlay"
 msgid "Another one"
 msgstr "कोई और"
 
+msgctxt "Ages"
+msgid "Any age"
+msgstr "कोई भी उम्र"
+
 msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "दिखावट"
@@ -88,6 +92,10 @@ msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "डेस्कटॉप"
 
+msgctxt "FamilyPage"
+msgid "Do children play on this device?"
+msgstr "क्या इस डिवाइस पर बच्चे खेलते हैं?"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "डाउनलोड की जाँच"
@@ -108,6 +116,14 @@ msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "फ़ैमिली मोड हर Crumpet ऐप के लिए चालू है। इसे Crumpet Market की सेटिंग में बदला जाता है।"
 
+msgctxt "FamilyPage"
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "फ़ैमिली मोड उन गेम को हटा देता है जिन पर केवल वयस्कों के लिए होने का निशान है और उम्र चुनने पर उन गेम को भी जिनकी रेटिंग बड़े बच्चों के लिए है। Crumpet Games अभी Google Play और F-Droid के गेम की रेटिंग नहीं पढ़ सकता, इसलिए वे अब भी दिखते हैं: Google Play का अपना पैरेंटल कंट्रोल भी इस्तेमाल करें। आप इसे सेटिंग में बदल सकते हैं।"
+
+msgctxt "SettingsPage"
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "फ़ैमिली मोड: जिन गेम पर केवल वयस्कों के लिए होने का निशान है वे नहीं दिखाए जाते और उम्र चुनने पर वे भी नहीं जिनकी रेटिंग बड़े बच्चों के लिए है। Crumpet Games अभी Google Play और F-Droid के गेम की रेटिंग नहीं पढ़ सकता, इसलिए वे अब भी दिखते हैं। यहाँ अभी कोई PIN नहीं है: इस डिवाइस का इस्तेमाल करने वाला कोई भी इसे बंद कर सकता है।"
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "कम समीक्षाएँ"
@@ -117,6 +133,10 @@ msgid "Find a game"
 msgstr "गेम ढूँढें"
 
 msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "गेम ढूँढें"
+
+msgctxt "TvLibrary"
 msgid "Find a game"
 msgstr "गेम ढूँढें"
 
@@ -132,6 +152,10 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "ये उनके अपने विवरण से खोजे गए हैं, इसलिए कुछ काफ़ी अलग हो सकते हैं।"
 
+msgctxt "PcCard"
+msgid "Free and open source, for a PC with the free program Sunshine."
+msgstr "मुफ़्त और ओपन सोर्स, ऐसे PC के लिए जिस पर मुफ़्त प्रोग्राम Sunshine हो।"
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "गेम कंट्रोलर"
@@ -143,6 +167,18 @@ msgstr "गेम कंट्रोलर: इसका डी-पैड या
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "गेम"
+
+msgctxt "FromPc"
+msgid "Games on your PC"
+msgstr "आपके PC के गेम"
+
+msgctxt "PcCard"
+msgid "Games on your PC"
+msgstr "आपके PC के गेम"
+
+msgctxt "PlayPage"
+msgid "Games on your PC"
+msgstr "आपके PC के गेम"
 
 msgctxt "PlayPage"
 msgid "Games you install from Steam, GOG or Flathub show here."
@@ -160,9 +196,21 @@ msgctxt "PlayPage"
 msgid "Games you install on this device show here."
 msgstr "इस डिवाइस पर इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
 
+msgctxt "TvLibrary"
+msgid "Games you install on this device show here."
+msgstr "इस डिवाइस पर इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
+
 msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "इस डिवाइस पर इंस्टॉल किए गए गेम यहाँ दिखते हैं।"
+
+msgctxt "PcCard"
+msgid "Get Moonlight"
+msgstr "Moonlight पाएँ"
+
+msgctxt "PcCard"
+msgid "Get Steam Link"
+msgstr "Steam Link पाएँ"
 
 msgctxt "Notice"
 msgid "Got it"
@@ -179,6 +227,10 @@ msgstr "छिपाएँ"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "यह कैसे बनता है"
+
+msgctxt "FamilyPage"
+msgid "How old is the youngest?"
+msgstr "सबसे छोटे बच्चे की उम्र क्या है?"
 
 msgctxt "GamePage"
 msgid "Install with Steam"
@@ -260,6 +312,10 @@ msgctxt "Lists"
 msgid "New list"
 msgstr "नई सूची"
 
+msgctxt "FamilyPage"
+msgid "No children play here"
+msgstr "यहाँ बच्चे नहीं खेलते"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "कोई गेम नहीं मिला"
@@ -328,6 +384,14 @@ msgctxt "Found"
 msgid "Only games that run on this device are shown."
 msgstr "केवल वही गेम दिखते हैं जो इस डिवाइस पर चलते हैं।"
 
+msgctxt "PcApps"
+msgid "Open Moonlight"
+msgstr "Moonlight खोलें"
+
+msgctxt "PcCard"
+msgid "Open Moonlight"
+msgstr "Moonlight खोलें"
+
 msgctxt "GamePage"
 msgid "Open RetroArch"
 msgstr "RetroArch खोलें"
@@ -335,6 +399,14 @@ msgstr "RetroArch खोलें"
 msgctxt "TvGame"
 msgid "Open RetroArch"
 msgstr "RetroArch खोलें"
+
+msgctxt "PcApps"
+msgid "Open Steam Link"
+msgstr "Steam Link खोलें"
+
+msgctxt "PcCard"
+msgid "Open Steam Link"
+msgstr "Steam Link खोलें"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -391,6 +463,10 @@ msgstr "खेलें"
 msgctxt "Tv"
 msgid "Play"
 msgstr "खेलें"
+
+msgctxt "PcCard"
+msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"
+msgstr "अपने PC के गेम अपने घर के नेटवर्क पर इस डिवाइस पर खेलें। गेम PC पर चलते हैं, इसलिए उसका चालू होना ज़रूरी है। दूसरे निर्माताओं के ये ऐप यह काम करते हैं:"
 
 msgctxt "LastWords"
 msgid "Play {}"
@@ -792,6 +868,10 @@ msgctxt "Folders"
 msgid "Up to the folder this one is in"
 msgstr "उस फ़ोल्डर में जाएँ जिसमें यह है"
 
+msgctxt "Ages"
+msgid "Up to {}"
+msgstr "{} तक"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "अपडेट"
@@ -799,6 +879,10 @@ msgstr "अपडेट"
 msgctxt "Cost"
 msgid "Usually {}"
 msgstr "सामान्य कीमत {}"
+
+msgctxt "PcCard"
+msgid "Valve's own app, for a PC with Steam running."
+msgstr "Valve का अपना ऐप, ऐसे PC के लिए जिस पर Steam चल रहा हो।"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -843,6 +927,10 @@ msgstr "काम चल रहा है"
 msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "जानने लायक"
+
+msgctxt "FamilyPage"
+msgid "Yes, switch on family mode"
+msgstr "हाँ, फ़ैमिली मोड चालू करें"
 
 msgctxt "Costs"
 msgid "You have it"

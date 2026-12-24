@@ -32,6 +32,10 @@ msgctxt "TvPlay"
 msgid "Another one"
 msgstr "別のゲーム"
 
+msgctxt "Ages"
+msgid "Any age"
+msgstr "年齢を問わない"
+
 msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "外観"
@@ -88,6 +92,10 @@ msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "デスクトップ"
 
+msgctxt "FamilyPage"
+msgid "Do children play on this device?"
+msgstr "このデバイスでお子さまが遊びますか？"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "ダウンロードの確認"
@@ -108,6 +116,14 @@ msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "ファミリーモードは、すべての Crumpet アプリでオンになっています。変更は Crumpet Market の設定で行います。"
 
+msgctxt "FamilyPage"
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "ファミリーモードでは、成人向けとされたゲームが除かれ、年齢を選ぶと、より年上の子ども向けとされたゲームも除かれます。Crumpet Games はまだ Google Play と F-Droid のゲームのレーティングを読み取れないため、それらは引き続き表示されます。Google Play の保護者による使用制限もあわせてご利用ください。設定でいつでも変更できます。"
+
+msgctxt "SettingsPage"
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "ファミリーモード：成人向けとされたゲームが除かれ、年齢を選ぶと、より年上の子ども向けとされたゲームも除かれます。Crumpet Games はまだ Google Play と F-Droid のゲームのレーティングを読み取れないため、それらは引き続き表示されます。ここにはまだ PIN がなく、このデバイスを使う人は誰でもオフにできます。"
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "レビューを減らす"
@@ -117,6 +133,10 @@ msgid "Find a game"
 msgstr "ゲームを探す"
 
 msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "ゲームを探す"
+
+msgctxt "TvLibrary"
 msgid "Find a game"
 msgstr "ゲームを探す"
 
@@ -132,6 +152,10 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "ゲーム自身の説明をもとに探したため、かなり違うものもあるかもしれません。"
 
+msgctxt "PcCard"
+msgid "Free and open source, for a PC with the free program Sunshine."
+msgstr "無料のオープンソースアプリです。無料のプログラム Sunshine を入れた PC で使えます。"
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "ゲームコントローラー"
@@ -143,6 +167,18 @@ msgstr "ゲームコントローラー：十字キーまたはスティックで
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "ゲーム"
+
+msgctxt "FromPc"
+msgid "Games on your PC"
+msgstr "PC のゲーム"
+
+msgctxt "PcCard"
+msgid "Games on your PC"
+msgstr "PC のゲーム"
+
+msgctxt "PlayPage"
+msgid "Games on your PC"
+msgstr "PC のゲーム"
 
 msgctxt "PlayPage"
 msgid "Games you install from Steam, GOG or Flathub show here."
@@ -160,9 +196,21 @@ msgctxt "PlayPage"
 msgid "Games you install on this device show here."
 msgstr "この端末にインストールしたゲームがここに表示されます。"
 
+msgctxt "TvLibrary"
+msgid "Games you install on this device show here."
+msgstr "この端末にインストールしたゲームがここに表示されます。"
+
 msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "この端末にインストールしたゲームがここに表示されます。"
+
+msgctxt "PcCard"
+msgid "Get Moonlight"
+msgstr "Moonlight を入手"
+
+msgctxt "PcCard"
+msgid "Get Steam Link"
+msgstr "Steam Link を入手"
 
 msgctxt "Notice"
 msgid "Got it"
@@ -179,6 +227,10 @@ msgstr "隠す"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "ビルド方法"
+
+msgctxt "FamilyPage"
+msgid "How old is the youngest?"
+msgstr "いちばん小さいお子さまは何歳ですか？"
 
 msgctxt "GamePage"
 msgid "Install with Steam"
@@ -260,6 +312,10 @@ msgctxt "Lists"
 msgid "New list"
 msgstr "新しいリスト"
 
+msgctxt "FamilyPage"
+msgid "No children play here"
+msgstr "子どもは遊びません"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "ゲームが見つかりません"
@@ -328,6 +384,14 @@ msgctxt "Found"
 msgid "Only games that run on this device are shown."
 msgstr "この端末で動くゲームだけが表示されます。"
 
+msgctxt "PcApps"
+msgid "Open Moonlight"
+msgstr "Moonlight を開く"
+
+msgctxt "PcCard"
+msgid "Open Moonlight"
+msgstr "Moonlight を開く"
+
 msgctxt "GamePage"
 msgid "Open RetroArch"
 msgstr "RetroArch を開く"
@@ -335,6 +399,14 @@ msgstr "RetroArch を開く"
 msgctxt "TvGame"
 msgid "Open RetroArch"
 msgstr "RetroArch を開く"
+
+msgctxt "PcApps"
+msgid "Open Steam Link"
+msgstr "Steam Link を開く"
+
+msgctxt "PcCard"
+msgid "Open Steam Link"
+msgstr "Steam Link を開く"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -391,6 +463,10 @@ msgstr "プレイ"
 msgctxt "Tv"
 msgid "Play"
 msgstr "プレイ"
+
+msgctxt "PcCard"
+msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"
+msgstr "家のネットワークを通じて、PC のゲームをこのデバイスで遊べます。ゲームは PC で動くため、PC の電源が入っている必要があります。次のアプリ（他社製）で遊べます："
 
 msgctxt "LastWords"
 msgid "Play {}"
@@ -792,6 +868,10 @@ msgctxt "Folders"
 msgid "Up to the folder this one is in"
 msgstr "このフォルダーが入っているフォルダーへ"
 
+msgctxt "Ages"
+msgid "Up to {}"
+msgstr "{} 歳まで"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "アップデート"
@@ -799,6 +879,10 @@ msgstr "アップデート"
 msgctxt "Cost"
 msgid "Usually {}"
 msgstr "通常価格 {}"
+
+msgctxt "PcCard"
+msgid "Valve's own app, for a PC with Steam running."
+msgstr "Valve 自身のアプリです。Steam を起動している PC で使えます。"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -843,6 +927,10 @@ msgstr "処理中"
 msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "知っておくとよいこと"
+
+msgctxt "FamilyPage"
+msgid "Yes, switch on family mode"
+msgstr "はい、ファミリーモードをオンにする"
 
 msgctxt "Costs"
 msgid "You have it"

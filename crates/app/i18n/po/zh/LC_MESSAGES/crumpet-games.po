@@ -32,6 +32,10 @@ msgctxt "TvPlay"
 msgid "Another one"
 msgstr "换一个"
 
+msgctxt "Ages"
+msgid "Any age"
+msgstr "任何年龄"
+
 msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "外观"
@@ -88,6 +92,10 @@ msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "桌面"
 
+msgctxt "FamilyPage"
+msgid "Do children play on this device?"
+msgstr "有孩子在这台设备上玩游戏吗？"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "下载检查"
@@ -108,6 +116,14 @@ msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "家庭模式已开启，对所有 Crumpet 应用生效。可在 Crumpet Market 的设置中更改。"
 
+msgctxt "FamilyPage"
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "家庭模式会略去标为仅限成人的游戏；选择年龄后，还会略去分级适合更大孩子的游戏。Crumpet Games 目前还无法读取 Google Play 和 F-Droid 游戏的分级，因此这些游戏仍会显示：请同时使用 Google Play 自带的家长控制。您可以在设置中更改。"
+
+msgctxt "SettingsPage"
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "家庭模式：略去标为仅限成人的游戏；选择年龄后，还会略去分级适合更大孩子的游戏。Crumpet Games 目前还无法读取 Google Play 和 F-Droid 游戏的分级，因此这些游戏仍会显示。这里还没有 PIN：任何使用这台设备的人都可以将其关闭。"
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "收起评测"
@@ -117,6 +133,10 @@ msgid "Find a game"
 msgstr "找一款游戏"
 
 msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "找一款游戏"
+
+msgctxt "TvLibrary"
 msgid "Find a game"
 msgstr "找一款游戏"
 
@@ -132,6 +152,10 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "根据游戏自己的介绍找到，有些可能差别很大。"
 
+msgctxt "PcCard"
+msgid "Free and open source, for a PC with the free program Sunshine."
+msgstr "免费开源，用于装有免费程序 Sunshine 的电脑。"
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "游戏手柄"
@@ -143,6 +167,18 @@ msgstr "游戏手柄：方向键或摇杆用于移动，下方按键是确定，
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "游戏"
+
+msgctxt "FromPc"
+msgid "Games on your PC"
+msgstr "您电脑上的游戏"
+
+msgctxt "PcCard"
+msgid "Games on your PC"
+msgstr "您电脑上的游戏"
+
+msgctxt "PlayPage"
+msgid "Games on your PC"
+msgstr "您电脑上的游戏"
 
 msgctxt "PlayPage"
 msgid "Games you install from Steam, GOG or Flathub show here."
@@ -160,9 +196,21 @@ msgctxt "PlayPage"
 msgid "Games you install on this device show here."
 msgstr "您在此设备上安装的游戏会显示在这里。"
 
+msgctxt "TvLibrary"
+msgid "Games you install on this device show here."
+msgstr "您在此设备上安装的游戏会显示在这里。"
+
 msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "您在此设备上安装的游戏会显示在这里。"
+
+msgctxt "PcCard"
+msgid "Get Moonlight"
+msgstr "获取 Moonlight"
+
+msgctxt "PcCard"
+msgid "Get Steam Link"
+msgstr "获取 Steam Link"
 
 msgctxt "Notice"
 msgid "Got it"
@@ -179,6 +227,10 @@ msgstr "隐藏"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "构建方式"
+
+msgctxt "FamilyPage"
+msgid "How old is the youngest?"
+msgstr "最小的孩子几岁？"
 
 msgctxt "GamePage"
 msgid "Install with Steam"
@@ -260,6 +312,10 @@ msgctxt "Lists"
 msgid "New list"
 msgstr "新建列表"
 
+msgctxt "FamilyPage"
+msgid "No children play here"
+msgstr "没有孩子在这里玩"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "未找到游戏"
@@ -328,6 +384,14 @@ msgctxt "Found"
 msgid "Only games that run on this device are shown."
 msgstr "只显示能在此设备上运行的游戏。"
 
+msgctxt "PcApps"
+msgid "Open Moonlight"
+msgstr "打开 Moonlight"
+
+msgctxt "PcCard"
+msgid "Open Moonlight"
+msgstr "打开 Moonlight"
+
 msgctxt "GamePage"
 msgid "Open RetroArch"
 msgstr "打开 RetroArch"
@@ -335,6 +399,14 @@ msgstr "打开 RetroArch"
 msgctxt "TvGame"
 msgid "Open RetroArch"
 msgstr "打开 RetroArch"
+
+msgctxt "PcApps"
+msgid "Open Steam Link"
+msgstr "打开 Steam Link"
+
+msgctxt "PcCard"
+msgid "Open Steam Link"
+msgstr "打开 Steam Link"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -391,6 +463,10 @@ msgstr "开始游戏"
 msgctxt "Tv"
 msgid "Play"
 msgstr "开始游戏"
+
+msgctxt "PcCard"
+msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"
+msgstr "通过家庭网络，在这台设备上玩您电脑上的游戏。游戏在电脑上运行，因此电脑必须开着。以下由其他开发者制作的应用可以做到："
 
 msgctxt "LastWords"
 msgid "Play {}"
@@ -792,6 +868,10 @@ msgctxt "Folders"
 msgid "Up to the folder this one is in"
 msgstr "回到上一级文件夹"
 
+msgctxt "Ages"
+msgid "Up to {}"
+msgstr "{} 岁及以下"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "更新"
@@ -799,6 +879,10 @@ msgstr "更新"
 msgctxt "Cost"
 msgid "Usually {}"
 msgstr "原价 {}"
+
+msgctxt "PcCard"
+msgid "Valve's own app, for a PC with Steam running."
+msgstr "Valve 自家的应用，用于正在运行 Steam 的电脑。"
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -843,6 +927,10 @@ msgstr "处理中"
 msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "值得了解"
+
+msgctxt "FamilyPage"
+msgid "Yes, switch on family mode"
+msgstr "是，开启家庭模式"
 
 msgctxt "Costs"
 msgid "You have it"

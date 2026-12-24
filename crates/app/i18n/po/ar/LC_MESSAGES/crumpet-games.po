@@ -32,6 +32,10 @@ msgctxt "TvPlay"
 msgid "Another one"
 msgstr "لعبة أخرى"
 
+msgctxt "Ages"
+msgid "Any age"
+msgstr "أي عمر"
+
 msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "المظهر"
@@ -88,6 +92,10 @@ msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "سطح المكتب"
 
+msgctxt "FamilyPage"
+msgid "Do children play on this device?"
+msgstr "هل يلعب أطفال على هذا الجهاز؟"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "فحص التنزيل"
@@ -108,6 +116,14 @@ msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "وضع العائلة مفعّل في كل تطبيقات Crumpet. يمكن تغييره من إعدادات Crumpet Market."
 
+msgctxt "FamilyPage"
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "يستبعد الوضع العائلي الألعاب المصنّفة للبالغين فقط، وعند اختيار عمر يستبعد أيضًا الألعاب المصنّفة لأطفال أكبر سنًا. لا يستطيع Crumpet Games بعد قراءة تصنيفات ألعاب Google Play وF-Droid، لذا تظل معروضة: استخدم أيضًا أدوات الرقابة الأبوية في Google Play. يمكنك تغيير ذلك في الإعدادات."
+
+msgctxt "SettingsPage"
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "الوضع العائلي: تُستبعد الألعاب المصنّفة للبالغين فقط، وعند اختيار عمر تُستبعد أيضًا الألعاب المصنّفة لأطفال أكبر سنًا. لا يستطيع Crumpet Games بعد قراءة تصنيفات ألعاب Google Play وF-Droid، لذا تظل معروضة. لا يوجد رمز PIN هنا بعد: يمكن لأي شخص يستخدم هذا الجهاز إيقافه."
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "مراجعات أقل"
@@ -117,6 +133,10 @@ msgid "Find a game"
 msgstr "ابحث عن لعبة"
 
 msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "ابحث عن لعبة"
+
+msgctxt "TvLibrary"
 msgid "Find a game"
 msgstr "ابحث عن لعبة"
 
@@ -132,6 +152,10 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "عُثر عليها من وصفها لنفسها، لذا قد يكون بعضها مختلفًا تمامًا."
 
+msgctxt "PcCard"
+msgid "Free and open source, for a PC with the free program Sunshine."
+msgstr "مجاني ومفتوح المصدر، لحاسوب عليه البرنامج المجاني Sunshine."
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "يد التحكم"
@@ -143,6 +167,18 @@ msgstr "يد التحكم: الأسهم أو العصا للتنقل، والز�
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "الألعاب"
+
+msgctxt "FromPc"
+msgid "Games on your PC"
+msgstr "ألعاب حاسوبك"
+
+msgctxt "PcCard"
+msgid "Games on your PC"
+msgstr "ألعاب حاسوبك"
+
+msgctxt "PlayPage"
+msgid "Games on your PC"
+msgstr "ألعاب حاسوبك"
 
 msgctxt "PlayPage"
 msgid "Games you install from Steam, GOG or Flathub show here."
@@ -160,9 +196,21 @@ msgctxt "PlayPage"
 msgid "Games you install on this device show here."
 msgstr "تظهر هنا الألعاب التي تثبّتها على هذا الجهاز."
 
+msgctxt "TvLibrary"
+msgid "Games you install on this device show here."
+msgstr "تظهر هنا الألعاب التي تثبّتها على هذا الجهاز."
+
 msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "تظهر هنا الألعاب التي تثبّتها على هذا الجهاز."
+
+msgctxt "PcCard"
+msgid "Get Moonlight"
+msgstr "احصل على Moonlight"
+
+msgctxt "PcCard"
+msgid "Get Steam Link"
+msgstr "احصل على Steam Link"
 
 msgctxt "Notice"
 msgid "Got it"
@@ -179,6 +227,10 @@ msgstr "إخفاء"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "كيف يُبنى"
+
+msgctxt "FamilyPage"
+msgid "How old is the youngest?"
+msgstr "كم عمر أصغرهم؟"
 
 msgctxt "GamePage"
 msgid "Install with Steam"
@@ -260,6 +312,10 @@ msgctxt "Lists"
 msgid "New list"
 msgstr "قائمة جديدة"
 
+msgctxt "FamilyPage"
+msgid "No children play here"
+msgstr "لا يلعب أطفال هنا"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "لم يُعثر على أي لعبة"
@@ -328,6 +384,14 @@ msgctxt "Found"
 msgid "Only games that run on this device are shown."
 msgstr "تظهر فقط الألعاب التي تعمل على هذا الجهاز."
 
+msgctxt "PcApps"
+msgid "Open Moonlight"
+msgstr "فتح Moonlight"
+
+msgctxt "PcCard"
+msgid "Open Moonlight"
+msgstr "فتح Moonlight"
+
 msgctxt "GamePage"
 msgid "Open RetroArch"
 msgstr "فتح RetroArch"
@@ -335,6 +399,14 @@ msgstr "فتح RetroArch"
 msgctxt "TvGame"
 msgid "Open RetroArch"
 msgstr "فتح RetroArch"
+
+msgctxt "PcApps"
+msgid "Open Steam Link"
+msgstr "فتح Steam Link"
+
+msgctxt "PcCard"
+msgid "Open Steam Link"
+msgstr "فتح Steam Link"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -391,6 +463,10 @@ msgstr "العب"
 msgctxt "Tv"
 msgid "Play"
 msgstr "العب"
+
+msgctxt "PcCard"
+msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"
+msgstr "العب ألعاب حاسوبك على هذا الجهاز عبر شبكة منزلك. الحاسوب هو الذي يشغّلها، لذا يجب أن يكون مفتوحًا. هذه التطبيقات، من مطوّرين آخرين، تفعل ذلك:"
 
 msgctxt "LastWords"
 msgid "Play {}"
@@ -792,6 +868,10 @@ msgctxt "Folders"
 msgid "Up to the folder this one is in"
 msgstr "الانتقال إلى المجلد الذي يحتوي هذا المجلد"
 
+msgctxt "Ages"
+msgid "Up to {}"
+msgstr "حتى {}"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "التحديثات"
@@ -799,6 +879,10 @@ msgstr "التحديثات"
 msgctxt "Cost"
 msgid "Usually {}"
 msgstr "السعر المعتاد {}"
+
+msgctxt "PcCard"
+msgid "Valve's own app, for a PC with Steam running."
+msgstr "تطبيق Valve نفسها، لحاسوب يعمل عليه Steam."
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -843,6 +927,10 @@ msgstr "قيد العمل"
 msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "يجدر معرفته"
+
+msgctxt "FamilyPage"
+msgid "Yes, switch on family mode"
+msgstr "نعم، شغّل الوضع العائلي"
 
 msgctxt "Costs"
 msgid "You have it"

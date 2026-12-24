@@ -26,11 +26,13 @@ mod alike;
 mod android;
 mod choose;
 mod demo;
+mod family;
 mod find;
 mod fonts;
 mod front;
 mod i18n;
 mod marks;
+mod pc;
 mod pictures;
 mod play;
 mod retro;
@@ -68,8 +70,9 @@ pub struct Options {
     /// Made-up games and stores: nothing of this device is read or written.
     pub demo: bool,
     /// Where to open: `play`, `library`, `store`, `settings`, `store:words to look for`,
-    /// `game:steam:620`, `type:` for the TV's keyboard, or `welcome` for the first start's
-    /// notice, which the made-up games otherwise go without.
+    /// `game:steam:620`, `type:` for the TV's keyboard, or a step of the first start, which
+    /// the made-up games otherwise go without: `welcome` for its notice, `family` for what
+    /// Android is asked.
     pub page: String,
     pub size: Option<(u32, u32)>,
     /// Take a picture of the window here, once it has settled, and end.
@@ -115,6 +118,10 @@ impl Options {
 /// Everything behind the window.
 pub(crate) struct App {
     ui: slint::Weak<AppWindow>,
+    /// How it was started, to start it again when family mode changes (see `family.rs`):
+    /// this one is `over` then, and shows nothing more.
+    options: Options,
+    over: std::sync::atomic::AtomicBool,
     demo: bool,
     inline: bool,
     catalog: Catalog,
@@ -252,6 +259,21 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     // Before the window: its texts are put in the language as it is made.
     let ui = AppWindow::new()?;
     fonts::carry();
+    if let Some((width, height)) = options.size {
+        ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
+    }
+    let app = begin(&ui, options, None);
+    // (Where that is still to be asked, looking begins with the answer.)
+    if !app.asks_about_family() {
+        app.look();
+        app.go_to(&options.page);
+    }
+    Ok((ui, app))
+}
+
+/// Everything behind the window, put there for the first time or in place of the one
+/// `before`. What it has is not looked for yet.
+fn begin(ui: &AppWindow, options: &Options, before: Option<&App>) -> Arc<App> {
     let dirs = App::folders(options);
     let files = Files::of(&dirs.config, "games", options.demo); // (not shown)
     let (mut settings, settings_unread) = Settings::open(&files.settings);
@@ -262,25 +284,23 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     let language = options.language.clone().unwrap_or_else(|| i18n::chosen(&settings.language));
     i18n::set_language(&language);
     let _ = slint::select_bundled_translation(i18n::language());
-    let app = App::new(&ui, options, dirs, files, (settings, settings_unread));
+    let app = App::new(ui, options, dirs, files, (settings, settings_unread));
+    if let Some(before) = before {
+        *app.own_scale.lock().unwrap() = *before.own_scale.lock().unwrap();
+    }
     #[cfg(target_os = "android")]
     {
         *RUNNING.lock().unwrap() = Arc::downgrade(&app);
     }
-    wire(&ui, &app);
+    wire(ui, &app);
     ui.global::<Theme>().set_jam(true);
-    if let Some((width, height)) = options.size {
-        ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
-    }
     ui.global::<Store>().set_device_name(i18n::tr(app.platform.friendly()).into());
     ui.global::<Store>().set_android(app.platform.os == Os::Android);
-    app.show_kinds(&ui);
-    app.show_settings(&ui);
-    app.show_welcome(&ui);
-    app.show_layout(&ui);
-    app.look();
-    app.go_to(&options.page);
-    Ok((ui, app))
+    app.show_kinds(ui);
+    app.show_settings(ui);
+    app.show_welcome(ui);
+    app.show_layout(ui);
+    app
 }
 
 impl App {
@@ -332,6 +352,8 @@ impl App {
         crumpet_fetch::source::steam::speak(i18n::language());
         Arc::new(App {
             ui: ui.as_weak(),
+            options: options.clone(),
+            over: Default::default(),
             demo: options.demo,
             inline: options.inline,
             gog_play: crumpet_fetch_install::gog_play::GogPlay::new(&dirs),
@@ -403,13 +425,14 @@ impl App {
 
     /// Change what is on screen, from any thread.
     pub(crate) fn show(self: &Arc<Self>, change: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static) {
-        if let (true, Some(ui)) = (self.inline, self.ui.upgrade()) {
+        use std::sync::atomic::Ordering::SeqCst;
+        if let (true, false, Some(ui)) = (self.inline, self.over.load(SeqCst), self.ui.upgrade()) {
             change(self, &ui);
             return self.mind_keyboard();
         }
         let app = self.clone();
         let _ = slint::invoke_from_event_loop(move || {
-            if let Some(ui) = app.ui.upgrade() {
+            if let Some(ui) = app.ui.upgrade().filter(|_| !app.over.load(SeqCst)) {
                 change(&app, &ui);
                 app.mind_keyboard();
             }
@@ -527,6 +550,9 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_choose_this, |app| app.choose_this());
     on!(on_stop_choosing, |app| app.stop_choosing());
     on!(on_drop_folder, |app, at| app.drop_folder(at));
+    on!(on_answer_family, |app, on, age| app.answer_family(on, age));
+    on!(on_set_family, |app, on, age| app.set_family(on, age));
+    on!(on_open_pc_app, |app, at| app.open_pc_app(at));
     on!(on_open_retroarch, |app| app.open_retroarch());
 }
 

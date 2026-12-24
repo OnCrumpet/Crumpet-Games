@@ -1,0 +1,39 @@
+import { Theme, Button, ChoiceChip } from "@CrumpetKit";
+import { Store } from "types.slint";
+import { Scrolled } from "pieces.slint";
+
+// The ages to choose from: what is rated for older is left out.
+export component Ages inherits FlexboxLayout {
+    in property <int> age;
+    callback chosen(int);
+    spacing: 8px;
+    ChoiceChip { text: @tr("Any age"); selected: root.age == 0; clicked => { root.chosen(0); } }
+    for one in Store.family-ages : ChoiceChip { text: @tr("Up to {}", one); selected: root.age == one; clicked => { root.chosen(one); } }
+}
+
+// Asked as it is first started on Android, in place of the pages.
+export component FamilyPage inherits Scrolled {
+    property <int> age;
+    VerticalLayout {
+        alignment: center;
+        padding: root.edge;
+        min-height: root.height;
+        HorizontalLayout {
+            alignment: center;
+            VerticalLayout {
+                width: min(root.width - 2 * root.edge, 560px);
+                spacing: 18px;
+                HorizontalLayout { alignment: start; Image { width: 48px; height: 48px; source: @image-url("icons/logo.svg"); accessible-role: none; } }
+                Text { text: @tr("Do children play on this device?"); color: Theme.text; font-size: 30px; font-weight: 800; wrap: word-wrap; }
+                Text { text: @tr("Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."); color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
+                Text { text: @tr("How old is the youngest?"); color: Theme.text; font-size: Theme.text-label; font-weight: 600; }
+                Ages { age: root.age; chosen(age) => { root.age = age; } }
+                FlexboxLayout {
+                    spacing: 12px;
+                    Button { text: @tr("Yes, switch on family mode"); primary: true; clicked => { Store.answer-family(true, root.age); } }
+                    Button { text: @tr("No children play here"); init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.answer-family(false, 0); } }
+                }
+            }
+        }
+    }
+}

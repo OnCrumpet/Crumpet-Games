@@ -5,6 +5,7 @@
 import { Theme, Button } from "@CrumpetKit";
 import { Store, WelcomeStep } from "types.slint";
 import { Scrolled } from "pieces.slint";
+import { FamilyPage } from "family.slint";
 
 component Line inherits Text {
     color: Theme.text;
@@ -32,7 +33,7 @@ component Notice inherits VerticalLayout {
     }
 }
 
-export component Welcome inherits Scrolled {
+component Framed inherits Scrolled {
     VerticalLayout {
         padding: root.edge;
         // (In the middle, where the window is higher than it.)
@@ -47,9 +48,14 @@ export component Welcome inherits Scrolled {
                 border-color: Theme.stroke;
                 VerticalLayout {
                     padding: root.compact ? 18px : 26px;
-                    if Store.welcome == WelcomeStep.notice : Notice { }
+                    Notice { }
                 }
             }
         }
     }
+}
+
+export component Welcome inherits Rectangle {
+    if Store.welcome == WelcomeStep.notice : Framed { width: 100%; height: 100%; }
+    if Store.welcome == WelcomeStep.family : FamilyPage { width: 100%; height: 100%; }
 }

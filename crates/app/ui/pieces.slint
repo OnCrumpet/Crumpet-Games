@@ -284,6 +284,14 @@ export component Heading inherits HorizontalLayout {
     Text { text: root.note; color: Theme.text-dim; min-width: 0px; font-size: Theme.text-label; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
 }
 
+// The apps that show a PC's games, where they are here.
+export component PcApps inherits HorizontalLayout {
+    alignment: start;
+    spacing: 8px;
+    if Store.android && Store.steam-link : ChoiceChip { text: "Steam Link"; accessible-label: @tr("Open Steam Link"); clicked => { Store.open-pc-app(0); } }
+    if Store.android && Store.moonlight : ChoiceChip { text: "Moonlight"; accessible-label: @tr("Open Moonlight"); clicked => { Store.open-pc-app(1); } }
+}
+
 // What the person says of the game that is shown, and whether the library shows it.
 export component Marks inherits FlexboxLayout {
     spacing: 8px;

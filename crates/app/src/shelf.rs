@@ -184,6 +184,7 @@ impl App {
     pub(crate) fn look(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_looking(true);
+            self.show_pc_apps(&ui);
         }
         let this = self.looks.fetch_add(1, SeqCst) + 1;
         self.job(
@@ -246,7 +247,9 @@ impl App {
     #[cfg(target_os = "android")]
     fn on_android(&self) -> Vec<games::Copy> {
         let found = crate::android::games(&self.dirs.cache.join("on-this-device")); // (not shown)
-        let copies = found.into_iter().map(|game| {
+                                                                                    // (Steam Link and Moonlight say they are games. They are shown as what they are.)
+        let found = found.into_iter().filter(|game| !crate::pc::shows_a_pc(&game.package));
+        let copies = found.map(|game| {
             let source = match game.from.as_str() {
                 "com.android.vending" => SourceKind::GooglePlay,
                 "org.fdroid.fdroid" | "org.fdroid.basic" => SourceKind::FDroid,

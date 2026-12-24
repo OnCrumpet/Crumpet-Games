@@ -32,6 +32,10 @@ msgctxt "TvPlay"
 msgid "Another one"
 msgstr "Un autre"
 
+msgctxt "Ages"
+msgid "Any age"
+msgstr "Tout âge"
+
 msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "Apparence"
@@ -88,6 +92,10 @@ msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "Bureau"
 
+msgctxt "FamilyPage"
+msgid "Do children play on this device?"
+msgstr "Des enfants jouent-ils sur cet appareil ?"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "Vérification du téléchargement"
@@ -108,6 +116,14 @@ msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "Le mode famille est activé pour toutes les applications Crumpet. Il se modifie dans les paramètres de Crumpet Market."
 
+msgctxt "FamilyPage"
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "Le mode famille écarte les jeux signalés comme réservés aux adultes et, avec un âge, les jeux classés pour des enfants plus âgés. Crumpet Games ne sait pas encore lire la classification des jeux de Google Play et de F-Droid, qui restent donc affichés : utilisez aussi le contrôle parental de Google Play. Vous pouvez changer cela dans les paramètres."
+
+msgctxt "SettingsPage"
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "Mode famille : les jeux signalés comme réservés aux adultes sont écartés et, avec un âge, les jeux classés pour des enfants plus âgés. Crumpet Games ne sait pas encore lire la classification des jeux de Google Play et de F-Droid, qui restent donc affichés. Il n'y a pas encore de code PIN ici : toute personne qui utilise cet appareil peut le désactiver."
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "Moins d'avis"
@@ -117,6 +133,10 @@ msgid "Find a game"
 msgstr "Trouver un jeu"
 
 msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "Trouver un jeu"
+
+msgctxt "TvLibrary"
 msgid "Find a game"
 msgstr "Trouver un jeu"
 
@@ -132,6 +152,10 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "Trouvés d’après leur propre description : certains peuvent être bien différents."
 
+msgctxt "PcCard"
+msgid "Free and open source, for a PC with the free program Sunshine."
+msgstr "Gratuit et open source, pour un PC équipé du programme gratuit Sunshine."
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "Manette de jeu"
@@ -143,6 +167,18 @@ msgstr "Manette de jeu : sa croix directionnelle ou son stick déplace, son bout
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "Jeux"
+
+msgctxt "FromPc"
+msgid "Games on your PC"
+msgstr "Jeux de votre PC"
+
+msgctxt "PcCard"
+msgid "Games on your PC"
+msgstr "Jeux de votre PC"
+
+msgctxt "PlayPage"
+msgid "Games on your PC"
+msgstr "Jeux de votre PC"
 
 msgctxt "PlayPage"
 msgid "Games you install from Steam, GOG or Flathub show here."
@@ -160,9 +196,21 @@ msgctxt "PlayPage"
 msgid "Games you install on this device show here."
 msgstr "Les jeux que vous installez sur cet appareil apparaissent ici."
 
+msgctxt "TvLibrary"
+msgid "Games you install on this device show here."
+msgstr "Les jeux que vous installez sur cet appareil apparaissent ici."
+
 msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "Les jeux que vous installez sur cet appareil apparaissent ici."
+
+msgctxt "PcCard"
+msgid "Get Moonlight"
+msgstr "Obtenir Moonlight"
+
+msgctxt "PcCard"
+msgid "Get Steam Link"
+msgstr "Obtenir Steam Link"
 
 msgctxt "Notice"
 msgid "Got it"
@@ -179,6 +227,10 @@ msgstr "Masquer"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "Comment elle est construite"
+
+msgctxt "FamilyPage"
+msgid "How old is the youngest?"
+msgstr "Quel âge a le plus jeune ?"
 
 msgctxt "GamePage"
 msgid "Install with Steam"
@@ -260,6 +312,10 @@ msgctxt "Lists"
 msgid "New list"
 msgstr "Nouvelle liste"
 
+msgctxt "FamilyPage"
+msgid "No children play here"
+msgstr "Aucun enfant ne joue ici"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "Aucun jeu trouvé"
@@ -328,6 +384,14 @@ msgctxt "Found"
 msgid "Only games that run on this device are shown."
 msgstr "Seuls les jeux qui fonctionnent sur cet appareil sont affichés."
 
+msgctxt "PcApps"
+msgid "Open Moonlight"
+msgstr "Ouvrir Moonlight"
+
+msgctxt "PcCard"
+msgid "Open Moonlight"
+msgstr "Ouvrir Moonlight"
+
 msgctxt "GamePage"
 msgid "Open RetroArch"
 msgstr "Ouvrir RetroArch"
@@ -335,6 +399,14 @@ msgstr "Ouvrir RetroArch"
 msgctxt "TvGame"
 msgid "Open RetroArch"
 msgstr "Ouvrir RetroArch"
+
+msgctxt "PcApps"
+msgid "Open Steam Link"
+msgstr "Ouvrir Steam Link"
+
+msgctxt "PcCard"
+msgid "Open Steam Link"
+msgstr "Ouvrir Steam Link"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -391,6 +463,10 @@ msgstr "Jouer"
 msgctxt "Tv"
 msgid "Play"
 msgstr "Jouer"
+
+msgctxt "PcCard"
+msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"
+msgstr "Jouez aux jeux de votre PC sur cet appareil, par votre réseau domestique. C'est le PC qui les fait tourner : il doit donc être allumé. Ces applications, d'autres éditeurs, le font :"
 
 msgctxt "LastWords"
 msgid "Play {}"
@@ -792,6 +868,10 @@ msgctxt "Folders"
 msgid "Up to the folder this one is in"
 msgstr "Remonter au dossier qui contient celui-ci"
 
+msgctxt "Ages"
+msgid "Up to {}"
+msgstr "Jusqu’à {}"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Mises à jour"
@@ -799,6 +879,10 @@ msgstr "Mises à jour"
 msgctxt "Cost"
 msgid "Usually {}"
 msgstr "Prix habituel : {}"
+
+msgctxt "PcCard"
+msgid "Valve's own app, for a PC with Steam running."
+msgstr "L'application de Valve, pour un PC où Steam est ouvert."
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -843,6 +927,10 @@ msgstr "En cours"
 msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "Bon à savoir"
+
+msgctxt "FamilyPage"
+msgid "Yes, switch on family mode"
+msgstr "Oui, activer le mode famille"
 
 msgctxt "Costs"
 msgid "You have it"
