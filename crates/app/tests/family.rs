@@ -26,6 +26,12 @@ fn press(ui: &AppWindow, name: &str) {
     settle();
 }
 
+fn is_on(ui: &AppWindow, name: &str) -> bool {
+    let reach = ui.global::<Reach>();
+    let found = ElementHandle::find_by_accessible_label(ui, name).next().map(|found| found.absolute_position());
+    found.is_some_and(|at| (at.x - reach.get_x()).abs() < 1.0 && (at.y - reach.get_y()).abs() < 1.0)
+}
+
 #[test]
 fn whether_children_play_is_asked_once_and_changed_in_settings() {
     i_slint_backend_testing::init_no_event_loop();
@@ -48,8 +54,13 @@ fn whether_children_play_is_asked_once_and_changed_in_settings() {
     // The keyboard is on the answer, which goes: the arrows still lead somewhere.
     let ui = open(&options("desk", (390, 900))).unwrap();
     settle();
-    key(&ui, Key::DownArrow);
-    key(&ui, Key::DownArrow);
+    // (The ages above it take one row or two, by how wide the system's typeface is.)
+    let mut presses = 0;
+    while !is_on(&ui, "Yes, switch on family mode") {
+        assert!(presses < 6, "the arrows never came to the answer");
+        key(&ui, Key::DownArrow);
+        presses += 1;
+    }
     key(&ui, Key::Return);
     assert_eq!(kept(), Some((true, None)));
     let before = ui.global::<Reach>().get_tick();
