@@ -138,7 +138,7 @@ pub(crate) struct App {
     family: Mutex<Family>,
     gates: gate::Gates,
     /// Which of the person's games are for adults, as far as their stores were asked.
-    adults: Mutex<adults::Known>,
+    adults: Mutex<adults::Adults>,
     settings: Mutex<Settings>,
     /// Their file is there and could not be read: it is then left alone too.
     settings_unread: bool,

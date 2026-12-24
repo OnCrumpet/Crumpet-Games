@@ -1,6 +1,5 @@
 //! The games the person has, as cards: on Play, in the library, and on a page each.
 
-use crate::adults::left_out;
 use crate::gate::Guarded;
 use crate::marks::{renewed, Mark};
 use crate::pictures::Order as PictureOrder;
@@ -195,17 +194,17 @@ impl App {
         let this = self.looks.fetch_add(1, SeqCst) + 1;
         self.job(
             move |app| {
-                let known = app.all_games(&|| false);
-                app.show(move |app, ui| {
-                    app.looked(ui, this, known);
-                });
-                if app.read_retro() {
-                    let known = app.all_games(&|| false);
+                let meanwhile = |known: Vec<Game>| {
                     app.show(move |app, ui| {
                         app.looked(ui, this, known);
                     });
+                };
+                meanwhile(app.known_games());
+                if app.read_retro() {
+                    meanwhile(app.known_games());
                 }
-                app.all_games(&|| app.looks.load(SeqCst) == this)
+                let going = || app.goes_on(this);
+                app.for_whom(app.all_copies(&going), &going, &meanwhile)
             },
             move |app, ui, all| {
                 if app.looked(ui, this, all) {
@@ -226,9 +225,19 @@ impl App {
         latest
     }
 
-    fn all_games(&self, going: &dyn Fn() -> bool) -> Vec<Game> {
+    /// Is the look with this number still the latest one?
+    pub(crate) fn goes_on(&self, look: usize) -> bool {
+        self.looks.load(SeqCst) == look && !self.over.load(SeqCst)
+    }
+
+    /// The games as far as they are known without asking anybody.
+    fn known_games(&self) -> Vec<Game> {
+        self.for_whom(self.all_copies(&|| false), &|| false, &|_| ())
+    }
+
+    fn all_copies(&self, going: &dyn Fn() -> bool) -> Vec<games::Copy> {
         if self.demo {
-            return self.for_whom(crate::demo::copies(now_unix()), going);
+            return crate::demo::copies(now_unix());
         }
         self.catch_up();
         let library = self.library.lock().unwrap().0.clone();
@@ -246,23 +255,19 @@ impl App {
         let bought = my_games::copies(&places, self.catalog.http().as_ref(), going);
         let mut copies: Vec<_> = bought.into_iter().chain(self.retro_copies()).chain(self.on_android()).collect();
         recall(&mut copies, &self.settings.lock().unwrap().started);
-        self.for_whom(copies, going)
+        copies
     }
 
-    /// These games, without those for adults in family mode.
-    fn for_whom(&self, copies: Vec<games::Copy>, going: &dyn Fn() -> bool) -> Vec<Game> {
-        let family = self.family();
-        if family.family_mode || family.has_pin() {
-            self.learn_adults(&copies, going);
-        }
-        let mut games = games::joined(copies);
-        if family.family_mode && !self.adults_shown() {
-            let known = self.adults.lock().unwrap();
-            // (Of made-up games there is nobody to ask.)
-            let sure = self.demo || going();
-            games.retain(|game| !left_out(game, &known, sure));
-        }
-        games
+    /// These games, without those for adults in family mode. While the stores are asked which
+    /// those are, `meanwhile` is given the games as far as that is known.
+    fn for_whom(&self, copies: Vec<games::Copy>, going: &dyn Fn() -> bool, meanwhile: &dyn Fn(Vec<Game>)) -> Vec<Game> {
+        let now = |copies: Vec<games::Copy>| {
+            let mut games = games::joined(copies);
+            self.leave_out_adults(&mut games);
+            games
+        };
+        self.learn_adults(&copies, going, &|| meanwhile(now(copies.clone())));
+        now(copies)
     }
 
     /// The games on an Android device, whichever store they came from, as Android has them.
@@ -298,12 +303,14 @@ impl App {
         self.job(
             |app| {
                 app.read_retro();
-                app.all_games(&|| false)
+                let copies = app.all_copies(&|| false);
+                let now = app.for_whom(copies.clone(), &|| false, &|_| ());
+                let changed = *app.games.lock().unwrap() != now;
+                changed || app.adults_owed(&copies)
             },
-            |app, ui, now| {
+            |app, ui, changed| {
                 app.looking_again.store(false, SeqCst);
                 app.show_accounts(ui);
-                let changed = *app.games.lock().unwrap() != now;
                 // (One that is under way will say.)
                 if changed && !ui.global::<Store>().get_looking() {
                     app.look();

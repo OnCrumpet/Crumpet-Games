@@ -312,6 +312,25 @@ fn family_mode_leaves_out_the_persons_own_games_for_adults_until_the_pin() {
 }
 
 #[test]
+fn what_a_store_said_of_the_persons_games_goes_with_the_sign_out() {
+    let (_ui, app) = with_family("library", &pin(false));
+    let file = app.dirs.cache.join("games-for-adults.json");
+    let kept = || std::fs::read_to_string(&file).unwrap_or_default();
+    let said = |id: &str| adults::Known::from([(id.to_string(), true)]);
+    let look = app.looks.load(std::sync::atomic::Ordering::SeqCst);
+    let going = || app.goes_on(look);
+    assert!(app.learnt(said("steam:5"), &going) && app.learnt(said("gog:6"), &going));
+    assert!(kept().contains("steam:5") && kept().contains("gog:6"), "what one learnt is not lost to the other");
+    app.steam_sign_out();
+    assert!(!kept().contains("steam:5") && kept().contains("gog:6"));
+    // An answer that was on its way comes too late.
+    assert!(!app.learnt(said("steam:5"), &going));
+    assert!(!kept().contains("steam:5"));
+    app.gog_sign_out();
+    assert!(!kept().contains("gog:6"));
+}
+
+#[test]
 fn a_late_answer_does_not_take_the_place_of_the_question_on_screen() {
     use crumpet_fetch::model::{AppId, AppSummary};
     let (ui, app) = with_family("store", &Family { pin_for_installs: true, ..pin(false) });

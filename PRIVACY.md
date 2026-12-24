@@ -21,7 +21,8 @@ GOG's key to your account there is kept in your system's keyring where there is 
 `secrets.json`, a file only you can read, where there is none. Pictures and answers fetched
 from the stores are kept for a while in the cache folder (`~/.cache/crumpet` on Linux).
 
-Signing out of a store in Settings removes its list, its key and the window's storage. Where
+Signing out of a store in Settings removes its list, what the store said of the games on it, its
+key and the window's storage. Where
 Crumpet Market had Steam make a Steam Web API key for you, signing out of Steam here asks
 Steam to take it away, and says so if that did not get through.
 

@@ -416,6 +416,7 @@ impl App {
         }
         let _ = std::fs::remove_file(self.played_file());
         my_games::forget(&self.dirs.cache, SourceKind::Steam);
+        self.forget_adults(SourceKind::Steam);
         self.show_accounts(&ui);
         self.say(&ui, "Signed out of Steam on this device", false);
         self.look();
@@ -494,6 +495,7 @@ impl App {
         }
         self.clear_session("gog"); // (not shown)
         my_games::forget(&self.dirs.cache, SourceKind::Gog);
+        self.forget_adults(SourceKind::Gog);
         self.show_accounts(&ui);
         self.say(&ui, "Signed out of GOG on this device", false);
         self.look();
