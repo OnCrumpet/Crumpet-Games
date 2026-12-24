@@ -91,6 +91,11 @@ pub fn is_tv(app: &AndroidApp) -> bool {
 /// Ask Android to show an address: a web page in the browser, an app's page in
 /// Google Play. Only https addresses; the caller has checked which.
 pub fn view(url: &str) -> Result<()> {
+    view_in(url, None)
+}
+
+/// The same, in one app and no other.
+pub fn view_in(url: &str, package: Option<&str>) -> Result<()> {
     if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
         return Err(Error::Unsupported(format!("Refusing to open \"{url}\": not an https link")));
     }
@@ -111,6 +116,11 @@ pub fn view(url: &str) -> Result<()> {
             jni_sig!("(Ljava/lang/String;Landroid/net/Uri;)V"),
             &[JValue::Object(&action), JValue::Object(&uri)],
         )?;
+        if let Some(package) = package {
+            let name = env.new_string(package)?;
+            let sig = jni_sig!("(Ljava/lang/String;)Landroid/content/Intent;");
+            env.call_method(&intent, jni_str!("setPackage"), sig, &[JValue::Object(&name)])?;
+        }
         // A new task: the page belongs to the app that shows it, not to Crumpet Games.
         const NEW_TASK: i32 = 0x1000_0000;
         env.call_method(
@@ -289,8 +299,21 @@ fn one_game(env: &mut Env, manager: &JObject, info: &JObject, icons: &Path) -> j
     Ok(Some(Game { package, name: label, from, icon }))
 }
 
-/// The app's icon, whole, as a PNG file.
+/// The app's icon, whole, as a PNG file. (Written beside it and then put in its place: a
+/// look at the games may be drawing the icon that another is writing.)
 fn draw_icon(env: &mut Env, manager: &JObject, info: &JObject, file: &Path) -> jni::errors::Result<bool> {
+    static ONE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let one = ONE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let beside = file.with_extension(format!("part{one}")); // (not shown)
+    let drawn = draw_icon_to(env, manager, info, &beside);
+    let written = matches!(drawn, Ok(true)) && std::fs::rename(&beside, file).is_ok();
+    if !written {
+        let _ = std::fs::remove_file(&beside);
+    }
+    drawn.map(|_| written)
+}
+
+fn draw_icon_to(env: &mut Env, manager: &JObject, info: &JObject, file: &Path) -> jni::errors::Result<bool> {
     let sig = jni_sig!("(Landroid/content/pm/ApplicationInfo;)Landroid/graphics/drawable/Drawable;");
     let icon = env.call_method(manager, jni_str!("getApplicationIcon"), sig, &[JValue::Object(info)])?.l()?;
     let config = jni_str!("android/graphics/Bitmap$Config");

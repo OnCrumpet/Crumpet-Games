@@ -333,6 +333,48 @@ fn a_game_on_the_store_page_opens_on_what_helps_to_decide() {
 }
 
 #[test]
+fn the_pictures_from_inside_a_game_are_whole_and_turned_by_the_arrows() {
+    for (layout, size) in [("desk", (1280, 820)), ("phone", (400, 800)), ("tv", (1280, 720))] {
+        let ui = laid_out("store", layout, size);
+        let store = ui.global::<Store>();
+        let games = store.get_shelves().row_data(0).unwrap().games;
+        let id = games.iter().find(|game| game.name == "Lighthouse Relay").unwrap().id;
+        store.set_by_keys(true);
+        store.invoke_open(id);
+        settle();
+        let shots = store.get_game_shots();
+        assert_eq!(shots.row_count(), 5, "{layout}");
+        let first = shots.row_data(0).unwrap();
+        assert!(first.here && first.picture.size().width == 960, "{layout}: in its own shape");
+        let name = "Pictures of Lighthouse Relay";
+        // (By its size: the page scrolls to it as the arrow comes.)
+        let on = || {
+            let reach = ui.global::<Reach>();
+            let its = ElementHandle::find_by_accessible_label(&ui, name).next().map(|it| it.size());
+            its.is_some_and(|its| {
+                (reach.get_width() - its.width).abs() < 1.0 && (reach.get_height() - its.height).abs() < 1.0
+            })
+        };
+        for _ in 0..40 {
+            if on() {
+                break;
+            }
+            // (A phone has no arrows; a keyboard beside it has Tab.)
+            key(&ui, if layout == "phone" { Key::Tab } else { Key::DownArrow });
+        }
+        assert!(on(), "{layout}: the keys come to it");
+        // One at a time on a phone, two elsewhere: the last ones stay in sight.
+        let last = if layout == "phone" { 4 } else { 3 };
+        for n in 1..=last {
+            key(&ui, Key::RightArrow);
+            assert_eq!(store.get_game_shot(), n, "{layout}");
+        }
+        key(&ui, Key::Return);
+        assert_eq!(store.get_game_shot(), 0, "{layout}: round again");
+    }
+}
+
+#[test]
 fn a_remote_opens_a_game_of_the_store_reads_a_review_and_comes_back_to_it() {
     let ui = laid_out("store", "tv", (960, 540));
     let store = ui.global::<Store>();
@@ -938,4 +980,46 @@ fn a_screen_reader_is_told_what_is_drawn_beside_a_game() {
     assert!(some(&["Installed"]) && some(&["You have it"]), "{said:?}");
     assert!(some(&["Usually ", "%", "Steam"]), "{said:?}");
     assert!(!said.iter().any(|said| said.contains("You have it") && said.contains('$')), "{said:?}");
+}
+
+/// As it is on Android, where a game of the person's at Steam is played on their PC.
+#[test]
+fn a_steam_game_on_a_phone_is_played_on_the_pc() {
+    for (layout, size) in [("desk", (420, 2400)), ("tv", (960, 540))] {
+        let ui = laid_out("library", layout, size);
+        let store = ui.global::<Store>();
+        let game = store.get_games().iter().find(|game| game.name == "Snow Signal").expect("a game not installed");
+        store.invoke_open(game.id);
+        settle();
+        store.set_android(true);
+        store.set_can_install(false);
+        store.set_on_pc(true);
+        settle();
+        let here = |name: &str| ElementHandle::find_by_accessible_label(&ui, name).next().is_some();
+        assert!(here("Play on your PC") && !here("Install with Steam"), "{layout}");
+        assert!(!here("Not installed. Crumpet Market can install it."), "{layout}");
+        // With neither app here, Settings says what they are.
+        store.set_steam_link(false);
+        store.set_moonlight(false);
+        press(&ui, "Play on your PC");
+        settle();
+        assert_eq!(store.get_page(), Page::Settings);
+        assert!(!store.get_game_open());
+    }
+}
+
+#[test]
+fn steam_is_signed_in_to_by_its_code_alone_on_android_and_the_app_on_the_same_phone_is_offered() {
+    let ui = laid_out("settings", "desk", (420, 3200));
+    let store = ui.global::<Store>();
+    store.set_android(true);
+    settle();
+    let here = |name: &str| ElementHandle::find_by_accessible_label(&ui, name).next().is_some();
+    assert!(!here("Sign in to Steam in a browser"));
+    press(&ui, "Sign in to Steam with a QR code");
+    settle();
+    assert!(here("Open the Steam app") && here("Stop waiting for Steam"));
+    store.set_layout(crumpet_games::Layout::Tv);
+    settle();
+    assert!(!here("Open the Steam app"), "a TV has none");
 }

@@ -1,5 +1,5 @@
 import { Theme, Button, ConfirmButton, ChoiceChip, ChipRow, ToggleRow, Busy, Press } from "@CrumpetKit";
-import { Store } from "types.slint";
+import { Store, Layout } from "types.slint";
 import { Scrolled } from "pieces.slint";
 import { Ages } from "family.slint";
 
@@ -66,7 +66,8 @@ component SteamCard inherits Card {
         about: @tr("Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again.");
         clicked => { Store.steam-sign-in(true); }
     }
-    if !Store.steam-in && Store.steam-state == 0 : Way {
+    // (That window is a program of its own, which Android has none of.)
+    if !Store.steam-in && Store.steam-state == 0 && !Store.android : Way {
         title: @tr("Sign in in a browser");
         name: @tr("Sign in to Steam in a browser");
         about: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in.");
@@ -91,6 +92,12 @@ component SteamCard inherits Card {
             Text { text: Store.steam-scanned ? @tr("Scanned. Approve it in the Steam app.") : @tr("Waiting for the Steam app…"); color: Theme.text; font-size: Theme.text-label; font-weight: 600; }
             Words { text: @tr("The code refreshes by itself."); }
         }
+    }
+    if Store.steam-state == 2 && Store.android && Store.layout != Layout.tv : Way {
+        title: @tr("Open the Steam app");
+        name: self.title;
+        about: @tr("If this is the phone with your Steam app, approve the sign-in there.");
+        clicked => { Store.steam-here(); }
     }
     if Store.steam-in || Store.steam-state != 0 : HorizontalLayout {
         alignment: start;
@@ -205,10 +212,10 @@ export component SettingsPage inherits Scrolled {
         spacing: 18px;
         Text { text: @tr("Settings"); color: Theme.text; font-size: 30px; font-weight: 800; }
         if !Store.android : Words { text: @tr("Signing in or out here counts in Crumpet Market too: your library is the same in both."); font-size: Theme.text-label; }
-        // [Android: signing in to Steam and GOG, and retro games, are not built yet: see
+        // [Android: signing in to GOG, and retro games, are not built yet: see
         // docs/ANDROID.md.]
         if Store.android : PcCard { }
-        if !Store.android : SteamCard { }
+        SteamCard { }
         if !Store.android : GogCard { }
         if !Store.android : RetroCard { }
         if !Store.android : Card {
@@ -275,6 +282,11 @@ export component SettingsPage inherits Scrolled {
         if Store.family-mode && !Store.family-here : Card {
             title: @tr("Family mode");
             Words { text: @tr("Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."); }
+            Words { text: Store.adults-shown ? @tr("Your games for adults are in the library until Crumpet Games is closed.") : @tr("Your games that a store marks as being for adults are left out of the library."); }
+            if Store.family-pin : HorizontalLayout {
+                alignment: start;
+                Button { text: Store.adults-shown ? @tr("Leave them out again") : @tr("Show them, with the PIN"); clicked => { Store.show-adults(!Store.adults-shown); } }
+            }
         }
     }
 }

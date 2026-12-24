@@ -4,7 +4,8 @@ Every game you have in one library, whichever store it came from, and help choos
 to play next: at a desk, on the sofa, or on a phone.
 
 It reads what you have at Steam, GOG and Flathub, shows each game once, and starts it.
-There is no server, no account and no telemetry. It is not made or endorsed by any of
+There is no server, no account and no telemetry; [PRIVACY.md](PRIVACY.md) says whom it talks
+to and what it keeps. It is not made or endorsed by any of
 these stores.
 
 **This is an early version and nothing is released yet.**
@@ -20,6 +21,8 @@ these stores.
 | Starting a game | Written for Steam, Flathub and GOG (saves and time included); not yet tried with a real game |
 | Retro games | Folders you choose, listed by console and started in RetroArch, which you install and give cores yourself; nothing is searched for or downloaded. Tried with freely licensed homebrew games for the NES and the Game Boy and RetroArch from Flathub; not with disc games, not with the system's own RetroArch. Arcade games are not recognised yet |
 | Signing in to Steam or GOG | Here, and shared with Crumpet Market. The stores' sign-in pages and Steam's QR code open; nobody has signed in through them yet |
+| Family mode and the PIN | Chosen in Crumpet Market, for every Crumpet app. Family mode leaves out what the stores mark as being for adults, your own games too, until the PIN is given; with a PIN, such a game opens only with it, and so does each install where that was chosen. An age chosen there goes for the store, not for the games you have. Tried with made-up games; the stores' own marks for owned games not yet |
+| One window | Started again while it is open, it brings back the window there is. On Wayland a window may only ask to be noticed; how desktops show that is not tried |
 | Settings | Accounts, light or dark, the layout, the controller, sounds and the language |
 | The quiet sounds of moving about | Crumpet Market's, on for a TV and off elsewhere until switched on. Not yet heard on a real device |
 | Names in Chinese, Japanese and Korean | On Linux a font with the characters in common use comes along, for systems that have none; rare characters stay blank there |
@@ -27,7 +30,7 @@ these stores.
 | Installing a game | Steam's are handed to Steam; others in Crumpet Market |
 | A controller, and the TV layout | Built, with a keyboard on screen; tried with made-up games and scripted presses, not yet with a controller in a hand or on a television |
 | The phone layout | A window as narrow as a phone has it, and the Android app |
-| Android | Not released. It builds, lists the games on the device and starts them, and opens Steam Link or Moonlight for a PC's games; tried on emulated phones and an emulated Android TV, with Google Play's and F-Droid's real lists too, not on a real device. It asks about family mode, which goes by Google Play's age ratings; F-Droid gives none. The first search after starting it can take twenty seconds. Steam, GOG and retro games are not there yet ([more](docs/ANDROID.md)) |
+| Android | Not released. It builds, lists the games on the device and starts them, and opens Steam Link or Moonlight for a PC's games; tried on emulated phones and an emulated Android TV, with Google Play's and F-Droid's real lists too, not on a real device. It asks about family mode, which goes by Google Play's age ratings; F-Droid gives none. The first search after starting it can take twenty seconds. Signed in with Steam's code from another phone, it lists the games owned at Steam, which are played on the PC; that part is not tried with a real account. GOG and retro games are not there yet ([more](docs/ANDROID.md)) |
 
 ## Building
 

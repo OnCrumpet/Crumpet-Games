@@ -22,11 +22,14 @@ import words  # noqa: E402
 
 # One-word texts of the Rust side, which are not told from names and marks by themselves.
 ONE_WORD = ["Together", "Free", "Works"]
+# ProtonDB's tiers, as its pages write them (see Crumpet Fetch's `meta::protondb::tier_label`).
+TIERS = ["Platinum", "Gold", "Silver", "Bronze", "Borked"]
 # What stands under a game's facts: they begin small, and look like commands.
 FACTS = [
     "in your language", "into your language", "is needed as well", "of space needed", "reviews, last 30 days",
     "runs this Windows game here", "since it came out", "with a controller", "ends within a day",
-    "{} in the last 30 days",
+    "{} in the last 30 days", "installs", "Purchases", "offered in the game", "Ads", "shown in the game",
+    "age rating",
 ]
 # And of a review at Steam, by someone who has played for so long.
 REVIEWS = ["Recommended", "Not recommended", "1 hour played", "{} hours played"]
@@ -46,9 +49,26 @@ MARKS = ["Want to play", "Playing", "Finished", "Dropped", "Hidden", "Installed"
 # What of a found game the words are in.
 FOUND = ["Developer", "Tag", "Description", "Games"]
 
+# What Crumpet Fetch says when something it does here goes wrong: signing in, reading a
+# store, starting a game. (The rest of its words belong to what only Crumpet Market does.)
+FETCH = {
+    "crumpet-fetch": [
+        "catalog.rs", "error.rs", "http.rs", "library.rs", "told.rs", "source/fdroid.rs", "source/flathub.rs",
+        "source/gog.rs", "source/play.rs", "source/steam.rs",
+    ],
+    "crumpet-fetch-accounts": [
+        "gog_account.rs", "gog_keys.rs", "gog_played.rs", "secrets.rs", "steam_account.rs", "steam_qr.rs", "window.rs",
+    ],
+    "crumpet-fetch-install": [
+        "galaxy.rs", "gog_play.rs", "gog_play/comet.rs", "gog_play/saves.rs", "gog_saves.rs", "install/launch.rs",
+        "install/launch/steam_link.rs",
+    ],
+}
+
 if __name__ == "__main__":
     slint = sorted(glob.glob(os.path.join(APP, "ui", "*.slint")))
     # (The made-up games keep their names in every language.)
     rust = [path for path in sorted(glob.glob(os.path.join(APP, "src", "*.rs"))) if not path.endswith(("demo.rs", "tests.rs"))]
-    messages = words.rust_strings(rust) + ONE_WORD + FOUND + REVIEWS + FACTS + KINDS + DEVICES + ROWS + MARKS
-    words.gather(ROOT, os.path.join(APP, "i18n"), slint, messages, words.rust_counted(rust), "crumpet-games", words.shared())
+    fetch = [os.path.join(folder(crate), "src", path) for crate, paths in FETCH.items() for path in paths]
+    messages = words.rust_strings(rust) + ONE_WORD + FOUND + REVIEWS + FACTS + KINDS + DEVICES + ROWS + MARKS + TIERS + words.rust_strings(fetch)
+    words.gather(ROOT, os.path.join(APP, "i18n"), slint, messages, words.rust_counted(rust + fetch), "crumpet-games", words.shared())

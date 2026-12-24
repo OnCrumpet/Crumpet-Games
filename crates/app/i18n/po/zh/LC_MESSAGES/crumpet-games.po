@@ -64,6 +64,14 @@ msgctxt "Folders"
 msgid "Cancel"
 msgstr "取消"
 
+msgctxt "GatePage"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "GatePage"
+msgid "Cancel the PIN"
+msgstr "取消输入 PIN"
+
 msgctxt "RetroCard"
 msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
 msgstr "选择你存放老式主机和电脑游戏的文件夹，它们就会显示在你的游戏库里。游戏由 RetroArch 运行。Crumpet Games 只读取这些文件夹，不会查找或下载这类游戏。"
@@ -71,6 +79,10 @@ msgstr "选择你存放老式主机和电脑游戏的文件夹，它们就会显
 msgctxt "Folders"
 msgid "Choose this folder"
 msgstr "选择此文件夹"
+
+msgctxt "GatePage"
+msgid "Clear"
+msgstr "清除"
 
 msgctxt "SearchField"
 msgid "Clear search"
@@ -82,7 +94,7 @@ msgstr "确认退出 GOG"
 
 msgctxt "SteamCard"
 msgid "Confirm signing out of Steam"
-msgstr "确认退出 Steam"
+msgstr "确认退出 Steam 账户"
 
 msgctxt "SettingsPage"
 msgid "Dark"
@@ -91,6 +103,10 @@ msgstr "深色"
 msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "桌面"
+
+msgctxt "Digit"
+msgid "Digit {}"
+msgstr "数字 {}"
 
 msgctxt "FamilyPage"
 msgid "Do children play on this device?"
@@ -236,6 +252,10 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "最小的孩子几岁？"
 
+msgctxt "SteamCard"
+msgid "If this is the phone with your Steam app, approve the sign-in there."
+msgstr "如果你的 Steam 应用就在这部手机上，请在其中批准登录。"
+
 msgctxt "GamePage"
 msgid "Install with Steam"
 msgstr "用 Steam 安装"
@@ -284,6 +304,10 @@ msgctxt "SettingsPage"
 msgid "Layout"
 msgstr "布局"
 
+msgctxt "SettingsPage"
+msgid "Leave them out again"
+msgstr "重新排除"
+
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "收起信息"
@@ -316,6 +340,14 @@ msgctxt "Lists"
 msgid "New list"
 msgstr "新建列表"
 
+msgctxt "Shots"
+msgid "Next picture"
+msgstr "下一张图片"
+
+msgctxt "GatePage"
+msgid "No"
+msgstr "否"
+
 msgctxt "FamilyPage"
 msgid "No children play here"
 msgstr "没有孩子在这里玩"
@@ -335,6 +367,10 @@ msgstr "还没有找到游戏"
 msgctxt "SettingsPage"
 msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "此系统上未找到密钥环，因此 Crumpet Games 将您的登录信息保存在只有您能读取的私有文件中。密钥环会加密保存它们，并在您登录系统时打开。"
+
+msgctxt "GatePage"
+msgid "No, I am not"
+msgstr "不，我不是"
 
 msgctxt "LibraryPage"
 msgid "None of your games fit"
@@ -420,6 +456,10 @@ msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "打开设置"
 
+msgctxt "SteamCard"
+msgid "Open the Steam app"
+msgstr "打开 Steam 应用"
+
 msgctxt "Folders"
 msgid "Open the folder {}"
 msgstr "打开文件夹 {}"
@@ -444,6 +484,14 @@ msgctxt "TvPlay"
 msgid "Pick for me"
 msgstr "帮我选"
 
+msgctxt "Shots"
+msgid "Pictures"
+msgstr "图片"
+
+msgctxt "Shots"
+msgid "Pictures of {}"
+msgstr "{} 的图片"
+
 msgctxt "AppWindow"
 msgid "Play"
 msgstr "开始游戏"
@@ -467,6 +515,14 @@ msgstr "开始游戏"
 msgctxt "Tv"
 msgid "Play"
 msgstr "开始游戏"
+
+msgctxt "GamePage"
+msgid "Play on your PC"
+msgstr "在你的电脑上玩"
+
+msgctxt "Start"
+msgid "Play on your PC"
+msgstr "在你的电脑上玩"
 
 msgctxt "PcCard"
 msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"
@@ -511,6 +567,14 @@ msgstr "再按一次以退出登录"
 msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "再按一次以退出登录"
+
+msgctxt "Picks"
+msgid "Previous pick"
+msgstr "上一个推荐"
+
+msgctxt "Shots"
+msgid "Previous picture"
+msgstr "上一张图片"
 
 msgctxt "Notice"
 msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
@@ -582,7 +646,7 @@ msgstr "同屏"
 
 msgctxt "SteamCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
-msgstr "用手机上的 Steam 应用扫描代码，无需输入。Steam 会给 Crumpet Games 一个你账户的密钥，Crumpet Games 只用它读取一次你拥有的游戏和游玩时长，然后丢弃。要更新时长，请重新登录。"
+msgstr "用手机上的 Steam 应用扫描二维码，无需输入。Steam 会给 Crumpet Games 一个你账户的密钥，Crumpet Games 只用它读取一次你拥有的游戏和游玩时长，然后丢弃。要更新时长，请重新登录。"
 
 msgctxt "SteamCard"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
@@ -668,6 +732,10 @@ msgctxt "Shelves"
 msgid "Show fewer"
 msgstr "显示更少"
 
+msgctxt "SettingsPage"
+msgid "Show them, with the PIN"
+msgstr "输入 PIN 码后显示"
+
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
 msgstr "在浏览器中登录"
@@ -730,7 +798,7 @@ msgstr "退出 GOG"
 
 msgctxt "SteamCard"
 msgid "Sign out of Steam"
-msgstr "退出 Steam"
+msgstr "退出 Steam 账户"
 
 msgctxt "GogCard"
 msgid "Signed in. Crumpet Games knows {} in your GOG library."
@@ -827,10 +895,6 @@ msgstr "新列表的名称"
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "下一个推荐"
-
-msgctxt "Picks"
-msgid "The pick before"
-msgstr "上一个推荐"
 
 msgctxt "Found"
 msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
@@ -932,6 +996,10 @@ msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "值得了解"
 
+msgctxt "GatePage"
+msgid "Yes, I am 18 or over"
+msgstr "是，我已满 18 岁"
+
 msgctxt "FamilyPage"
 msgid "Yes, switch on family mode"
 msgstr "是，开启家庭模式"
@@ -947,6 +1015,14 @@ msgstr "你已拥有"
 msgctxt "Notice"
 msgid "Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."
 msgstr "无论来自哪个商店，您的游戏都在同一个游戏库里；商店页面会帮您挑选下一款。"
+
+msgctxt "SettingsPage"
+msgid "Your games for adults are in the library until Crumpet Games is closed."
+msgstr "在关闭 Crumpet Games 之前，你的成人游戏会显示在游戏库中。"
+
+msgctxt "SettingsPage"
+msgid "Your games that a store marks as being for adults are left out of the library."
+msgstr "被商店标记为成人内容的游戏不会显示在你的游戏库中。"
 
 msgctxt "Lists"
 msgid "Your lists"
@@ -967,6 +1043,10 @@ msgstr "上次游玩"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "游戏时长"
+
+msgctxt "Shots"
+msgid "{0} of {1}"
+msgstr "{0}/{1}"
 
 msgctxt "RetroCard"
 msgid "{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn."
@@ -1012,6 +1092,10 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} 项须知"
+
+msgctxt "GatePage"
+msgid "{} of 4 digits"
+msgstr "已输入 {} 位，共 4 位"
 
 msgctxt "AppWindow"
 msgid "{}. Everything shown works here."

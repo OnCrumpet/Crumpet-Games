@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Finish the APK cargo-apk built: give it the banner a TV's home screen shows.
+"""Finish the APK cargo-apk built: the banner a TV's home screen shows, and no backup.
 
 cargo-apk (0.10) writes the manifest from crates/app/Cargo.toml, but knows no TV banner,
-and without one a TV shows an empty tile. This takes the manifest cargo-apk wrote, adds
-the banner, packages it again with the same resources and keeps the native libraries as
+and without one a TV shows an empty tile; nor can it say that the app's files stay out of
+Android's backups. This takes the manifest cargo-apk wrote, adds both, packages it again with the same resources and keeps the native libraries as
 they were. Then it aligns the package and signs it with the key given, or leaves it
 unsigned for a release, which is signed afterwards. (Crumpet Market's script of the same
 name does this too, and more that is only Market's.)
@@ -27,11 +27,11 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "packaging", "android", "res")
 NS = "http://schemas.android.com/apk/res/android"
-BANNER = "{%s}banner" % NS
+A = "{%s}" % NS
 
 
-def with_banner(manifest: str) -> bytes:
-    """The manifest with the banner on the app and on its activity. Finishing a package
+def patched(manifest: str) -> bytes:
+    """The manifest with the banner on the app and on its activity, and without backups. Finishing a package
     twice changes nothing more."""
     ET.register_namespace("android", NS)
     root = ET.parse(manifest).getroot()
@@ -39,7 +39,14 @@ def with_banner(manifest: str) -> bytes:
     if application is None:
         sys.exit(f"{manifest} has no <application>")
     for shown in [application, *application.findall("activity")]:
-        shown.set(BANNER, "@drawable/banner")
+        shown.set(A + "banner", "@drawable/banner")
+    # Android copies an app's files to the person's Google account, and to a new phone,
+    # unless told not to. These hold their sign-in, which is to stay on this device. (The
+    # first two are for the account and for older Androids; from Android 12 on, some phones
+    # move files to a new one all the same, and go by the third.)
+    application.set(A + "allowBackup", "false")
+    application.set(A + "fullBackupContent", "false")
+    application.set(A + "dataExtractionRules", "@xml/data_extraction_rules")
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
@@ -70,7 +77,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(dir=args.apk_dir) as work:
         text = os.path.join(work, "AndroidManifest.xml")
         with open(text, "wb") as file:
-            file.write(with_banner(manifest))
+            file.write(patched(manifest))
         jar = os.path.join(sdk, "platforms", "android-34", "android.jar")
         packaged = os.path.join(work, "packaged.apk")
         # The same call cargo-apk makes, with the finished manifest.

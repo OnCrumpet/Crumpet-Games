@@ -50,6 +50,10 @@ fn settings_change_the_look_and_the_language_at_once() {
     assert!(facts.iter().any(|about| about == "seit dem Erscheinen"), "{facts:?}");
     let missed: Vec<String> = crumpet_kit::i18n::missed().into_iter().filter(|text| !before.contains(text)).collect();
     assert!(missed.is_empty(), "left in English: {missed:?}");
+    // So is what Crumpet Fetch says went wrong, inside a message of this app's own.
+    let wrong = "Could not sign in to Steam: The answer was not what Crumpet Market expected. Try again later.";
+    let said = crumpet_kit::i18n::tr(wrong);
+    assert!(!said.contains("answer") && !said.contains("Could not") && said.contains("Steam"), "{said}");
     press(&ui, "Zurück");
     // A sign-in is asked for, and stopped.
     press(&ui, "Einstellungen");

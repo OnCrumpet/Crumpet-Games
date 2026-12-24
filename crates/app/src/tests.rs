@@ -62,6 +62,21 @@ fn a_games_facts_say_what_is_known_and_colour_what_speaks_for_or_against_it() {
     let nothing = choose::Told { game: lighthouse(&|_| ()).game, ..Default::default() };
     assert!(!said(&nothing, false).iter().any(|(_, about, _)| about.contains("playing") || about.contains("out")));
     assert_eq!([870, 1_000, 1_250, 41_999, 1_240_000].map(choose::many), ["870", "1k", "1.2k", "41k", "1.2M"]);
+    // Google Play's: how many installed it, what it asks for inside, and who it is for.
+    let mut game = nothing.game.unwrap();
+    game.id = crumpet_fetch::model::AppId::new(SourceKind::GooglePlay, "org.example.moss");
+    (game.downloads, game.min_age) = (Some(500_000_000), Some(12));
+    let mut phone = choose::Told { game: Some(game), ..Default::default() };
+    phone.standing.inside = crumpet_fetch::standing::Inside { ads: true, purchases: false };
+    let facts = said(&phone, false);
+    assert!(
+        facts.contains(&fact("500M+", "installs", Tone::Plain))
+            && facts.contains(&fact("12+", "age rating", Tone::Plain))
+    );
+    assert!(facts.contains(&fact("Ads", "shown in the game", Tone::Plain)));
+    assert!(!facts.iter().any(|(value, ..)| value == "Purchases"));
+    phone.game.as_mut().unwrap().min_age = Some(6);
+    assert!(!said(&phone, false).iter().any(|(_, about, _)| about == "age rating"), "for everyone");
 }
 
 #[test]
@@ -148,10 +163,10 @@ fn a_look_begun_before_a_later_one_does_not_have_the_last_word() {
 #[test]
 fn settings_that_are_there_and_cannot_be_read_are_not_written_over() {
     let file = std::env::temp_dir().join(format!("crumpet-games-unread-{}", std::process::id()));
-    assert!(!settings::Settings::open(&file).1, "none yet: a first start");
+    assert_eq!(settings::Settings::open(&file).1, Opened::Fresh, "none yet: a first start");
     // (A folder in its place is one way for that to be so on every system.)
     std::fs::create_dir_all(&file).unwrap();
-    assert!(settings::Settings::open(&file).1);
+    assert!(matches!(settings::Settings::open(&file).1, Opened::Unreadable(_)));
     let _ = std::fs::remove_dir_all(file);
 }
 
@@ -172,6 +187,306 @@ fn a_game_no_crumpet_app_installed_was_still_played_after_a_restart() {
     let last = copies[0].last;
     shelf::recall(&mut copies, &[(id, 5)].into());
     assert_eq!(copies[0].last, last, "what its store knows later stands");
+}
+
+#[test]
+fn a_damaged_file_is_said_and_kept_and_one_mark_too_new_loses_no_others() {
+    let folder = std::env::temp_dir().join(format!("crumpet-games-damaged-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let file = folder.join("settings.json");
+    let read = |text: &str| {
+        std::fs::write(&file, text).unwrap();
+        settings::Settings::open(&file)
+    };
+    let (kept, opened) =
+        read(r#"{"look":"dark","said":{"marks":{"steam:1":"finished","steam:2":"someday"},"hidden":["steam:3"]}}"#);
+    assert_eq!((opened, kept.look.as_str()), (Opened::Read, "dark"));
+    assert_eq!(kept.said.marks, [("steam:1".to_string(), marks::Mark::Finished)].into());
+    assert!(kept.said.hidden.contains("steam:3"));
+
+    let (_, opened) = read("{\"look\":");
+    let Opened::SetAside(aside) = &opened else { panic!("{opened:?}") };
+    assert_eq!(std::fs::read_to_string(aside).unwrap(), "{\"look\":");
+    i18n::set_language("en");
+    let well = (Family::default(), Opened::Fresh);
+    let told = accounts::told_of(&opened, &Opened::Read, &well);
+    assert!(told.len() == 1 && told[0].contains(aside.file_name().unwrap().to_str().unwrap()), "{told:?}");
+    assert!(accounts::told_of(&Opened::Fresh, &Opened::Read, &well).is_empty());
+    // Family mode stands in where its file was damaged, and the person hears of it.
+    let on = Family { family_mode: true, ..Family::default() };
+    let damaged = || Opened::Unreadable("x".into());
+    assert_eq!(accounts::told_of(&damaged(), &damaged(), &(on.clone(), damaged())).len(), 3);
+    assert!(accounts::told_of(&Opened::Read, &Opened::Read, &(on, Opened::Read)).is_empty());
+    let _ = std::fs::remove_dir_all(folder);
+}
+
+fn some_time() {
+    for _ in 0..3 {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(20));
+    }
+}
+
+fn type_pin(store: &Store, pin: &str) {
+    pin.chars().for_each(|digit| store.invoke_gate_digit(digit.to_string().into()));
+    some_time();
+}
+
+/// The made-up games, with one of the person's own marked as being for adults, and family
+/// mode and the PIN as another Crumpet app wrote them down.
+fn with_family(page: &str, family: &Family) -> (AppWindow, Arc<App>) {
+    use crumpet_fetch::library::{InstalledApp, Library};
+    i_slint_backend_testing::init_no_event_loop();
+    let options =
+        Options { demo: true, inline: true, page: page.into(), language: Some("en".into()), ..Options::default() };
+    let dirs = App::folders(&options);
+    let _ = std::fs::remove_dir_all(&dirs.config);
+    let file = Files::of(&dirs.config, "games", true).library;
+    let mut library = Library::default();
+    let lion: InstalledApp =
+        serde_json::from_str(r#"{"id":"steam:9000009","name":"Brass Lion","version":"1","adult":true}"#).unwrap();
+    library.library.push(lion);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    library.save(&file).unwrap();
+    choose_family(&file, family);
+    let (ui, app) = start(&options).unwrap();
+    some_time();
+    (ui, app)
+}
+
+fn choose_family(library: &std::path::Path, family: &Family) {
+    let mut was = Family::open(library);
+    family.clone().save_beside(&Family::file(library), &mut was).unwrap();
+}
+
+fn pin(family_mode: bool) -> Family {
+    let mut family = Family { family_mode, ..Family::default() };
+    family.set_pin("0420");
+    family
+}
+
+fn row_of(ui: &AppWindow, name: &str) -> Option<GameCard> {
+    use slint::Model;
+    ui.global::<Store>().get_games().iter().find(|game| game.name == name)
+}
+
+#[test]
+fn family_mode_leaves_out_the_persons_own_games_for_adults_until_the_pin() {
+    let (ui, app) = with_family("library", &pin(true));
+    let store = ui.global::<Store>();
+    assert!(row_of(&ui, "Brass Lion").is_none() && row_of(&ui, "Kite Harbour").is_some());
+    // Nor is it to be come to in another way.
+    store.invoke_play("steam:9000009".into());
+    assert_eq!(store.get_notice(), "");
+    assert!(store.get_family_mode() && store.get_family_pin() && !store.get_adults_shown());
+
+    store.invoke_show_adults(true);
+    assert_eq!(store.get_gate(), GateStep::Pin);
+    type_pin(&store, "1111");
+    assert_eq!(store.get_gate(), GateStep::Pin);
+    assert!(!store.get_gate_error().is_empty() && row_of(&ui, "Brass Lion").is_none());
+    type_pin(&store, "0420");
+    assert_eq!(store.get_gate(), GateStep::None);
+    assert!(store.get_adults_shown() && row_of(&ui, "Brass Lion").is_some_and(|game| game.has_picture));
+    store.invoke_show_adults(false);
+    assert!(row_of(&ui, "Brass Lion").is_none());
+
+    // Switched off in another Crumpet app, with the PIN kept: it is there again, covered,
+    // and opens with the PIN. No restart is needed for that, only another page.
+    choose_family(&app.files.library, &pin(false));
+    store.invoke_go(Page::Library);
+    some_time();
+    assert!(!store.get_family_mode());
+    assert!(row_of(&ui, "Brass Lion").is_some_and(|game| !game.has_picture));
+    store.invoke_open("steam:9000009".into());
+    assert!(store.get_gate() == GateStep::Pin && !store.get_game_open());
+    store.invoke_gate_cancel();
+    assert!(store.get_gate() == GateStep::None && !store.get_game_open());
+    store.invoke_open("steam:9000009".into());
+    type_pin(&store, "0420");
+    assert!(store.get_game_open() && store.get_game().name == "Brass Lion");
+    // And switched on there while it is open here.
+    choose_family(&app.files.library, &pin(true));
+    store.invoke_go(Page::Library);
+    some_time();
+    assert!(store.get_family_mode() && !store.get_game_open() && row_of(&ui, "Brass Lion").is_none());
+}
+
+#[test]
+fn a_pin_set_in_another_app_guards_the_persons_own_games_at_once() {
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    assert!(row_of(&ui, "Brass Lion").is_some_and(|game| game.has_picture));
+    choose_family(&app.files.library, &pin(false));
+    assert!(!app.look_at_family(""), "nothing else is to be shown than before");
+    some_time();
+    assert!(row_of(&ui, "Brass Lion").is_some_and(|game| !game.has_picture));
+    store.invoke_play("steam:9000009".into());
+    assert_eq!((store.get_gate(), store.get_notice().as_str()), (GateStep::Pin, ""));
+}
+
+#[test]
+fn what_a_store_said_of_the_persons_games_goes_with_the_sign_out() {
+    let (_ui, app) = with_family("library", &pin(false));
+    let file = app.dirs.cache.join("games-for-adults.json");
+    let kept = || std::fs::read_to_string(&file).unwrap_or_default();
+    let said = |id: &str| adults::Known::from([(id.to_string(), true)]);
+    let look = app.looks.load(std::sync::atomic::Ordering::SeqCst);
+    let going = || app.goes_on(look);
+    assert!(app.learnt(said("steam:5"), &going) && app.learnt(said("gog:6"), &going));
+    assert!(kept().contains("steam:5") && kept().contains("gog:6"), "what one learnt is not lost to the other");
+    app.steam_sign_out();
+    assert!(!kept().contains("steam:5") && kept().contains("gog:6"));
+    // An answer that was on its way comes too late.
+    assert!(!app.learnt(said("steam:5"), &going));
+    assert!(!kept().contains("steam:5"));
+    app.gog_sign_out();
+    assert!(!kept().contains("gog:6"));
+}
+
+#[test]
+fn a_late_answer_does_not_take_the_place_of_the_question_on_screen() {
+    use crumpet_fetch::model::{AppId, AppSummary};
+    let (ui, app) = with_family("store", &Family { pin_for_installs: true, ..pin(false) });
+    let store = ui.global::<Store>();
+    let late = || {
+        let mut game = AppSummary::new(AppId::parse("steam:9000015").unwrap(), "Lighthouse Relay");
+        game.adult = true;
+        choose::Told { game: Some(game), ..Default::default() }
+    };
+    store.invoke_open("steam:9000015".into());
+    assert!(store.get_game_open());
+    store.invoke_install("steam:9000011".into());
+    let asked = store.get_gate_title();
+    assert_eq!(store.get_gate(), GateStep::Pin);
+    app.answered(&ui, late());
+    assert!(!store.get_game_open() && store.get_gate() == GateStep::Pin);
+    assert_eq!(store.get_gate_title(), asked);
+    type_pin(&store, "0420");
+    assert!(store.get_notice().starts_with("Steam asks") && !store.get_game_open());
+    // With none on screen, it is asked about that game.
+    store.invoke_open("steam:9000015".into());
+    app.answered(&ui, late());
+    assert!(!store.get_game_open() && store.get_gate() == GateStep::Pin && store.get_gate_title() != asked);
+}
+
+#[cfg(not(target_os = "android"))]
+#[test]
+fn started_again_for_a_page_it_shows_that_page_and_not_the_game_in_front() {
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    for (asked, page) in [
+        ("settings", Page::Settings),
+        ("library", Page::Library),
+        ("store", Page::Store),
+        ("play", Page::Play),
+        ("store:relay", Page::Store),
+    ] {
+        store.invoke_open("steam:9000009".into());
+        assert!(store.get_game_open());
+        app.called_to(asked);
+        some_time();
+        assert!(!store.get_game_open() && store.get_page() == page, "{asked}");
+    }
+    assert_eq!(store.get_query(), "relay");
+    app.called_to("game:steam:9000009");
+    some_time();
+    assert!(store.get_game_open() && store.get_game().name == "Brass Lion");
+}
+
+#[test]
+fn a_new_sign_in_has_nothing_of_the_account_whose_key_is_being_taken_away() {
+    use std::sync::atomic::Ordering::SeqCst;
+    let (_ui, app) = with_family("settings", &Family::default());
+    let session = app.dirs.config.join("steam-session");
+    for by_code in [false, true] {
+        let sign_in = || if by_code { app.steam_code() } else { app.steam_window() };
+        std::fs::create_dir_all(&session).unwrap();
+        // Nothing is being taken away: the window's own storage stays.
+        sign_in();
+        assert!(session.exists());
+        app.key_going.store(true, SeqCst);
+        sign_in();
+        assert!(!session.exists() && !app.key_going.load(SeqCst));
+    }
+}
+
+#[test]
+fn guessing_the_pin_is_slow() {
+    let (ui, _app) = with_family("library", &pin(true));
+    let store = ui.global::<Store>();
+    store.invoke_show_adults(true);
+    for _ in 0..3 {
+        type_pin(&store, "1111");
+    }
+    type_pin(&store, "0420");
+    assert_eq!(store.get_gate(), GateStep::Pin);
+    assert!(store.get_gate_error().starts_with("Too many wrong tries."), "{}", store.get_gate_error());
+}
+
+#[test]
+fn installing_asks_for_the_pin_where_that_was_chosen() {
+    let (ui, _app) = with_family("library", &Family { pin_for_installs: true, ..pin(false) });
+    let store = ui.global::<Store>();
+    store.invoke_install("steam:9000011".into());
+    assert_eq!((store.get_gate(), store.get_notice().as_str()), (GateStep::Pin, ""));
+    store.invoke_gate_cancel();
+    assert_eq!(store.get_notice(), "");
+    store.invoke_install("steam:9000011".into());
+    type_pin(&store, "0420");
+    assert!(store.get_gate() == GateStep::None && store.get_notice().starts_with("Steam asks"));
+    // Each time.
+    store.invoke_install("steam:9000011".into());
+    assert_eq!(store.get_gate(), GateStep::Pin);
+}
+
+#[test]
+fn a_game_for_adults_in_the_store_is_covered_until_the_person_says_they_are_one() {
+    use crumpet_fetch::model::{AppId, AppSummary};
+    use slint::Model;
+    let (ui, app) = with_family("store", &Family::default());
+    let store = ui.global::<Store>();
+    let mut game = AppSummary::new(AppId::parse("steam:9000015").unwrap(), "Lighthouse Relay");
+    game.adult = true;
+    game.summary = "What it says of itself".into();
+    app.found.lock().unwrap().push(game);
+    app.show_found_again(&ui);
+    let row = || store.get_results().iter().last().unwrap();
+    assert!(!row().summary.contains("itself") && !row().has_picture);
+    store.invoke_open("steam:9000015".into());
+    assert!(store.get_gate() == GateStep::Adult && !store.get_game_open());
+    store.invoke_gate_answer(false);
+    assert!(store.get_gate() == GateStep::None && !store.get_game_open());
+    store.invoke_open("steam:9000015".into());
+    store.invoke_gate_answer(true);
+    assert!(store.get_game_open() && row().summary.contains("itself"));
+    assert!(Family::open(&app.files.library).adult_confirmed, "asked once, by every Crumpet app");
+}
+
+#[test]
+fn what_changed_while_another_window_was_in_front_is_found() {
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    assert!(row_of(&ui, "Kite Harbour").unwrap().installed);
+    // As it was before it was installed.
+    let mut before = app.games.lock().unwrap().clone();
+    before.iter_mut().flat_map(|game| &mut game.copies).for_each(|copy| copy.installed = false);
+    app.have(&ui, before);
+    assert!(!row_of(&ui, "Kite Harbour").unwrap().installed);
+    let looks = || app.looks.load(std::sync::atomic::Ordering::SeqCst);
+    let looked = looks();
+    app.look_again();
+    assert!(row_of(&ui, "Kite Harbour").unwrap().installed && !store.get_looking());
+    assert_eq!(looks(), looked + 1);
+    app.look_again();
+    assert_eq!(looks(), looked + 1, "nothing changed: nothing is made anew");
+}
+
+#[test]
+fn only_steams_own_word_says_that_a_key_is_gone() {
+    assert!(accounts::is_gone(Some("{\"state\":\"revoked\"}\n")));
+    for line in [None, Some(""), Some("revoked"), Some("{\"state\":\"unknown\"}"), Some("{\"state\":\"signed-out\"}")] {
+        assert!(!accounts::is_gone(line), "{line:?}");
+    }
 }
 
 /// As on a system without any: Slint asks for them what it is told to.

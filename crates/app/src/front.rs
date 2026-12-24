@@ -52,6 +52,11 @@ fn suits(policy: &Policy, game: &AppSummary) -> bool {
 /// How long the first stores to answer wait for the others.
 const PATIENCE: Duration = Duration::from_secs(4);
 
+/// And how long they wait for the store with the most to choose from (Steam, or Google Play
+/// on Android). A page without it opens on games few have heard of, as it did on a slow
+/// phone where F-Droid was first.
+const PATIENCE_FOR_THE_LARGEST: Duration = Duration::from_secs(12);
+
 /// What one store, or one question, came to.
 enum Part {
     Popular(SourceKind, Vec<Section>),
@@ -64,14 +69,22 @@ impl Part {
         let (Part::Popular(_, lists) | Part::Others(lists)) = self;
         lists.iter().any(|list| !list.apps.is_empty())
     }
+
+    /// Is this the answer of the largest store, whatever it was?
+    fn is_the_largest(&self) -> bool {
+        matches!(self, Part::Popular(store, _) if is_largest(*store))
+    }
 }
 
-/// What came within `patience`; or, where nothing had, the first that has games to show.
-fn in_time(parts: &Receiver<Part>, patience: Duration) -> Vec<Part> {
-    let until = Instant::now() + patience;
+/// What came within `patience`, or by the time the largest store answered if that is within
+/// `longest`; or, where nothing had, the first that has games to show.
+fn in_time(parts: &Receiver<Part>, patience: Duration, longest: Duration) -> Vec<Part> {
+    let start = Instant::now();
     let mut came: Vec<Part> = Vec::new();
     loop {
         let next = if came.iter().any(Part::has_games) {
+            let wait = if came.iter().any(Part::is_the_largest) { patience } else { longest };
+            let until = start + wait;
             parts.recv_timeout(until.saturating_duration_since(Instant::now())).ok()
         } else {
             parts.recv().ok()
@@ -114,11 +127,15 @@ pub(crate) struct Extra {
     pub page: Option<AppSummary>,
 }
 
+fn is_largest(store: SourceKind) -> bool {
+    matches!(store, SourceKind::Steam | SourceKind::GooglePlay)
+}
+
 /// The stores in the order their games are shown in: those with the most to choose from
 /// first, so that a page does not open on what few have heard of.
 fn stores_in_order(lists: &mut [Section]) {
     let place = |list: &Section| match list.apps.first().map(|game| game.id.source) {
-        Some(SourceKind::Steam | SourceKind::GooglePlay) => 0,
+        Some(store) if is_largest(store) => 0,
         Some(SourceKind::Gog) => 1,
         _ => 2,
     };
@@ -163,7 +180,7 @@ fn helps_games_run(app: &AppSummary) -> bool {
 pub(crate) fn picks(listed: &[AppSummary], mine: &dyn Fn(&AppId) -> bool, day: u64) -> Vec<AppSummary> {
     let good = |game: &&AppSummary| {
         let liked = game.rating.is_some_and(|rating| rating.stars >= 4.0 && rating.count >= 100);
-        liked && matches!(game.id.source, SourceKind::Steam | SourceKind::Gog) && !mine(&game.id)
+        liked && !game.adult && matches!(game.id.source, SourceKind::Steam | SourceKind::Gog) && !mine(&game.id)
     };
     let good: Vec<&AppSummary> = listed.iter().filter(good).collect();
     let from = (day as usize).wrapping_mul(PICKS) % good.len().max(1);
@@ -173,7 +190,14 @@ pub(crate) fn picks(listed: &[AppSummary], mine: &dyn Fn(&AppId) -> bool, day: u
 /// The rows of the page. `popular` is each store's own list of what sells or is installed
 /// most; `others` are its lists of what is on sale and what is new.
 pub(crate) fn sorted(popular: &[Section], others: &[Section]) -> Vec<(&'static str, Vec<AppSummary>)> {
-    let popular = in_turn(popular);
+    // (F-Droid counts no installs and lists its games in an order of its own: they are not
+    // called popular, and have a row under its name.)
+    let in_no_order = |list: &&Section| list.apps.first().is_some_and(|game| game.id.source == SourceKind::FDroid);
+    let (own, popular): (Vec<Section>, Vec<Section>) = popular.iter().cloned().partition(|list| in_no_order(&list));
+    let (mut own, popular) = (in_turn(&own), in_turn(&popular));
+    own.retain(|game| {
+        !popular.iter().any(|there| plain_name(&there.name).eq_ignore_ascii_case(&plain_name(&game.name)))
+    });
     let named = |title: &str| {
         let list: Vec<Section> = others.iter().filter(|list| list.title == title).cloned().collect();
         in_turn(&list)
@@ -194,8 +218,13 @@ pub(crate) fn sorted(popular: &[Section], others: &[Section]) -> Vec<(&'static s
         ("Free of charge", of(free).collect()),
     ];
     shelves.retain(|(_, games)| games.len() >= FEWEST);
+    // (Where all that is popular is free, as on F-Droid, it would be the same row again.)
+    shelves.retain(|(name, games)| *name != "Free of charge" || games.len() < popular.len());
     if !popular.is_empty() {
         shelves.insert(0, ("Popular now", popular));
+    }
+    if !own.is_empty() {
+        shelves.push((SourceKind::FDroid.label(), own));
     }
     for (_, games) in &mut shelves {
         games.truncate(MOST);
@@ -274,7 +303,7 @@ impl App {
                     app.load_ratings();
                     let parts = app.ask_stores(kind);
                     let (mut popular, mut others) = (Vec::new(), Vec::new());
-                    for part in in_time(&parts, PATIENCE) {
+                    for part in in_time(&parts, PATIENCE, PATIENCE_FOR_THE_LARGEST) {
                         match part {
                             Part::Popular(_, lists) => popular.extend(lists),
                             Part::Others(lists) => others.extend(lists),
@@ -377,8 +406,9 @@ impl App {
     fn front_of(&self, (mut popular, others): (Vec<Section>, Vec<Section>), whole: bool) -> Front {
         stores_in_order(&mut popular);
         if !whole {
-            let games = in_turn(&popular);
-            return Front { picks: Vec::new(), shelves: vec![("Popular now", games)] };
+            let mut shelves = sorted(&popular, &[]);
+            shelves.retain(|(name, _)| ["Popular now", SourceKind::FDroid.label()].contains(name));
+            return Front { picks: Vec::new(), shelves };
         }
         let mine = |id: &AppId| self.game(&id.to_string()).is_some();
         let listed = in_turn(&popular);
@@ -648,7 +678,7 @@ mod tests {
         let (tell, parts) = std::sync::mpsc::channel();
         tell.send(Part::Popular(SourceKind::Gog, Vec::new())).unwrap();
         tell.send(popular(SourceKind::GooglePlay, "Lantern")).unwrap();
-        let came = in_time(&parts, Duration::from_millis(30));
+        let came = in_time(&parts, Duration::from_millis(30), Duration::from_secs(30));
         assert_eq!(came.len(), 2, "the store that has not answered is left for later");
         let shown = Front {
             picks: Vec::new(),
@@ -661,18 +691,32 @@ mod tests {
         let rows = late_rows(&shown, Part::Popular(SourceKind::FDroid, late));
         assert_eq!(rows.len(), 1);
         assert_eq!((rows[0].0, names(&rows[0].1)), ("F-Droid", vec!["Moss"]), "not what is there already");
+        // The largest store is waited for longer than the others are.
+        let (tell, parts) = std::sync::mpsc::channel();
+        tell.send(popular(SourceKind::FDroid, "Moss")).unwrap();
+        let slow = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(60));
+            tell.send(popular(SourceKind::GooglePlay, "Lantern")).unwrap();
+        });
+        assert_eq!(in_time(&parts, Duration::ZERO, Duration::from_secs(30)).len(), 2);
+        slow.join().unwrap();
+        // But not for ever.
+        let (tell, parts) = std::sync::mpsc::channel();
+        tell.send(popular(SourceKind::FDroid, "Moss")).unwrap();
+        assert_eq!(in_time(&parts, Duration::ZERO, Duration::from_millis(30)).len(), 1);
+        drop(tell);
         // Where nobody has answered in time, the first with a game is waited for.
         let (tell, parts) = std::sync::mpsc::channel();
         let slow = std::thread::spawn(move || {
             std::thread::sleep(Duration::from_millis(60));
             tell.send(popular(SourceKind::Steam, "Moss")).unwrap();
         });
-        assert_eq!(in_time(&parts, Duration::ZERO).len(), 1);
+        assert_eq!(in_time(&parts, Duration::ZERO, Duration::ZERO).len(), 1);
         slow.join().unwrap();
         // And where none answers at all, that is the end of it.
         let (tell, parts) = std::sync::mpsc::channel();
         drop(tell);
-        assert!(in_time(&parts, Duration::ZERO).is_empty());
+        assert!(in_time(&parts, Duration::ZERO, Duration::ZERO).is_empty());
     }
 
     #[test]
@@ -721,5 +765,16 @@ mod tests {
         assert_eq!(shelves.iter().map(|(name, _)| *name).collect::<Vec<_>>(), ["Popular now", "On sale"]);
         assert_eq!(names(&shelves[0].1), ["A", "b", "C"], "B is there from GOG already");
         assert_eq!(names(&shelves[1].1), ["D", "E", "A"]);
+        let free: Vec<AppSummary> = (0..9).map(|n| game(SourceKind::Flathub, &format!("game {n}"), 4.0)).collect();
+        let mut popular = vec![Section { title: "Popular on Flathub".into(), apps: free }];
+        let rows = |popular: &[Section]| sorted(popular, &[]).iter().map(|(name, _)| *name).collect::<Vec<_>>();
+        assert_eq!(rows(&popular), ["Popular now"], "not the same row twice");
+        popular[0].apps.push(cheaper("A", 20));
+        assert_eq!(rows(&popular), ["Popular now", "Free of charge"]);
+        // F-Droid does not know what is popular, so it is not said of its games.
+        let theirs = vec![game(SourceKind::FDroid, "GAME 1", 4.0), game(SourceKind::FDroid, "Moss", 4.0)];
+        popular.push(Section { title: "As F-Droid's website lists them".into(), apps: theirs });
+        let shelves = sorted(&popular, &[]);
+        assert_eq!(shelves.last().map(|(name, games)| (*name, names(games))), Some(("F-Droid", vec!["Moss"])));
     }
 }

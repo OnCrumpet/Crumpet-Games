@@ -261,11 +261,19 @@ pub(crate) fn told(id: &AppId, now: u64) -> crate::choose::Told {
             released: day(420),
             sale_ends: game.discount.as_ref().map(|_| now + 9 * DAY + HOUR),
             language: Some(Translated::Written),
+            ..Standing::default()
         },
         proton: if game.through_proton { "Gold".into() } else { String::new() },
         tags: TAGS.map(String::from).into(),
         reviews: [likes.clone(), not.clone()].into_iter().chain(more).collect(),
         sides: [Some(likes), Some(not)],
+        pictures: match wide(id) {
+            Some(own) => {
+                let at: usize = own[5..].parse().unwrap_or(0);
+                (0..5).map(|n| format!("inside:{}", (at + n * 3) % GAMES.len())).collect()
+            }
+            None => Vec::new(),
+        },
         elsewhere: Vec::new(),
         game: Some(game),
     }
@@ -293,6 +301,7 @@ pub(crate) fn picture(address: &str) -> Option<Pixels> {
     let (width, height) = match shape {
         "cover" => (300u32, 450u32),
         "wide" => (1440, 465),
+        "inside" => (960, 540),
         "shop" => (460, 215),
         _ => (220, 220),
     };

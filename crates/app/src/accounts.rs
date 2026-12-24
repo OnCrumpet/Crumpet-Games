@@ -8,8 +8,10 @@ use crumpet_fetch::account::{GogAccount, SteamAccount};
 use crumpet_fetch::error::{Error, Result};
 use crumpet_fetch::library::{Library, Opened};
 use crumpet_fetch::model::SourceKind;
+use crumpet_fetch::parental::Family;
+use crumpet_fetch_accounts::steam_key::Owed;
 use crumpet_fetch_accounts::steam_qr::{self, Poll};
-use crumpet_fetch_accounts::{gog_account, my_games, secrets, steam_account, steam_played, sync};
+use crumpet_fetch_accounts::{gog_account, my_games, secrets, steam_account, steam_key, steam_played, sync, window};
 use slint::ComponentHandle;
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
@@ -19,6 +21,61 @@ use std::time::{Duration, Instant};
 const NOT_ASKED: i32 = 0;
 const IN_WINDOW: i32 = 1;
 const BY_CODE: i32 = 2;
+
+/// A key could not be taken away on Steam.
+const KEY_STAYS: &str = "A Steam Web API key Crumpet Market made may still be on your Steam account. You can remove it on Steam's own page for it.";
+
+/// Did the window say that Steam took the key away? Only Steam's own word counts.
+pub(crate) fn is_gone(line: Option<&str>) -> bool {
+    let said = line.and_then(|line| serde_json::from_str::<serde_json::Value>(line.trim()).ok());
+    said.is_some_and(|said| said["state"] == "revoked")
+}
+
+/// What to tell the person of the files read at the start: which was damaged or could not
+/// be read, and what became of it. Nothing where all was well.
+pub(crate) fn told_of(settings: &Opened, library: &Opened, family: &(Family, Opened)) -> Vec<String> {
+    let aside = |file: &std::path::Path| file.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let mut told = Vec::new();
+    match &family.1 {
+        Opened::Read | Opened::Fresh => {}
+        // (Crumpet Market's own settings still said it, or there is a PIN: nothing is lost.)
+        _ if family.0.has_pin() || !family.0.family_mode => {}
+        _ => {
+            let mut said =
+                i18n::tr("Your Family mode settings could not be read. Family mode is on, and there is no PIN.");
+            // (On Android they are this app's own, and in its settings.)
+            if !cfg!(target_os = "android") {
+                said = said + " " + &i18n::tr("Set them again in Crumpet Market.");
+            }
+            told.push(said);
+        }
+    }
+    match library {
+        Opened::Read | Opened::Fresh => {}
+        Opened::SetAside(file) => told.push(i18n::tr(&format!(
+            "Your library was damaged, and is started anew. What could not be read is kept in the file {}.",
+            aside(file)
+        ))),
+        Opened::Unreadable(_) => {
+            told.push(i18n::tr("Your library could not be read. It is left as it is, and nothing is written to it."))
+        }
+    }
+    match settings {
+        Opened::Read | Opened::Fresh => {}
+        Opened::SetAside(file) => told.push(i18n::tr(&format!("Your settings and lists were damaged, and are started anew. What could not be read is kept in the file {}.", aside(file)))),
+        Opened::Unreadable(_) => told.push(i18n::tr("Your settings and lists could not be read. They are left as they are, and nothing you change is kept.")),
+    }
+    told
+}
+
+fn games(many: usize) -> String {
+    i18n::trn("{n} game", "{n} games", many)
+}
+
+/// (Steam's list of what is owned does not tell them apart.)
+fn games_and_tools(many: usize) -> String {
+    i18n::trn("{n} game or tool", "{n} games and tools", many)
+}
 
 /// Steam's square code, dark on light whatever the theme (phones read no other).
 fn code_image(text: &str) -> slint::Image {
@@ -72,12 +129,9 @@ impl App {
         let store = ui.global::<Store>();
         let library = self.library.lock().unwrap();
         let (steam, gog) = (&library.0.steam, &library.0.gog);
-        let games = |many: usize| i18n::trn("{n} game", "{n} games", many);
         store.set_steam_in(steam.is_some());
         store.set_gog_in(gog.is_some());
-        store.set_steam_has(
-            steam.as_ref().map(|a| i18n::tr(&format!("{} games and tools", a.owned.len()))).unwrap_or_default().into(),
-        );
+        store.set_steam_has(steam.as_ref().map(|a| games_and_tools(a.owned.len())).unwrap_or_default().into());
         store.set_gog_has(gog.as_ref().map(|a| games(a.owned.len())).unwrap_or_default().into());
         store.set_keys_place(match () {
             _ if self.keeper.place() == secrets::Place::File => 1,
@@ -90,6 +144,7 @@ impl App {
     pub(crate) fn steam_window(self: &Arc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
         let this = self.steam_asked.fetch_add(1, SeqCst) + 1;
+        self.clear_earlier_session();
         ui.global::<Store>().set_steam_state(IN_WINDOW);
         if self.demo {
             return;
@@ -114,6 +169,7 @@ impl App {
     pub(crate) fn steam_code(self: &Arc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
         let this = self.steam_asked.fetch_add(1, SeqCst) + 1;
+        self.clear_earlier_session();
         let store = ui.global::<Store>();
         store.set_steam_state(BY_CODE);
         store.set_steam_scanned(false);
@@ -132,6 +188,20 @@ impl App {
         );
     }
 
+    /// The sign-in the code stands for, shown to the Steam app on this same device: a phone
+    /// cannot scan its own screen. [Tried up to asking the Steam app; that it takes the
+    /// address and asks for approval was not seen. Where it does not, Android says so.]
+    pub(crate) fn steam_here(self: &Arc<Self>) {
+        #[cfg(target_os = "android")]
+        if let Some(ui) = self.ui.upgrade().filter(|_| !self.demo) {
+            const STEAM_APP: &str = "com.valvesoftware.android.steam.community";
+            let address = self.steam_address.lock().unwrap().clone();
+            if let Err(e) = crate::android::view_in(&address, Some(STEAM_APP)) {
+                self.say(&ui, &format!("Couldn't open it: {e}"), true);
+            }
+        }
+    }
+
     /// Show Steam's code, a new one each time it changes, until it is approved: `None`
     /// where the person stopped waiting.
     fn wait_for_scan(self: &Arc<Self>, this: usize) -> Result<Option<SteamAccount>> {
@@ -144,6 +214,7 @@ impl App {
             if session.challenge_url != shown {
                 shown = session.challenge_url.clone();
                 let address = shown.clone();
+                *self.steam_address.lock().unwrap() = shown.clone();
                 self.show(move |app, ui| {
                     if app.steam_asked.load(SeqCst) == this {
                         ui.global::<Store>().set_steam_code(code_image(&address));
@@ -200,12 +271,16 @@ impl App {
             Err(e) => return self.say(ui, &e.to_string(), true),
         };
         let (many, played) = (account.owned.len(), account.played.clone());
+        let mut key_stays = false;
         let another = self.library.lock().unwrap().0.steam.as_ref().is_some_and(|was| was.steamid != account.steamid);
         if let Err(e) = self.save(|library| library.steam = Some(account)) {
             return self.say(ui, &format!("Could not sign in to Steam: {e}"), true);
         }
-        if another {
-            self.forget_steam_key();
+        // (The window is signed in as the new account by now: it cannot take away a key of
+        // the other's.)
+        if another && self.forget_steam_key() {
+            steam_key::settled(&self.dirs.config);
+            key_stays = true;
         }
         // How long each game was played, where Steam said, beside what the Steam app's own
         // files here say.
@@ -215,24 +290,118 @@ impl App {
             false => steam_played::keep(&hours, &played),
         };
         self.show_accounts(ui);
-        self.say(ui, &format!("Signed in to Steam. {many} games and tools are in your library."), false);
+        match key_stays {
+            true => self.say(ui, KEY_STAYS, true),
+            false => self.say(ui, &format!("Signed in to Steam. In your library: {}.", games_and_tools(many)), false),
+        }
         self.look();
     }
 
     /// The Steam key Crumpet Market may keep for the account, to bring the hours up to
-    /// date: with the account gone from here, so is its key.
-    fn forget_steam_key(&self) {
-        let marker = self.dirs.config.join("steam-key"); // (not shown)
-        if marker.exists() {
-            self.keeper.forget(secrets::STEAM_KEY);
-            let _ = std::fs::remove_file(marker);
+    /// date: with the account gone from here, so is its key. Says whether Crumpet Market had
+    /// Steam make it: it is then to be taken away there too, and that is noted.
+    fn forget_steam_key(&self) -> bool {
+        if steam_key::kept(&self.dirs.config).is_none() {
+            return false;
+        }
+        self.keeper.forget(secrets::STEAM_KEY);
+        steam_key::forget(&self.dirs.config)
+    }
+
+    /// The folder in which the sign-in window keeps a store's session.
+    fn session(&self, site: &str) -> std::path::PathBuf {
+        self.dirs.config.join(format!("{site}-session")) // (not shown)
+    }
+
+    /// Clear the window's session of a store that was signed out of: it must not be there
+    /// for whoever signs in next.
+    fn clear_session(self: &Arc<Self>, site: &'static str) {
+        if self.demo {
+            let _ = std::fs::remove_dir_all(self.session(site));
+            return;
+        }
+        self.window.sign_out(&self.session(site));
+        self.job(
+            move |app| app.window.settle(site, &app.session(site)),
+            |app, ui, cleared| {
+                if let Err(e) = cleared {
+                    app.say(ui, &e.to_string(), true);
+                }
+            },
+        );
+    }
+
+    /// At start: what the app was closed in the middle of. A key that is still to be taken
+    /// away on Steam, and a session that could not be cleared.
+    pub(crate) fn finish_signing_out(self: &Arc<Self>, ui: &AppWindow) {
+        if self.demo || self.platform.os == crumpet_fetch::platform::Os::Android {
+            return;
+        }
+        let signed_in = self.library.lock().unwrap().0.steam.as_ref().map(|account| account.steamid.clone());
+        let session = window::session_kept(&self.session("steam")); // (not shown)
+        match steam_key::owed(&self.dirs.config, signed_in.as_deref(), session) {
+            Owed::Nothing => {}
+            Owed::Ask => self.take_key_away(),
+            Owed::Tell => {
+                steam_key::settled(&self.dirs.config);
+                self.say(ui, KEY_STAYS, true);
+            }
+        }
+        self.job(
+            |app| {
+                // (Said as a window opens on it, if it still cannot be cleared then.)
+                let _ = app.window.settle("steam", &app.session("steam")); // (not shown)
+                let _ = app.window.settle("gog", &app.session("gog")); // (not shown)
+            },
+            |_, _, ()| {},
+        );
+    }
+
+    /// Have Steam take away the key Crumpet Market made, in the window that is still signed
+    /// in there, and clear its session then. Where that does not get through, the person is
+    /// told: with the session gone nobody can ask again.
+    fn take_key_away(self: &Arc<Self>) {
+        let this = self.steam_asked.load(SeqCst);
+        self.key_going.store(true, SeqCst);
+        self.job(
+            move |app| {
+                let session = app.session("steam"); // (not shown)
+                let still = app.steam_asked.load(SeqCst) == this && window::session_kept(&session);
+                let said = still.then(|| app.window.ask("steam-key-revoke", &session)); // (not shown)
+                is_gone(said.and_then(|said| said.ok()).flatten().as_deref())
+            },
+            move |app, ui, gone| {
+                steam_key::settled(&app.dirs.config);
+                // (Signed in again meanwhile: the session is the new sign-in's.)
+                let signed_in = app.library.lock().unwrap().0.steam.is_some();
+                if app.steam_asked.load(SeqCst) == this {
+                    app.key_going.store(false, SeqCst);
+                    if !signed_in {
+                        app.clear_session("steam"); // (not shown)
+                    }
+                }
+                if !gone {
+                    app.say(ui, KEY_STAYS, true);
+                }
+            },
+        );
+    }
+
+    /// Someone signs in while the account before is still signed in in the window, for its key
+    /// to be taken away: that ends here, and its session goes, so that the new sign-in has
+    /// nothing of it. (Whoever pressed the button hears if the key may still be there.)
+    fn clear_earlier_session(self: &Arc<Self>) {
+        self.catch_up();
+        let signed_in = self.library.lock().unwrap().0.steam.is_some();
+        if self.key_going.swap(false, SeqCst) && !signed_in {
+            self.clear_session("steam"); // (not shown)
         }
     }
 
     pub(crate) fn steam_sign_out(self: &Arc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
         self.steam_stop();
-        self.forget_steam_key();
+        let made = self.forget_steam_key();
         let owed = self.keeper.owed();
         let written = self.save(|library| {
             library.steam = None;
@@ -241,9 +410,13 @@ impl App {
         if let Err(e) = written {
             return self.say(&ui, &format!("Could not sign out: {e}"), true);
         }
-        let _ = std::fs::remove_dir_all(self.dirs.config.join("steam-session"));
+        match made {
+            true => self.take_key_away(),
+            false => self.clear_session("steam"), // (not shown)
+        }
         let _ = std::fs::remove_file(self.played_file());
         my_games::forget(&self.dirs.cache, SourceKind::Steam);
+        self.forget_adults(SourceKind::Steam);
         self.show_accounts(&ui);
         self.say(&ui, "Signed out of Steam on this device", false);
         self.look();
@@ -303,7 +476,7 @@ impl App {
             return self.say(ui, &format!("Could not sign in to GOG: {e}"), true);
         }
         self.show_accounts(ui);
-        self.say(ui, &format!("Signed in to GOG. {many} games are in your library."), false);
+        self.say(ui, &format!("Signed in to GOG. In your library: {}.", games(many)), false);
         self.look();
     }
 
@@ -320,8 +493,9 @@ impl App {
         if let Err(e) = written {
             return self.say(&ui, &format!("Could not sign out: {e}"), true);
         }
-        let _ = std::fs::remove_dir_all(self.dirs.config.join("gog-session"));
+        self.clear_session("gog"); // (not shown)
         my_games::forget(&self.dirs.cache, SourceKind::Gog);
+        self.forget_adults(SourceKind::Gog);
         self.show_accounts(&ui);
         self.say(&ui, "Signed out of GOG on this device", false);
         self.look();

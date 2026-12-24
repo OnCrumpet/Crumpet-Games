@@ -7,7 +7,7 @@ import { Theme, Press, Button, ChoiceChip, EmptyState, Busy } from "@CrumpetKit"
 import { Store, Page, GameCard } from "types.slint";
 import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, Lists, PickBy, PcApps } from "pieces.slint";
 import { Picks, Kinds, Found, Alike } from "store.slint";
-import { Facts, Tags, Reviews, Offers } from "choose.slint";
+import { Facts, Tags, Shots, Reviews, Offers } from "choose.slint";
 import { SettingsPage } from "settings.slint";
 
 component Tab inherits Press {
@@ -82,7 +82,13 @@ component Start inherits HorizontalLayout {
         init => { if (root.first) { self.focus(); } }
         clicked => { Store.install(Store.game.id); }
     }
-    if !Store.game.installed && !Store.can-install && Store.game-mine : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
+    if Store.on-pc : Button {
+        text: @tr("Play on your PC");
+        primary: true;
+        init => { if (root.first) { self.focus(); } }
+        clicked => { Store.play-on-pc(); }
+    }
+    if !Store.game.installed && !Store.can-install && !Store.on-pc && Store.game-mine : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
     @children
 }
 
@@ -111,6 +117,7 @@ component TvPlay inherits VerticalLayout {
         if Store.android && (Store.steam-link || Store.moonlight) : FromPc { }
     }
     if Store.ready.length > 0 : tiles := Scrolled {
+        bar-out: 16px;
         vertical-stretch: 1;
         VerticalLayout {
             alignment: start;
@@ -156,6 +163,7 @@ component TvLibrary inherits VerticalLayout {
         vertical-stretch: 1;
         spacing: 20px;
         tiles := Scrolled {
+            bar-out: 16px;
             horizontal-stretch: 1;
             kept <=> Store.library-y;
             top: Store.library-top;
@@ -252,6 +260,7 @@ component SearchBar inherits Rectangle {
 }
 
 component TvStore inherits Scrolled {
+    bar-out: 16px;
     kept <=> Store.store-y;
     top: Store.store-top;
     VerticalLayout {
@@ -268,6 +277,7 @@ component TvStore inherits Scrolled {
 }
 
 component TvGame inherits Scrolled {
+    bar-out: 16px;
   VerticalLayout {
     alignment: start;
     padding: 6px;
@@ -280,7 +290,7 @@ component TvGame inherits Scrolled {
             if Store.game-retro && Store.game-trouble != "" && Store.retroarch : Button { text: @tr("Open RetroArch"); clicked => { Store.open-retroarch(); } }
             Button {
                 text: @tr("Back");
-                init => { if (Store.by-keys && !Store.game.installed && !Store.can-install) { self.focus(); } }
+                init => { if (Store.by-keys && !Store.game.installed && !Store.can-install && !Store.on-pc) { self.focus(); } }
                 clicked => { Store.back-on-shelf = true; Store.close(); }
             }
         }
@@ -291,6 +301,7 @@ component TvGame inherits Scrolled {
     if Store.game-about != "" : Text { text: Store.game-about; color: Store.game-retro ? Theme.text-dim : Theme.text; font-size: Store.game-retro ? Theme.text-body : Theme.text-label; wrap: word-wrap; }
     if Store.game-facts.length > 0 : Facts { }
     if Store.game-tags.length > 0 : Tags { }
+    if Store.game-shots.length > 0 : Shots { tv: true; }
     if Store.game-asking : Busy { }
     Reviews { lines: 5; }
     if Store.alike.games.length > 0 : Alike { least: 190px; }

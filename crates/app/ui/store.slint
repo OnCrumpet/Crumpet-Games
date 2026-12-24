@@ -287,7 +287,7 @@ export component Picks inherits Rectangle {
         if !root.tv && !root.compact : VerticalLayout {
             alignment: center;
             padding-left: 8px;
-            Button { width: 40px; font-size: Theme.text-body; icon: @image-url("icons/back.svg"); accessible-label: @tr("The pick before"); clicked => { root.turn(-1); } }
+            Button { width: 40px; font-size: Theme.text-body; icon: @image-url("icons/back.svg"); accessible-label: @tr("Previous pick"); clicked => { root.turn(-1); } }
         }
         if !root.tv && !root.compact : VerticalLayout {
             alignment: center;
