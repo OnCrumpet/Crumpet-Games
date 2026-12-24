@@ -17,8 +17,9 @@ cd ../..
 python3 scripts/android-finish.py target/debug/apk     # the banner a TV shows
 ```
 
-The last adds what cargo-apk cannot say in the manifest, and signs the package again. CI
-builds the package too (the job `android`), and looks for the banner, the entry a TV's
+The last adds what cargo-apk cannot say in the manifest (the banner, and that Android's
+backup leaves the app's files out, for they hold the sign-in to Steam), and signs the package
+again. CI builds the package too (the job `android`), and looks for these, the entry a TV's
 home screen needs and the icon in one colour.
 
 `android_main` in `crates/app/src/lib.rs` and `src/android.rs` are compiled for Android
@@ -33,7 +34,8 @@ only: a desktop build does not check them.
   itself that it is a game. One that does not say so is not listed.
 - Family mode is asked about on the first start and changed in Settings. Elsewhere it is
   one choice for every Crumpet app; on Android an app's files are its own, so Crumpet Games
-  cannot see what was chosen in Crumpet Market. There is no PIN for it here yet. It goes
+  cannot see what was chosen in Crumpet Market. In family mode the games owned at Steam that
+  Steam marks as being for adults are left out. There is no PIN for it here yet. It goes
   by the age rating on a game's page at Google Play, which is read before the game is
   listed, so the store takes a few seconds longer in family mode. F-Droid gives its games no
   such rating, and they are still shown; so is a game whose page did not come.
