@@ -347,13 +347,19 @@ fn a_remote_opens_a_game_of_the_store_reads_a_review_and_comes_back_to_it() {
         presses += 1;
     }
     let (opened, at) = (store.get_game().name, store.get_store_at());
-    let heading = || ElementHandle::find_by_accessible_label(&ui, "Someone who likes it").next().unwrap();
-    let before = heading().absolute_position().y;
-    for _ in 0..3 {
+    // (Found only while it is in the window. How far down it is differs with the system's
+    // typeface, so it is not gone by how many presses it takes.)
+    let heading = || {
+        let found = ElementHandle::find_by_accessible_label(&ui, "Someone who likes it").next();
+        found.map(|heading| heading.absolute_position().y)
+    };
+    let before = heading();
+    let mut presses = 0;
+    while !heading().is_some_and(|now| before.is_none_or(|before| now < before)) {
+        assert!(presses < 6, "the page scrolls to the reviews");
         key(&ui, Key::DownArrow);
+        presses += 1;
     }
-    let after = heading();
-    assert!(after.absolute_position().y < before, "the page scrolls to the reviews");
     key(&ui, Key::Escape);
     assert!(!store.get_game_open());
     // Back on the same game: OK opens it again.
@@ -728,9 +734,8 @@ fn a_remote_is_not_left_dead_by_a_control_that_goes_when_it_is_pressed() {
     key(&ui, Key::Return);
     assert_eq!(store.get_retro_folders().row_count(), 0);
     lives("letting a folder go");
-    come_to(&ui, "Deutsch");
-    key(&ui, Key::Return);
-    lives("another language");
+    // (Another language is in `language.rs`: it is one for the whole process, and would be
+    // the other tests' too.)
 }
 
 #[test]

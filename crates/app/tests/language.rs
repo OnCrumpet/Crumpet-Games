@@ -1,7 +1,7 @@
 //! Changing the language, alone in its process: it is one for the whole of it, and other
 //! tests, beside this one, would change it back.
 
-use crumpet_games::{open, AppWindow, Options, Store, Theme};
+use crumpet_games::{open, AppWindow, Options, Reach, Store, Theme};
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, Model};
@@ -77,4 +77,8 @@ fn settings_change_the_look_and_the_language_at_once() {
     assert!(foot <= 480.0, "{foot}");
     key(&ui, Key::Return);
     assert!(ui.global::<Store>().get_language() > 9);
+    // The arrows still lead somewhere, though everything there was made again.
+    let before = ui.global::<Reach>().get_tick();
+    key(&ui, Key::UpArrow);
+    assert!(ui.global::<Reach>().get_tick() > before, "dead after another language");
 }
