@@ -665,6 +665,23 @@ fn a_remote_that_chose_a_kind_of_game_goes_on_from_it() {
 }
 
 #[test]
+fn the_library_on_a_tv_is_as_it_was_after_a_games_page() {
+    let ui = laid_out("library", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    let game = store.get_games().row_data(0).unwrap().name;
+    let place = || ElementHandle::find_by_accessible_label(&ui, &game).next().map(|it| it.absolute_position().y);
+    let was = place();
+    while !store.get_game_open() {
+        key(&ui, Key::DownArrow);
+        if (ui.global::<Reach>().get_y() - place().unwrap()).abs() < 1.0 {
+            key(&ui, Key::Return);
+        }
+    }
+    key(&ui, Key::Escape);
+    assert_eq!((store.get_library_at(), store.get_library_y(), place()), (0, 0.0, was));
+}
+
+#[test]
 fn play_on_a_tv_shows_a_game_to_play_not_the_one_looked_at_in_the_store() {
     let ui = laid_out("store", "tv", (960, 540));
     let store = ui.global::<Store>();
