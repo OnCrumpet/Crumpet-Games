@@ -15,7 +15,7 @@ use crumpet_fetch::source::steam;
 use crumpet_fetch::steam_titles::Players;
 use crumpet_fetch_accounts::my_games;
 use slint::{ComponentHandle, Model, ModelNotify, ModelRc, ModelTracker, VecModel};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::{Arc, Weak};
 
@@ -289,7 +289,38 @@ impl App {
         Vec::new()
     }
 
-    fn have(self: &Arc<Self>, ui: &AppWindow, all: Vec<Game>) {
+    /// See whether anything was installed, removed or signed in to meanwhile, and only then
+    /// look at everything again: what is on screen is not made anew for nothing.
+    pub(crate) fn look_again(self: &Arc<Self>) {
+        if self.looking_again.swap(true, SeqCst) {
+            return;
+        }
+        self.job(
+            |app| {
+                app.read_retro();
+                app.all_games(&|| false)
+            },
+            |app, ui, now| {
+                app.looking_again.store(false, SeqCst);
+                app.show_accounts(ui);
+                let changed = *app.games.lock().unwrap() != now;
+                // (One that is under way will say.)
+                if changed && !ui.global::<Store>().get_looking() {
+                    app.look();
+                }
+            },
+        );
+    }
+
+    /// The window is in front again: something may have been installed, or signed in to, or
+    /// family mode switched on, in another.
+    pub(crate) fn come_back(self: &Arc<Self>) {
+        if !self.demo && !self.look_at_family("") {
+            self.look_again();
+        }
+    }
+
+    pub(crate) fn have(self: &Arc<Self>, ui: &AppWindow, all: Vec<Game>) {
         let retro = all.iter().any(|game| is_retro(&game.first().id));
         let shelves =
             crate::shelves(self.platform.os).iter().copied().filter(|shelf| retro || *shelf != SourceKind::Retro);
@@ -302,9 +333,16 @@ impl App {
             // (The last of them may have gone while only they were shown.)
             self.wanted.lock().unwrap().0.source.take_if(|source| *source == SourceKind::Retro);
         }
-        *self.games.lock().unwrap() = all;
+        let before = std::mem::replace(&mut *self.games.lock().unwrap(), all);
         self.show_retro(ui);
         self.show_games(ui);
+        // The store's pages say which games the person has, and which are here.
+        let has = |games: &[Game]| -> HashSet<(AppId, bool)> {
+            games.iter().flat_map(|game| &game.copies).map(|copy| (copy.id.clone(), copy.installed)).collect()
+        };
+        if has(&before) != has(&self.games.lock().unwrap()) {
+            self.show_found_again(ui);
+        }
     }
 
     /// Play's and the library's cards, made again.

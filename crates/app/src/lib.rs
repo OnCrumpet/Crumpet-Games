@@ -188,6 +188,8 @@ pub(crate) struct App {
     asked: std::sync::atomic::AtomicUsize,
     /// Counts looks at what games there are, so that an answer to an older one is let go.
     looks: std::sync::atomic::AtomicUsize,
+    /// It is being looked whether anything changed while another window was in front.
+    looking_again: std::sync::atomic::AtomicBool,
     /// Whether a look at where the keyboard is has been asked for.
     minding: std::sync::atomic::AtomicBool,
     /// Counts searches, so that an answer to an older one is let go.
@@ -197,7 +199,38 @@ pub(crate) struct App {
 }
 
 pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
+    // One window at a time: two would write over each other's settings, and the marks and
+    // lists in them. (Not a demonstration, which has files of its own, nor a picture.)
+    #[cfg(not(target_os = "android"))]
+    let listening = {
+        use crumpet_kit::instance::{claim, Claim};
+        let dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
+        match options.demo || options.screenshot.is_some() {
+            true => None,
+            false => match claim(&dirs.cache, "crumpet-games", &options.page) {
+                Claim::First(listening) => listening,
+                Claim::Second => return Ok(()),
+            },
+        }
+    };
     let ui = open(&options)?;
+    #[cfg(not(target_os = "android"))]
+    {
+        if let Some(listening) = listening {
+            let window = ui.as_weak();
+            crumpet_kit::instance::listen(listening, move |page| {
+                let _ = window.upgrade_in_event_loop(move |ui| come_forward(&ui, &page));
+            });
+        }
+        // Something may have been installed, or signed in to, in another window.
+        use slint::winit_030::{winit::event::WindowEvent, EventResult, WinitWindowAccessor};
+        ui.window().on_winit_window_event(|_, event| {
+            if let WindowEvent::Focused(true) = event {
+                come_back();
+            }
+            EventResult::Propagate
+        });
+    }
     // A controller's arrows, OK and Back are a keyboard's: `main.slint` says where they go.
     // (Android makes keys of them itself.)
     #[cfg(not(target_os = "android"))]
@@ -208,9 +241,35 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-/// What is running, for Android to tell that the person has come back to it. (Left and
-/// opened again, it may be started afresh in the same process.)
-#[cfg(target_os = "android")]
+/// It was started again while it is running: here is its window, at the page asked for.
+/// [On Wayland a window may only ask to be noticed, not bring itself forward; how a desktop
+/// shows that was not tried.]
+#[cfg(not(target_os = "android"))]
+fn come_forward(ui: &AppWindow, page: &str) {
+    use slint::winit_030::{winit::window::UserAttentionType, WinitWindowAccessor};
+    let _ = ui.show();
+    ui.window().set_minimized(false);
+    ui.window().with_winit_window(|window| {
+        window.focus_window();
+        window.request_user_attention(Some(UserAttentionType::Informational));
+    });
+    let running = RUNNING.lock().unwrap().upgrade();
+    if let Some(app) = running.filter(|_| !page.is_empty()) {
+        app.go_to(page);
+    }
+}
+
+/// The person has come back to the window.
+fn come_back() {
+    let running = RUNNING.lock().unwrap().upgrade();
+    if let Some(app) = running {
+        app.come_back();
+    }
+}
+
+/// What is running, to tell that the person has come back to it. (On Android, left and
+/// opened again, it may be started afresh in the same process; and it begins anew when
+/// family mode changes.)
 static RUNNING: Mutex<std::sync::Weak<App>> = Mutex::new(std::sync::Weak::new());
 
 /// Where Android starts it.
@@ -228,10 +287,7 @@ fn android_main(app: slint::android::AndroidApp) {
     // or removed. (Android says so as it starts, too, before there is anything to ask.)
     let listener = |event: &PollEvent| {
         if let PollEvent::Main(MainEvent::GainedFocus) = event {
-            let running = RUNNING.lock().unwrap().upgrade();
-            if let Some(app) = running {
-                app.look();
-            }
+            come_back();
         }
     };
     slint::android::init_with_event_listener(app, listener).expect("Slint Android backend failed to start"); // (not shown)
@@ -300,8 +356,8 @@ fn begin(ui: &AppWindow, options: &Options, before: Option<&App>) -> Arc<App> {
     if let Some(before) = before {
         *app.own_scale.lock().unwrap() = *before.own_scale.lock().unwrap();
     }
-    #[cfg(target_os = "android")]
-    {
+    // (Tests, which do all at once, run side by side.)
+    if !options.inline {
         *RUNNING.lock().unwrap() = Arc::downgrade(&app);
     }
     wire(ui, &app);
@@ -416,6 +472,7 @@ impl App {
             waiting: Mutex::default(),
             asked: Default::default(),
             looks: Default::default(),
+            looking_again: Default::default(),
             minding: Default::default(),
             search: Default::default(),
             notices: Default::default(),

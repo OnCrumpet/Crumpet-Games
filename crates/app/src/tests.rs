@@ -364,6 +364,25 @@ fn a_game_for_adults_in_the_store_is_covered_until_the_person_says_they_are_one(
 }
 
 #[test]
+fn what_changed_while_another_window_was_in_front_is_found() {
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    assert!(row_of(&ui, "Kite Harbour").unwrap().installed);
+    // As it was before it was installed.
+    let mut before = app.games.lock().unwrap().clone();
+    before.iter_mut().flat_map(|game| &mut game.copies).for_each(|copy| copy.installed = false);
+    app.have(&ui, before);
+    assert!(!row_of(&ui, "Kite Harbour").unwrap().installed);
+    let looks = || app.looks.load(std::sync::atomic::Ordering::SeqCst);
+    let looked = looks();
+    app.look_again();
+    assert!(row_of(&ui, "Kite Harbour").unwrap().installed && !store.get_looking());
+    assert_eq!(looks(), looked + 1);
+    app.look_again();
+    assert_eq!(looks(), looked + 1, "nothing changed: nothing is made anew");
+}
+
+#[test]
 fn only_steams_own_word_says_that_a_key_is_gone() {
     assert!(accounts::is_gone(Some("{\"state\":\"revoked\"}\n")));
     for line in [None, Some(""), Some("revoked"), Some("{\"state\":\"unknown\"}"), Some("{\"state\":\"signed-out\"}")] {
