@@ -68,7 +68,7 @@ back, the banner on the TV's home screen, and the icon in one colour on the phon
 
 Built since and not tried with Google Play itself: leaving out games by their age rating.
 
-Not tried: a real phone or TV, hearing the quiet sounds, a controller, installing a game from either store, Steam Link
+Not tried: a real phone or TV, hearing the quiet sounds (an emulated phone says it played them), a controller, installing a game from either store, Steam Link
 itself, and playing a PC's game through either app. A game of F-Droid's has its page opened
 in a browser; most TVs have none, and Android then says that no app can do it.
 

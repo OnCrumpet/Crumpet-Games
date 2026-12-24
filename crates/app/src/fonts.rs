@@ -92,25 +92,25 @@ pub(crate) fn name_androids(fonts: &mut Collection) {
 /// there is passed over. (One made for "UI" is less tall, and fits its line.)
 #[cfg(any(target_os = "android", all(test, target_os = "linux")))]
 const ANDROIDS: [(&[u8; 4], &[&str]); 19] = [
-    (b"Hani", &["Noto Sans CJK SC", "Noto Sans CJK JP"]),
-    (b"Hira", &["Noto Sans CJK JP"]),
-    (b"Kana", &["Noto Sans CJK JP"]),
-    (b"Hang", &["Noto Sans CJK KR", "Noto Sans CJK JP"]),
-    (b"Arab", &["Noto Naskh Arabic UI", "Noto Naskh Arabic"]),
-    (b"Deva", &["Noto Sans Devanagari UI", "Noto Sans Devanagari"]),
-    (b"Thai", &["Noto Sans Thai UI", "Noto Sans Thai"]),
-    (b"Hebr", &["Noto Sans Hebrew"]),
-    (b"Beng", &["Noto Sans Bengali UI", "Noto Sans Bengali"]),
-    (b"Taml", &["Noto Sans Tamil UI", "Noto Sans Tamil"]),
-    (b"Telu", &["Noto Sans Telugu UI", "Noto Sans Telugu"]),
-    (b"Gujr", &["Noto Sans Gujarati UI", "Noto Sans Gujarati"]),
-    (b"Guru", &["Noto Sans Gurmukhi UI", "Noto Sans Gurmukhi"]),
-    (b"Knda", &["Noto Sans Kannada UI", "Noto Sans Kannada"]),
-    (b"Mlym", &["Noto Sans Malayalam UI", "Noto Sans Malayalam"]),
-    (b"Geor", &["Noto Sans Georgian"]),
-    (b"Armn", &["Noto Sans Armenian"]),
-    (b"Khmr", &["Noto Sans Khmer UI", "Noto Sans Khmer"]),
-    (b"Sinh", &["Noto Sans Sinhala UI", "Noto Sans Sinhala"]),
+    (b"Hani", &["Noto Sans CJK SC", "Noto Sans CJK JP"]), // (not shown)
+    (b"Hira", &["Noto Sans CJK JP"]),                     // (not shown)
+    (b"Kana", &["Noto Sans CJK JP"]),                     // (not shown)
+    (b"Hang", &["Noto Sans CJK KR", "Noto Sans CJK JP"]), // (not shown)
+    (b"Arab", &["Noto Naskh Arabic UI", "Noto Naskh Arabic"]), // (not shown)
+    (b"Deva", &["Noto Sans Devanagari UI", "Noto Sans Devanagari"]), // (not shown)
+    (b"Thai", &["Noto Sans Thai UI", "Noto Sans Thai"]),  // (not shown)
+    (b"Hebr", &["Noto Sans Hebrew"]),                     // (not shown)
+    (b"Beng", &["Noto Sans Bengali UI", "Noto Sans Bengali"]), // (not shown)
+    (b"Taml", &["Noto Sans Tamil UI", "Noto Sans Tamil"]), // (not shown)
+    (b"Telu", &["Noto Sans Telugu UI", "Noto Sans Telugu"]), // (not shown)
+    (b"Gujr", &["Noto Sans Gujarati UI", "Noto Sans Gujarati"]), // (not shown)
+    (b"Guru", &["Noto Sans Gurmukhi UI", "Noto Sans Gurmukhi"]), // (not shown)
+    (b"Knda", &["Noto Sans Kannada UI", "Noto Sans Kannada"]), // (not shown)
+    (b"Mlym", &["Noto Sans Malayalam UI", "Noto Sans Malayalam"]), // (not shown)
+    (b"Geor", &["Noto Sans Georgian"]),                   // (not shown)
+    (b"Armn", &["Noto Sans Armenian"]),                   // (not shown)
+    (b"Khmr", &["Noto Sans Khmer UI", "Noto Sans Khmer"]), // (not shown)
+    (b"Sinh", &["Noto Sans Sinhala UI", "Noto Sans Sinhala"]), // (not shown)
 ];
 
 #[cfg(not(any(target_os = "linux", target_os = "android")))]
