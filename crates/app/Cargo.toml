@@ -24,6 +24,9 @@ slint = { version = "=1.19.0", default-features = false, features = ["std", "com
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sys-locale = "0.3"
+# Making a cover as small as it is drawn, with the processor's own instructions for it:
+# the image crate's way was most of the work of scrolling a library.
+fast_image_resize = "5"
 # Covers are PNGs or JPEGs; and the pictures `--screenshot` takes are PNGs.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 
