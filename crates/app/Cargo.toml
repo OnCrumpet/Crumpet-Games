@@ -24,6 +24,9 @@ slint = { version = "=1.19.0", default-features = false, features = ["std", "com
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sys-locale = "0.3"
+# Making a cover as small as it is drawn, with the processor's own instructions for it:
+# the image crate's way was most of the work of scrolling a library.
+fast_image_resize = "5"
 # Covers are PNGs or JPEGs; and the pictures `--screenshot` takes are PNGs.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 
@@ -31,6 +34,10 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 # Sign-ins are kept in the system's keyring, which a phone does not have.
 crumpet-fetch-accounts = { workspace = true, features = ["keyring"] }
 slint = { version = "=1.19.0", default-features = false, features = ["backend-winit", "renderer-software", "renderer-femtovg"] }
+
+[target.'cfg(all(target_os = "linux", target_env = "gnu"))'.dependencies]
+# Telling the C library to give large pictures' memory back (src/main.rs).
+libc = "0.2"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # To say which font is asked for what no other has (see src/fonts.rs). "Unstable" is that a

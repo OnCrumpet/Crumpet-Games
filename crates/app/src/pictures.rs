@@ -14,6 +14,10 @@ pub(crate) type Pixels = SharedPixelBuffer<Rgba8Pixel>;
 /// The most kept in memory at once. (A cover is a third of a megabyte on a plain screen
 /// and over one on a dense one: several windows full of either.)
 const MOST_KEPT: usize = 128 * 1024 * 1024;
+/// A small window needs fewer to scroll back and forth without fetching them again: this
+/// many times what fills it, and no fewer than the least.
+const WINDOWS_KEPT: usize = 6;
+const LEAST_KEPT: usize = 48 * 1024 * 1024;
 /// How many may wait their turn. More than a window shows, so what is let go is only what
 /// the person has scrolled past.
 const MOST_WAITING: usize = 300;
@@ -29,6 +33,8 @@ pub(crate) struct Pictures(Mutex<Shelves>);
 
 #[derive(Default)]
 struct Shelves {
+    /// The most kept, once it is known how large the window is.
+    most: Option<usize>,
     /// By address: the picture, or that it was asked for and is not here (yet).
     known: HashMap<String, Known>,
     /// The newest last, and fetched first: what the person looks at now.
@@ -66,12 +72,18 @@ impl Pictures {
         shelves.bytes += size(&pixels);
         let before = shelves.known.insert(address.to_string(), Known { pixels, looked, failed: None });
         shelves.bytes -= before.map_or(0, |known| size(&known.pixels));
-        while shelves.bytes > MOST_KEPT {
+        while shelves.bytes > shelves.most.unwrap_or(MOST_KEPT) {
             let kept = shelves.known.iter().filter(|(of, known)| known.pixels.is_some() && *of != address);
             let Some(oldest) = kept.min_by_key(|(_, known)| known.looked).map(|(of, _)| of.clone()) else { break };
             let gone = shelves.known.remove(&oldest);
             shelves.bytes -= gone.map_or(0, |known| size(&known.pixels));
         }
+    }
+
+    /// The window is this large, in dots.
+    pub fn shown_in(&self, window: slint::PhysicalSize) {
+        let filled = window.width as usize * window.height as usize * std::mem::size_of::<Rgba8Pixel>();
+        self.0.lock().unwrap().most = Some((WINDOWS_KEPT * filled).clamp(LEAST_KEPT, MOST_KEPT));
     }
 
     /// Put it in the line, unless it was asked for before. `true` when another hand should
@@ -150,12 +162,35 @@ const MOST_BYTES: u64 = 8 * 1024 * 1024;
 /// Read, and made no larger than it is drawn: whole, in its own shape.
 fn read(path: &std::path::Path, most: (u32, u32)) -> Option<Pixels> {
     let picture = image::ImageReader::open(path).ok()?.with_guessed_format().ok()?.decode().ok()?;
-    let picture = match picture.width() > most.0 || picture.height() > most.1 {
-        true => picture.resize(most.0, most.1, image::imageops::FilterType::Triangle),
-        false => picture,
-    };
-    let picture = picture.to_rgba8();
-    Some(Pixels::clone_from_slice(picture.as_raw(), picture.width(), picture.height()))
+    let clear = picture.color().has_alpha();
+    let picture = picture.into_rgba8();
+    let (width, height) = picture.dimensions();
+    if width <= most.0 && height <= most.1 {
+        return Some(Pixels::clone_from_slice(picture.as_raw(), width, height));
+    }
+    let by = (f64::from(most.0) / f64::from(width)).min(f64::from(most.1) / f64::from(height));
+    let to = [width, height].map(|side| ((f64::from(side) * by).round() as u32).max(1));
+    Some(shrunk(&picture, to, clear).unwrap_or_else(|| shrunk_plainly(&picture, to)))
+}
+
+/// Made smaller with the processor's own instructions for it. `clear` is whether it can be
+/// seen through anywhere: then each colour counts for as much as is seen of it, so that
+/// what is hidden in the see-through parts does not come out as a rim around the rest.
+fn shrunk(picture: &image::RgbaImage, [width, height]: [u32; 2], clear: bool) -> Option<Pixels> {
+    use fast_image_resize::images::{Image, ImageRef};
+    use fast_image_resize::{FilterType, PixelType::U8x4, ResizeAlg, ResizeOptions, Resizer};
+    let mut made = Pixels::new(width, height);
+    let from = ImageRef::new(picture.width(), picture.height(), picture.as_raw(), U8x4).ok()?;
+    let mut to = Image::from_slice_u8(width, height, made.make_mut_bytes(), U8x4).ok()?;
+    let how = ResizeOptions::new().resize_alg(ResizeAlg::Convolution(FilterType::Bilinear)).use_alpha(clear);
+    Resizer::new().resize(&from, &mut to, &how).ok()?;
+    Some(made)
+}
+
+/// The same without them, slowly.
+fn shrunk_plainly(picture: &image::RgbaImage, [width, height]: [u32; 2]) -> Pixels {
+    let made = image::imageops::resize(picture, width, height, image::imageops::FilterType::Triangle);
+    Pixels::clone_from_slice(made.as_raw(), width, height)
 }
 
 impl App {
@@ -234,6 +269,85 @@ mod tests {
         // The same one put again is counted once.
         pictures.put("d", big());
         assert!(pictures.get("a").is_some());
+    }
+
+    #[test]
+    fn a_small_window_keeps_fewer_and_a_large_one_no_more_than_the_most() {
+        // How many of the largest covers there are after many were looked at.
+        let kept = |width, height| {
+            let pictures = Pictures::default();
+            pictures.shown_in(slint::PhysicalSize::new(width, height));
+            let cover = Pixels::new(240, 360);
+            (0..500).for_each(|n| pictures.put(&n.to_string(), Some(cover.clone())));
+            (0..500).filter(|n| pictures.get(&n.to_string()).is_some()).count()
+        };
+        let bytes = 240 * 360 * 4;
+        assert_eq!(kept(1280, 820), LEAST_KEPT / bytes);
+        assert_eq!(kept(3840, 2160), MOST_KEPT / bytes);
+        let between = kept(2560, 1440);
+        assert!(LEAST_KEPT / bytes < between && between < MOST_KEPT / bytes);
+        assert_eq!(kept(0, 0), LEAST_KEPT / bytes, "a window not yet on screen");
+    }
+
+    /// Write it as a PNG and read it back as a card's.
+    fn read_back(picture: image::DynamicImage, most: (u32, u32)) -> Pixels {
+        static ONE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let n = ONE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let path = std::env::temp_dir().join(format!("crumpet-games-{}-{n}.png", std::process::id()));
+        picture.save(&path).unwrap();
+        let pixels = read(&path, most);
+        std::fs::remove_file(&path).unwrap();
+        pixels.unwrap()
+    }
+
+    #[test]
+    fn a_picture_is_made_as_small_as_it_is_drawn_in_its_own_shape() {
+        let shape = |width, height| {
+            let made = read_back(image::RgbImage::new(width, height).into(), (240, 360));
+            (made.width(), made.height())
+        };
+        assert_eq!(shape(600, 900), (240, 360));
+        assert_eq!(shape(1200, 900), (240, 180));
+        assert_eq!(shape(300, 900), (120, 360));
+        assert_eq!(shape(100, 50), (100, 50), "never made larger");
+        assert_eq!(shape(9000, 1), (240, 1), "nor to nothing");
+        // Greys, and more than eight bits a colour, are read like any other.
+        let grey = image::GrayImage::from_pixel(600, 900, image::Luma([90]));
+        assert_eq!(read_back(grey.into(), (240, 360)).as_slice()[7], Rgba8Pixel::new(90, 90, 90, 255));
+        let deep = image::ImageBuffer::from_pixel(600, 900, image::Rgb([0u16, 0x8080, 0xffff]));
+        assert_eq!(read_back(deep.into(), (240, 360)).as_slice()[7], Rgba8Pixel::new(0, 128, 255, 255));
+    }
+
+    #[test]
+    fn what_is_see_through_leaves_no_rim() {
+        // A red disc on nothing, where the nothing is white underneath, as editors leave it.
+        let disc = image::RgbaImage::from_fn(601, 601, |x, y| {
+            let from_centre = (f64::from(x) - 300.0).hypot(f64::from(y) - 300.0);
+            image::Rgba(if from_centre < 250.0 { [200, 0, 0, 255] } else { [255, 255, 255, 0] })
+        });
+        let made = read_back(disc.into(), (240, 240));
+        let seen: Vec<_> = made.as_slice().iter().filter(|pixel| pixel.a > 0).collect();
+        assert!(seen.iter().any(|pixel| pixel.a < 255), "the edge is smooth");
+        for pixel in seen {
+            // (What is hardly there has few shades to round to.)
+            let off = 2 * 255 / i32::from(pixel.a) + 1;
+            assert!(i32::from(pixel.g) <= off && i32::from(pixel.b) <= off, "{pixel:?}");
+            assert!((i32::from(pixel.r) - 200).abs() <= off, "{pixel:?}");
+        }
+    }
+
+    #[test]
+    fn the_quick_way_and_the_plain_one_make_the_same_picture() {
+        let hills = image::RgbaImage::from_fn(600, 900, |x, y| {
+            let wave = |k: f32| (127.0 + 120.0 * ((x as f32 + k * y as f32) / 40.0).sin()) as u8;
+            image::Rgba([wave(0.3), wave(1.0), (x / 3) as u8, 255])
+        });
+        let quick = shrunk(&hills, [240, 360], false).unwrap();
+        let plain = shrunk_plainly(&hills, [240, 360]);
+        let off = quick.as_bytes().iter().zip(plain.as_bytes()).map(|(a, b)| a.abs_diff(*b)).max();
+        assert!(off <= Some(2), "{off:?}");
+        // What cannot be made the quick way is left to the plain one, and is no crash.
+        assert!(shrunk(&image::RgbaImage::new(0, 0), [240, 360], true).is_none_or(|made| made.width() == 240));
     }
 
     #[test]
