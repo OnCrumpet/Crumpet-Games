@@ -27,6 +27,7 @@ mod choose;
 mod demo;
 mod find;
 mod front;
+mod fonts;
 mod i18n;
 mod marks;
 mod pictures;
@@ -244,6 +245,7 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     let mut settings = settings::Settings::open(&files.settings);
     if options.demo {
         settings.said = demo::said();
+    fonts::carry();
     }
     let language = options.language.clone().unwrap_or_else(|| i18n::chosen(&settings.language));
     i18n::set_language(&language);

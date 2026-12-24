@@ -32,6 +32,11 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 crumpet-fetch-accounts = { workspace = true, features = ["keyring"] }
 slint = { version = "=1.19.0", default-features = false, features = ["backend-winit", "renderer-software", "renderer-femtovg"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# To say which font is asked for what no other has (see src/fonts.rs). "Unstable" is that a
+# later Slint may change it: the version is fixed above.
+slint = { version = "=1.19.0", default-features = false, features = ["unstable-fontique-012"] }
+
 [target.'cfg(target_os = "android")'.dependencies]
 slint = { version = "=1.19.0", default-features = false, features = ["backend-android-activity-06"] }
 # Asking Android's Java side to open things (see src/android.rs).
@@ -39,6 +44,8 @@ jni = "0.22"
 
 [dev-dependencies]
 i-slint-backend-testing = "=1.19.0"
+# Reads which characters the CJK font has.
+skrifa = "0.50"
 
 [build-dependencies]
 # The exact version Crumpet Kit has (see its README).

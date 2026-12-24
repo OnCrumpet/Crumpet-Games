@@ -126,3 +126,18 @@ fn signing_in_and_out_changes_the_shared_library_and_leaves_the_rest_of_it_alone
     assert_eq!(library.sign_ins.github_token, "theirs");
     let _ = std::fs::remove_dir_all(app.dirs.config.parent().unwrap());
 }
+
+/// As on a system without any: Slint asks for them what it is told to.
+#[cfg(target_os = "linux")]
+#[test]
+fn the_font_carried_is_asked_for_chinese_japanese_and_korean_letters() {
+    use slint::fontique_012::fontique::{Collection, CollectionOptions, FallbackKey, Script};
+    let mut system = Collection::new(CollectionOptions { shared: false, system_fonts: false });
+    fonts::offer(&mut system);
+    for script in [b"Hani", b"Hira", b"Kana", b"Hang"] {
+        let key = FallbackKey::new(Script::from_bytes(*script), None);
+        let asked: Vec<_> = system.fallback_families(key).collect();
+        assert_eq!(asked.len(), 1);
+        assert_eq!(system.family_name(asked[0]), Some("Noto Sans CJK SC"));
+    }
+}
