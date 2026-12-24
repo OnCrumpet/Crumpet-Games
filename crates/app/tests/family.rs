@@ -29,7 +29,8 @@ fn press(ui: &AppWindow, name: &str) {
 #[test]
 fn whether_children_play_is_asked_once_and_changed_in_settings() {
     i_slint_backend_testing::init_no_event_loop();
-    let config = std::env::temp_dir().join(format!("crumpet-games-demo-{}", std::process::id())).join("config");
+    let own = format!("crumpet-games-demo-{}-{:?}", std::process::id(), std::thread::current().id());
+    let config = std::env::temp_dir().join(own).join("config");
     let kept = || {
         let files = std::fs::read_dir(&config).into_iter().flatten().flatten().map(|file| file.path());
         let file = files.into_iter().find(|file| file.to_string_lossy().ends_with("family.json"));
