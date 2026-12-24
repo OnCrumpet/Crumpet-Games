@@ -137,6 +137,8 @@ export global Store {
     callback move-to(int, bool);
     // That one is being looked for.
     in property <bool> going-round;
+    // Something has the keyboard, and heard a key.
+    in-out property <bool> heard;
     // A key pressed meanwhile: it is for where that arrow leads, so it waits. The second
     // says whether it only repeats, being held down.
     callback wait(string, bool);

@@ -121,6 +121,8 @@ pub(crate) struct App {
     /// Why the library's file could not be read, where it could not: it is then left alone.
     unreadable: Option<String>,
     settings: Mutex<settings::Settings>,
+    /// Their file is there and could not be read: it is then left alone too.
+    settings_unread: bool,
     /// A store's sign-in page, while one is open.
     window: crumpet_fetch_accounts::window::SignInWindow,
     /// Counts sign-ins to Steam, so that one stopped is let go.
@@ -160,6 +162,10 @@ pub(crate) struct App {
     waiting: Mutex<std::collections::VecDeque<slint::SharedString>>,
     /// Counts games asked about, so that an answer about an earlier one is let go.
     asked: std::sync::atomic::AtomicUsize,
+    /// Counts looks at what games there are, so that an answer to an older one is let go.
+    looks: std::sync::atomic::AtomicUsize,
+    /// Whether a look at where the keyboard is has been asked for.
+    minding: std::sync::atomic::AtomicBool,
     /// Counts searches, so that an answer to an older one is let go.
     search: std::sync::atomic::AtomicUsize,
     /// Counts notices, so that a line goes away only if it is still the one shown.
@@ -241,14 +247,14 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     let ui = AppWindow::new()?;
     let dirs = App::folders(options);
     let files = Files::of(&dirs.config, "games", options.demo); // (not shown)
-    let mut settings = settings::Settings::open(&files.settings);
+    let (mut settings, settings_unread) = settings::Settings::open(&files.settings);
     if options.demo {
         settings.said = demo::said();
     }
     let language = options.language.clone().unwrap_or_else(|| i18n::chosen(&settings.language));
     i18n::set_language(&language);
     let _ = slint::select_bundled_translation(i18n::language());
-    let app = App::new(&ui, options, dirs, files, settings);
+    let app = App::new(&ui, options, dirs, files, (settings, settings_unread));
     #[cfg(target_os = "android")]
     {
         *RUNNING.lock().unwrap() = Arc::downgrade(&app);
@@ -283,7 +289,13 @@ impl App {
         dirs
     }
 
-    fn new(ui: &AppWindow, options: &Options, dirs: Dirs, files: Files, settings: settings::Settings) -> Arc<App> {
+    fn new(
+        ui: &AppWindow,
+        options: &Options,
+        dirs: Dirs,
+        files: Files,
+        settings: (settings::Settings, bool),
+    ) -> Arc<App> {
         use crumpet_fetch_accounts::secrets;
         let platform = Platform::detect();
         let (library, opened) = accounts::open_library(&files.library, options.demo);
@@ -322,7 +334,8 @@ impl App {
             gog_play: crumpet_fetch_install::gog_play::GogPlay::new(&dirs),
             library: Mutex::new((library, on_disk)),
             unreadable,
-            settings: Mutex::new(settings),
+            settings: Mutex::new(settings.0),
+            settings_unread: settings.1,
             window: Default::default(),
             steam_asked: Default::default(),
             asked_layout: options.layout.clone(),
@@ -350,6 +363,8 @@ impl App {
             told: Mutex::default(),
             waiting: Mutex::default(),
             asked: Default::default(),
+            looks: Default::default(),
+            minding: Default::default(),
             search: Default::default(),
             notices: Default::default(),
         })
@@ -385,12 +400,14 @@ impl App {
     /// Change what is on screen, from any thread.
     pub(crate) fn show(self: &Arc<Self>, change: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static) {
         if let (true, Some(ui)) = (self.inline, self.ui.upgrade()) {
-            return change(self, &ui);
+            change(self, &ui);
+            return self.mind_keyboard();
         }
         let app = self.clone();
         let _ = slint::invoke_from_event_loop(move || {
             if let Some(ui) = app.ui.upgrade() {
                 change(&app, &ui);
+                app.mind_keyboard();
             }
         });
     }
@@ -443,7 +460,10 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     macro_rules! on {
         ($callback:ident, |$app:ident $(, $argument:ident)*| $body:expr) => {{
             let $app = app.clone();
-            store.$callback(move |$($argument),*| $body);
+            store.$callback(move |$($argument),*| {
+                $app.mind_keyboard();
+                $body
+            });
         }};
     }
     on!(on_go, |app, page| app.turn_to(page));

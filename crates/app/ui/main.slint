@@ -88,6 +88,7 @@ export component AppWindow inherits Window {
     // Arrows reach everything, for a remote and a controller, which have no Tab: a page
     // takes those it has a use for (its shelf of games), and the rest come here.
     changed height => { Store.resized(); }
+    public function take-keyboard() { keys.focus(); }
     keys := FocusScope {
         focus-on-click: false;
         focus-on-tab-navigation: false;
@@ -98,6 +99,8 @@ export component AppWindow inherits Window {
         init => { self.focus(); }
         // (Tab is how the way is found; see `Store.wait`.)
         capture-key-pressed(event) => {
+            // (Not a key: see `App::mind_keyboard`.)
+            if (event.text == "\u{f8ff}") { Store.heard = true; return accept; }
             if (Store.going-round && event.text != Key.Tab && !event.modifiers.control && !event.modifiers.alt) {
                 Store.wait(event.text, event.repeat);
                 return accept;

@@ -244,9 +244,10 @@ component TvStore inherits Scrolled {
         padding: 6px;
         spacing: 16px;
         SearchBar { }
-        if !Store.front || Store.day-picks.length == 0 : Kinds { }
         if Store.front && Store.day-picks.length > 0 : Picks { tv: true; }
-        if Store.front && Store.day-picks.length > 0 : Kinds { }
+        // (The same chips with and without the picks: the remote is on one of them when it
+        // makes the picks go.)
+        Kinds { }
         Found { least: 190px; }
     }
 }

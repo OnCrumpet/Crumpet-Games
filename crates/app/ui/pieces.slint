@@ -283,13 +283,24 @@ export component Lists inherits FlexboxLayout {
     Text { text: @tr("Your lists"); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; height: 32px; }
     for list in Store.game-lists : ChoiceChip { text: list.name; selected: list.on; clicked => { Store.turn-list(list.at); } }
     another := ChoiceChip { text: @tr("New list"); selected: root.adding; clicked => { if (Store.layout == Layout.tv) { Store.type-list(); } else { root.adding = !root.adding; } } }
-    if root.adding : TextField {
+    if root.adding : FocusScope {
         width: 220px;
         height: 32px;
-        placeholder: @tr("With the kids");
-        label: @tr("The new list’s name");
-        init => { self.focus(); }
-        accepted(name) => { another.focus(); root.adding = false; Store.add-to-list(name); }
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        // (Escape is out of the field first, and only then off the page.)
+        key-pressed(event) => {
+            if (event.text != Key.Escape) { return reject; }
+            another.focus();
+            root.adding = false;
+            accept
+        }
+        TextField {
+            placeholder: @tr("With the kids");
+            label: @tr("The new list’s name");
+            init => { self.focus(); }
+            accepted(name) => { another.focus(); root.adding = false; Store.add-to-list(name); }
+        }
     }
 }
 

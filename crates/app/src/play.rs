@@ -7,7 +7,6 @@ use crumpet_fetch::games::Game;
 use crumpet_fetch::http::Http;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::model::SourceKind;
-use crumpet_fetch::platform::Os;
 use crumpet_fetch::source::steam;
 use crumpet_fetch_accounts::secrets::Keeper;
 use crumpet_fetch_install::gog_play::saves::{game_through_proton, Saves};
@@ -155,14 +154,14 @@ impl App {
 
     /// Written in the library Crumpet's apps share, and shown.
     pub(crate) fn played(self: &Arc<Self>, ui: &AppWindow, id: &str, seconds: u64) {
-        if self.platform.os == Os::Android {
+        let mut noted = false;
+        let written = self.save(|library| noted = library.note_played(id, seconds, now_unix()));
+        if !noted {
+            // (Only what a Crumpet app installed is in the library they share.)
             self.change(ui, |settings| {
                 settings.started.insert(id.to_string(), now_unix());
             });
         }
-        let written = self.save(|library| {
-            library.note_played(id, seconds, now_unix());
-        });
         if let Err(e) = written {
             eprintln!("crumpet-games: when a game was played could not be written down: {e}");
         }

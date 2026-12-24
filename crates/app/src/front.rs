@@ -5,6 +5,7 @@
 //! The stores are asked for lists they keep anyway; what is picked from them is decided
 //! here, on this device, and the same for everyone on the same day.
 
+use crate::marks::renewed;
 use crate::{i18n, App, AppWindow, DayPick, Store, StoreRow, StoreShelf};
 use crumpet_fetch::catalog::Catalog;
 use crumpet_fetch::categories::{GameKind, GAME_KINDS};
@@ -205,7 +206,8 @@ impl App {
         let kinds = GAME_KINDS.iter().filter(|kind| kind.key != "launchers").map(|kind| kind.title);
         let names: Vec<slint::SharedString> =
             std::iter::once("All").chain(kinds).map(|name| i18n::tr(name).into()).collect();
-        ui.global::<Store>().set_kinds(ModelRc::new(VecModel::from(names)));
+        let store = ui.global::<Store>();
+        store.set_kinds(renewed(store.get_kinds(), names));
     }
 
     /// Show one kind of game, or with 0 the page as it opens.
