@@ -8,6 +8,7 @@ use crumpet_fetch::account::{GogAccount, SteamAccount};
 use crumpet_fetch::error::{Error, Result};
 use crumpet_fetch::library::{Library, Opened};
 use crumpet_fetch::model::SourceKind;
+use crumpet_fetch::parental::Family;
 use crumpet_fetch_accounts::steam_key::Owed;
 use crumpet_fetch_accounts::steam_qr::{self, Poll};
 use crumpet_fetch_accounts::{gog_account, my_games, secrets, steam_account, steam_key, steam_played, sync, window};
@@ -28,6 +29,43 @@ const KEY_STAYS: &str = "A Steam Web API key Crumpet Market made may still be on
 pub(crate) fn is_gone(line: Option<&str>) -> bool {
     let said = line.and_then(|line| serde_json::from_str::<serde_json::Value>(line.trim()).ok());
     said.is_some_and(|said| said["state"] == "revoked")
+}
+
+/// What to tell the person of the files read at the start: which was damaged or could not
+/// be read, and what became of it. Nothing where all was well.
+pub(crate) fn told_of(settings: &Opened, library: &Opened, family: &(Family, Opened)) -> Vec<String> {
+    let aside = |file: &std::path::Path| file.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let mut told = Vec::new();
+    match &family.1 {
+        Opened::Read | Opened::Fresh => {}
+        // (Crumpet Market's own settings still said it, or there is a PIN: nothing is lost.)
+        _ if family.0.has_pin() || !family.0.family_mode => {}
+        _ => {
+            let mut said =
+                i18n::tr("Your Family mode settings could not be read. Family mode is on, and there is no PIN.");
+            // (On Android they are this app's own, and in its settings.)
+            if !cfg!(target_os = "android") {
+                said = said + " " + &i18n::tr("Set them again in Crumpet Market.");
+            }
+            told.push(said);
+        }
+    }
+    match library {
+        Opened::Read | Opened::Fresh => {}
+        Opened::SetAside(file) => told.push(i18n::tr(&format!(
+            "Your library was damaged, and is started anew. What could not be read is kept in the file {}.",
+            aside(file)
+        ))),
+        Opened::Unreadable(_) => {
+            told.push(i18n::tr("Your library could not be read. It is left as it is, and nothing is written to it."))
+        }
+    }
+    match settings {
+        Opened::Read | Opened::Fresh => {}
+        Opened::SetAside(file) => told.push(i18n::tr(&format!("Your settings and lists were damaged, and are started anew. What could not be read is kept in the file {}.", aside(file)))),
+        Opened::Unreadable(_) => told.push(i18n::tr("Your settings and lists could not be read. They are left as they are, and nothing you change is kept.")),
+    }
+    told
 }
 
 fn games(many: usize) -> String {

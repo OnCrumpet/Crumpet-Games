@@ -45,12 +45,14 @@ const LOOKS: [&str; 3] = ["", "light", "dark"]; // (not shown)
 pub(crate) const LAYOUTS: [&str; 3] = ["", "desk", "tv"]; // (not shown)
 
 impl Settings {
-    /// As kept; as they come where there are none. And whether the file is there and could
-    /// not be read: written over, the person's marks and lists in it would be lost.
-    pub fn open(file: &std::path::Path) -> (Settings, bool) {
+    /// As kept; as they come where there are none. And what became of the file: one that
+    /// is there and could not be read is not written over, or the person's marks and lists
+    /// in it would be lost.
+    pub fn open(file: &std::path::Path) -> (Settings, Opened) {
         match read(file) {
-            Ok(kept) => (kept.unwrap_or_default(), false),
-            Err(wrong) => (Settings::default(), matches!(wrong, Opened::Unreadable(_))),
+            Ok(Some(kept)) => (kept, Opened::Read),
+            Ok(None) => (Settings::default(), Opened::Fresh),
+            Err(wrong) => (Settings::default(), wrong),
         }
     }
 

@@ -64,6 +64,14 @@ msgctxt "Folders"
 msgid "Cancel"
 msgstr "Cancelar"
 
+msgctxt "GatePage"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "GatePage"
+msgid "Cancel the PIN"
+msgstr "Cancelar o PIN"
+
 msgctxt "RetroCard"
 msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
 msgstr "Escolha as pastas onde você guarda jogos de consoles e computadores antigos, e eles aparecem na sua biblioteca. O RetroArch os executa. O Crumpet Games só lê essas pastas: não procura nem baixa jogos desse tipo."
@@ -71,6 +79,10 @@ msgstr "Escolha as pastas onde você guarda jogos de consoles e computadores ant
 msgctxt "Folders"
 msgid "Choose this folder"
 msgstr "Escolher esta pasta"
+
+msgctxt "GatePage"
+msgid "Clear"
+msgstr "Limpar"
 
 msgctxt "SearchField"
 msgid "Clear search"
@@ -91,6 +103,10 @@ msgstr "Escuro"
 msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "Computador"
+
+msgctxt "Digit"
+msgid "Digit {}"
+msgstr "Dígito {}"
 
 msgctxt "FamilyPage"
 msgid "Do children play on this device?"
@@ -288,6 +304,10 @@ msgctxt "SettingsPage"
 msgid "Layout"
 msgstr "Layout"
 
+msgctxt "SettingsPage"
+msgid "Leave them out again"
+msgstr "Deixar de fora novamente"
+
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "Menos detalhes"
@@ -324,6 +344,10 @@ msgctxt "Shots"
 msgid "Next picture"
 msgstr "Imagem seguinte"
 
+msgctxt "GatePage"
+msgid "No"
+msgstr "Não"
+
 msgctxt "FamilyPage"
 msgid "No children play here"
 msgstr "Nenhuma criança joga aqui"
@@ -343,6 +367,10 @@ msgstr "Nenhum jogo encontrado ainda"
 msgctxt "SettingsPage"
 msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "Nenhum chaveiro foi encontrado neste sistema, então o Crumpet Games guarda seus logins em um arquivo privado que só você pode ler. Um chaveiro os guarda criptografados e abre com o seu login."
+
+msgctxt "GatePage"
+msgid "No, I am not"
+msgstr "Não, não tenho"
 
 msgctxt "LibraryPage"
 msgid "None of your games fit"
@@ -704,6 +732,10 @@ msgctxt "Shelves"
 msgid "Show fewer"
 msgstr "Mostrar menos"
 
+msgctxt "SettingsPage"
+msgid "Show them, with the PIN"
+msgstr "Mostrar, com o PIN"
+
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
 msgstr "Entrar pelo navegador"
@@ -964,6 +996,10 @@ msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "Vale saber"
 
+msgctxt "GatePage"
+msgid "Yes, I am 18 or over"
+msgstr "Sim, tenho 18 anos ou mais"
+
 msgctxt "FamilyPage"
 msgid "Yes, switch on family mode"
 msgstr "Sim, ativar o modo família"
@@ -979,6 +1015,14 @@ msgstr "Você já tem"
 msgctxt "Notice"
 msgid "Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."
 msgstr "Aqui os seus jogos ficam em uma só biblioteca, venham de que loja vierem, e a página da loja ajuda você a escolher o próximo."
+
+msgctxt "SettingsPage"
+msgid "Your games for adults are in the library until Crumpet Games is closed."
+msgstr "Seus jogos para adultos ficam na biblioteca até o Crumpet Games ser fechado."
+
+msgctxt "SettingsPage"
+msgid "Your games that a store marks as being for adults are left out of the library."
+msgstr "Os seus jogos que uma loja marca como para adultos ficam fora da biblioteca."
 
 msgctxt "Lists"
 msgid "Your lists"
@@ -1057,6 +1101,10 @@ msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} a saber"
 msgstr[1] "{n} a saber"
+
+msgctxt "GatePage"
+msgid "{} of 4 digits"
+msgstr "{} de 4 dígitos"
 
 msgctxt "AppWindow"
 msgid "{}. Everything shown works here."

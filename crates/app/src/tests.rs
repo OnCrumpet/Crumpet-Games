@@ -163,10 +163,10 @@ fn a_look_begun_before_a_later_one_does_not_have_the_last_word() {
 #[test]
 fn settings_that_are_there_and_cannot_be_read_are_not_written_over() {
     let file = std::env::temp_dir().join(format!("crumpet-games-unread-{}", std::process::id()));
-    assert!(!settings::Settings::open(&file).1, "none yet: a first start");
+    assert_eq!(settings::Settings::open(&file).1, Opened::Fresh, "none yet: a first start");
     // (A folder in its place is one way for that to be so on every system.)
     std::fs::create_dir_all(&file).unwrap();
-    assert!(settings::Settings::open(&file).1);
+    assert!(matches!(settings::Settings::open(&file).1, Opened::Unreadable(_)));
     let _ = std::fs::remove_dir_all(file);
 }
 
@@ -187,6 +187,37 @@ fn a_game_no_crumpet_app_installed_was_still_played_after_a_restart() {
     let last = copies[0].last;
     shelf::recall(&mut copies, &[(id, 5)].into());
     assert_eq!(copies[0].last, last, "what its store knows later stands");
+}
+
+#[test]
+fn a_damaged_file_is_said_and_kept_and_one_mark_too_new_loses_no_others() {
+    let folder = std::env::temp_dir().join(format!("crumpet-games-damaged-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let file = folder.join("settings.json");
+    let read = |text: &str| {
+        std::fs::write(&file, text).unwrap();
+        settings::Settings::open(&file)
+    };
+    let (kept, opened) =
+        read(r#"{"look":"dark","said":{"marks":{"steam:1":"finished","steam:2":"someday"},"hidden":["steam:3"]}}"#);
+    assert_eq!((opened, kept.look.as_str()), (Opened::Read, "dark"));
+    assert_eq!(kept.said.marks, [("steam:1".to_string(), marks::Mark::Finished)].into());
+    assert!(kept.said.hidden.contains("steam:3"));
+
+    let (_, opened) = read("{\"look\":");
+    let Opened::SetAside(aside) = &opened else { panic!("{opened:?}") };
+    assert_eq!(std::fs::read_to_string(aside).unwrap(), "{\"look\":");
+    i18n::set_language("en");
+    let well = (Family::default(), Opened::Fresh);
+    let told = accounts::told_of(&opened, &Opened::Read, &well);
+    assert!(told.len() == 1 && told[0].contains(aside.file_name().unwrap().to_str().unwrap()), "{told:?}");
+    assert!(accounts::told_of(&Opened::Fresh, &Opened::Read, &well).is_empty());
+    // Family mode stands in where its file was damaged, and the person hears of it.
+    let on = Family { family_mode: true, ..Family::default() };
+    let damaged = || Opened::Unreadable("x".into());
+    assert_eq!(accounts::told_of(&damaged(), &damaged(), &(on.clone(), damaged())).len(), 3);
+    assert!(accounts::told_of(&Opened::Read, &Opened::Read, &(on, Opened::Read)).is_empty());
+    let _ = std::fs::remove_dir_all(folder);
 }
 
 fn some_time() {

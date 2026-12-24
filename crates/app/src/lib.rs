@@ -142,6 +142,8 @@ pub(crate) struct App {
     settings: Mutex<Settings>,
     /// Their file is there and could not be read: it is then left alone too.
     settings_unread: bool,
+    /// What to say of files that were damaged or could not be read.
+    damaged: Vec<String>,
     sounds: sounds::Sounds,
     /// A store's sign-in page, while one is open.
     window: crumpet_fetch_accounts::window::SignInWindow,
@@ -286,7 +288,7 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
 fn begin(ui: &AppWindow, options: &Options, before: Option<&App>) -> Arc<App> {
     let dirs = App::folders(options);
     let files = Files::of(&dirs.config, "games", options.demo); // (not shown)
-    let (mut settings, settings_unread) = Settings::open(&files.settings);
+    let (mut settings, opened) = Settings::open(&files.settings);
     if options.demo {
         settings.said = demo::said();
         settings.welcomed = options.page != "welcome"; // (not shown)
@@ -294,7 +296,7 @@ fn begin(ui: &AppWindow, options: &Options, before: Option<&App>) -> Arc<App> {
     let language = options.language.clone().unwrap_or_else(|| i18n::chosen(&settings.language));
     i18n::set_language(&language);
     let _ = slint::select_bundled_translation(i18n::language());
-    let app = App::new(ui, options, dirs, files, (settings, settings_unread));
+    let app = App::new(ui, options, dirs, files, (settings, opened));
     if let Some(before) = before {
         *app.own_scale.lock().unwrap() = *before.own_scale.lock().unwrap();
     }
@@ -310,6 +312,9 @@ fn begin(ui: &AppWindow, options: &Options, before: Option<&App>) -> Arc<App> {
     app.show_settings(ui);
     app.show_welcome(ui);
     app.show_layout(ui);
+    if !app.damaged.is_empty() {
+        app.say(ui, &app.damaged.join("\n"), true);
+    }
     app
 }
 
@@ -330,10 +335,14 @@ impl App {
         dirs
     }
 
-    fn new(ui: &AppWindow, options: &Options, dirs: Dirs, files: Files, settings: (Settings, bool)) -> Arc<App> {
+    fn new(ui: &AppWindow, options: &Options, dirs: Dirs, files: Files, settings: (Settings, Opened)) -> Arc<App> {
         use crumpet_fetch_accounts::secrets;
         let platform = Platform::detect();
         let (library, opened) = accounts::open_library(&files.library, options.demo);
+        // Family mode is chosen once, for every Crumpet app.
+        let family = Family::open_told(&files.library);
+        let damaged = accounts::told_of(&settings.1, &opened, &family);
+        let family = family.0;
         let unreadable = match opened {
             Opened::Unreadable(why) => Some(why),
             _ => None,
@@ -358,8 +367,6 @@ impl App {
         };
         catalog.disabled =
             catalog.available_sources().into_iter().filter(|kind| !stores(platform.os).contains(kind)).collect();
-        // Family mode is chosen once, for every Crumpet app.
-        let family = Family::open(&files.library);
         catalog.set_parental(family.policy());
         catalog.set_language(i18n::language());
         catalog.use_flatpak(dirs.flatpak_roots.clone(), i18n::language());
@@ -377,7 +384,8 @@ impl App {
             gates: Default::default(),
             adults: Mutex::default(),
             settings: Mutex::new(settings.0),
-            settings_unread: settings.1,
+            settings_unread: matches!(settings.1, Opened::Unreadable(_)),
+            damaged,
             sounds: sounds::Sounds::new(options.inline || options.screenshot.is_some()),
             window: Default::default(),
             steam_asked: Default::default(),
