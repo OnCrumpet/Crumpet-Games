@@ -24,6 +24,9 @@ use std::time::{Duration, Instant};
 /// How many of each store's own list are asked for.
 const EACH: usize = 16;
 /// The most in a row, all of it shown.
+/// How many of Flathub's: launchers and emulators are most of what leads its list of games.
+/// (The most Crumpet Fetch gives.)
+const FROM_FLATHUB: usize = 60;
 const MOST: usize = 24;
 /// Fewer than this are no row of their own.
 const FEWEST: usize = 3;
@@ -126,6 +129,28 @@ fn in_turn(lists: &[Section]) -> Vec<AppSummary> {
 /// Today's few: well liked by many, each at a store that has a wide picture of it, and none
 /// the person has. Another day begins further down the list.
 pub(crate) fn picks(listed: &[AppSummary], mine: &dyn Fn(&AppId) -> bool, day: u64) -> Vec<AppSummary> {
+/// What Flathub files as games with a kind of its own ("Adventure"), and is an emulator, an
+/// interpreter or a launcher all the same: as its own list of games had them on 2026-12-24.
+/// [Crumpet Fetch does not say that something is filed as an emulator; once it does, this
+/// list can go.]
+const HELPERS: [&str; 7] = [
+    "com.fightcade.Fightcade",
+    "com.modrinth.ModrinthApp",
+    "com.pokemmo.PokeMMO",
+    "com.supermodel3.Supermodel",
+    "org.easyrpg.player",
+    "org.mamedev.MAME",
+    "org.scummvm.ScummVM",
+];
+
+/// Is this something games are run or fetched with, and no game itself? Flathub lists both
+/// together. A game says there what kind it is; a launcher says none, or that it installs
+/// things ("PackageManager", which Crumpet Fetch files under utilities as well).
+fn helps_games_run(app: &AppSummary) -> bool {
+    let filed = app.game_kind.is_none_or(|kind| kind == "launchers") || app.categories.contains(&"utilities"); // (not shown)
+    app.id.source == SourceKind::Flathub && (filed || HELPERS.contains(&app.id.key.as_str()))
+}
+
     let good = |game: &&AppSummary| {
         let liked = game.rating.is_some_and(|rating| rating.stars >= 4.0 && rating.count >= 100);
         liked && matches!(game.id.source, SourceKind::Steam | SourceKind::Gog) && !mine(&game.id)
@@ -290,12 +315,13 @@ impl App {
         for &store in crate::stores(self.platform.os) {
             let (app, tell) = (self.clone(), tell.clone());
             std::thread::spawn(move || {
-                let mut popular = app.catalog.category_lists_from(store, title, most);
+                // (Of what Flathub has installed most, two in three are left out below.)
+                let ask = if store == SourceKind::Flathub { most.max(FROM_FLATHUB) } else { most };
+                let mut popular = app.catalog.category_lists_from(store, title, ask);
                 popular.retain(|list| list.title != Catalog::PICKS);
                 for list in &mut popular {
-                    // (Flathub lists what helps games run among them. A game says
-                    // what kind it is.)
-                    list.apps.retain(|game| game.id.source != SourceKind::Flathub || game.game_kind.is_some());
+                    list.apps.retain(|game| !helps_games_run(game));
+                    list.apps.truncate(most);
                 }
                 let _ = tell.send(Part::Popular(store, popular));
                 drop(tell);
@@ -565,6 +591,26 @@ mod tests {
             shelves: vec![("Popular now", vec![game(SourceKind::GooglePlay, "Lantern", 4.0)])],
         };
         let late = vec![list(
+    /// As Flathub files them, read by Crumpet Fetch as it reads its lists.
+    #[test]
+    fn launchers_and_emulators_are_not_shown_among_the_games() {
+        let filed = |id: &str, names: &[&str]| {
+            let (categories, game_kind) = crumpet_fetch::categories::map::freedesktop(names);
+            AppSummary { categories, game_kind, ..AppSummary::new(AppId::new(SourceKind::Flathub, id), id) }
+        };
+        let launcher = ["Game", "ActionGame", "AdventureGame", "Simulation", "PackageManager"];
+        for helper in [
+            filed("org.example.Launcher", &launcher),
+            filed("org.example.Emulator", &["Game", "Emulator"]),
+            filed("org.example.Shop", &["Game", "LauncherStore"]),
+            filed("org.scummvm.ScummVM", &["Game", "AdventureGame", "RolePlaying"]),
+        ] {
+            assert!(helps_games_run(&helper), "{}", helper.id.key);
+        }
+        assert!(!helps_games_run(&filed("org.example.Quest", &["Game", "AdventureGame", "RolePlaying"])));
+        assert!(!helps_games_run(&game(SourceKind::Steam, "Says no kind", 4.0)), "Steam sells games alone");
+    }
+
             "popular",
             vec![game(SourceKind::FDroid, "lantern", 4.0), game(SourceKind::FDroid, "Moss", 4.0)],
         )];
