@@ -1336,6 +1336,7 @@ dependencies = [
  "i-slint-backend-testing",
  "image",
  "jni 0.22.4",
+ "libc",
  "serde",
  "serde_json",
  "slint",
