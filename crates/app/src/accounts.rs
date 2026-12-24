@@ -144,6 +144,7 @@ impl App {
     pub(crate) fn steam_window(self: &Arc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
         let this = self.steam_asked.fetch_add(1, SeqCst) + 1;
+        self.clear_earlier_session();
         ui.global::<Store>().set_steam_state(IN_WINDOW);
         if self.demo {
             return;
@@ -168,6 +169,7 @@ impl App {
     pub(crate) fn steam_code(self: &Arc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
         let this = self.steam_asked.fetch_add(1, SeqCst) + 1;
+        self.clear_earlier_session();
         let store = ui.global::<Store>();
         store.set_steam_state(BY_CODE);
         store.set_steam_scanned(false);
@@ -360,24 +362,40 @@ impl App {
     /// told: with the session gone nobody can ask again.
     fn take_key_away(self: &Arc<Self>) {
         let this = self.steam_asked.load(SeqCst);
+        self.key_going.store(true, SeqCst);
         self.job(
-            |app| {
+            move |app| {
                 let session = app.session("steam"); // (not shown)
-                let said = window::session_kept(&session).then(|| app.window.ask("steam-key-revoke", &session)); // (not shown)
+                let still = app.steam_asked.load(SeqCst) == this && window::session_kept(&session);
+                let said = still.then(|| app.window.ask("steam-key-revoke", &session)); // (not shown)
                 is_gone(said.and_then(|said| said.ok()).flatten().as_deref())
             },
             move |app, ui, gone| {
                 steam_key::settled(&app.dirs.config);
                 // (Signed in again meanwhile: the session is the new sign-in's.)
                 let signed_in = app.library.lock().unwrap().0.steam.is_some();
-                if app.steam_asked.load(SeqCst) == this && !signed_in {
-                    app.clear_session("steam"); // (not shown)
+                if app.steam_asked.load(SeqCst) == this {
+                    app.key_going.store(false, SeqCst);
+                    if !signed_in {
+                        app.clear_session("steam"); // (not shown)
+                    }
                 }
                 if !gone {
                     app.say(ui, KEY_STAYS, true);
                 }
             },
         );
+    }
+
+    /// Someone signs in while the account before is still signed in in the window, for its key
+    /// to be taken away: that ends here, and its session goes, so that the new sign-in has
+    /// nothing of it. (Whoever pressed the button hears if the key may still be there.)
+    fn clear_earlier_session(self: &Arc<Self>) {
+        self.catch_up();
+        let signed_in = self.library.lock().unwrap().0.steam.is_some();
+        if self.key_going.swap(false, SeqCst) && !signed_in {
+            self.clear_session("steam"); // (not shown)
+        }
     }
 
     pub(crate) fn steam_sign_out(self: &Arc<Self>) {

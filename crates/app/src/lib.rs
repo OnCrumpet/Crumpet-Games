@@ -147,6 +147,8 @@ pub(crate) struct App {
     sounds: sounds::Sounds,
     /// A store's sign-in page, while one is open.
     window: crumpet_fetch_accounts::window::SignInWindow,
+    /// Steam is being asked to take away the key of an account that was signed out of here.
+    key_going: std::sync::atomic::AtomicBool,
     /// Counts sign-ins to Steam, so that one stopped is let go.
     steam_asked: std::sync::atomic::AtomicUsize,
     /// What the code on screen says, for the Steam app on this same device.
@@ -447,6 +449,7 @@ impl App {
             damaged,
             sounds: sounds::Sounds::new(options.inline || options.screenshot.is_some()),
             window: Default::default(),
+            key_going: Default::default(),
             steam_asked: Default::default(),
             steam_address: Default::default(),
             asked_layout: options.layout.clone(),

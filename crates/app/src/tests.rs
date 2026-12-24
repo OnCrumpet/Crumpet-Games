@@ -362,6 +362,23 @@ fn started_again_for_a_page_it_shows_that_page_and_not_the_game_in_front() {
 }
 
 #[test]
+fn a_new_sign_in_has_nothing_of_the_account_whose_key_is_being_taken_away() {
+    use std::sync::atomic::Ordering::SeqCst;
+    let (_ui, app) = with_family("settings", &Family::default());
+    let session = app.dirs.config.join("steam-session");
+    for by_code in [false, true] {
+        let sign_in = || if by_code { app.steam_code() } else { app.steam_window() };
+        std::fs::create_dir_all(&session).unwrap();
+        // Nothing is being taken away: the window's own storage stays.
+        sign_in();
+        assert!(session.exists());
+        app.key_going.store(true, SeqCst);
+        sign_in();
+        assert!(!session.exists() && !app.key_going.load(SeqCst));
+    }
+}
+
+#[test]
 fn guessing_the_pin_is_slow() {
     let (ui, _app) = with_family("library", &pin(true));
     let store = ui.global::<Store>();
