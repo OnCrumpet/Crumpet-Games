@@ -102,7 +102,7 @@ msgstr "ダウンロードの確認"
 
 msgctxt "Marks"
 msgid "Dropped"
-msgstr "中断"
+msgstr "途中でやめた"
 
 msgctxt "AppWindow"
 msgid "Everything shown works here"
@@ -378,7 +378,7 @@ msgstr "今は表示できるものがありません"
 
 msgctxt "PlayPage"
 msgid "One of your games, picked for you. Finished and dropped ones are left out."
-msgstr "あなたのゲームから 1 本を選びます。クリア済みと中断したものは除きます。"
+msgstr "あなたのゲームから 1 本を選びます。クリア済みと途中でやめたものは除きます。"
 
 msgctxt "LibraryPage"
 msgid "One player"
@@ -527,6 +527,10 @@ msgstr "もう一度押すとサインアウトします"
 msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "もう一度押すとサインアウトします"
+
+msgctxt "Picks"
+msgid "Previous pick"
+msgstr "前のおすすめ"
 
 msgctxt "Notice"
 msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
@@ -843,10 +847,6 @@ msgstr "新しいリストの名前"
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "次のおすすめ"
-
-msgctxt "Picks"
-msgid "The pick before"
-msgstr "前のおすすめ"
 
 msgctxt "Found"
 msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."

@@ -528,6 +528,10 @@ msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "Noch einmal drücken zum Abmelden"
 
+msgctxt "Picks"
+msgid "Previous pick"
+msgstr "Vorheriger Tipp"
+
 msgctxt "Notice"
 msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
 msgstr "Preise, Bewertungen und Bilder kommen direkt von Google Play und F-Droid. Sie sehen, wonach du suchst und was du öffnest, und deine Netzwerkadresse, wie jede Website."
@@ -843,10 +847,6 @@ msgstr "Name der neuen Liste"
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "Der nächste Tipp"
-
-msgctxt "Picks"
-msgid "The pick before"
-msgstr "Der vorige Tipp"
 
 msgctxt "Found"
 msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."

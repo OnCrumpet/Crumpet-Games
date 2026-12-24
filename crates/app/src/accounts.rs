@@ -20,6 +20,15 @@ const NOT_ASKED: i32 = 0;
 const IN_WINDOW: i32 = 1;
 const BY_CODE: i32 = 2;
 
+fn games(many: usize) -> String {
+    i18n::trn("{n} game", "{n} games", many)
+}
+
+/// (Steam's list of what is owned does not tell them apart.)
+fn games_and_tools(many: usize) -> String {
+    i18n::trn("{n} game or tool", "{n} games and tools", many)
+}
+
 /// Steam's square code, dark on light whatever the theme (phones read no other).
 fn code_image(text: &str) -> slint::Image {
     let Some(code) = steam_qr::code(text) else { return slint::Image::default() };
@@ -72,12 +81,9 @@ impl App {
         let store = ui.global::<Store>();
         let library = self.library.lock().unwrap();
         let (steam, gog) = (&library.0.steam, &library.0.gog);
-        let games = |many: usize| i18n::trn("{n} game", "{n} games", many);
         store.set_steam_in(steam.is_some());
         store.set_gog_in(gog.is_some());
-        store.set_steam_has(
-            steam.as_ref().map(|a| i18n::tr(&format!("{} games and tools", a.owned.len()))).unwrap_or_default().into(),
-        );
+        store.set_steam_has(steam.as_ref().map(|a| games_and_tools(a.owned.len())).unwrap_or_default().into());
         store.set_gog_has(gog.as_ref().map(|a| games(a.owned.len())).unwrap_or_default().into());
         store.set_keys_place(match () {
             _ if self.keeper.place() == secrets::Place::File => 1,
@@ -230,7 +236,7 @@ impl App {
             false => steam_played::keep(&hours, &played),
         };
         self.show_accounts(ui);
-        self.say(ui, &format!("Signed in to Steam. {many} games and tools are in your library."), false);
+        self.say(ui, &format!("Signed in to Steam. In your library: {}.", games_and_tools(many)), false);
         self.look();
     }
 
@@ -318,7 +324,7 @@ impl App {
             return self.say(ui, &format!("Could not sign in to GOG: {e}"), true);
         }
         self.show_accounts(ui);
-        self.say(ui, &format!("Signed in to GOG. {many} games are in your library."), false);
+        self.say(ui, &format!("Signed in to GOG. In your library: {}.", games(many)), false);
         self.look();
     }
 

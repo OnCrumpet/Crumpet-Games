@@ -82,7 +82,7 @@ msgstr "确认退出 GOG"
 
 msgctxt "SteamCard"
 msgid "Confirm signing out of Steam"
-msgstr "确认退出 Steam"
+msgstr "确认退出 Steam 账户"
 
 msgctxt "SettingsPage"
 msgid "Dark"
@@ -528,6 +528,10 @@ msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "再按一次以退出登录"
 
+msgctxt "Picks"
+msgid "Previous pick"
+msgstr "上一个推荐"
+
 msgctxt "Notice"
 msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
 msgstr "价格、评分和图片直接来自 Google Play 和 F-Droid。与任何网站一样，它们能看到您搜索和打开的内容以及您的网络地址。"
@@ -598,7 +602,7 @@ msgstr "同屏"
 
 msgctxt "SteamCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
-msgstr "用手机上的 Steam 应用扫描代码，无需输入。Steam 会给 Crumpet Games 一个你账户的密钥，Crumpet Games 只用它读取一次你拥有的游戏和游玩时长，然后丢弃。要更新时长，请重新登录。"
+msgstr "用手机上的 Steam 应用扫描二维码，无需输入。Steam 会给 Crumpet Games 一个你账户的密钥，Crumpet Games 只用它读取一次你拥有的游戏和游玩时长，然后丢弃。要更新时长，请重新登录。"
 
 msgctxt "SteamCard"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
@@ -746,7 +750,7 @@ msgstr "退出 GOG"
 
 msgctxt "SteamCard"
 msgid "Sign out of Steam"
-msgstr "退出 Steam"
+msgstr "退出 Steam 账户"
 
 msgctxt "GogCard"
 msgid "Signed in. Crumpet Games knows {} in your GOG library."
@@ -843,10 +847,6 @@ msgstr "新列表的名称"
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "下一个推荐"
-
-msgctxt "Picks"
-msgid "The pick before"
-msgstr "上一个推荐"
 
 msgctxt "Found"
 msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."

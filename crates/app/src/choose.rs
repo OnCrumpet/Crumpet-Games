@@ -78,7 +78,7 @@ pub(crate) fn facts(told: &Told, installed: bool, now: u64) -> Vec<Fact> {
                     "Bronze" | "Borked" => Tone::Poor,
                     _ => Tone::Plain,
                 };
-                say(tier.into(), i18n::tr("through Proton, says ProtonDB"), tone);
+                say(i18n::tr(tier), i18n::tr("through Proton, says ProtonDB"), tone);
             }
         }
     }

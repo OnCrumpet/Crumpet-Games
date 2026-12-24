@@ -528,6 +528,10 @@ msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "한 번 더 누르면 로그아웃합니다"
 
+msgctxt "Picks"
+msgid "Previous pick"
+msgstr "이전 추천"
+
 msgctxt "Notice"
 msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
 msgstr "가격, 평점, 사진은 Google Play와 F-Droid에서 직접 가져옵니다. 다른 웹사이트와 마찬가지로 검색하고 여는 내용과 네트워크 주소가 그곳에 보입니다."
@@ -762,11 +766,11 @@ msgstr "여기서 로그인하거나 로그아웃하면 Crumpet Market에도 적
 
 msgctxt "Reviews"
 msgid "Someone who does not"
-msgstr "마음에 들지 않은 사람"
+msgstr "이 게임을 좋아하지 않는 사람"
 
 msgctxt "Reviews"
 msgid "Someone who likes it"
-msgstr "마음에 든 사람"
+msgstr "이 게임을 좋아하는 사람"
 
 msgctxt "SettingsPage"
 msgid "Sounds"
@@ -843,10 +847,6 @@ msgstr "새 목록의 이름"
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "다음 추천"
-
-msgctxt "Picks"
-msgid "The pick before"
-msgstr "이전 추천"
 
 msgctxt "Found"
 msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
