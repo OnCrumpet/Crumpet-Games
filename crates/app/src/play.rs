@@ -1,6 +1,7 @@
 //! Starting a game: through Steam, through Flatpak, or as itself for one of GOG's, with
 //! its saves brought into step and its time told as Crumpet Market does.
 
+use crate::gate::Guarded;
 use crate::{i18n, App, AppWindow};
 use crumpet_fetch::error::{Error, Result};
 use crumpet_fetch::games::Game;
@@ -60,6 +61,9 @@ impl App {
     pub(crate) fn play(self: &Arc<Self>, id: &str) {
         let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else { return };
         let name = game.name().to_string();
+        if self.covers_own(&game) && !self.lets_through(&ui, true, Guarded::Play(id.to_string())) {
+            return;
+        }
         if self.demo {
             return self.say(&ui, &format!("Opening {name}…"), false);
         }
@@ -175,8 +179,18 @@ impl App {
         self.show_games(ui);
     }
 
-    /// Steam installs its own games: it is asked to.
+    /// Have a game installed, once the PIN is given where each install asks for it.
     pub(crate) fn install(self: &Arc<Self>, id: &str) {
+        let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else { return };
+        self.look_at_family("");
+        match self.asks_before_installs() {
+            true => self.ask_to_install(&ui, id, game.name()),
+            false => self.install_now(id),
+        }
+    }
+
+    /// Steam installs its own games: it is asked to.
+    pub(crate) fn install_now(self: &Arc<Self>, id: &str) {
         let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else { return };
         let Some(copy) = game.copies.iter().find(|copy| copy.id.source == SourceKind::Steam) else { return };
         let asked = match self.demo {

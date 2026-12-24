@@ -189,6 +189,149 @@ fn a_game_no_crumpet_app_installed_was_still_played_after_a_restart() {
     assert_eq!(copies[0].last, last, "what its store knows later stands");
 }
 
+fn some_time() {
+    for _ in 0..3 {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(20));
+    }
+}
+
+fn type_pin(store: &Store, pin: &str) {
+    pin.chars().for_each(|digit| store.invoke_gate_digit(digit.to_string().into()));
+    some_time();
+}
+
+/// The made-up games, with one of the person's own marked as being for adults, and family
+/// mode and the PIN as another Crumpet app wrote them down.
+fn with_family(page: &str, family: &Family) -> (AppWindow, Arc<App>) {
+    use crumpet_fetch::library::{InstalledApp, Library};
+    i_slint_backend_testing::init_no_event_loop();
+    let options =
+        Options { demo: true, inline: true, page: page.into(), language: Some("en".into()), ..Options::default() };
+    let dirs = App::folders(&options);
+    let _ = std::fs::remove_dir_all(&dirs.config);
+    let file = Files::of(&dirs.config, "games", true).library;
+    let mut library = Library::default();
+    let lion: InstalledApp =
+        serde_json::from_str(r#"{"id":"steam:9000009","name":"Brass Lion","version":"1","adult":true}"#).unwrap();
+    library.library.push(lion);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    library.save(&file).unwrap();
+    choose_family(&file, family);
+    let (ui, app) = start(&options).unwrap();
+    some_time();
+    (ui, app)
+}
+
+fn choose_family(library: &std::path::Path, family: &Family) {
+    let mut was = Family::open(library);
+    family.clone().save_beside(&Family::file(library), &mut was).unwrap();
+}
+
+fn pin(family_mode: bool) -> Family {
+    let mut family = Family { family_mode, ..Family::default() };
+    family.set_pin("0420");
+    family
+}
+
+fn row_of(ui: &AppWindow, name: &str) -> Option<GameCard> {
+    use slint::Model;
+    ui.global::<Store>().get_games().iter().find(|game| game.name == name)
+}
+
+#[test]
+fn family_mode_leaves_out_the_persons_own_games_for_adults_until_the_pin() {
+    let (ui, app) = with_family("library", &pin(true));
+    let store = ui.global::<Store>();
+    assert!(row_of(&ui, "Brass Lion").is_none() && row_of(&ui, "Kite Harbour").is_some());
+    // Nor is it to be come to in another way.
+    store.invoke_play("steam:9000009".into());
+    assert_eq!(store.get_notice(), "");
+    assert!(store.get_family_mode() && store.get_family_pin() && !store.get_adults_shown());
+
+    store.invoke_show_adults(true);
+    assert_eq!(store.get_gate(), GateStep::Pin);
+    type_pin(&store, "1111");
+    assert_eq!(store.get_gate(), GateStep::Pin);
+    assert!(!store.get_gate_error().is_empty() && row_of(&ui, "Brass Lion").is_none());
+    type_pin(&store, "0420");
+    assert_eq!(store.get_gate(), GateStep::None);
+    assert!(store.get_adults_shown() && row_of(&ui, "Brass Lion").is_some_and(|game| game.has_picture));
+    store.invoke_show_adults(false);
+    assert!(row_of(&ui, "Brass Lion").is_none());
+
+    // Switched off in another Crumpet app, with the PIN kept: it is there again, covered,
+    // and opens with the PIN. No restart is needed for that, only another page.
+    choose_family(&app.files.library, &pin(false));
+    store.invoke_go(Page::Library);
+    some_time();
+    assert!(!store.get_family_mode());
+    assert!(row_of(&ui, "Brass Lion").is_some_and(|game| !game.has_picture));
+    store.invoke_open("steam:9000009".into());
+    assert!(store.get_gate() == GateStep::Pin && !store.get_game_open());
+    store.invoke_gate_cancel();
+    assert!(store.get_gate() == GateStep::None && !store.get_game_open());
+    store.invoke_open("steam:9000009".into());
+    type_pin(&store, "0420");
+    assert!(store.get_game_open() && store.get_game().name == "Brass Lion");
+    // And switched on there while it is open here.
+    choose_family(&app.files.library, &pin(true));
+    store.invoke_go(Page::Library);
+    some_time();
+    assert!(store.get_family_mode() && !store.get_game_open() && row_of(&ui, "Brass Lion").is_none());
+}
+
+#[test]
+fn guessing_the_pin_is_slow() {
+    let (ui, _app) = with_family("library", &pin(true));
+    let store = ui.global::<Store>();
+    store.invoke_show_adults(true);
+    for _ in 0..3 {
+        type_pin(&store, "1111");
+    }
+    type_pin(&store, "0420");
+    assert_eq!(store.get_gate(), GateStep::Pin);
+    assert!(store.get_gate_error().starts_with("Too many wrong tries."), "{}", store.get_gate_error());
+}
+
+#[test]
+fn installing_asks_for_the_pin_where_that_was_chosen() {
+    let (ui, _app) = with_family("library", &Family { pin_for_installs: true, ..pin(false) });
+    let store = ui.global::<Store>();
+    store.invoke_install("steam:9000011".into());
+    assert_eq!((store.get_gate(), store.get_notice().as_str()), (GateStep::Pin, ""));
+    store.invoke_gate_cancel();
+    assert_eq!(store.get_notice(), "");
+    store.invoke_install("steam:9000011".into());
+    type_pin(&store, "0420");
+    assert!(store.get_gate() == GateStep::None && store.get_notice().starts_with("Steam asks"));
+    // Each time.
+    store.invoke_install("steam:9000011".into());
+    assert_eq!(store.get_gate(), GateStep::Pin);
+}
+
+#[test]
+fn a_game_for_adults_in_the_store_is_covered_until_the_person_says_they_are_one() {
+    use crumpet_fetch::model::{AppId, AppSummary};
+    use slint::Model;
+    let (ui, app) = with_family("store", &Family::default());
+    let store = ui.global::<Store>();
+    let mut game = AppSummary::new(AppId::parse("steam:9000015").unwrap(), "Lighthouse Relay");
+    game.adult = true;
+    game.summary = "What it says of itself".into();
+    app.found.lock().unwrap().push(game);
+    app.show_found_again(&ui);
+    let row = || store.get_results().iter().last().unwrap();
+    assert!(!row().summary.contains("itself") && !row().has_picture);
+    store.invoke_open("steam:9000015".into());
+    assert!(store.get_gate() == GateStep::Adult && !store.get_game_open());
+    store.invoke_gate_answer(false);
+    assert!(store.get_gate() == GateStep::None && !store.get_game_open());
+    store.invoke_open("steam:9000015".into());
+    store.invoke_gate_answer(true);
+    assert!(store.get_game_open() && row().summary.contains("itself"));
+    assert!(Family::open(&app.files.library).adult_confirmed, "asked once, by every Crumpet app");
+}
+
 #[test]
 fn only_steams_own_word_says_that_a_key_is_gone() {
     assert!(accounts::is_gone(Some("{\"state\":\"revoked\"}\n")));

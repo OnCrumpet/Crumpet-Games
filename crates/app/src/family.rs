@@ -28,7 +28,9 @@ impl App {
 
     pub(crate) fn show_family(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
-        let family = Family::open(&self.files.library);
+        let family = self.family();
+        store.set_family_pin(family.has_pin());
+        store.set_adults_shown(self.adults_shown());
         store.set_family_mode(family.family_mode);
         store.set_family_age(family.family_age.unwrap_or(0).into());
         // (Where there is a PIN after all, what it guards is not changed without it.)
@@ -40,11 +42,15 @@ impl App {
     fn keep_family(self: &Arc<Self>, ui: &AppWindow, on: bool, age: i32) -> bool {
         let mut family = Family::open(&self.files.library);
         let mut was = family.clone();
+        // (What is chosen here is no news from another app.)
+        *self.family.lock().unwrap() = family.clone();
         family.family_mode = on;
         family.family_age = u8::try_from(age).ok().filter(|age| on && AGES.contains(age));
         let kept = family.save_beside(&Family::file(&self.files.library), &mut was);
         if kept.is_err() {
             self.say(ui, "Your choice about family mode could not be kept. Try again.", true);
+        } else {
+            *self.family.lock().unwrap() = family;
         }
         kept.is_ok()
     }
@@ -55,7 +61,7 @@ impl App {
         // (A yes that could not be kept is no yes: it goes on asking.)
         if self.keep_family(&ui, on, age) {
             self.change(&ui, |settings| settings.family_asked = true);
-            self.begin_again(true);
+            self.begin_again(true, String::new());
         }
     }
 
@@ -63,14 +69,36 @@ impl App {
     pub(crate) fn set_family(self: &Arc<Self>, on: bool, age: i32) {
         let Some(ui) = self.ui.upgrade() else { return };
         if self.keep_family(&ui, on, age) {
-            self.begin_again(false);
+            self.begin_again(false, String::new());
         }
         self.show_family(&ui);
     }
 
+    /// Go by what another Crumpet app wrote about family mode and the PIN since they were
+    /// last read. Where that changes what may be shown, all begins anew, at `page` where one
+    /// is named, and this says so.
+    pub(crate) fn look_at_family(self: &Arc<Self>, page: &str) -> bool {
+        let now = Family::open(&self.files.library);
+        let was = std::mem::replace(&mut *self.family.lock().unwrap(), now.clone());
+        if was == now {
+            return false;
+        }
+        self.lock_again();
+        if was.policy() != now.policy() {
+            self.begin_again(false, page.to_string());
+            return true;
+        }
+        if let Some(ui) = self.ui.upgrade() {
+            self.show_family(&ui);
+            self.show_games(&ui);
+            self.show_found_again(&ui);
+        }
+        false
+    }
+
     /// What the stores list was decided as it started, and much of it is on screen or being
     /// asked for: all of it begins anew, so that nothing from before is left or still comes.
-    fn begin_again(self: &Arc<Self>, asked: bool) {
+    fn begin_again(self: &Arc<Self>, asked: bool, page: String) {
         let app = self.clone();
         // (Not at once: a callback cannot be put in the place of the one that is running.)
         slint::Timer::single_shot(std::time::Duration::ZERO, move || {
@@ -84,14 +112,20 @@ impl App {
             store.set_day_picks(Default::default());
             store.set_results(Default::default());
             store.set_game(Default::default());
+            store.set_game_open(false);
+            store.set_gate(crate::GateStep::None);
+            store.set_front(true);
             if asked {
                 // (Its button goes with the page, and an empty library has nothing to come to.)
                 ui.invoke_take_keyboard();
             }
             let next = crate::begin(&ui, &app.options, Some(&app));
             next.look();
-            if asked {
-                next.go_to(&next.options.page);
+            match asked {
+                true => next.go_to(&next.options.page),
+                false if !page.is_empty() => next.go_to(&page),
+                // (The page that is open is filled again, by the one there is now.)
+                false => next.turn_to(store.get_page()),
             }
         });
     }

@@ -1,0 +1,70 @@
+// A question in front of what was pressed, in place of the pages: whether the person is an
+// adult, or the PIN (see `src/gate.rs`).
+
+import { Theme, Button } from "@CrumpetKit";
+import { Store, GateStep } from "types.slint";
+import { Scrolled } from "pieces.slint";
+
+component Digit inherits Button {
+    in property <string> digit;
+    text: root.digit;
+    min-width: 64px;
+    accessible-label: @tr("Digit {}", root.digit);
+    clicked => { Store.gate-digit(root.digit); }
+}
+
+export component GatePage inherits Scrolled {
+    VerticalLayout {
+        alignment: center;
+        padding: root.edge;
+        min-height: root.height;
+        HorizontalLayout {
+            alignment: center;
+            VerticalLayout {
+                width: min(root.width - 2 * root.edge, 440px);
+                spacing: 14px;
+                Text { text: Store.gate-title; color: Theme.text; font-size: 24px; font-weight: 800; wrap: word-wrap; }
+                Text { text: Store.gate-text; color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
+                // (The keyboard starts on No: Return alone never says yes.)
+                if Store.gate == GateStep.adult : FlexboxLayout {
+                    padding-top: 8px;
+                    spacing: 12px;
+                    Button { text: @tr("No"); accessible-label: @tr("No, I am not"); init => { self.focus(); } clicked => { Store.gate-cancel(); } }
+                    Button { text: @tr("Yes, I am 18 or over"); clicked => { Store.gate-answer(true); } }
+                }
+                if Store.gate == GateStep.pin : VerticalLayout {
+                    padding-top: 8px;
+                    spacing: 10px;
+                    HorizontalLayout {
+                        alignment: center;
+                        spacing: 14px;
+                        accessible-role: text;
+                        accessible-label: @tr("{} of 4 digits", Store.gate-filled);
+                        accessible-live-region: polite;
+                        for at in 4 : Rectangle {
+                            width: 16px;
+                            height: 16px;
+                            border-radius: 8px;
+                            background: Store.gate-filled > at ? Theme.accent : transparent;
+                            border-width: 2px;
+                            border-color: Store.gate-filled > at ? Theme.accent : Theme.edge;
+                        }
+                    }
+                    Text { text: Store.gate-error; color: Theme.bad; font-size: Theme.text-body; horizontal-alignment: center; wrap: word-wrap; min-height: 18px; accessible-live-region: assertive; }
+                    for row[line] in [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]] : HorizontalLayout {
+                        alignment: center;
+                        spacing: 10px;
+                        for digit[at] in row : Digit { digit: digit; init => { if (Store.by-keys && line == 0 && at == 0) { self.focus(); } } }
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        spacing: 10px;
+                        Button { text: @tr("Clear"); min-width: 64px; clicked => { Store.gate-clear(); } }
+                        Digit { digit: "0"; }
+                        Button { text: @tr("Cancel"); min-width: 64px; accessible-label: @tr("Cancel the PIN"); clicked => { Store.gate-cancel(); } }
+                    }
+                }
+            }
+        }
+    }
+}

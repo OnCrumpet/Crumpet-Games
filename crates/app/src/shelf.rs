@@ -1,5 +1,7 @@
 //! The games the person has, as cards: on Play, in the library, and on a page each.
 
+use crate::adults::left_out;
+use crate::gate::Guarded;
 use crate::marks::{renewed, Mark};
 use crate::pictures::Order as PictureOrder;
 use crate::retro::is_retro;
@@ -157,7 +159,8 @@ impl App {
         let order = PictureOrder::tile(address, format!("{}-games-{kind}", app_key(&game.first().id)), scale);
         // (GOG names a game's cover only when asked for that one game.)
         let of = Some(&game.first().id).filter(|id| !tall && id.source == SourceKind::Gog).cloned();
-        let pixels = self.picture(PictureOrder { exactly: tall, of, ..order });
+        let covered = self.covers_own(game);
+        let pixels = if covered { None } else { self.picture(PictureOrder { exactly: tall, of, ..order }) };
         GameCard {
             id: game.first().id.to_string().into(),
             name: game.name().into(),
@@ -225,7 +228,7 @@ impl App {
 
     fn all_games(&self, going: &dyn Fn() -> bool) -> Vec<Game> {
         if self.demo {
-            return games::joined(crate::demo::copies(now_unix()));
+            return self.for_whom(crate::demo::copies(now_unix()), going);
         }
         self.catch_up();
         let library = self.library.lock().unwrap().0.clone();
@@ -243,7 +246,23 @@ impl App {
         let bought = my_games::copies(&places, self.catalog.http().as_ref(), going);
         let mut copies: Vec<_> = bought.into_iter().chain(self.retro_copies()).chain(self.on_android()).collect();
         recall(&mut copies, &self.settings.lock().unwrap().started);
-        games::joined(copies)
+        self.for_whom(copies, going)
+    }
+
+    /// These games, without those for adults in family mode.
+    fn for_whom(&self, copies: Vec<games::Copy>, going: &dyn Fn() -> bool) -> Vec<Game> {
+        let family = self.family();
+        if family.family_mode || family.has_pin() {
+            self.learn_adults(&copies, going);
+        }
+        let mut games = games::joined(copies);
+        if family.family_mode && !self.adults_shown() {
+            let known = self.adults.lock().unwrap();
+            // (Of made-up games there is nobody to ask.)
+            let sure = self.demo || going();
+            games.retain(|game| !left_out(game, &known, sure));
+        }
+        games
     }
 
     /// The games on an Android device, whichever store they came from, as Android has them.
@@ -398,9 +417,11 @@ impl App {
         ids: Vec<AppId>,
         show: impl Fn(&AppWindow, Option<slint::Image>) + Send + 'static,
     ) {
+        // (Of something for adults there is none before the PIN.)
+        let covered = ids.iter().any(|id| self.game(&id.to_string()).is_some_and(|game| self.covers_own(&game)));
         self.job(
             move |app| {
-                ids.iter().find_map(|id| {
+                ids.iter().filter(|_| !covered).find_map(|id| {
                     let address = match app.demo {
                         true => crate::demo::wide(id),
                         false => app.catalog.page_art(id).hero,
@@ -419,6 +440,8 @@ impl App {
 
     pub(crate) fn turn_to(self: &Arc<Self>, page: Page) {
         if let Some(ui) = self.ui.upgrade() {
+            // (Changed in another Crumpet app, it is gone by here as well.)
+            let _ = self.look_at_family("");
             ui.global::<Store>().set_game_open(false);
             self.trail.lock().unwrap().clear();
             self.let_empty_lists_go(&ui);
@@ -450,6 +473,14 @@ impl App {
     pub(crate) fn open(self: &Arc<Self>, id: &str) {
         let (Some(ui), Some(at)) = (self.ui.upgrade(), AppId::parse(id)) else { return };
         let listed = self.listed(&at);
+        // Something for adults: whether they are one is asked first, once, or the PIN.
+        let mine = self.game(id);
+        let page = self.extra(&at).page;
+        let adult = listed.iter().chain(&page).any(|game| self.covers(game, mine.is_some()))
+            || mine.as_ref().is_some_and(|game| self.covers_own(game));
+        if adult && !self.lets_through(&ui, mine.is_some(), Guarded::Open(id.to_string())) {
+            return;
+        }
         self.remember_page(&ui, id);
         self.open_known(id, listed);
     }

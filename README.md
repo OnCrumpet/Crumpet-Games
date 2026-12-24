@@ -21,6 +21,7 @@ these stores.
 | Starting a game | Written for Steam, Flathub and GOG (saves and time included); not yet tried with a real game |
 | Retro games | Folders you choose, listed by console and started in RetroArch, which you install and give cores yourself; nothing is searched for or downloaded. Tried with freely licensed homebrew games for the NES and the Game Boy and RetroArch from Flathub; not with disc games, not with the system's own RetroArch. Arcade games are not recognised yet |
 | Signing in to Steam or GOG | Here, and shared with Crumpet Market. The stores' sign-in pages and Steam's QR code open; nobody has signed in through them yet |
+| Family mode and the PIN | Chosen in Crumpet Market, for every Crumpet app. Family mode leaves out what the stores mark as being for adults, your own games too, until the PIN is given; with a PIN, such a game opens only with it, and so does each install where that was chosen. An age chosen there goes for the store, not for the games you have. Tried with made-up games; the stores' own marks for owned games not yet |
 | Settings | Accounts, light or dark, the layout, the controller, sounds and the language |
 | The quiet sounds of moving about | Crumpet Market's, on for a TV and off elsewhere until switched on. Not yet heard on a real device |
 | Names in Chinese, Japanese and Korean | On Linux a font with the characters in common use comes along, for systems that have none; rare characters stay blank there |

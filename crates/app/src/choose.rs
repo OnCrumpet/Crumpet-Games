@@ -5,6 +5,7 @@
 //! The page opens with what is known already; its stores are asked for the rest meanwhile.
 
 use crate::find::liked;
+use crate::gate::Guarded;
 use crate::pictures::Order as PictureOrder;
 use crate::shelf::{ago, marks};
 use crate::{i18n, App, AppWindow, Fact, GameCard, Offer, Shot, Store, Tone, Words};
@@ -265,7 +266,14 @@ impl App {
                 // (Another game's page may be open by now.)
                 if app.asked.load(SeqCst) == this {
                     ui.global::<Store>().set_game_asking(false);
+                    let id = ui.global::<Store>().get_game().id.to_string();
+                    let theirs = app.game(&id).is_some();
                     match &told.game {
+                        // (Only its page says that it is for adults: its list did not.)
+                        Some(game) if app.covers(game, theirs) => {
+                            app.close();
+                            app.lets_through(ui, theirs, Guarded::Open(id));
+                        }
                         Some(game) => {
                             let others = told.elsewhere.iter().map(|copy| copy.id.clone()).collect();
                             app.look_for_alike(game.clone(), others);

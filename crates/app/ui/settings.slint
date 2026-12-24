@@ -282,6 +282,11 @@ export component SettingsPage inherits Scrolled {
         if Store.family-mode && !Store.family-here : Card {
             title: @tr("Family mode");
             Words { text: @tr("Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."); }
+            Words { text: Store.adults-shown ? @tr("Your games for adults are in the library until Crumpet Games is closed.") : @tr("Your games that a store marks as being for adults are left out of the library."); }
+            if Store.family-pin : HorizontalLayout {
+                alignment: start;
+                Button { text: Store.adults-shown ? @tr("Leave them out again") : @tr("Show them, with the PIN"); clicked => { Store.show-adults(!Store.adults-shown); } }
+            }
         }
     }
 }

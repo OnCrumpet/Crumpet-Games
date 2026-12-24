@@ -21,6 +21,7 @@ use std::sync::{Arc, Mutex};
 slint::include_modules!();
 
 mod accounts;
+mod adults;
 mod alike;
 #[cfg(target_os = "android")]
 mod android;
@@ -30,6 +31,7 @@ mod family;
 mod find;
 mod fonts;
 mod front;
+mod gate;
 mod i18n;
 mod marks;
 mod pc;
@@ -132,6 +134,11 @@ pub(crate) struct App {
     library: Mutex<(Library, Library)>,
     /// Why the library's file could not be read, where it could not: it is then left alone.
     unreadable: Option<String>,
+    /// Family mode and the PIN, as last read: another Crumpet app may change them.
+    family: Mutex<Family>,
+    gates: gate::Gates,
+    /// Which of the person's games are for adults, as far as their stores were asked.
+    adults: Mutex<adults::Known>,
     settings: Mutex<Settings>,
     /// Their file is there and could not be read: it is then left alone too.
     settings_unread: bool,
@@ -352,7 +359,9 @@ impl App {
         catalog.disabled =
             catalog.available_sources().into_iter().filter(|kind| !stores(platform.os).contains(kind)).collect();
         // Family mode is chosen once, for every Crumpet app.
-        catalog.set_parental(Family::open(&files.library).policy());
+        let family = Family::open(&files.library);
+        catalog.set_parental(family.policy());
+        catalog.set_language(i18n::language());
         catalog.use_flatpak(dirs.flatpak_roots.clone(), i18n::language());
         crumpet_fetch::source::steam::speak(i18n::language());
         Arc::new(App {
@@ -364,6 +373,9 @@ impl App {
             gog_play: crumpet_fetch_install::gog_play::GogPlay::new(&dirs),
             library: Mutex::new((library, on_disk)),
             unreadable,
+            family: Mutex::new(family),
+            gates: Default::default(),
+            adults: Mutex::default(),
             settings: Mutex::new(settings.0),
             settings_unread: settings.1,
             sounds: sounds::Sounds::new(options.inline || options.screenshot.is_some()),
@@ -560,6 +572,11 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_drop_folder, |app, at| app.drop_folder(at));
     on!(on_answer_family, |app, on, age| app.answer_family(on, age));
     on!(on_set_family, |app, on, age| app.set_family(on, age));
+    on!(on_show_adults, |app, show| app.show_adults(show));
+    on!(on_gate_answer, |app, yes| app.gate_answer(yes));
+    on!(on_gate_digit, |app, digit| app.gate_digit(&digit));
+    on!(on_gate_clear, |app| app.gate_clear());
+    on!(on_gate_cancel, |app| app.gate_cancel());
     on!(on_open_pc_app, |app, at| app.open_pc_app(at));
     on!(on_open_retroarch, |app| app.open_retroarch());
 }

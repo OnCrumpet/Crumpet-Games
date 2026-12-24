@@ -134,6 +134,7 @@ impl App {
         i18n::set_language(&i18n::chosen(code));
         let _ = slint::select_bundled_translation(i18n::language());
         crumpet_fetch::source::steam::speak(i18n::language());
+        self.catalog.set_language(i18n::language());
         self.change(&ui, |settings| settings.language = code.to_string());
         // What was put in words already is said again.
         ui.global::<Store>().set_device_name(i18n::tr(self.platform.friendly()).into());
