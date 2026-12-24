@@ -5,6 +5,9 @@ export enum Page { play, library, store, settings }
 
 export enum Layout { desk, tv }
 
+// What is shown the first time, before anything else (see welcome.slint).
+export enum WelcomeStep { none, notice }
+
 // A key of the on-screen keyboard, as wide as `span` halves of a letter's; one row of them.
 export struct KeyCap {
     label: string,
@@ -62,6 +65,9 @@ export struct StoreRow {
     stores: [StoreMark],
 }
 
+// How a fact speaks: for the game, against it, or neither.
+export enum Tone { plain, good, poor }
+
 // One of the games picked for today: with its store's wide picture, shown whole, and a few
 // of the words players have for it.
 export struct DayPick {
@@ -69,6 +75,12 @@ export struct DayPick {
     wide: image,
     has-wide: bool,
     tags: [string],
+    // How it is liked in the last 30 days, where that is known, and whether that is
+    // another story than its rating tells.
+    lately: string,
+    lately-tone: Tone,
+    // How long the lower price lasts.
+    ends: string,
 }
 
 // A row of the store page; all of it is shown where it is open, its beginning otherwise.
@@ -77,9 +89,6 @@ export struct StoreShelf {
     games: [StoreRow],
     open: bool,
 }
-
-// How a fact speaks: for the game, against it, or neither.
-export enum Tone { plain, good, poor }
 
 // A fact to decide by: "97%", and under it "41k reviews".
 export struct Fact {
@@ -336,6 +345,13 @@ export global Store {
     callback lay-out(int);
     in property <bool> gamepad;
     callback set-gamepad(bool);
+    // The quiet sounds: whether this device has them, and whether they are on.
+    in property <bool> has-sounds;
+    in property <bool> sounds;
+    callback set-sounds(bool);
+
+    in property <WelcomeStep> welcome;
+    callback welcome-done();
 
     // The on-screen keyboard: open or not, what is typed, its keys, and the one the remote
     // is on. `type` opens it for the library's search (true) or the store's.

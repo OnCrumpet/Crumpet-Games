@@ -1,0 +1,55 @@
+// What is shown before anything else, the first time Crumpet Games is opened: a page for
+// each `WelcomeStep`, one after another. Which come, and in what order, is decided in
+// `src/welcome.rs`. Another one is a value of `WelcomeStep` and a component here.
+
+import { Theme, Button } from "@CrumpetKit";
+import { Store, WelcomeStep } from "types.slint";
+import { Scrolled } from "pieces.slint";
+
+component Line inherits Text {
+    color: Theme.text;
+    font-size: Theme.text-field;
+    wrap: word-wrap;
+}
+
+// What the app does, what it contacts, and what it does not promise.
+component Notice inherits VerticalLayout {
+    spacing: 12px;
+    // (Wrapped: in a wider typeface than Inter the heading is wider than a small phone.)
+    Text { text: @tr("Welcome to Crumpet Games"); color: Theme.text; font-size: 24px; font-weight: 800; wrap: word-wrap; }
+    Line { text: "•  " + @tr("Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."); }
+    Line {
+        text: "•  " + (Store.android ? @tr("Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does.")
+            : @tr("Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."));
+    }
+    Line { text: "•  " + @tr("The games are made and sold by others. Crumpet Games does not review them, and none of these stores makes or endorses it."); }
+    Line { text: @tr("•  There is no account and no server of ours. Your library and settings stay in a file on this device."); }
+    Line { text: "•  " + @tr("There is no telemetry: Crumpet Games tells us nothing about you or what you play."); }
+    HorizontalLayout {
+        alignment: start;
+        padding-top: 6px;
+        Button { primary: true; text: @tr("Got it"); init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.welcome-done(); } }
+    }
+}
+
+export component Welcome inherits Scrolled {
+    VerticalLayout {
+        padding: root.edge;
+        // (In the middle, where the window is higher than it.)
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: min(620px, root.width - 2 * root.edge);
+                border-radius: Theme.corner-large;
+                background: Theme.surface;
+                border-width: 1px;
+                border-color: Theme.stroke;
+                VerticalLayout {
+                    padding: root.compact ? 18px : 26px;
+                    if Store.welcome == WelcomeStep.notice : Notice { }
+                }
+            }
+        }
+    }
+}

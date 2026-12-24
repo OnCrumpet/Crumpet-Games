@@ -52,6 +52,10 @@ fn a_games_facts_say_what_is_known_and_colour_what_speaks_for_or_against_it() {
     // Well liked once, and not lately.
     let worse = lighthouse(&|told| told.standing.lately.as_mut().unwrap().stars = 2.0);
     assert_eq!(said(&worse, false)[1], fact("40%", "reviews, last 30 days", Tone::Poor));
+    let line = |told: &choose::Told| choose::lately(told.game.as_ref().unwrap(), &told.standing);
+    assert_eq!(line(&worse), ("Liked less lately: 40% in the last 30 days".to_string(), Tone::Poor));
+    assert_eq!(line(&lighthouse(&|_| ())), ("95% in the last 30 days".to_string(), Tone::Plain));
+    assert_eq!(line(&lighthouse(&|told| told.standing.lately = None)).0, "", "not known, not said");
     let strange = lighthouse(&|told| told.standing.language = Some(crumpet_fetch::standing::Translated::No));
     assert!(said(&strange, false).contains(&fact("Not translated", "into your language", Tone::Poor)));
     // What is not known is not said.
@@ -168,4 +172,19 @@ fn a_game_no_crumpet_app_installed_was_still_played_after_a_restart() {
     let last = copies[0].last;
     shelf::recall(&mut copies, &[(id, 5)].into());
     assert_eq!(copies[0].last, last, "what its store knows later stands");
+}
+
+/// As on a system without any: Slint asks for them what it is told to.
+#[cfg(target_os = "linux")]
+#[test]
+fn the_font_carried_is_asked_for_chinese_japanese_and_korean_letters() {
+    use slint::fontique_012::fontique::{Collection, CollectionOptions, FallbackKey, Script};
+    let mut system = Collection::new(CollectionOptions { shared: false, system_fonts: false });
+    fonts::offer(&mut system);
+    for script in [b"Hani", b"Hira", b"Kana", b"Hang"] {
+        let key = FallbackKey::new(Script::from_bytes(*script), None);
+        let asked: Vec<_> = system.fallback_families(key).collect();
+        assert_eq!(asked.len(), 1);
+        assert_eq!(system.family_name(asked[0]), Some("Noto Sans CJK SC"));
+    }
 }

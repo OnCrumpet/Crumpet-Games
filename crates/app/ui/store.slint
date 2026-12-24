@@ -1,5 +1,5 @@
 import { Theme, SearchField, EmptyState, Busy, Button, ChoiceChip, ChipRow, Press, Chip } from "@CrumpetKit";
-import { Store, StoreRow, StoreShelf, DayPick, Layout } from "types.slint";
+import { Store, StoreRow, StoreShelf, DayPick, Layout, Tone } from "types.slint";
 import { Head, Scrolled, Heading, StoreMarks, Cost, Pill } from "pieces.slint";
 
 // What it costs, or that it is the person's already.
@@ -262,7 +262,7 @@ export component Picks inherits Rectangle {
     // The words need so much; a wide picture may ask for more.
     property <length> art: root.compact ? root.width : root.width * 0.6;
     property <length> art-high: root.art / 3.1;
-    property <length> panel: root.compact ? root.art-high + 206px : max(root.tv ? 204px : 212px, root.art-high);
+    property <length> panel: root.compact ? root.art-high + 230px : max(root.tv ? 228px : 236px, root.art-high);
     height: 50px + root.panel;
 
     function turn(by: int) {
@@ -362,6 +362,7 @@ export component Picks inherits Rectangle {
             Text { text: root.pick.game.name; color: Theme.text; font-size: 20px; font-weight: 800; wrap: word-wrap; overflow: elide; height: min(self.preferred-height, 58px); }
             Text { text: root.pick.game.summary; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; overflow: elide; height: min(self.preferred-height, 42px); }
             Text { text: root.pick.game.rating + (root.pick.game.who != "" ? " · " + root.pick.game.who : ""); color: Theme.text-dim; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
+            if root.pick.lately != "" : Text { text: root.pick.lately; color: root.pick.lately-tone == Tone.good ? Theme.ok : root.pick.lately-tone == Tone.poor ? Theme.bad : Theme.text-dim; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
             // (One line of them: what has no room there goes under it, out of sight.)
             if root.pick.tags.length > 0 : Rectangle {
                 height: 24px;
@@ -379,7 +380,7 @@ export component Picks inherits Rectangle {
                 spacing: 14px;
                 StoreMarks { stores: root.pick.game.stores; font-size: Theme.text-body; horizontal-stretch: 0; }
                 Costs { game: root.pick.game; }
-                Rectangle { horizontal-stretch: 1; }
+                Text { text: root.pick.game.owned ? "" : root.pick.ends; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
             }
         }
     }

@@ -1,6 +1,6 @@
 //! The window, pressed as a person presses it (with the made-up games).
 
-use crumpet_games::{open, AppWindow, Options, Page, Reach, Store};
+use crumpet_games::{open, AppWindow, Options, Page, Reach, Store, WelcomeStep};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, Model};
@@ -755,5 +755,65 @@ fn everything_that_can_be_pressed_has_a_name() {
                 assert!(element.accessible_label().is_some_and(|name| !name.is_empty()), "{page}: a {role:?}");
             }
         }
+    }
+}
+
+/// Read once on every layout, by a press or with the remote; then the app is there, and an
+/// arrow finds its way in it.
+#[test]
+fn the_first_start_says_what_this_is_and_what_it_contacts() {
+    let shown = |ui: &AppWindow, name: &str| ElementHandle::find_by_accessible_label(ui, name).next().is_some();
+    for (layout, size) in [("desk", (1280, 800)), ("desk", (360, 640)), ("tv", (1920, 1080))] {
+        let ui = laid_out("welcome", layout, size);
+        let store = ui.global::<Store>();
+        assert_eq!(store.get_welcome(), WelcomeStep::Notice);
+        assert!(shown(&ui, "Welcome to Crumpet Games") && !shown(&ui, "Library"), "{layout} {size:?}");
+        if layout == "tv" {
+            // (The button has the remote already.)
+            key(&ui, Key::Return);
+        } else {
+            press(&ui, "Got it");
+            settle();
+        }
+        assert_eq!(store.get_welcome(), WelcomeStep::None, "{layout} {size:?}");
+        assert!(shown(&ui, "Library") && !shown(&ui, "Welcome to Crumpet Games"));
+    }
+    // Back is a yes too: there is nothing to choose.
+    let ui = laid_out("welcome", "tv", (1920, 1080));
+    key(&ui, Key::Escape);
+    assert_eq!(ui.global::<Store>().get_welcome(), WelcomeStep::None);
+    assert_eq!(laid_out("", "desk", (1280, 800)).global::<Store>().get_welcome(), WelcomeStep::None);
+}
+
+#[test]
+fn sounds_are_on_for_a_tv_until_the_person_says_otherwise() {
+    // (No layout asked for: that would go before the one chosen.)
+    let ui = laid_out("settings", "", (1280, 2400));
+    let store = ui.global::<Store>();
+    assert!(store.get_has_sounds() && !store.get_sounds());
+    store.invoke_lay_out(2);
+    settle();
+    assert!(store.get_sounds(), "a TV has them of its own accord");
+    store.invoke_lay_out(1);
+    settle();
+    press(&ui, "Sounds");
+    assert!(store.get_sounds());
+    press(&ui, "Sounds");
+    store.invoke_lay_out(2);
+    settle();
+    assert!(!store.get_sounds(), "what was chosen counts on every layout");
+}
+
+/// A pick says how it is liked lately where that is another story than its rating, and how
+/// long it is cheaper.
+#[test]
+fn todays_picks_say_how_they_are_liked_lately_and_until_when_they_are_cheaper() {
+    let ui = window("store");
+    let picks: Vec<_> = ui.global::<Store>().get_day_picks().iter().collect();
+    assert!(!picks.is_empty());
+    for pick in &picks {
+        let steam = pick.game.id.starts_with("steam:");
+        assert_eq!(pick.lately.contains("in the last 30 days"), steam, "{}: {}", pick.game.name, pick.lately);
+        assert_eq!(!pick.ends.is_empty(), !pick.game.off.is_empty(), "{}", pick.game.name);
     }
 }

@@ -180,6 +180,9 @@ impl App {
         let layout = self.layout();
         store.set_by_keys(layout == Layout::Tv);
         store.set_layout(layout);
+        // (Which has sounds of its own accord, and which not.)
+        let settings = self.settings.lock().unwrap().clone();
+        self.show_sounds(ui, &settings);
         self.show_look(ui);
         self.fit(ui);
         if layout == Layout::Tv {

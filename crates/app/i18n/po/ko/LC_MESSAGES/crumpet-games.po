@@ -164,6 +164,10 @@ msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
 
+msgctxt "Notice"
+msgid "Got it"
+msgstr "확인"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "숨김"
@@ -428,6 +432,14 @@ msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "한 번 더 누르면 로그아웃합니다"
 
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
+msgstr "가격, 평점, 사진은 Google Play와 F-Droid에서 직접 가져옵니다. 다른 웹사이트와 마찬가지로 검색하고 여는 내용과 네트워크 주소가 그곳에 보입니다."
+
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
+msgstr "가격, 평점, 사진은 Steam, GOG, Flathub와 ProtonDB 같은 공개 서비스에서 직접 가져옵니다. 다른 웹사이트와 마찬가지로 검색하고 여는 내용과 네트워크 주소가 그곳에 보입니다."
+
 msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "게시자"
@@ -660,6 +672,14 @@ msgctxt "Reviews"
 msgid "Someone who likes it"
 msgstr "마음에 든 사람"
 
+msgctxt "SettingsPage"
+msgid "Sounds"
+msgstr "소리"
+
+msgctxt "SettingsPage"
+msgid "Sounds: a quiet tick or pop as you move about and press things."
+msgstr "소리: 이동하거나 누를 때 조용한 틱 또는 팝 소리가 납니다."
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam의 자체 로그인 페이지가 작은 창에서 열립니다. 창이 직접 Steam에 보유 게임과 플레이 시간을 묻습니다. Crumpet Games는 Steam 로그인을 절대 받지 않습니다."
@@ -712,6 +732,10 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "코드는 자동으로 새로 고쳐집니다."
 
+msgctxt "Notice"
+msgid "The games are made and sold by others. Crumpet Games does not review them, and none of these stores makes or endorses it."
+msgstr "게임은 다른 이들이 만들고 판매합니다. Crumpet Games는 게임을 검토하지 않으며, 이 스토어들은 Crumpet Games를 만들거나 보증하지 않습니다."
+
 msgctxt "Keys"
 msgid "The new list’s name"
 msgstr "새 목록의 이름"
@@ -735,6 +759,10 @@ msgstr "스토어가 응답하지 않았거나 이 기기에서 작동하는 이
 msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "이 안에는 폴더가 없습니다."
+
+msgctxt "Notice"
+msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
+msgstr "원격 측정은 없습니다. Crumpet Games는 사용자나 플레이하는 게임에 대해 저희에게 아무것도 알리지 않습니다."
 
 msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
@@ -780,6 +808,10 @@ msgctxt "Marks"
 msgid "Want to play"
 msgstr "하고 싶음"
 
+msgctxt "Notice"
+msgid "Welcome to Crumpet Games"
+msgstr "Crumpet Games에 오신 것을 환영합니다"
+
 msgctxt "Reviews"
 msgid "What players say"
 msgstr "플레이어들의 이야기"
@@ -819,6 +851,10 @@ msgstr "보유 중"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "보유 중"
+
+msgctxt "Notice"
+msgid "Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."
+msgstr "어느 스토어의 게임이든 여기서는 하나의 라이브러리에 모이며, 스토어 페이지는 다음 게임을 고르는 데 도움을 줍니다."
 
 msgctxt "Lists"
 msgid "Your lists"
@@ -888,3 +924,7 @@ msgstr[0] "참고 {n}개"
 msgctxt "AppWindow"
 msgid "{}. Everything shown works here."
 msgstr "{}. 표시된 항목은 모두 이 기기에서 작동합니다."
+
+msgctxt "Notice"
+msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
+msgstr "•  계정도 없고 저희 서버도 없습니다. 라이브러리와 설정은 이 기기의 파일에 보관됩니다."

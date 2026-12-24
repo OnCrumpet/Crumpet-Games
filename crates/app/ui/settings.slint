@@ -213,6 +213,12 @@ export component SettingsPage inherits Scrolled {
                 checked: Theme.reduce-motion;
                 toggled(on) => { Store.set-still(on); }
             }
+            if Store.has-sounds : ToggleRow {
+                label: @tr("Sounds");
+                about: @tr("Sounds: a quiet tick or pop as you move about and press things.");
+                checked: Store.sounds;
+                toggled(on) => { Store.set-sounds(on); }
+            }
         }
         Card {
             title: @tr("Layout");
