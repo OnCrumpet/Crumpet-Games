@@ -545,11 +545,33 @@ impl App {
     fn go_to(self: &Arc<Self>, page: &str) {
         let Some(ui) = self.ui.upgrade() else { return };
         let store = ui.global::<Store>();
+    /// Started again to show a page, while something else may be on screen: a game's page, for
+    /// one, which would stay in front of it.
+    #[cfg(not(target_os = "android"))]
+    fn called_to(self: &Arc<Self>, page: &str) {
+        // (Where family mode was changed meanwhile, all begins anew at that page.)
+        if self.look_at_family(page) {
+            return;
+        }
+        match page.split_once(':').unwrap_or((page, "")) {
+            ("play", _) => self.turn_to(Page::Play),
+            ("library", _) => self.turn_to(Page::Library),
+            ("settings", _) => self.turn_to(Page::Settings),
+            ("store", "") => self.turn_to(Page::Store),
+            ("store" | "type", _) => {
+                self.turn_to(Page::Store);
+                self.go_to(page);
+            }
+            _ => self.go_to(page),
+        }
+    }
+
         let (page, rest) = page.split_once(':').unwrap_or((page, ""));
         match page {
             "library" => store.set_page(Page::Library),
             "settings" => store.set_page(Page::Settings),
             "type" => {
+            "play" => store.set_page(Page::Play),
                 store.set_page(Page::Store);
                 store.set_query(rest.into());
                 self.type_for(sofa::For::Store);

@@ -311,6 +311,30 @@ fn family_mode_leaves_out_the_persons_own_games_for_adults_until_the_pin() {
     assert!(store.get_family_mode() && !store.get_game_open() && row_of(&ui, "Brass Lion").is_none());
 }
 
+#[cfg(not(target_os = "android"))]
+#[test]
+fn started_again_for_a_page_it_shows_that_page_and_not_the_game_in_front() {
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    for (asked, page) in [
+        ("settings", Page::Settings),
+        ("library", Page::Library),
+        ("store", Page::Store),
+        ("play", Page::Play),
+        ("store:relay", Page::Store),
+    ] {
+        store.invoke_open("steam:9000009".into());
+        assert!(store.get_game_open());
+        app.called_to(asked);
+        some_time();
+        assert!(!store.get_game_open() && store.get_page() == page, "{asked}");
+    }
+    assert_eq!(store.get_query(), "relay");
+    app.called_to("game:steam:9000009");
+    some_time();
+    assert!(store.get_game_open() && store.get_game().name == "Brass Lion");
+}
+
 #[test]
 fn guessing_the_pin_is_slow() {
     let (ui, _app) = with_family("library", &pin(true));
