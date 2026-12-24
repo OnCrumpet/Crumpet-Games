@@ -311,8 +311,10 @@ impl App {
         let mut dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
         if options.demo {
             // Nothing real is read: not the settings, nor the device's own Flatpaks. (And
-            // each is as the first was.)
-            let own = std::env::temp_dir().join(format!("crumpet-games-demo-{}", std::process::id())); // (not shown)
+            // each is as the first was. Tests run side by side in one process, each on a
+            // thread of its own: with one folder for them all, one took another's away.)
+            let own = format!("crumpet-games-demo-{}-{:?}", std::process::id(), std::thread::current().id()); // (not shown)
+            let own = std::env::temp_dir().join(own);
             dirs.config = own.join("config");
             dirs.cache = own.join("cache");
             dirs.flatpak_roots = Vec::new();
