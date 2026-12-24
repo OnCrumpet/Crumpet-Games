@@ -202,13 +202,14 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     // One window at a time: two would write over each other's settings, and the marks and
     // lists in them. (Not a demonstration, which has files of its own, nor a picture.)
     #[cfg(not(target_os = "android"))]
-    let listening = {
+    let heard = {
         use crumpet_kit::instance::{claim, Claim};
         let dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
         match options.demo || options.screenshot.is_some() {
             true => None,
             false => match claim(&dirs.cache, "crumpet-games", &options.page) {
-                Claim::First(listening) => listening,
+                // (At once: the window takes longer than a second start waits for its answer.)
+                Claim::First(listening) => listening.map(crumpet_kit::instance::listen),
                 Claim::Second => return Ok(()),
             },
         }
@@ -216,10 +217,12 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     let ui = open(&options)?;
     #[cfg(not(target_os = "android"))]
     {
-        if let Some(listening) = listening {
+        if let Some(heard) = heard {
             let window = ui.as_weak();
-            crumpet_kit::instance::listen(listening, move |page| {
-                let _ = window.upgrade_in_event_loop(move |ui| come_forward(&ui, &page));
+            std::thread::spawn(move || {
+                for page in heard {
+                    let _ = window.upgrade_in_event_loop(move |ui| come_forward(&ui, &page));
+                }
             });
         }
         // Something may have been installed, or signed in to, in another window.
@@ -255,7 +258,7 @@ fn come_forward(ui: &AppWindow, page: &str) {
     });
     let running = RUNNING.lock().unwrap().upgrade();
     if let Some(app) = running.filter(|_| !page.is_empty()) {
-        app.go_to(page);
+        app.called_to(page);
     }
 }
 
