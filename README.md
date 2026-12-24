@@ -25,7 +25,7 @@ these stores.
 | Installing a game | Steam's are handed to Steam; others in Crumpet Market |
 | A controller, and the TV layout | Built, with a keyboard on screen; tried with made-up games and scripted presses, not yet with a controller in a hand or on a television |
 | The phone layout | A window as narrow as a phone has it, and the Android app |
-| Android | Not released. It builds, lists the games on the device and starts them; tried on emulated phones, with Google Play's and F-Droid's real lists too, not on a real one. The first search after starting it can take twenty seconds. Steam, GOG and retro games are not there yet ([more](docs/ANDROID.md)) |
+| Android | Not released. It builds, lists the games on the device and starts them, and opens Steam Link or Moonlight for a PC's games; tried on emulated phones and an emulated Android TV, with Google Play's and F-Droid's real lists too, not on a real device. It asks about family mode, which leaves out next to nothing there so far: the stores' age ratings are not read yet. The first search after starting it can take twenty seconds. Steam, GOG and retro games are not there yet ([more](docs/ANDROID.md)) |
 
 ## Building
 

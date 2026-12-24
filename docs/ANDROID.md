@@ -62,7 +62,17 @@ only: a desktop build does not check them.
 On emulated phones. With made-up games on Android 10: the pages, listing, starting and
 coming back to them, one installed meanwhile, and Back. With the real stores on Android 17:
 Google Play's and F-Droid's lists, a game's page, and opening it at Google Play (as far as
-its sign-in). Not tried: a real phone, a TV, and installing a game from either store.
+its sign-in).
+
+On 24 December 2026, on an emulated Android TV (Android 16) with remote key presses, and an
+emulated Android 17 phone by touch: the question about family mode, that it is not asked
+again, changing it in Settings, every page of the TV layout and the keyboard on screen,
+"Get Steam Link" (Google Play opens, as far as its sign-in), opening Moonlight and coming
+back, the banner on the TV's home screen, and the icon in one colour on the phone's.
+
+Not tried: a real phone or TV, a controller, installing a game from either store, Steam Link
+itself, and playing a PC's game through either app. A game of F-Droid's has its page opened
+in a browser; most TVs have none, and Android then says that no app can do it.
 
 The store page shows each store's games as they come: the first opening took 5 to 11
 seconds there, and F-Droid's row followed. F-Droid's search does not say what is a game, so
