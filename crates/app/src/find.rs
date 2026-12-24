@@ -49,6 +49,13 @@ pub(crate) fn is_a_game(app: &AppSummary) -> bool {
     }
 }
 
+/// The games among what was found, each once whichever stores have it. (That they are one
+/// is remembered by the grouping, and `App::row` names the other stores from there.)
+fn each_once(found: Vec<AppSummary>) -> Vec<AppSummary> {
+    let games = found.into_iter().filter(is_a_game).collect();
+    crumpet_fetch::merge::group(games).into_iter().map(|game| game.lead).take(40).collect()
+}
+
 /// What of a found game the words are in, where that is not its name, which shows it by
 /// itself: "Description: lamps".
 fn matched(words: &str, app: &AppSummary) -> String {
@@ -144,8 +151,7 @@ impl App {
                 let mut found = app.catalog.search(&words);
                 // (F-Droid's search does not say which of its apps are games.)
                 app.catalog.file_games(&mut found.apps);
-                let games = found.apps.into_iter().filter(is_a_game).take(40);
-                (games.collect(), found.errors)
+                (each_once(found.apps), found.errors)
             },
             move |app, ui, (found, errors)| {
                 if app.search.load(SeqCst) == this {
@@ -216,5 +222,23 @@ impl App {
         if let Err(e) = crate::open_address(&page) {
             self.say(&ui, &format!("Couldn't open it: {e}"), true);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_game_two_stores_have_is_found_once() {
+        let game = |store, key: &str, name: &str| AppSummary::new(AppId::new(store, key), name);
+        let found = vec![
+            game(SourceKind::Steam, "9000001", "Lantern Bay"),
+            game(SourceKind::Gog, "8000001", "Lantern Bay"),
+            game(SourceKind::Gog, "8000002", "Lantern Bay II"),
+            game(SourceKind::Flathub, "org.example.Lamp", "Lamp"),
+        ];
+        let names: Vec<String> = each_once(found).into_iter().map(|game| game.name).collect();
+        assert_eq!(names, ["Lantern Bay", "Lantern Bay II"], "and an app is no game");
     }
 }
