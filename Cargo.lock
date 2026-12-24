@@ -1262,8 +1262,8 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "crumpet-fetch"
-version = "0.10.7"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.7#30c3a719ca9aac2ec19af3fc9a7b4a6a5befa75a"
+version = "0.10.8"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.8#d287d8dbcc7c2619fe3c98011d72134f40227283"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1282,8 +1282,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-accounts"
-version = "0.10.7"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.7#30c3a719ca9aac2ec19af3fc9a7b4a6a5befa75a"
+version = "0.10.8"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.8#d287d8dbcc7c2619fe3c98011d72134f40227283"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1297,8 +1297,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-install"
-version = "0.10.7"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.7#30c3a719ca9aac2ec19af3fc9a7b4a6a5befa75a"
+version = "0.10.8"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.8#d287d8dbcc7c2619fe3c98011d72134f40227283"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1317,8 +1317,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-signin"
-version = "0.10.7"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.7#30c3a719ca9aac2ec19af3fc9a7b4a6a5befa75a"
+version = "0.10.8"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.10.8#d287d8dbcc7c2619fe3c98011d72134f40227283"
 dependencies = [
  "serde_json",
  "tao",
@@ -1353,10 +1353,11 @@ dependencies = [
 
 [[package]]
 name = "crumpet-kit"
-version = "0.2.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?tag=v0.2.0#7702a6ede9ac9bed8a96abe52d3dda4c0924f8c9"
+version = "0.3.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?tag=v0.3.0#12cc109b688158387bfeef97252f5b8fb46ee0a6"
 dependencies = [
  "gilrs",
+ "jni 0.22.4",
  "rodio",
  "serde_json",
  "slint",

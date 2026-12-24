@@ -65,7 +65,9 @@ again, changing it in Settings, every page of the TV layout and the keyboard on 
 "Get Steam Link" (Google Play opens, as far as its sign-in), opening Moonlight and coming
 back, the banner on the TV's home screen, and the icon in one colour on the phone's.
 
-Built since and not tried with Google Play itself: leaving out games by their age rating.
+Built since: leaving out games by their age rating. The ages were read from Google Play's own
+pages on a Linux computer standing in for a phone: all 114 games of four of its lists had one.
+The app itself was not tried with them.
 
 Steam's part is not tried with a real account. That the Steam app on the same phone takes the
 code's address and asks to approve it is a guess: no page of Steam's was found that says so.
