@@ -132,6 +132,20 @@ impl App {
         );
     }
 
+    /// The sign-in the code stands for, shown to the Steam app on this same device: a phone
+    /// cannot scan its own screen. [Tried up to asking the Steam app; that it takes the
+    /// address and asks for approval was not seen. Where it does not, Android says so.]
+    pub(crate) fn steam_here(self: &Arc<Self>) {
+        #[cfg(target_os = "android")]
+        if let Some(ui) = self.ui.upgrade().filter(|_| !self.demo) {
+            const STEAM_APP: &str = "com.valvesoftware.android.steam.community";
+            let address = self.steam_address.lock().unwrap().clone();
+            if let Err(e) = crate::android::view_in(&address, Some(STEAM_APP)) {
+                self.say(&ui, &format!("Couldn't open it: {e}"), true);
+            }
+        }
+    }
+
     /// Show Steam's code, a new one each time it changes, until it is approved: `None`
     /// where the person stopped waiting.
     fn wait_for_scan(self: &Arc<Self>, this: usize) -> Result<Option<SteamAccount>> {
@@ -144,6 +158,7 @@ impl App {
             if session.challenge_url != shown {
                 shown = session.challenge_url.clone();
                 let address = shown.clone();
+                *self.steam_address.lock().unwrap() = shown.clone();
                 self.show(move |app, ui| {
                     if app.steam_asked.load(SeqCst) == this {
                         ui.global::<Store>().set_steam_code(code_image(&address));

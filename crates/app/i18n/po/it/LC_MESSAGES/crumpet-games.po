@@ -236,6 +236,10 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "Quanti anni ha il più piccolo?"
 
+msgctxt "SteamCard"
+msgid "If this is the phone with your Steam app, approve the sign-in there."
+msgstr "Se la tua app di Steam è su questo telefono, approva lì l’accesso."
+
 msgctxt "GamePage"
 msgid "Install with Steam"
 msgstr "Installa con Steam"
@@ -420,6 +424,10 @@ msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "Apri le impostazioni"
 
+msgctxt "SteamCard"
+msgid "Open the Steam app"
+msgstr "Apri l’app di Steam"
+
 msgctxt "Folders"
 msgid "Open the folder {}"
 msgstr "Apri la cartella {}"
@@ -467,6 +475,14 @@ msgstr "Gioca"
 msgctxt "Tv"
 msgid "Play"
 msgstr "Gioca"
+
+msgctxt "GamePage"
+msgid "Play on your PC"
+msgstr "Gioca sul tuo PC"
+
+msgctxt "Start"
+msgid "Play on your PC"
+msgstr "Gioca sul tuo PC"
 
 msgctxt "PcCard"
 msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"

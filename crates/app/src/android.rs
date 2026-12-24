@@ -91,6 +91,11 @@ pub fn is_tv(app: &AndroidApp) -> bool {
 /// Ask Android to show an address: a web page in the browser, an app's page in
 /// Google Play. Only https addresses; the caller has checked which.
 pub fn view(url: &str) -> Result<()> {
+    view_in(url, None)
+}
+
+/// The same, in one app and no other.
+pub fn view_in(url: &str, package: Option<&str>) -> Result<()> {
     if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
         return Err(Error::Unsupported(format!("Refusing to open \"{url}\": not an https link")));
     }
@@ -111,6 +116,11 @@ pub fn view(url: &str) -> Result<()> {
             jni_sig!("(Ljava/lang/String;Landroid/net/Uri;)V"),
             &[JValue::Object(&action), JValue::Object(&uri)],
         )?;
+        if let Some(package) = package {
+            let name = env.new_string(package)?;
+            let sig = jni_sig!("(Ljava/lang/String;)Landroid/content/Intent;");
+            env.call_method(&intent, jni_str!("setPackage"), sig, &[JValue::Object(&name)])?;
+        }
         // A new task: the page belongs to the app that shows it, not to Crumpet Games.
         const NEW_TASK: i32 = 0x1000_0000;
         env.call_method(

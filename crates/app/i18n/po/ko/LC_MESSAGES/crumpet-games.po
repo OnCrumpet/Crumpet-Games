@@ -236,6 +236,10 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "가장 어린 아이는 몇 살인가요?"
 
+msgctxt "SteamCard"
+msgid "If this is the phone with your Steam app, approve the sign-in there."
+msgstr "이 휴대전화에 Steam 앱이 있다면 그 앱에서 로그인을 승인하세요."
+
 msgctxt "GamePage"
 msgid "Install with Steam"
 msgstr "Steam으로 설치"
@@ -420,6 +424,10 @@ msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "설정 열기"
 
+msgctxt "SteamCard"
+msgid "Open the Steam app"
+msgstr "Steam 앱 열기"
+
 msgctxt "Folders"
 msgid "Open the folder {}"
 msgstr "{} 폴더 열기"
@@ -467,6 +475,14 @@ msgstr "플레이"
 msgctxt "Tv"
 msgid "Play"
 msgstr "플레이"
+
+msgctxt "GamePage"
+msgid "Play on your PC"
+msgstr "PC에서 플레이"
+
+msgctxt "Start"
+msgid "Play on your PC"
+msgstr "PC에서 플레이"
 
 msgctxt "PcCard"
 msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"

@@ -27,7 +27,7 @@ export component GamePage inherits Scrolled {
             spacing: 24px;
             HorizontalLayout {
                 alignment: start;
-                Button { text: @tr("Back"); init => { if (Store.by-keys && !Store.game.installed && !Store.can-install && Store.game-offers.length == 0) { self.focus(); } } clicked => { Store.close(); } }
+                Button { text: @tr("Back"); init => { if (Store.by-keys && !Store.game.installed && !Store.can-install && !Store.on-pc && Store.game-offers.length == 0) { self.focus(); } } clicked => { Store.close(); } }
             }
             HorizontalLayout {
                 spacing: 24px;
@@ -53,7 +53,8 @@ export component GamePage inherits Scrolled {
                         if Store.game.installed : Button { text: @tr("Play"); primary: true; init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.play(Store.game.id); } }
                         if Store.game-retro && Store.game-trouble != "" && Store.retroarch : Button { text: @tr("Open RetroArch"); clicked => { Store.open-retroarch(); } }
                         if !Store.game.installed && Store.can-install : Button { text: @tr("Install with Steam"); primary: true; init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.install(Store.game.id); } }
-                        if !Store.game.installed && !Store.can-install : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-label; vertical-alignment: center; wrap: word-wrap; }
+                        if Store.on-pc : Button { text: @tr("Play on your PC"); primary: true; init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.play-on-pc(); } }
+                        if !Store.game.installed && !Store.can-install && !Store.on-pc : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-label; vertical-alignment: center; wrap: word-wrap; }
                     }
                     if Store.game-mine : Marks { }
                     if Store.game-mine : Lists { }

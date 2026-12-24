@@ -82,7 +82,13 @@ component Start inherits HorizontalLayout {
         init => { if (root.first) { self.focus(); } }
         clicked => { Store.install(Store.game.id); }
     }
-    if !Store.game.installed && !Store.can-install && Store.game-mine : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
+    if Store.on-pc : Button {
+        text: @tr("Play on your PC");
+        primary: true;
+        init => { if (root.first) { self.focus(); } }
+        clicked => { Store.play-on-pc(); }
+    }
+    if !Store.game.installed && !Store.can-install && !Store.on-pc && Store.game-mine : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
     @children
 }
 
@@ -280,7 +286,7 @@ component TvGame inherits Scrolled {
             if Store.game-retro && Store.game-trouble != "" && Store.retroarch : Button { text: @tr("Open RetroArch"); clicked => { Store.open-retroarch(); } }
             Button {
                 text: @tr("Back");
-                init => { if (Store.by-keys && !Store.game.installed && !Store.can-install) { self.focus(); } }
+                init => { if (Store.by-keys && !Store.game.installed && !Store.can-install && !Store.on-pc) { self.focus(); } }
                 clicked => { Store.back-on-shelf = true; Store.close(); }
             }
         }

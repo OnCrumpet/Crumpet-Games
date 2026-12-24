@@ -236,6 +236,10 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "सबसे छोटे बच्चे की उम्र क्या है?"
 
+msgctxt "SteamCard"
+msgid "If this is the phone with your Steam app, approve the sign-in there."
+msgstr "अगर आपका Steam ऐप इसी फ़ोन पर है, तो वहाँ साइन-इन को मंज़ूरी दें।"
+
 msgctxt "GamePage"
 msgid "Install with Steam"
 msgstr "Steam से इंस्टॉल करें"
@@ -420,6 +424,10 @@ msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "सेटिंग खोलें"
 
+msgctxt "SteamCard"
+msgid "Open the Steam app"
+msgstr "Steam ऐप खोलें"
+
 msgctxt "Folders"
 msgid "Open the folder {}"
 msgstr "फ़ोल्डर {} खोलें"
@@ -467,6 +475,14 @@ msgstr "खेलें"
 msgctxt "Tv"
 msgid "Play"
 msgstr "खेलें"
+
+msgctxt "GamePage"
+msgid "Play on your PC"
+msgstr "अपने PC पर खेलें"
+
+msgctxt "Start"
+msgid "Play on your PC"
+msgstr "अपने PC पर खेलें"
 
 msgctxt "PcCard"
 msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"

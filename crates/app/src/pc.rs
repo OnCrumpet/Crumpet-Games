@@ -36,6 +36,21 @@ impl App {
         }
     }
 
+    /// Play a game that is on the person's PC: in Steam Link for one of Steam's, else in
+    /// whichever of the two is here; with neither, Settings says what they are.
+    pub(crate) fn play_on_pc(self: &Arc<Self>) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        let store = ui.global::<Store>();
+        match (store.get_steam_link(), store.get_moonlight()) {
+            (true, _) => self.open_pc_app(0),
+            (_, true) => self.open_pc_app(1),
+            _ => {
+                self.turn_to(crate::Page::Settings);
+                self.say(&ui, "Get one of these apps to play your PC's games here.", false);
+            }
+        }
+    }
+
     /// Open the app, or where it is not here its page in a store.
     pub(crate) fn open_pc_app(self: &Arc<Self>, at: i32) {
         let (Some(ui), Some((name, package))) = (self.ui.upgrade(), APPS.get(at as usize)) else { return };

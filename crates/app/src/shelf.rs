@@ -8,6 +8,7 @@ use crumpet_fetch::games::{self, Game, Order, Wanted, Who};
 use crumpet_fetch::icons::app_key;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
+use crumpet_fetch::platform::Os;
 use crumpet_fetch::source::steam;
 use crumpet_fetch::steam_titles::Players;
 use crumpet_fetch_accounts::my_games;
@@ -271,6 +272,9 @@ impl App {
         let retro = all.iter().any(|game| is_retro(&game.first().id));
         let shelves =
             crate::shelves(self.platform.os).iter().copied().filter(|shelf| retro || *shelf != SourceKind::Retro);
+        // (On Android Steam's are shown once the person has signed in there.)
+        let steam = self.platform.os != Os::Android || has_steam(&all);
+        let shelves = shelves.filter(|shelf| steam || *shelf != SourceKind::Steam);
         let store = ui.global::<Store>();
         store.set_stores(renewed(store.get_stores(), marks(shelves).iter().collect()));
         if !retro {
@@ -501,6 +505,7 @@ impl App {
         store.set_game_played(Default::default());
         store.set_game_last(Default::default());
         store.set_can_install(false);
+        store.set_on_pc(false);
     }
 
     pub(crate) fn show_game(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
@@ -513,7 +518,10 @@ impl App {
         store.set_game_who(who_plays(game.players()).into());
         store.set_game_played(long(game.played()).into());
         store.set_game_last(ago(game.last(), now_unix()).into());
-        store.set_can_install(game.copies.iter().any(|copy| copy.id.source == SourceKind::Steam));
+        let steams = game.copies.iter().any(|copy| copy.id.source == SourceKind::Steam);
+        let on_pc = self.platform.os == Os::Android;
+        store.set_can_install(steams && !on_pc);
+        store.set_on_pc(steams && on_pc && !game.installed());
     }
 
     pub(crate) fn close(self: &Arc<Self>) {
@@ -525,6 +533,10 @@ impl App {
             }
         }
     }
+}
+
+fn has_steam(games: &[Game]) -> bool {
+    games.iter().any(|game| game.copies.iter().any(|copy| copy.id.source == SourceKind::Steam))
 }
 
 /// Every copy of it, by its id.

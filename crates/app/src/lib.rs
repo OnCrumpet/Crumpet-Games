@@ -51,10 +51,10 @@ pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
 }
 
 /// What the library is made of: those, and the person's own files. (On Android,
-/// also the games that came from neither store.)
+/// also the games that came from neither store, and those the person has at Steam.)
 pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
     match os {
-        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::Own],
+        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::Own, SourceKind::Steam],
         _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub, SourceKind::Retro],
     }
 }
@@ -140,6 +140,8 @@ pub(crate) struct App {
     window: crumpet_fetch_accounts::window::SignInWindow,
     /// Counts sign-ins to Steam, so that one stopped is let go.
     steam_asked: std::sync::atomic::AtomicUsize,
+    /// What the code on screen says, for the Steam app on this same device.
+    steam_address: Mutex<String>,
     asked_layout: Option<String>,
     asked_light: Option<bool>,
     /// How large the system draws, while the TV layout is drawn its own way.
@@ -364,6 +366,7 @@ impl App {
             sounds: sounds::Sounds::new(options.inline || options.screenshot.is_some()),
             window: Default::default(),
             steam_asked: Default::default(),
+            steam_address: Default::default(),
             asked_layout: options.layout.clone(),
             asked_light: options.light,
             own_scale: Mutex::default(),
@@ -531,6 +534,8 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_set_still, |app, still| app.set_still(still));
     on!(on_open_in_store, |app, id| app.see_page(&id));
     on!(on_steam_sign_in, |app, by_code| if by_code { app.steam_code() } else { app.steam_window() });
+    on!(on_steam_here, |app| app.steam_here());
+    on!(on_play_on_pc, |app| app.play_on_pc());
     on!(on_steam_stop, |app| app.steam_stop());
     on!(on_steam_sign_out, |app| app.steam_sign_out());
     on!(on_gog_sign_in, |app| app.gog_window());

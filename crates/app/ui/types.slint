@@ -221,6 +221,10 @@ export global Store {
     in property <string> game-played;
     in property <string> game-last;
     in property <bool> can-install;
+    // It is the person's at Steam, and this is a phone or an Android TV: it is played on
+    // their PC and shown here.
+    in property <bool> on-pc;
+    callback play-on-pc();
     in property <image> game-wide;
     in property <bool> game-has-wide;
     // It is one the person has.
@@ -332,6 +336,8 @@ export global Store {
     in property <bool> android;
     // With a code to scan, or else in a window.
     callback steam-sign-in(bool);
+    // The sign-in for the Steam app on this same phone.
+    callback steam-here();
     callback steam-stop();
     callback steam-sign-out();
     callback gog-sign-in();

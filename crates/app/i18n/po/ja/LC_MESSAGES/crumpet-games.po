@@ -236,6 +236,10 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "いちばん小さいお子さまは何歳ですか？"
 
+msgctxt "SteamCard"
+msgid "If this is the phone with your Steam app, approve the sign-in there."
+msgstr "Steam アプリがこのスマートフォンに入っている場合は、そのアプリでサインインを承認してください。"
+
 msgctxt "GamePage"
 msgid "Install with Steam"
 msgstr "Steam でインストール"
@@ -420,6 +424,10 @@ msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "設定を開く"
 
+msgctxt "SteamCard"
+msgid "Open the Steam app"
+msgstr "Steam アプリを開く"
+
 msgctxt "Folders"
 msgid "Open the folder {}"
 msgstr "フォルダー {} を開く"
@@ -467,6 +475,14 @@ msgstr "プレイ"
 msgctxt "Tv"
 msgid "Play"
 msgstr "プレイ"
+
+msgctxt "GamePage"
+msgid "Play on your PC"
+msgstr "PC でプレイ"
+
+msgctxt "Start"
+msgid "Play on your PC"
+msgstr "PC でプレイ"
 
 msgctxt "PcCard"
 msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"

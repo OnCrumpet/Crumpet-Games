@@ -934,3 +934,45 @@ fn a_screen_reader_is_told_what_is_drawn_beside_a_game() {
     assert!(some(&["Usually ", "%", "Steam"]), "{said:?}");
     assert!(!said.iter().any(|said| said.contains("You have it") && said.contains('$')), "{said:?}");
 }
+
+/// As it is on Android, where a game of the person's at Steam is played on their PC.
+#[test]
+fn a_steam_game_on_a_phone_is_played_on_the_pc() {
+    for (layout, size) in [("desk", (420, 2400)), ("tv", (960, 540))] {
+        let ui = laid_out("library", layout, size);
+        let store = ui.global::<Store>();
+        let game = store.get_games().iter().find(|game| game.name == "Snow Signal").expect("a game not installed");
+        store.invoke_open(game.id);
+        settle();
+        store.set_android(true);
+        store.set_can_install(false);
+        store.set_on_pc(true);
+        settle();
+        let here = |name: &str| ElementHandle::find_by_accessible_label(&ui, name).next().is_some();
+        assert!(here("Play on your PC") && !here("Install with Steam"), "{layout}");
+        assert!(!here("Not installed. Crumpet Market can install it."), "{layout}");
+        // With neither app here, Settings says what they are.
+        store.set_steam_link(false);
+        store.set_moonlight(false);
+        press(&ui, "Play on your PC");
+        settle();
+        assert_eq!(store.get_page(), Page::Settings);
+        assert!(!store.get_game_open());
+    }
+}
+
+#[test]
+fn steam_is_signed_in_to_by_its_code_alone_on_android_and_the_app_on_the_same_phone_is_offered() {
+    let ui = laid_out("settings", "desk", (420, 3200));
+    let store = ui.global::<Store>();
+    store.set_android(true);
+    settle();
+    let here = |name: &str| ElementHandle::find_by_accessible_label(&ui, name).next().is_some();
+    assert!(!here("Sign in to Steam in a browser"));
+    press(&ui, "Sign in to Steam with a QR code");
+    settle();
+    assert!(here("Open the Steam app") && here("Stop waiting for Steam"));
+    store.set_layout(crumpet_games::Layout::Tv);
+    settle();
+    assert!(!here("Open the Steam app"), "a TV has none");
+}
