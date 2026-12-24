@@ -32,6 +32,10 @@ msgctxt "TvPlay"
 msgid "Another one"
 msgstr "다른 게임"
 
+msgctxt "Ages"
+msgid "Any age"
+msgstr "모든 연령"
+
 msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "모양"
@@ -88,6 +92,10 @@ msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "데스크톱"
 
+msgctxt "FamilyPage"
+msgid "Do children play on this device?"
+msgstr "이 기기에서 어린이가 게임을 하나요?"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "다운로드 확인"
@@ -107,6 +115,14 @@ msgstr "가족 모드"
 msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "가족 모드가 모든 Crumpet 앱에서 켜져 있습니다. Crumpet Market 설정에서 바꿀 수 있습니다."
+
+msgctxt "FamilyPage"
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "가족 모드는 성인용으로 표시된 게임을 제외하고, 나이를 선택하면 더 큰 아이들을 위한 등급의 게임도 제외합니다. Crumpet Games는 아직 Google Play와 F-Droid 게임의 등급을 읽을 수 없어 해당 게임은 계속 표시됩니다. Google Play의 자녀 보호 기능도 함께 사용하세요. 설정에서 변경할 수 있습니다."
+
+msgctxt "SettingsPage"
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "가족 모드: 성인용으로 표시된 게임을 제외하고, 나이를 선택하면 더 큰 아이들을 위한 등급의 게임도 제외합니다. Crumpet Games는 아직 Google Play와 F-Droid 게임의 등급을 읽을 수 없어 해당 게임은 계속 표시됩니다. 여기에는 아직 PIN이 없어 이 기기를 사용하는 누구나 끌 수 있습니다."
 
 msgctxt "Reviews"
 msgid "Fewer reviews"
@@ -132,6 +148,10 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "게임의 자체 설명을 바탕으로 찾았으므로 꽤 다른 게임도 있을 수 있습니다."
 
+msgctxt "PcCard"
+msgid "Free and open source, for a PC with the free program Sunshine."
+msgstr "무료 오픈 소스 앱입니다. 무료 프로그램 Sunshine이 있는 PC에서 사용할 수 있습니다."
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "게임 컨트롤러"
@@ -143,6 +163,18 @@ msgstr "게임 컨트롤러: 방향 패드나 스틱으로 이동하고, 아래 
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "게임"
+
+msgctxt "FromPc"
+msgid "Games on your PC"
+msgstr "PC에 있는 게임"
+
+msgctxt "PcCard"
+msgid "Games on your PC"
+msgstr "PC에 있는 게임"
+
+msgctxt "PlayPage"
+msgid "Games on your PC"
+msgstr "PC에 있는 게임"
 
 msgctxt "PlayPage"
 msgid "Games you install from Steam, GOG or Flathub show here."
@@ -164,6 +196,14 @@ msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
 
+msgctxt "PcCard"
+msgid "Get Moonlight"
+msgstr "Moonlight 받기"
+
+msgctxt "PcCard"
+msgid "Get Steam Link"
+msgstr "Steam Link 받기"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "숨김"
@@ -175,6 +215,10 @@ msgstr "숨기기"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "빌드 방식"
+
+msgctxt "FamilyPage"
+msgid "How old is the youngest?"
+msgstr "가장 어린 아이는 몇 살인가요?"
 
 msgctxt "GamePage"
 msgid "Install with Steam"
@@ -256,6 +300,10 @@ msgctxt "Lists"
 msgid "New list"
 msgstr "새 목록"
 
+msgctxt "FamilyPage"
+msgid "No children play here"
+msgstr "어린이는 게임하지 않음"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "게임을 찾지 못했습니다"
@@ -324,6 +372,14 @@ msgctxt "Found"
 msgid "Only games that run on this device are shown."
 msgstr "이 기기에서 실행되는 게임만 표시됩니다."
 
+msgctxt "PcApps"
+msgid "Open Moonlight"
+msgstr "Moonlight 열기"
+
+msgctxt "PcCard"
+msgid "Open Moonlight"
+msgstr "Moonlight 열기"
+
 msgctxt "GamePage"
 msgid "Open RetroArch"
 msgstr "RetroArch 열기"
@@ -331,6 +387,14 @@ msgstr "RetroArch 열기"
 msgctxt "TvGame"
 msgid "Open RetroArch"
 msgstr "RetroArch 열기"
+
+msgctxt "PcApps"
+msgid "Open Steam Link"
+msgstr "Steam Link 열기"
+
+msgctxt "PcCard"
+msgid "Open Steam Link"
+msgstr "Steam Link 열기"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -387,6 +451,10 @@ msgstr "플레이"
 msgctxt "Tv"
 msgid "Play"
 msgstr "플레이"
+
+msgctxt "PcCard"
+msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"
+msgstr "집 네트워크를 통해 PC에 있는 게임을 이 기기에서 플레이하세요. 게임은 PC에서 실행되므로 PC가 켜져 있어야 합니다. 다른 회사에서 만든 다음 앱으로 할 수 있습니다:"
 
 msgctxt "LastWords"
 msgid "Play {}"
@@ -764,6 +832,10 @@ msgctxt "Folders"
 msgid "Up to the folder this one is in"
 msgstr "이 폴더가 들어 있는 폴더로"
 
+msgctxt "Ages"
+msgid "Up to {}"
+msgstr "{}세까지"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "업데이트"
@@ -771,6 +843,10 @@ msgstr "업데이트"
 msgctxt "Cost"
 msgid "Usually {}"
 msgstr "정가 {}"
+
+msgctxt "PcCard"
+msgid "Valve's own app, for a PC with Steam running."
+msgstr "Valve의 자체 앱입니다. Steam이 실행 중인 PC에서 사용할 수 있습니다."
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -811,6 +887,10 @@ msgstr "작업 중"
 msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "알아 둘 점"
+
+msgctxt "FamilyPage"
+msgid "Yes, switch on family mode"
+msgstr "네, 가족 모드 켜기"
 
 msgctxt "Costs"
 msgid "You have it"

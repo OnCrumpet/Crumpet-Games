@@ -1,6 +1,6 @@
 import { Theme, Button, EmptyState } from "@CrumpetKit";
 import { Store, Page } from "types.slint";
-import { Heading, Picture, Shelf, StoreMarks, Scrolled, PickBy } from "pieces.slint";
+import { Heading, Picture, Shelf, StoreMarks, Scrolled, PickBy, PcApps } from "pieces.slint";
 
 // What is said of the game played last, and its Play button.
 component LastWords inherits VerticalLayout {
@@ -138,6 +138,11 @@ export component PlayPage inherits Scrolled {
             body: Store.android ? @tr("Games you install on this device show here.") : @tr("Games you install from Steam, GOG or Flathub show here.");
             action: Store.total > 0 ? @tr("Open the library") : @tr("Find a game");
             acted => { Store.go(Store.total > 0 ? Page.library : Page.store); }
+        }
+        if Store.android && (Store.steam-link || Store.moonlight) : VerticalLayout {
+            spacing: 14px;
+            Heading { text: @tr("Games on your PC"); }
+            PcApps { }
         }
     }
 }

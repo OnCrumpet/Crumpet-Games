@@ -296,6 +296,21 @@ export global Store {
     in property <[string]> languages;
     in property <int> language;
     in property <bool> family-mode;
+    // The age it is set to, 0 for any; and the ages there are.
+    in property <int> family-age;
+    in property <[int]> family-ages;
+    // It is chosen here and not in Crumpet Market, as on Android.
+    in property <bool> family-here;
+    // On, and the age.
+    callback set-family(bool, int);
+    // Whether children play here is asked before anything else is shown.
+    in property <bool> asking-family;
+    callback answer-family(bool, int);
+    // The apps that show a PC's games on this device: whether each is here. 0 is Steam
+    // Link and 1 Moonlight.
+    in property <bool> steam-link;
+    in property <bool> moonlight;
+    callback open-pc-app(int);
     callback set-still(bool);
     // What it runs on, in everyday words: "This Linux computer".
     in property <string> device-name;

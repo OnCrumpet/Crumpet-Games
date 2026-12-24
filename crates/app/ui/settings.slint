@@ -1,6 +1,7 @@
 import { Theme, Button, ConfirmButton, ChoiceChip, ChipRow, ToggleRow, Busy, Press } from "@CrumpetKit";
 import { Store } from "types.slint";
 import { Scrolled } from "pieces.slint";
+import { Ages } from "family.slint";
 
 component Card inherits Rectangle {
     in property <string> title;
@@ -164,6 +165,25 @@ component RetroCard inherits Card {
     if Store.choosing : Folders { }
 }
 
+// The apps that show a PC's games here. The PC's own part of it is said, since without it
+// the app finds nothing.
+component PcCard inherits Card {
+    title: @tr("Games on your PC");
+    Words { text: @tr("Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"); }
+    Way {
+        title: Store.steam-link ? @tr("Open Steam Link") : @tr("Get Steam Link");
+        name: self.title;
+        about: @tr("Valve's own app, for a PC with Steam running.");
+        clicked => { Store.open-pc-app(0); }
+    }
+    Way {
+        title: Store.moonlight ? @tr("Open Moonlight") : @tr("Get Moonlight");
+        name: self.title;
+        about: @tr("Free and open source, for a PC with the free program Sunshine.");
+        clicked => { Store.open-pc-app(1); }
+    }
+}
+
 // Chips in as many lines as they need.
 component Languages inherits Rectangle {
     property <int> across: max(2, floor((root.width + 8px) / 168px));
@@ -185,7 +205,9 @@ export component SettingsPage inherits Scrolled {
         spacing: 18px;
         Text { text: @tr("Settings"); color: Theme.text; font-size: 30px; font-weight: 800; }
         if !Store.android : Words { text: @tr("Signing in or out here counts in Crumpet Market too: your library is the same in both."); font-size: Theme.text-label; }
-        // [Android: signing in to Steam and GOG, and retro games, are not built yet.]
+        // [Android: signing in to Steam and GOG, and retro games, are not built yet: see
+        // docs/ANDROID.md.]
+        if Store.android : PcCard { }
         if !Store.android : SteamCard { }
         if !Store.android : GogCard { }
         if !Store.android : RetroCard { }
@@ -234,7 +256,17 @@ export component SettingsPage inherits Scrolled {
             title: @tr("Language");
             Languages { }
         }
-        if Store.family-mode : Card {
+        if Store.family-here : Card {
+            title: @tr("Family mode");
+            ToggleRow {
+                label: @tr("Family mode");
+                about: @tr("Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off.");
+                checked: Store.family-mode;
+                toggled(on) => { Store.set-family(on, 0); }
+            }
+            if Store.family-mode : Ages { age: Store.family-age; chosen(age) => { Store.set-family(true, age); } }
+        }
+        if Store.family-mode && !Store.family-here : Card {
             title: @tr("Family mode");
             Words { text: @tr("Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."); }
         }

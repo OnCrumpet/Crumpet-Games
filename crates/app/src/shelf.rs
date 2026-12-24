@@ -175,6 +175,7 @@ impl App {
     pub(crate) fn look(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_looking(true);
+            self.show_pc_apps(&ui);
         }
         self.job(
             |app| {

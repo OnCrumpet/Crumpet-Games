@@ -5,7 +5,7 @@
 
 import { Theme, Press, Button, ChoiceChip, EmptyState, Busy } from "@CrumpetKit";
 import { Store, Page, GameCard } from "types.slint";
-import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, Lists, PickBy } from "pieces.slint";
+import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, Lists, PickBy, PcApps } from "pieces.slint";
 import { Picks, Kinds, Found, Alike } from "store.slint";
 import { Facts, Tags, Reviews, Offers } from "choose.slint";
 import { SettingsPage } from "settings.slint";
@@ -85,6 +85,13 @@ component Start inherits HorizontalLayout {
     @children
 }
 
+component FromPc inherits HorizontalLayout {
+    spacing: 12px;
+    alignment: start;
+    Text { text: @tr("Games on your PC"); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+    PcApps { }
+}
+
 component TvPlay inherits VerticalLayout {
     spacing: 12px;
     if Store.ready.length > 0 : Hero {
@@ -97,7 +104,10 @@ component TvPlay inherits VerticalLayout {
     }
     // (Only once one is asked for: until then they would be in the way of the games.)
     if Store.ready.length > 0 && Store.picking : PickBy { }
-    if Store.ready.length > 0 : Heading { text: @tr("Ready to play"); note: @tr("Installed here"); }
+    if Store.ready.length > 0 : HorizontalLayout {
+        Heading { text: @tr("Ready to play"); note: @tr("Installed here"); horizontal-stretch: 1; }
+        if Store.android && (Store.steam-link || Store.moonlight) : FromPc { }
+    }
     if Store.ready.length > 0 : tiles := Scrolled {
         vertical-stretch: 1;
         VerticalLayout {
@@ -115,6 +125,7 @@ component TvPlay inherits VerticalLayout {
             }
         }
     }
+    if Store.looked && Store.ready.length == 0 && Store.android && (Store.steam-link || Store.moonlight) : FromPc { }
     if Store.looked && Store.ready.length == 0 : EmptyState {
         title: @tr("Nothing installed yet");
         body: Store.android ? @tr("Games you install on this device show here.") : @tr("Games you install from Steam, GOG or Flathub show here.");

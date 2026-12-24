@@ -28,6 +28,8 @@ pub(crate) struct Settings {
     /// When games were last started from here, where nothing else writes it down: Android's,
     /// which are not in the library Crumpet's apps share.
     pub started: std::collections::BTreeMap<String, u64>,
+    /// The person was asked about family mode, and answered.
+    pub family_asked: bool,
 }
 
 /// The looks, in the order the page has them.
@@ -79,7 +81,7 @@ impl App {
         store.set_language(languages.iter().position(|(code, _)| *code == settings.language).unwrap_or(0) as i32);
         let names: Vec<SharedString> = languages.into_iter().map(|(_, name)| name.into()).collect();
         store.set_languages(ModelRc::new(VecModel::from(names)));
-        store.set_family_mode(crumpet_fetch::parental::Family::open(&self.files.library).policy().family_mode);
+        self.show_family(ui);
         self.show_accounts(ui);
         self.show_retro(ui);
     }

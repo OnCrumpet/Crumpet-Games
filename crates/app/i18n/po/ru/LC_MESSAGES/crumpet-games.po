@@ -32,6 +32,10 @@ msgctxt "TvPlay"
 msgid "Another one"
 msgstr "Другую"
 
+msgctxt "Ages"
+msgid "Any age"
+msgstr "Любой возраст"
+
 msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "Оформление"
@@ -88,6 +92,10 @@ msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "Компьютер"
 
+msgctxt "FamilyPage"
+msgid "Do children play on this device?"
+msgstr "Играют ли на этом устройстве дети?"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "Проверка загрузки"
@@ -107,6 +115,14 @@ msgstr "Семейный режим"
 msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "Семейный режим включён для всех приложений Crumpet. Он меняется в настройках Crumpet Market."
+
+msgctxt "FamilyPage"
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "Семейный режим убирает игры с пометкой «только для взрослых», а если указан возраст — и игры с рейтингом для детей постарше. Crumpet Games пока не умеет читать рейтинги игр из Google Play и F-Droid, поэтому они по-прежнему показываются: используйте также родительский контроль Google Play. Это можно изменить в настройках."
+
+msgctxt "SettingsPage"
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "Семейный режим: игры с пометкой «только для взрослых» не показываются, а если указан возраст — и игры с рейтингом для детей постарше. Crumpet Games пока не умеет читать рейтинги игр из Google Play и F-Droid, поэтому они по-прежнему показываются. PIN-кода здесь пока нет: режим может выключить любой, кто пользуется устройством."
 
 msgctxt "Reviews"
 msgid "Fewer reviews"
@@ -132,6 +148,10 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "Найдены по их собственным описаниям, поэтому некоторые могут сильно отличаться."
 
+msgctxt "PcCard"
+msgid "Free and open source, for a PC with the free program Sunshine."
+msgstr "Бесплатно и с открытым кодом, для ПК с бесплатной программой Sunshine."
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "Игровой контроллер"
@@ -143,6 +163,18 @@ msgstr "Игровой контроллер: крестовина или сти�
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "Игры"
+
+msgctxt "FromPc"
+msgid "Games on your PC"
+msgstr "Игры на вашем ПК"
+
+msgctxt "PcCard"
+msgid "Games on your PC"
+msgstr "Игры на вашем ПК"
+
+msgctxt "PlayPage"
+msgid "Games on your PC"
+msgstr "Игры на вашем ПК"
 
 msgctxt "PlayPage"
 msgid "Games you install from Steam, GOG or Flathub show here."
@@ -164,6 +196,14 @@ msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "Здесь появляются игры, установленные на этом устройстве."
 
+msgctxt "PcCard"
+msgid "Get Moonlight"
+msgstr "Установить Moonlight"
+
+msgctxt "PcCard"
+msgid "Get Steam Link"
+msgstr "Установить Steam Link"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "Скрытые"
@@ -175,6 +215,10 @@ msgstr "Скрыть"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "Как оно собирается"
+
+msgctxt "FamilyPage"
+msgid "How old is the youngest?"
+msgstr "Сколько лет самому младшему?"
 
 msgctxt "GamePage"
 msgid "Install with Steam"
@@ -256,6 +300,10 @@ msgctxt "Lists"
 msgid "New list"
 msgstr "Новый список"
 
+msgctxt "FamilyPage"
+msgid "No children play here"
+msgstr "Дети здесь не играют"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "Игры не найдены"
@@ -324,6 +372,14 @@ msgctxt "Found"
 msgid "Only games that run on this device are shown."
 msgstr "Показаны только игры, которые работают на этом устройстве."
 
+msgctxt "PcApps"
+msgid "Open Moonlight"
+msgstr "Открыть Moonlight"
+
+msgctxt "PcCard"
+msgid "Open Moonlight"
+msgstr "Открыть Moonlight"
+
 msgctxt "GamePage"
 msgid "Open RetroArch"
 msgstr "Открыть RetroArch"
@@ -331,6 +387,14 @@ msgstr "Открыть RetroArch"
 msgctxt "TvGame"
 msgid "Open RetroArch"
 msgstr "Открыть RetroArch"
+
+msgctxt "PcApps"
+msgid "Open Steam Link"
+msgstr "Открыть Steam Link"
+
+msgctxt "PcCard"
+msgid "Open Steam Link"
+msgstr "Открыть Steam Link"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -387,6 +451,10 @@ msgstr "Играть"
 msgctxt "Tv"
 msgid "Play"
 msgstr "Играть"
+
+msgctxt "PcCard"
+msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"
+msgstr "Играйте в игры с вашего ПК на этом устройстве по домашней сети. Игры работают на ПК, поэтому он должен быть включён. Это умеют приложения других разработчиков:"
 
 msgctxt "LastWords"
 msgid "Play {}"
@@ -764,6 +832,10 @@ msgctxt "Folders"
 msgid "Up to the folder this one is in"
 msgstr "Вверх, в папку, где лежит эта"
 
+msgctxt "Ages"
+msgid "Up to {}"
+msgstr "До {}"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Обновления"
@@ -771,6 +843,10 @@ msgstr "Обновления"
 msgctxt "Cost"
 msgid "Usually {}"
 msgstr "Обычная цена: {}"
+
+msgctxt "PcCard"
+msgid "Valve's own app, for a PC with Steam running."
+msgstr "Приложение самой Valve, для ПК с запущенным Steam."
 
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
@@ -811,6 +887,10 @@ msgstr "Выполняется"
 msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "Стоит знать"
+
+msgctxt "FamilyPage"
+msgid "Yes, switch on family mode"
+msgstr "Да, включить семейный режим"
 
 msgctxt "Costs"
 msgid "You have it"
