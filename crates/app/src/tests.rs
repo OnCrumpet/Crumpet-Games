@@ -311,6 +311,32 @@ fn family_mode_leaves_out_the_persons_own_games_for_adults_until_the_pin() {
     assert!(store.get_family_mode() && !store.get_game_open() && row_of(&ui, "Brass Lion").is_none());
 }
 
+#[test]
+fn a_late_answer_does_not_take_the_place_of_the_question_on_screen() {
+    use crumpet_fetch::model::{AppId, AppSummary};
+    let (ui, app) = with_family("store", &Family { pin_for_installs: true, ..pin(false) });
+    let store = ui.global::<Store>();
+    let late = || {
+        let mut game = AppSummary::new(AppId::parse("steam:9000015").unwrap(), "Lighthouse Relay");
+        game.adult = true;
+        choose::Told { game: Some(game), ..Default::default() }
+    };
+    store.invoke_open("steam:9000015".into());
+    assert!(store.get_game_open());
+    store.invoke_install("steam:9000011".into());
+    let asked = store.get_gate_title();
+    assert_eq!(store.get_gate(), GateStep::Pin);
+    app.answered(&ui, late());
+    assert!(!store.get_game_open() && store.get_gate() == GateStep::Pin);
+    assert_eq!(store.get_gate_title(), asked);
+    type_pin(&store, "0420");
+    assert!(store.get_notice().starts_with("Steam asks") && !store.get_game_open());
+    // With none on screen, it is asked about that game.
+    store.invoke_open("steam:9000015".into());
+    app.answered(&ui, late());
+    assert!(!store.get_game_open() && store.get_gate() == GateStep::Pin && store.get_gate_title() != asked);
+}
+
 #[cfg(not(target_os = "android"))]
 #[test]
 fn started_again_for_a_page_it_shows_that_page_and_not_the_game_in_front() {

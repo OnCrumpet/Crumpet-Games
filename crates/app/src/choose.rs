@@ -265,26 +265,36 @@ impl App {
             move |app, ui, told| {
                 // (Another game's page may be open by now.)
                 if app.asked.load(SeqCst) == this {
-                    ui.global::<Store>().set_game_asking(false);
-                    let id = ui.global::<Store>().get_game().id.to_string();
-                    let theirs = app.game(&id).is_some();
-                    match &told.game {
-                        // (Only its page says that it is for adults: its list did not.)
-                        Some(game) if app.covers(game, theirs) => {
-                            app.close();
-                            app.lets_through(ui, theirs, Guarded::Open(id));
-                        }
-                        Some(game) => {
-                            let others = told.elsewhere.iter().map(|copy| copy.id.clone()).collect();
-                            app.look_for_alike(game.clone(), others);
-                            app.tell(ui, told);
-                        }
-                        None if app.demo => {}
-                        None => app.say(ui, "The store did not answer, so what it says of this game is missing.", true),
-                    }
+                    app.answered(ui, told);
                 }
             },
         );
+    }
+
+    /// The stores' answer about the game whose page is open.
+    pub(crate) fn answered(self: &Arc<Self>, ui: &AppWindow, told: Told) {
+        let store = ui.global::<Store>();
+        store.set_game_asking(false);
+        let id = store.get_game().id.to_string();
+        let theirs = self.game(&id).is_some();
+        match &told.game {
+            // (Only its page says that it is for adults: its list did not.)
+            Some(game) if self.covers(game, theirs) => {
+                self.close();
+                // (A question on screen by now is about something the person asked for since:
+                // it stays, and this page only goes.)
+                if store.get_gate() == crate::GateStep::None {
+                    self.lets_through(ui, theirs, Guarded::Open(id));
+                }
+            }
+            Some(game) => {
+                let others = told.elsewhere.iter().map(|copy| copy.id.clone()).collect();
+                self.look_for_alike(game.clone(), others);
+                self.tell(ui, told);
+            }
+            None if self.demo => {}
+            None => self.say(ui, "The store did not answer, so what it says of this game is missing.", true),
+        }
     }
 
     /// Nothing is known of a game that is only looked at in passing.
