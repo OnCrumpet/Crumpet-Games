@@ -421,7 +421,8 @@ export component Found inherits VerticalLayout {
         height: Store.results.length * 86px;
         for found[at] in Store.results : Line { y: at * 86px; width: 100%; game: found; place: at; first: at == 0; }
     }
-    if Store.searched && !Store.searching && !Store.front && Store.results.length == 0 : EmptyState {
+    // (Not where a store did not answer, which is said above: it may well have the game.)
+    if Store.searched && !Store.searching && !Store.front && Store.results.length == 0 && Store.trouble == "" : EmptyState {
         title: @tr("No game found");
         body: @tr("Only games that run on this device are shown.");
     }
