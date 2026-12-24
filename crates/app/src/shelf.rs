@@ -334,9 +334,11 @@ impl App {
                 cards.changed.row_changed(row);
             }
         }
-        // (Those that stand alone.)
-        let games = self.games.lock().unwrap().clone();
-        for game in games.iter().filter(|game| game.picture().0 == address) {
+        // (Those that stand alone. Of the library only they are copied, not all of it for
+        // every picture.)
+        let theirs = |game: &&Game| game.picture().0 == address;
+        let games: Vec<Game> = self.games.lock().unwrap().iter().filter(theirs).cloned().collect();
+        for game in &games {
             let id = game.first().id.to_string();
             if store.get_last().id == id.as_str() {
                 store.set_last(self.card(game, true));
