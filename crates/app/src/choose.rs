@@ -169,6 +169,15 @@ pub(crate) fn ends(when: Option<u64>, now: u64) -> String {
     }
 }
 
+/// What the place that has it is called: a maker's launcher by its own name, a store by its.
+fn at(copy: &AppSummary) -> String {
+    match copy.id.source {
+        SourceKind::Launchers => copy.origin.clone(),
+        _ => None,
+    }
+    .unwrap_or_else(|| copy.id.source.label().into())
+}
+
 /// What it costs at each store that has it.
 fn offers(told: &Told, stores: &[SourceKind], now: u64) -> Vec<Offer> {
     let Some(game) = &told.game else { return Vec::new() };
@@ -181,7 +190,7 @@ fn offers(told: &Told, stores: &[SourceKind], now: u64) -> Vec<Offer> {
             let until = told.standing.sale_ends.filter(|_| copy.id == game.id && !was.is_empty());
             Offer {
                 id: copy.id.to_string().into(),
-                store: copy.id.source.label().into(),
+                store: at(copy).into(),
                 price: crate::find::price(copy).into(),
                 was: was.into(),
                 off: copy.discount.as_ref().map(crate::find::off).unwrap_or_default().into(),

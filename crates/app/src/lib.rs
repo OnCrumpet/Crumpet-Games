@@ -46,7 +46,14 @@ mod welcome;
 pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
     match os {
         Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid],
-        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Epic, SourceKind::Amazon, SourceKind::Flathub],
+        _ => &[
+            SourceKind::Steam,
+            SourceKind::Gog,
+            SourceKind::Epic,
+            SourceKind::Amazon,
+            SourceKind::Launchers,
+            SourceKind::Flathub,
+        ],
     }
 }
 

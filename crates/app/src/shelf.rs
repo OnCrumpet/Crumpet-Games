@@ -37,6 +37,7 @@ fn hue(store: SourceKind) -> i32 {
         SourceKind::Gog => 18,
         SourceKind::Epic => 23,
         SourceKind::Amazon => 14,
+        SourceKind::Launchers => 19,
         SourceKind::Retro => 5,
         SourceKind::FDroid => 9,
         SourceKind::GooglePlay => 12,
@@ -55,6 +56,7 @@ pub(crate) fn marks(stores: impl IntoIterator<Item = SourceKind>) -> ModelRc<Sto
     let name = |store: SourceKind| match store {
         SourceKind::Retro => i18n::tr("Retro games"),
         SourceKind::Own => i18n::tr("From elsewhere"),
+        SourceKind::Launchers => i18n::tr("Game launchers"),
         store => store.label().to_string(),
     };
     let marks: Vec<StoreMark> =

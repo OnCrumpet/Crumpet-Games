@@ -159,6 +159,16 @@ pub(crate) fn store(words: &str) -> Vec<AppSummary> {
             ..AppSummary::new(AppId::new(source, key), name)
         });
     }
+    // One that only its maker's launcher has: in no store's list, and found by its words.
+    let (name, launcher) = ("Copper Tides", "Marlin Launcher"); // (not shown)
+    let text = format!("{name} {launcher}").to_lowercase();
+    if !words.is_empty() && words.split_whitespace().all(|word| text.contains(word)) {
+        found.push(AppSummary {
+            categories: vec!["games"],
+            origin: Some(launcher.into()),
+            ..AppSummary::new(AppId::new(SourceKind::Launchers, "battle-net/copper-tides"), name)
+        });
+    }
     found
 }
 
