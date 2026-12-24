@@ -66,7 +66,9 @@ again, changing it in Settings, every page of the TV layout and the keyboard on 
 "Get Steam Link" (Google Play opens, as far as its sign-in), opening Moonlight and coming
 back, the banner on the TV's home screen, and the icon in one colour on the phone's.
 
-Built since and not tried with Google Play itself: leaving out games by their age rating.
+Built since: leaving out games by their age rating. The ages were read from Google Play's own
+pages on a Linux computer standing in for a phone: all 114 games of four of its lists had one.
+The app itself was not tried with them.
 
 Not tried: a real phone or TV, hearing the quiet sounds (an emulated phone says it played them), a controller, installing a game from either store, Steam Link
 itself, and playing a PC's game through either app. A game of F-Droid's has its page opened
