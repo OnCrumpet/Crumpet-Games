@@ -134,6 +134,7 @@ export component PlayPage inherits Scrolled {
             }
         }
         if Store.looked && Store.ready.length == 0 : EmptyState {
+            by-keys: Store.by-keys;
             title: @tr("Nothing installed yet");
             body: Store.android ? @tr("Games you install on this device show here.") : @tr("Games you install from Steam, GOG or Flathub show here.");
             action: Store.total > 0 ? @tr("Open the library") : @tr("Find a game");

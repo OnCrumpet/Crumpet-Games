@@ -235,7 +235,7 @@ export component SettingsPage inherits Scrolled {
                 checked: Theme.reduce-motion;
                 toggled(on) => { Store.set-still(on); }
             }
-            if Store.has-sounds : ToggleRow {
+            ToggleRow {
                 label: @tr("Sounds");
                 about: @tr("Sounds: a quiet tick or pop as you move about and press things.");
                 checked: Store.sounds;
@@ -266,7 +266,7 @@ export component SettingsPage inherits Scrolled {
             title: @tr("Family mode");
             ToggleRow {
                 label: @tr("Family mode");
-                about: @tr("Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off.");
+                about: @tr("Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off.");
                 checked: Store.family-mode;
                 toggled(on) => { Store.set-family(on, 0); }
             }

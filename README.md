@@ -21,13 +21,13 @@ these stores.
 | Retro games | Folders you choose, listed by console and started in RetroArch, which you install and give cores yourself; nothing is searched for or downloaded. Tried with freely licensed homebrew games for the NES and the Game Boy and RetroArch from Flathub; not with disc games, not with the system's own RetroArch. Arcade games are not recognised yet |
 | Signing in to Steam or GOG | Here, and shared with Crumpet Market. The stores' sign-in pages and Steam's QR code open; nobody has signed in through them yet |
 | Settings | Accounts, light or dark, the layout, the controller, sounds and the language |
-| The quiet sounds of moving about | Crumpet Market's, on for a TV and off elsewhere until switched on. Not yet heard on a real device, and not on Android |
+| The quiet sounds of moving about | Crumpet Market's, on for a TV and off elsewhere until switched on. Not yet heard on a real device |
 | Names in Chinese, Japanese and Korean | On Linux a font with the characters in common use comes along, for systems that have none; rare characters stay blank there |
 | Signing in on Windows and macOS | Not yet; this is a Linux app so far |
 | Installing a game | Steam's are handed to Steam; others in Crumpet Market |
 | A controller, and the TV layout | Built, with a keyboard on screen; tried with made-up games and scripted presses, not yet with a controller in a hand or on a television |
 | The phone layout | A window as narrow as a phone has it, and the Android app |
-| Android | Not released. It builds, lists the games on the device and starts them, and opens Steam Link or Moonlight for a PC's games; tried on emulated phones and an emulated Android TV, with Google Play's and F-Droid's real lists too, not on a real device. It asks about family mode, which leaves out next to nothing there so far: the stores' age ratings are not read yet. The first search after starting it can take twenty seconds. Steam, GOG and retro games are not there yet ([more](docs/ANDROID.md)) |
+| Android | Not released. It builds, lists the games on the device and starts them, and opens Steam Link or Moonlight for a PC's games; tried on emulated phones and an emulated Android TV, with Google Play's and F-Droid's real lists too, not on a real device. It asks about family mode, which goes by Google Play's age ratings; F-Droid gives none. The first search after starting it can take twenty seconds. Steam, GOG and retro games are not there yet ([more](docs/ANDROID.md)) |
 
 ## Building
 

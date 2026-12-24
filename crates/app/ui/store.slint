@@ -428,6 +428,7 @@ export component Found inherits VerticalLayout {
         body: @tr("Only games that run on this device are shown.");
     }
     if Store.searched && !Store.searching && Store.front && (Store.shelves.length == 0 || Store.shelves[0].games.length == 0) : EmptyState {
+        by-keys: Store.by-keys;
         title: @tr("Nothing to show just now");
         body: @tr("The stores did not answer, or have nothing of this kind that runs here. Searching may still find it.");
         action: @tr("Try again");

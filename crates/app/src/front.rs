@@ -13,6 +13,7 @@ use crumpet_fetch::index::Section;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::meta::plain_name;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
+use crumpet_fetch::parental::{Family, Policy};
 use crumpet_fetch::platform::Os;
 use crumpet_fetch::standing::Standing;
 use crumpet_fetch::steam_titles::{self, Players};
@@ -41,6 +42,11 @@ pub(crate) struct Front {
     pub picks: Vec<AppSummary>,
     /// Each with its name, in English.
     pub shelves: Vec<(&'static str, Vec<AppSummary>)>,
+}
+
+/// May this be shown in family mode?
+fn suits(policy: &Policy, game: &AppSummary) -> bool {
+    !game.adult && !game.restricted && !policy.too_old(game)
 }
 
 /// How long the first stores to answer wait for the others.
@@ -132,8 +138,8 @@ fn in_turn(lists: &[Section]) -> Vec<AppSummary> {
 
 /// What Flathub files as games with a kind of its own ("Adventure"), and is an emulator, an
 /// interpreter or a launcher all the same: as its own list of games had them on 2026-12-24.
-/// [Crumpet Fetch does not say that something is filed as an emulator; once it does, this
-/// list can go.]
+/// (Flathub files none of these as an emulator or a launcher: those that it does, Crumpet
+/// Fetch tells.)
 const HELPERS: [&str; 7] = [
     "com.fightcade.Fightcade",
     "com.modrinth.ModrinthApp",
@@ -327,6 +333,7 @@ impl App {
                 for list in &mut popular {
                     list.apps.retain(|game| !helps_games_run(game));
                     list.apps.truncate(most);
+                    app.for_the_family(&mut list.apps);
                 }
                 let _ = tell.send(Part::Popular(store, popular));
                 drop(tell);
@@ -417,6 +424,18 @@ impl App {
             learnt.extend(self.read_pages(games));
         }
         self.extras.lock().unwrap().extend(learnt);
+    }
+
+    /// In family mode, only what suits the age: Google Play says how old a game is for on
+    /// its own page alone, so those are read before any of them is shown. (One whose page
+    /// did not come stays, as every game without a rating does.)
+    pub(crate) fn for_the_family(&self, games: &mut Vec<AppSummary>) {
+        let policy = Family::open(&self.files.library).policy();
+        if policy.family_mode && games.iter().any(|game| game.id.source == SourceKind::GooglePlay) {
+            let pages = self.read_pages(games);
+            self.extras.lock().unwrap().extend(pages);
+            games.retain(|game| self.extra(&game.id).page.is_none_or(|page| suits(&policy, &page)));
+        }
     }
 
     /// The pages of those games whose list says next to nothing of them, a few at a time.
@@ -611,6 +630,14 @@ mod tests {
         }
         assert!(!helps_games_run(&filed("org.example.Quest", &["Game", "AdventureGame", "RolePlaying"])));
         assert!(!helps_games_run(&game(SourceKind::Steam, "Says no kind", 4.0)), "Steam sells games alone");
+    }
+
+    #[test]
+    fn in_family_mode_a_game_for_older_children_is_left_out_and_one_without_a_rating_is_not() {
+        let policy = Policy { family_mode: true, adult_on_home: false, up_to_age: Some(12) };
+        let rated = |min_age| AppSummary { min_age, ..game(SourceKind::GooglePlay, "Moss", 4.0) };
+        assert_eq!([None, Some(10), Some(13)].map(|age| suits(&policy, &rated(age))), [true, true, false]);
+        assert!(!suits(&Policy { up_to_age: None, ..policy }, &AppSummary { adult: true, ..rated(None) }));
     }
 
     /// One slow store does not hold back the others, and what it has comes in a row of its

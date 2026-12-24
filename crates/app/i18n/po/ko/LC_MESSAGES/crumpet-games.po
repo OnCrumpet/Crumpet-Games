@@ -117,12 +117,12 @@ msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market
 msgstr "가족 모드가 모든 Crumpet 앱에서 켜져 있습니다. Crumpet Market 설정에서 바꿀 수 있습니다."
 
 msgctxt "FamilyPage"
-msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
-msgstr "가족 모드는 성인용으로 표시된 게임을 제외하고, 나이를 선택하면 더 큰 아이들을 위한 등급의 게임도 제외합니다. Crumpet Games는 아직 Google Play와 F-Droid 게임의 등급을 읽을 수 없어 해당 게임은 계속 표시됩니다. Google Play의 자녀 보호 기능도 함께 사용하세요. 설정에서 변경할 수 있습니다."
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "가족 모드는 성인용으로 표시된 게임을 제외하고, 나이를 선택하면 더 큰 아이들을 위한 등급의 게임도 제외합니다. F-Droid는 게임에 이런 등급을 제공하지 않아 해당 게임은 계속 표시됩니다. Google Play의 자녀 보호 기능도 함께 사용하세요. 설정에서 변경할 수 있습니다."
 
 msgctxt "SettingsPage"
-msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
-msgstr "가족 모드: 성인용으로 표시된 게임을 제외하고, 나이를 선택하면 더 큰 아이들을 위한 등급의 게임도 제외합니다. Crumpet Games는 아직 Google Play와 F-Droid 게임의 등급을 읽을 수 없어 해당 게임은 계속 표시됩니다. 여기에는 아직 PIN이 없어 이 기기를 사용하는 누구나 끌 수 있습니다."
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "가족 모드: 성인용으로 표시된 게임을 제외하고, 나이를 선택하면 더 큰 아이들을 위한 등급의 게임도 제외합니다. F-Droid는 게임에 이런 등급을 제공하지 않아 해당 게임은 계속 표시됩니다. 여기에는 아직 PIN이 없어 이 기기를 사용하는 누구나 끌 수 있습니다."
 
 msgctxt "Reviews"
 msgid "Fewer reviews"

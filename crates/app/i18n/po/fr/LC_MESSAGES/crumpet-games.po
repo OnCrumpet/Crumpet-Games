@@ -117,12 +117,12 @@ msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market
 msgstr "Le mode famille est activé pour toutes les applications Crumpet. Il se modifie dans les paramètres de Crumpet Market."
 
 msgctxt "FamilyPage"
-msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
-msgstr "Le mode famille écarte les jeux signalés comme réservés aux adultes et, avec un âge, les jeux classés pour des enfants plus âgés. Crumpet Games ne sait pas encore lire la classification des jeux de Google Play et de F-Droid, qui restent donc affichés : utilisez aussi le contrôle parental de Google Play. Vous pouvez changer cela dans les paramètres."
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "Le mode famille écarte les jeux signalés comme réservés aux adultes et, avec un âge, les jeux classés pour des enfants plus âgés. F-Droid ne donne pas de telle classification à ses jeux, qui restent donc affichés : utilisez aussi le contrôle parental de Google Play. Vous pouvez changer cela dans les paramètres."
 
 msgctxt "SettingsPage"
-msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
-msgstr "Mode famille : les jeux signalés comme réservés aux adultes sont écartés et, avec un âge, les jeux classés pour des enfants plus âgés. Crumpet Games ne sait pas encore lire la classification des jeux de Google Play et de F-Droid, qui restent donc affichés. Il n'y a pas encore de code PIN ici : toute personne qui utilise cet appareil peut le désactiver."
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "Mode famille : les jeux signalés comme réservés aux adultes sont écartés et, avec un âge, les jeux classés pour des enfants plus âgés. F-Droid ne donne pas de telle classification à ses jeux, qui restent donc affichés. Il n'y a pas encore de code PIN ici : toute personne qui utilise cet appareil peut le désactiver."
 
 msgctxt "Reviews"
 msgid "Fewer reviews"

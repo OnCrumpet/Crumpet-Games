@@ -790,7 +790,7 @@ fn sounds_are_on_for_a_tv_until_the_person_says_otherwise() {
     // (No layout asked for: that would go before the one chosen.)
     let ui = laid_out("settings", "", (1280, 2400));
     let store = ui.global::<Store>();
-    assert!(store.get_has_sounds() && !store.get_sounds());
+    assert!(!store.get_sounds());
     store.invoke_lay_out(2);
     settle();
     assert!(store.get_sounds(), "a TV has them of its own accord");

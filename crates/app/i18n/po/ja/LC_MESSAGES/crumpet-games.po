@@ -117,12 +117,12 @@ msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market
 msgstr "ファミリーモードは、すべての Crumpet アプリでオンになっています。変更は Crumpet Market の設定で行います。"
 
 msgctxt "FamilyPage"
-msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
-msgstr "ファミリーモードでは、成人向けとされたゲームが除かれ、年齢を選ぶと、より年上の子ども向けとされたゲームも除かれます。Crumpet Games はまだ Google Play と F-Droid のゲームのレーティングを読み取れないため、それらは引き続き表示されます。Google Play の保護者による使用制限もあわせてご利用ください。設定でいつでも変更できます。"
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "ファミリーモードでは、成人向けとされたゲームが除かれ、年齢を選ぶと、より年上の子ども向けとされたゲームも除かれます。F-Droid のゲームにはこうしたレーティングがないため、それらは引き続き表示されます。Google Play の保護者による使用制限もあわせてご利用ください。設定でいつでも変更できます。"
 
 msgctxt "SettingsPage"
-msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
-msgstr "ファミリーモード：成人向けとされたゲームが除かれ、年齢を選ぶと、より年上の子ども向けとされたゲームも除かれます。Crumpet Games はまだ Google Play と F-Droid のゲームのレーティングを読み取れないため、それらは引き続き表示されます。ここにはまだ PIN がなく、このデバイスを使う人は誰でもオフにできます。"
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "ファミリーモード：成人向けとされたゲームが除かれ、年齢を選ぶと、より年上の子ども向けとされたゲームも除かれます。F-Droid のゲームにはこうしたレーティングがないため、それらは引き続き表示されます。ここにはまだ PIN がなく、このデバイスを使う人は誰でもオフにできます。"
 
 msgctxt "Reviews"
 msgid "Fewer reviews"

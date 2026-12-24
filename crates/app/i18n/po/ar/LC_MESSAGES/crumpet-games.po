@@ -117,12 +117,12 @@ msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market
 msgstr "وضع العائلة مفعّل في كل تطبيقات Crumpet. يمكن تغييره من إعدادات Crumpet Market."
 
 msgctxt "FamilyPage"
-msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
-msgstr "يستبعد الوضع العائلي الألعاب المصنّفة للبالغين فقط، وعند اختيار عمر يستبعد أيضًا الألعاب المصنّفة لأطفال أكبر سنًا. لا يستطيع Crumpet Games بعد قراءة تصنيفات ألعاب Google Play وF-Droid، لذا تظل معروضة: استخدم أيضًا أدوات الرقابة الأبوية في Google Play. يمكنك تغيير ذلك في الإعدادات."
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "يستبعد الوضع العائلي الألعاب المصنّفة للبالغين فقط، وعند اختيار عمر يستبعد أيضًا الألعاب المصنّفة لأطفال أكبر سنًا. لا يضع F-Droid تصنيفًا كهذا لألعابه، لذا تظل معروضة: استخدم أيضًا أدوات الرقابة الأبوية في Google Play. يمكنك تغيير ذلك في الإعدادات."
 
 msgctxt "SettingsPage"
-msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
-msgstr "الوضع العائلي: تُستبعد الألعاب المصنّفة للبالغين فقط، وعند اختيار عمر تُستبعد أيضًا الألعاب المصنّفة لأطفال أكبر سنًا. لا يستطيع Crumpet Games بعد قراءة تصنيفات ألعاب Google Play وF-Droid، لذا تظل معروضة. لا يوجد رمز PIN هنا بعد: يمكن لأي شخص يستخدم هذا الجهاز إيقافه."
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "الوضع العائلي: تُستبعد الألعاب المصنّفة للبالغين فقط، وعند اختيار عمر تُستبعد أيضًا الألعاب المصنّفة لأطفال أكبر سنًا. لا يضع F-Droid تصنيفًا كهذا لألعابه، لذا تظل معروضة. لا يوجد رمز PIN هنا بعد: يمكن لأي شخص يستخدم هذا الجهاز إيقافه."
 
 msgctxt "Reviews"
 msgid "Fewer reviews"

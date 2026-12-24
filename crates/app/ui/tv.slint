@@ -127,6 +127,7 @@ component TvPlay inherits VerticalLayout {
     }
     if Store.looked && Store.ready.length == 0 && Store.android && (Store.steam-link || Store.moonlight) : FromPc { }
     if Store.looked && Store.ready.length == 0 : EmptyState {
+        by-keys: Store.by-keys;
         title: @tr("Nothing installed yet");
         body: Store.android ? @tr("Games you install on this device show here.") : @tr("Games you install from Steam, GOG or Flathub show here.");
         action: Store.total > 0 ? @tr("Open the library") : @tr("Find a game");
@@ -207,6 +208,7 @@ component TvLibrary inherits VerticalLayout {
         }
     }
     if Store.looked && Store.total == 0 : EmptyState {
+        by-keys: Store.by-keys;
         title: @tr("No games found yet");
         body: Store.android ? @tr("Games you install on this device show here.") : @tr("Sign in to Steam or GOG, or choose folders of retro games, and your games show here too.");
         action: Store.android ? @tr("Find a game") : @tr("Open settings");

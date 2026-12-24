@@ -6,20 +6,14 @@ use crumpet_kit::sound::{Player, Sound};
 use slint::ComponentHandle;
 use std::sync::Arc;
 
-/// Android plays them only through its Java side, by a function the app has to bring.
-/// [Crumpet Market has one, not yet in Crumpet Kit: until it is, there are none there, and
-/// no switch for them.]
-pub(crate) const HERE: bool = cfg!(not(target_os = "android"));
-
 /// As the person chose; else on, quietly, on a TV and off elsewhere, as in Crumpet Market.
 pub(crate) fn on(settings: &Settings, layout: Layout) -> bool {
-    HERE && settings.sounds.unwrap_or(layout == Layout::Tv)
+    settings.sounds.unwrap_or(layout == Layout::Tv)
 }
 
 /// What plays them, or with none stays silent: for tests and pictures.
 #[derive(Default)]
 pub(crate) struct Sounds {
-    #[cfg_attr(target_os = "android", allow(dead_code))]
     player: Option<Player>,
 }
 
@@ -30,19 +24,15 @@ impl Sounds {
     }
 
     #[cfg(target_os = "android")]
-    pub fn new(_silent: bool) -> Sounds {
-        Sounds::default()
+    pub fn new(silent: bool) -> Sounds {
+        Sounds { player: if silent { None } else { crate::android::java().map(Player::start) } }
     }
 
-    #[cfg(not(target_os = "android"))]
     fn play(&self, sound: Sound) {
         if let Some(player) = &self.player {
             player.play(sound);
         }
     }
-
-    #[cfg(target_os = "android")]
-    fn play(&self, _sound: Sound) {}
 }
 
 impl App {
@@ -64,7 +54,6 @@ impl App {
 
     pub(crate) fn show_sounds(&self, ui: &crate::AppWindow, settings: &Settings) {
         let store = ui.global::<Store>();
-        store.set_has_sounds(HERE);
         store.set_sounds(on(settings, self.layout()));
     }
 }

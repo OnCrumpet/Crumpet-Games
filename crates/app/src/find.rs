@@ -44,7 +44,8 @@ pub(crate) fn off(discount: &Discount) -> String {
 /// Steam and GOG are searched for is a game; Flathub has apps of every kind.)
 pub(crate) fn is_a_game(app: &AppSummary) -> bool {
     match app.id.source {
-        SourceKind::Steam | SourceKind::Gog => true,
+        // (Steam says which finds are a soundtrack, a demo or an add-on.)
+        SourceKind::Steam | SourceKind::Gog => app.beside.is_none(),
         _ => app.game_kind.is_some() || app.categories.contains(&"games"),
     }
 }
@@ -151,6 +152,7 @@ impl App {
                 let mut found = app.catalog.search(&words);
                 // (F-Droid's search does not say which of its apps are games.)
                 app.catalog.file_games(&mut found.apps);
+                app.for_the_family(&mut found.apps);
                 (each_once(found.apps), found.errors)
             },
             move |app, ui, (found, errors)| {

@@ -107,8 +107,10 @@ fn find_keyboard(ui: &AppWindow) {
     ui.invoke_take_keyboard();
     if store.get_by_keys() && !store.get_typing() {
         store.set_going_round(true);
+        ui.global::<Reach>().set_going_round(true);
         come_near(ui, was);
         store.set_going_round(false);
+        ui.global::<Reach>().set_going_round(false);
     }
 }
 
@@ -116,9 +118,11 @@ impl App {
     pub(crate) fn move_to(&self, way: i32, fresh: bool) {
         if let (Some(ui), Some(way)) = (self.ui.upgrade(), Way::from(way)) {
             ui.global::<Store>().set_going_round(true);
+            ui.global::<Reach>().set_going_round(true);
             // (Found by then; and the page goes to where it is.)
             around::step(&ui, way, fresh, told, |ui| {
                 ui.global::<Store>().set_going_round(false);
+                ui.global::<Reach>().set_going_round(false);
                 ui.global::<Store>().invoke_waited();
             });
         }

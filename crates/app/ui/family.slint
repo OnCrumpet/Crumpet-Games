@@ -25,7 +25,7 @@ export component FamilyPage inherits Scrolled {
                 spacing: 18px;
                 HorizontalLayout { alignment: start; Image { width: 48px; height: 48px; source: @image-url("icons/logo.svg"); accessible-role: none; } }
                 Text { text: @tr("Do children play on this device?"); color: Theme.text; font-size: 30px; font-weight: 800; wrap: word-wrap; }
-                Text { text: @tr("Family mode leaves out games marked as being for adults and, with an age, games rated for older children. Crumpet Games cannot read the ratings of Google Play's and F-Droid's games yet, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."); color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
+                Text { text: @tr("Family mode leaves out games marked as being for adults and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."); color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
                 Text { text: @tr("How old is the youngest?"); color: Theme.text; font-size: Theme.text-label; font-weight: 600; }
                 Ages { age: root.age; chosen(age) => { root.age = age; } }
                 FlexboxLayout {
