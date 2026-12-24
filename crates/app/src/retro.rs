@@ -2,12 +2,13 @@
 //! Settings, and starting one in RetroArch. What is in the folders, and which core plays
 //! what, is Crumpet Fetch's (`crumpet_fetch::retro`).
 
+use crate::marks::renewed;
 use crate::{i18n, App, AppWindow, Layout, RetroFolder, Store};
 use crumpet_fetch::games::Copy;
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::retro::{self, retroarch, Found, Shelf};
 use crumpet_fetch_install::install;
-use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, SharedString};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -79,7 +80,10 @@ impl App {
             false => (retro::look(&folders), self.find_retroarch()),
         };
         let mut now = self.retro.lock().unwrap();
-        (now.shelf, now.program) = (shelf, program);
+        // (Chosen anew meanwhile: whoever reads those has the later word.)
+        if self.settings.lock().unwrap().retro_folders == folders {
+            (now.shelf, now.program) = (shelf, program);
+        }
         !folders.is_empty()
     }
 
@@ -195,7 +199,7 @@ impl App {
             path: folder.display().to_string().into(),
             missing: now.shelf.missing.contains(folder),
         };
-        store.set_retro_folders(ModelRc::new(VecModel::from_iter(folders.iter().map(row))));
+        store.set_retro_folders(renewed(store.get_retro_folders(), folders.iter().map(row).collect()));
         let found = if self.demo {
             crate::demo::copies(crumpet_fetch::library::now_unix()).iter().filter(|copy| is_retro(&copy.id)).count()
         } else {
@@ -242,7 +246,7 @@ impl App {
             name.unwrap_or_else(|| folder.display().to_string()).into()
         };
         store.set_choosing_at(at.display().to_string().into());
-        store.set_choosing_from(ModelRc::new(VecModel::from_iter(self.folders_at(&at).iter().map(name))));
+        store.set_choosing_from(renewed(store.get_choosing_from(), self.folders_at(&at).iter().map(name).collect()));
     }
 
     fn choose_at(&self, at: PathBuf) {

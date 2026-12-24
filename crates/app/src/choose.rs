@@ -9,7 +9,7 @@ use crate::shelf::{ago, marks};
 use crate::{i18n, App, AppWindow, Fact, GameCard, Offer, Store, Tone, Words};
 use crumpet_fetch::games::Game;
 use crumpet_fetch::library::now_unix;
-use crumpet_fetch::model::{days_since, human_size, AppId, AppSummary, SourceKind};
+use crumpet_fetch::model::{days_since, human_size, AppId, AppSummary, Rating, SourceKind};
 use crumpet_fetch::ratings::Review;
 use crumpet_fetch::standing::{Standing, Translated};
 use crumpet_kit::i18n::trn_shown;
@@ -64,13 +64,7 @@ pub(crate) fn facts(told: &Told, installed: bool, now: u64) -> Vec<Fact> {
         say(liked(game.id.source, rating), counted(rating.count), tone);
     }
     if let Some(lately) = &told.standing.lately {
-        // (Coloured where it has become another game than its rating says.)
-        let tone = match rating.map_or(0, |all| share(lately.stars) - share(all.stars)) {
-            10.. => Tone::Good,
-            ..=-10 => Tone::Poor,
-            _ => Tone::Plain,
-        };
-        say(liked(game.id.source, lately), i18n::tr("reviews, last 30 days"), tone);
+        say(liked(game.id.source, lately), i18n::tr("reviews, last 30 days"), turned(rating, lately));
     }
     if let Some(playing) = told.standing.playing {
         say(many(playing), i18n::tr("playing now"), Tone::Plain);
@@ -114,6 +108,28 @@ pub(crate) fn facts(told: &Told, installed: bool, now: u64) -> Vec<Fact> {
     facts
 }
 
+/// Has it become another game than its rating says, by what was said of it lately?
+fn turned(rating: Option<&Rating>, lately: &Rating) -> Tone {
+    let share = |rating: &Rating| (rating.stars * 20.0).round() as i32;
+    match rating.map_or(0, |all| share(lately) - share(all)) {
+        10.. => Tone::Good,
+        ..=-10 => Tone::Poor,
+        _ => Tone::Plain,
+    }
+}
+
+/// How it is liked lately, in a line: "Liked less lately: 40% in the last 30 days".
+pub(crate) fn lately(game: &AppSummary, standing: &Standing) -> (String, Tone) {
+    let Some(lately) = &standing.lately else { return (String::new(), Tone::Plain) };
+    let tone = turned(game.rating.as_ref().filter(|rating| rating.count > 0), lately);
+    let words = match tone {
+        Tone::Good => "Liked more lately: {} in the last 30 days",
+        Tone::Poor => "Liked less lately: {} in the last 30 days",
+        Tone::Plain => "{} in the last 30 days",
+    };
+    (i18n::tr(words).replace("{}", &liked(game.id.source, lately)), tone)
+}
+
 /// "14 months", as long as it has been out.
 fn age(days: u64) -> String {
     match days {
@@ -124,7 +140,7 @@ fn age(days: u64) -> String {
 }
 
 /// "ends in 3 days", for a price that is lower for now.
-fn ends(when: Option<u64>, now: u64) -> String {
+pub(crate) fn ends(when: Option<u64>, now: u64) -> String {
     match when.and_then(|when| when.checked_sub(now)).map(|left| left / DAY) {
         None => String::new(),
         Some(0) => i18n::tr("ends within a day"),

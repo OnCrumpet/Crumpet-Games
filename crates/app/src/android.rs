@@ -22,6 +22,11 @@ fn activity() -> Option<AndroidApp> {
     APP.lock().unwrap().clone()
 }
 
+/// The Java machine this runs in, for what plays the sounds.
+pub fn java() -> Option<jni::JavaVM> {
+    activity().map(|app| unsafe { jni::JavaVM::from_raw(app.vm_as_ptr().cast()) })
+}
+
 /// Do something through Java, with the activity. The virtual machine and the activity
 /// are Android's own and outlive the call. Whatever Java throws on the way is caught
 /// and comes back as the error (`CaughtJavaException`, with the exception's name).

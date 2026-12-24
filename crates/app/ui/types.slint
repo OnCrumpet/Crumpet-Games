@@ -5,6 +5,9 @@ export enum Page { play, library, store, settings }
 
 export enum Layout { desk, tv }
 
+// What is shown the first time, before anything else (see welcome.slint).
+export enum WelcomeStep { none, notice, family }
+
 // A key of the on-screen keyboard, as wide as `span` halves of a letter's; one row of them.
 export struct KeyCap {
     label: string,
@@ -50,6 +53,8 @@ export struct StoreRow {
     off: string,
     // Who can play it: "One player · Together"; "" where nobody says.
     who: string,
+    // All of these in one line, for a screen reader.
+    told: string,
     owned: bool,
     installed: bool,
     // Whether it runs here, in a few words, and whether that is a plain yes.
@@ -62,6 +67,9 @@ export struct StoreRow {
     stores: [StoreMark],
 }
 
+// How a fact speaks: for the game, against it, or neither.
+export enum Tone { plain, good, poor }
+
 // One of the games picked for today: with its store's wide picture, shown whole, and a few
 // of the words players have for it.
 export struct DayPick {
@@ -69,6 +77,12 @@ export struct DayPick {
     wide: image,
     has-wide: bool,
     tags: [string],
+    // How it is liked in the last 30 days, where that is known, and whether that is
+    // another story than its rating tells.
+    lately: string,
+    lately-tone: Tone,
+    // How long the lower price lasts.
+    ends: string,
 }
 
 // A row of the store page; all of it is shown where it is open, its beginning otherwise.
@@ -77,9 +91,6 @@ export struct StoreShelf {
     games: [StoreRow],
     open: bool,
 }
-
-// How a fact speaks: for the game, against it, or neither.
-export enum Tone { plain, good, poor }
 
 // A fact to decide by: "97%", and under it "41k reviews".
 export struct Fact {
@@ -132,11 +143,15 @@ export global Store {
     in-out property <bool> by-keys;
     // Back from a game's page leads to the game it was opened from.
     in-out property <bool> back-on-shelf;
+    // How far the page is scrolled: what stays above it is that much further up for an arrow.
+    in-out property <length> scrolled;
     // An arrow nothing on the page took goes to the nearest control up, down, left or
     // right (0 to 3); to the first there is, where the keyboard is on nothing yet.
     callback move-to(int, bool);
     // That one is being looked for.
     in property <bool> going-round;
+    // Something has the keyboard, and heard a key.
+    in-out property <bool> heard;
     // A key pressed meanwhile: it is for where that arrow leads, so it waits. The second
     // says whether it only repeats, being held down.
     callback wait(string, bool);
@@ -296,6 +311,20 @@ export global Store {
     in property <[string]> languages;
     in property <int> language;
     in property <bool> family-mode;
+    // The age it is set to, 0 for any; and the ages there are.
+    in property <int> family-age;
+    in property <[int]> family-ages;
+    // It is chosen here and not in Crumpet Market, as on Android.
+    in property <bool> family-here;
+    // On, and the age.
+    callback set-family(bool, int);
+    // What it was told as it was first started.
+    callback answer-family(bool, int);
+    // The apps that show a PC's games on this device: whether each is here. 0 is Steam
+    // Link and 1 Moonlight.
+    in property <bool> steam-link;
+    in property <bool> moonlight;
+    callback open-pc-app(int);
     callback set-still(bool);
     // What it runs on, in everyday words: "This Linux computer".
     in property <string> device-name;
@@ -334,6 +363,12 @@ export global Store {
     callback lay-out(int);
     in property <bool> gamepad;
     callback set-gamepad(bool);
+    // Whether the quiet sounds are on.
+    in property <bool> sounds;
+    callback set-sounds(bool);
+
+    in property <WelcomeStep> welcome;
+    callback welcome-done();
 
     // The on-screen keyboard: open or not, what is typed, its keys, and the one the remote
     // is on. `type` opens it for the library's search (true) or the store's.
@@ -345,6 +380,8 @@ export global Store {
     callback type(bool);
     // It is for the name of a list.
     in property <bool> typing-list;
+    // The list just named there, for the remote to go on from it.
+    in-out property <string> new-list;
     callback key-move(int);
     callback key-press(int, int);
     // From a real keyboard: what to add, or "" to take the last away.

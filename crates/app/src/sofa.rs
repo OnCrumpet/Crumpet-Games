@@ -7,7 +7,7 @@ use crate::{i18n, App, AppWindow, KeyCap, KeyRow, Layout, Reach, Store};
 use crumpet_fetch::platform::FormFactor;
 use crumpet_kit::around::{self, Place, Told, Way};
 use crumpet_kit::osk::{self, Kind};
-use slint::platform::WindowEvent;
+use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, ModelRc, VecModel};
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
@@ -20,6 +20,9 @@ const HIGH: f32 = 540.0;
 /// How long the remote rests on a game before its wide picture is asked for: gone past
 /// quickly, a hundred would be.
 const REST: Duration = Duration::from_millis(250);
+
+/// More controls than any page has.
+const STOPS: usize = 400;
 
 /// The keyboard on screen, and what it types for.
 #[derive(Debug, Default)]
@@ -55,14 +58,90 @@ fn told(ui: &AppWindow) -> Told {
     }
 }
 
+/// Whether anything has the keyboard: Slint does not say, so it is given a key that no
+/// keyboard has, which the window keeps from whatever does.
+fn heard(ui: &AppWindow) -> bool {
+    ui.global::<Store>().set_heard(false);
+    ui.window().dispatch_event(WindowEvent::KeyPressed { text: "\u{f8ff}".into() });
+    ui.global::<Store>().get_heard()
+}
+
+/// Take the keyboard to the control nearest to `was`: once round all of them, as Tab goes,
+/// and on to that one.
+fn come_near(ui: &AppWindow, was: Place) {
+    let next = || {
+        let before = told(ui).tick;
+        let text: slint::SharedString = Key::Tab.into();
+        ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+        ui.window().dispatch_event(WindowEvent::KeyReleased { text });
+        let now = told(ui);
+        if now.tick == before {
+            now.field
+        } else {
+            now.place
+        }
+    };
+    let far = |place: &Place| (place.x - was.x).abs() + (place.y - was.y).abs();
+    let mut places = vec![next()];
+    while places.len() < STOPS {
+        let place = next();
+        if place == places[0] {
+            break;
+        }
+        places.push(place);
+    }
+    let nearest = (0..places.len()).min_by(|a, b| far(&places[*a]).total_cmp(&far(&places[*b])));
+    (0..nearest.unwrap_or(0)).for_each(|_| {
+        next();
+    });
+}
+
+/// Where nothing has the keyboard, the window takes it; and the control nearest to where it
+/// was, for whoever gets about with keys.
+fn find_keyboard(ui: &AppWindow) {
+    let store = ui.global::<Store>();
+    if store.get_going_round() || heard(ui) {
+        return;
+    }
+    let was = told(ui).place;
+    ui.invoke_take_keyboard();
+    if store.get_by_keys() && !store.get_typing() {
+        store.set_going_round(true);
+        ui.global::<Reach>().set_going_round(true);
+        come_near(ui, was);
+        store.set_going_round(false);
+        ui.global::<Reach>().set_going_round(false);
+    }
+}
+
 impl App {
     pub(crate) fn move_to(&self, way: i32, fresh: bool) {
         if let (Some(ui), Some(way)) = (self.ui.upgrade(), Way::from(way)) {
             ui.global::<Store>().set_going_round(true);
+            ui.global::<Reach>().set_going_round(true);
             // (Found by then; and the page goes to where it is.)
-            around::step(&ui, way, fresh, told, |ui| {
+            // (On a TV the pages are named along the top, not at the side: an arrow stays in
+            // its row.)
+            let out_of_row = ui.global::<Store>().get_layout() != Layout::Tv;
+            around::step(&ui, way, fresh, out_of_row, told, |ui| {
                 ui.global::<Store>().set_going_round(false);
+                ui.global::<Reach>().set_going_round(false);
                 ui.global::<Store>().invoke_waited();
+            });
+        }
+    }
+
+    /// What was pressed may be gone with what it did (a chip, a line, a button in place of
+    /// another), and the keyboard with it: Slint then gives keys to nothing at all, and a
+    /// remote is dead. Looked at once whatever is going on is done with.
+    pub(crate) fn mind_keyboard(self: &Arc<Self>) {
+        if !self.minding.swap(true, SeqCst) {
+            let app = self.clone();
+            slint::Timer::single_shot(Duration::ZERO, move || {
+                app.minding.store(false, SeqCst);
+                if let Some(ui) = app.ui.upgrade() {
+                    find_keyboard(&ui);
+                }
             });
         }
     }
@@ -108,6 +187,9 @@ impl App {
         let layout = self.layout();
         store.set_by_keys(layout == Layout::Tv);
         store.set_layout(layout);
+        // (Which has sounds of its own accord, and which not.)
+        let settings = self.settings.lock().unwrap().clone();
+        self.show_sounds(ui, &settings);
         self.show_look(ui);
         self.fit(ui);
         if layout == Layout::Tv {
@@ -192,6 +274,8 @@ impl App {
         };
         *self.typing.lock().unwrap() = Typing { keys: osk::Model::default(), text: text.to_string(), what };
         store.set_typing_list(what == For::List);
+        // (Back is to where it was asked for, not to a game that was open before.)
+        store.set_back_on_shelf(false);
         self.show_keys(&ui);
         store.set_typing(true);
     }
@@ -297,7 +381,10 @@ impl App {
                 store.set_query(text.as_str().into());
                 self.find(&text);
             }
-            For::List => self.add_to_list(&text),
+            For::List => {
+                store.set_new_list(text.as_str().into());
+                self.add_to_list(&text)
+            }
         }
     }
 }

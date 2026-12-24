@@ -38,7 +38,10 @@ component Review inherits Rectangle {
     accessible-role: button;
     accessible-label: root.heading != "" ? root.heading : root.words.verdict;
     accessible-description: root.words.title + " " + root.words.text;
+    accessible-expandable: true;
+    accessible-expanded: root.whole;
     accessible-action-default => { press.clicked(); }
+    accessible-action-expand => { press.clicked(); }
     press := Press { ring-radius: Theme.corner-large; clicked => { root.whole = !root.whole; } }
     VerticalLayout {
         padding: 16px;

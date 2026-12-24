@@ -13,6 +13,7 @@ use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::parental::Family;
 use crumpet_fetch::platform::{Os, Platform};
 use crumpet_fetch_accounts::secrets::Keeper;
+use settings::Settings;
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -25,16 +26,21 @@ mod alike;
 mod android;
 mod choose;
 mod demo;
+mod family;
 mod find;
+mod fonts;
 mod front;
 mod i18n;
 mod marks;
+mod pc;
 mod pictures;
 mod play;
 mod retro;
 mod settings;
 mod shelf;
 mod sofa;
+mod sounds;
+mod welcome;
 
 /// The stores games are looked for in: those with games for this device.
 pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
@@ -64,7 +70,9 @@ pub struct Options {
     /// Made-up games and stores: nothing of this device is read or written.
     pub demo: bool,
     /// Where to open: `play`, `library`, `store`, `settings`, `store:words to look for`,
-    /// `game:steam:620`, or `type:` for the TV's keyboard.
+    /// `game:steam:620`, `type:` for the TV's keyboard, or a step of the first start, which
+    /// the made-up games otherwise go without: `welcome` for its notice, `family` for what
+    /// Android is asked.
     pub page: String,
     pub size: Option<(u32, u32)>,
     /// Take a picture of the window here, once it has settled, and end.
@@ -110,6 +118,10 @@ impl Options {
 /// Everything behind the window.
 pub(crate) struct App {
     ui: slint::Weak<AppWindow>,
+    /// How it was started, to start it again when family mode changes (see `family.rs`):
+    /// this one is `over` then, and shows nothing more.
+    options: Options,
+    over: std::sync::atomic::AtomicBool,
     demo: bool,
     inline: bool,
     catalog: Catalog,
@@ -120,7 +132,10 @@ pub(crate) struct App {
     library: Mutex<(Library, Library)>,
     /// Why the library's file could not be read, where it could not: it is then left alone.
     unreadable: Option<String>,
-    settings: Mutex<settings::Settings>,
+    settings: Mutex<Settings>,
+    /// Their file is there and could not be read: it is then left alone too.
+    settings_unread: bool,
+    sounds: sounds::Sounds,
     /// A store's sign-in page, while one is open.
     window: crumpet_fetch_accounts::window::SignInWindow,
     /// Counts sign-ins to Steam, so that one stopped is let go.
@@ -160,6 +175,10 @@ pub(crate) struct App {
     waiting: Mutex<std::collections::VecDeque<slint::SharedString>>,
     /// Counts games asked about, so that an answer about an earlier one is let go.
     asked: std::sync::atomic::AtomicUsize,
+    /// Counts looks at what games there are, so that an answer to an older one is let go.
+    looks: std::sync::atomic::AtomicUsize,
+    /// Whether a look at where the keyboard is has been asked for.
+    minding: std::sync::atomic::AtomicBool,
     /// Counts searches, so that an answer to an older one is let go.
     search: std::sync::atomic::AtomicUsize,
     /// Counts notices, so that a line goes away only if it is still the one shown.
@@ -239,33 +258,49 @@ pub fn open(options: &Options) -> Result<AppWindow, Box<dyn std::error::Error>> 
 fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error::Error>> {
     // Before the window: its texts are put in the language as it is made.
     let ui = AppWindow::new()?;
+    fonts::carry();
+    if let Some((width, height)) = options.size {
+        ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
+    }
+    let app = begin(&ui, options, None);
+    // (Where that is still to be asked, looking begins with the answer.)
+    if !app.asks_about_family() {
+        app.look();
+        app.go_to(&options.page);
+    }
+    Ok((ui, app))
+}
+
+/// Everything behind the window, put there for the first time or in place of the one
+/// `before`. What it has is not looked for yet.
+fn begin(ui: &AppWindow, options: &Options, before: Option<&App>) -> Arc<App> {
     let dirs = App::folders(options);
     let files = Files::of(&dirs.config, "games", options.demo); // (not shown)
-    let mut settings = settings::Settings::open(&files.settings);
+    let (mut settings, settings_unread) = Settings::open(&files.settings);
     if options.demo {
         settings.said = demo::said();
+        settings.welcomed = options.page != "welcome"; // (not shown)
     }
     let language = options.language.clone().unwrap_or_else(|| i18n::chosen(&settings.language));
     i18n::set_language(&language);
     let _ = slint::select_bundled_translation(i18n::language());
-    let app = App::new(&ui, options, dirs, files, settings);
+    let app = App::new(ui, options, dirs, files, (settings, settings_unread));
+    if let Some(before) = before {
+        *app.own_scale.lock().unwrap() = *before.own_scale.lock().unwrap();
+    }
     #[cfg(target_os = "android")]
     {
         *RUNNING.lock().unwrap() = Arc::downgrade(&app);
     }
-    wire(&ui, &app);
+    wire(ui, &app);
     ui.global::<Theme>().set_jam(true);
-    if let Some((width, height)) = options.size {
-        ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
-    }
     ui.global::<Store>().set_device_name(i18n::tr(app.platform.friendly()).into());
     ui.global::<Store>().set_android(app.platform.os == Os::Android);
-    app.show_kinds(&ui);
-    app.show_settings(&ui);
-    app.show_layout(&ui);
-    app.look();
-    app.go_to(&options.page);
-    Ok((ui, app))
+    app.show_kinds(ui);
+    app.show_settings(ui);
+    app.show_welcome(ui);
+    app.show_layout(ui);
+    app
 }
 
 impl App {
@@ -274,8 +309,10 @@ impl App {
         let mut dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
         if options.demo {
             // Nothing real is read: not the settings, nor the device's own Flatpaks. (And
-            // each is as the first was.)
-            let own = std::env::temp_dir().join(format!("crumpet-games-demo-{}", std::process::id())); // (not shown)
+            // each is as the first was. Tests run side by side in one process, each on a
+            // thread of its own: with one folder for them all, one took another's away.)
+            let own = format!("crumpet-games-demo-{}-{:?}", std::process::id(), std::thread::current().id()); // (not shown)
+            let own = std::env::temp_dir().join(own);
             dirs.config = own.join("config");
             dirs.cache = own.join("cache");
             dirs.flatpak_roots = Vec::new();
@@ -283,7 +320,7 @@ impl App {
         dirs
     }
 
-    fn new(ui: &AppWindow, options: &Options, dirs: Dirs, files: Files, settings: settings::Settings) -> Arc<App> {
+    fn new(ui: &AppWindow, options: &Options, dirs: Dirs, files: Files, settings: (Settings, bool)) -> Arc<App> {
         use crumpet_fetch_accounts::secrets;
         let platform = Platform::detect();
         let (library, opened) = accounts::open_library(&files.library, options.demo);
@@ -317,12 +354,16 @@ impl App {
         crumpet_fetch::source::steam::speak(i18n::language());
         Arc::new(App {
             ui: ui.as_weak(),
+            options: options.clone(),
+            over: Default::default(),
             demo: options.demo,
             inline: options.inline,
             gog_play: crumpet_fetch_install::gog_play::GogPlay::new(&dirs),
             library: Mutex::new((library, on_disk)),
             unreadable,
-            settings: Mutex::new(settings),
+            settings: Mutex::new(settings.0),
+            settings_unread: settings.1,
+            sounds: sounds::Sounds::new(options.inline || options.screenshot.is_some()),
             window: Default::default(),
             steam_asked: Default::default(),
             asked_layout: options.layout.clone(),
@@ -350,6 +391,8 @@ impl App {
             told: Mutex::default(),
             waiting: Mutex::default(),
             asked: Default::default(),
+            looks: Default::default(),
+            minding: Default::default(),
             search: Default::default(),
             notices: Default::default(),
         })
@@ -384,13 +427,16 @@ impl App {
 
     /// Change what is on screen, from any thread.
     pub(crate) fn show(self: &Arc<Self>, change: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static) {
-        if let (true, Some(ui)) = (self.inline, self.ui.upgrade()) {
-            return change(self, &ui);
+        use std::sync::atomic::Ordering::SeqCst;
+        if let (true, false, Some(ui)) = (self.inline, self.over.load(SeqCst), self.ui.upgrade()) {
+            change(self, &ui);
+            return self.mind_keyboard();
         }
         let app = self.clone();
         let _ = slint::invoke_from_event_loop(move || {
-            if let Some(ui) = app.ui.upgrade() {
+            if let Some(ui) = app.ui.upgrade().filter(|_| !app.over.load(SeqCst)) {
                 change(&app, &ui);
+                app.mind_keyboard();
             }
         });
     }
@@ -443,7 +489,10 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     macro_rules! on {
         ($callback:ident, |$app:ident $(, $argument:ident)*| $body:expr) => {{
             let $app = app.clone();
-            store.$callback(move |$($argument),*| $body);
+            store.$callback(move |$($argument),*| {
+                $app.mind_keyboard();
+                $body
+            });
         }};
     }
     on!(on_go, |app, page| app.turn_to(page));
@@ -475,6 +524,12 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_search, |app, words| app.find(&words));
     on!(on_set_kind, |app, kind| app.set_kind(kind));
     on!(on_open_shelf, |app, at| app.open_shelf(at));
+    on!(on_set_sounds, |app, on| app.set_sounds(on));
+    on!(on_welcome_done, |app| app.welcome_done());
+    ui.global::<Sounds>().on_play({
+        let app = app.clone();
+        move |sound| app.sound(sound)
+    });
     on!(on_set_still, |app, still| app.set_still(still));
     on!(on_open_in_store, |app, id| app.see_page(&id));
     on!(on_steam_sign_in, |app, by_code| if by_code { app.steam_code() } else { app.steam_window() });
@@ -497,6 +552,9 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_choose_this, |app| app.choose_this());
     on!(on_stop_choosing, |app| app.stop_choosing());
     on!(on_drop_folder, |app, at| app.drop_folder(at));
+    on!(on_answer_family, |app, on, age| app.answer_family(on, age));
+    on!(on_set_family, |app, on, age| app.set_family(on, age));
+    on!(on_open_pc_app, |app, at| app.open_pc_app(at));
     on!(on_open_retroarch, |app| app.open_retroarch());
 }
 

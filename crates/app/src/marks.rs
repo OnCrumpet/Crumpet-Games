@@ -201,10 +201,10 @@ impl Picking {
     }
 }
 
-/// The same chips with what they show now. Not new ones in their place: the one the
+/// The same chips (or lines) with what they show now. Not new ones in their place: the one the
 /// keyboard is on would be gone, and the arrows would lead nowhere.
-fn renewed(shown: ModelRc<Choice>, now: Vec<Choice>) -> ModelRc<Choice> {
-    let Some(chips) = shown.as_any().downcast_ref::<VecModel<Choice>>() else {
+pub(crate) fn renewed<T: Clone + 'static>(shown: ModelRc<T>, now: Vec<T>) -> ModelRc<T> {
+    let Some(chips) = shown.as_any().downcast_ref::<VecModel<T>>() else {
         return ModelRc::new(VecModel::from(now));
     };
     while chips.row_count() > now.len() {

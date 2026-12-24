@@ -32,6 +32,10 @@ msgctxt "TvPlay"
 msgid "Another one"
 msgstr "다른 게임"
 
+msgctxt "Ages"
+msgid "Any age"
+msgstr "모든 연령"
+
 msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr "모양"
@@ -88,6 +92,10 @@ msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "데스크톱"
 
+msgctxt "FamilyPage"
+msgid "Do children play on this device?"
+msgstr "이 기기에서 어린이가 게임을 하나요?"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "다운로드 확인"
@@ -108,6 +116,14 @@ msgctxt "SettingsPage"
 msgid "Family mode is on, for every Crumpet app. It is changed in Crumpet Market's settings."
 msgstr "가족 모드가 모든 Crumpet 앱에서 켜져 있습니다. Crumpet Market 설정에서 바꿀 수 있습니다."
 
+msgctxt "FamilyPage"
+msgid "Family mode leaves out games marked as being for adults and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown: use Google Play's own parental controls as well. You can change this in Settings."
+msgstr "가족 모드는 성인용으로 표시된 게임을 제외하고, 나이를 선택하면 더 큰 아이들을 위한 등급의 게임도 제외합니다. F-Droid는 게임에 이런 등급을 제공하지 않아 해당 게임은 계속 표시됩니다. Google Play의 자녀 보호 기능도 함께 사용하세요. 설정에서 변경할 수 있습니다."
+
+msgctxt "SettingsPage"
+msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
+msgstr "가족 모드: 성인용으로 표시된 게임을 제외하고, 나이를 선택하면 더 큰 아이들을 위한 등급의 게임도 제외합니다. F-Droid는 게임에 이런 등급을 제공하지 않아 해당 게임은 계속 표시됩니다. 여기에는 아직 PIN이 없어 이 기기를 사용하는 누구나 끌 수 있습니다."
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "리뷰 접기"
@@ -117,6 +133,10 @@ msgid "Find a game"
 msgstr "게임 찾기"
 
 msgctxt "PlayPage"
+msgid "Find a game"
+msgstr "게임 찾기"
+
+msgctxt "TvLibrary"
 msgid "Find a game"
 msgstr "게임 찾기"
 
@@ -132,6 +152,10 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "게임의 자체 설명을 바탕으로 찾았으므로 꽤 다른 게임도 있을 수 있습니다."
 
+msgctxt "PcCard"
+msgid "Free and open source, for a PC with the free program Sunshine."
+msgstr "무료 오픈 소스 앱입니다. 무료 프로그램 Sunshine이 있는 PC에서 사용할 수 있습니다."
+
 msgctxt "SettingsPage"
 msgid "Game controller"
 msgstr "게임 컨트롤러"
@@ -143,6 +167,22 @@ msgstr "게임 컨트롤러: 방향 패드나 스틱으로 이동하고, 아래 
 msgctxt "AppWindow"
 msgid "Games"
 msgstr "게임"
+
+msgctxt "Shelf"
+msgid "Games"
+msgstr "게임"
+
+msgctxt "FromPc"
+msgid "Games on your PC"
+msgstr "PC에 있는 게임"
+
+msgctxt "PcCard"
+msgid "Games on your PC"
+msgstr "PC에 있는 게임"
+
+msgctxt "PlayPage"
+msgid "Games on your PC"
+msgstr "PC에 있는 게임"
 
 msgctxt "PlayPage"
 msgid "Games you install from Steam, GOG or Flathub show here."
@@ -160,9 +200,25 @@ msgctxt "PlayPage"
 msgid "Games you install on this device show here."
 msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
 
+msgctxt "TvLibrary"
+msgid "Games you install on this device show here."
+msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
+
 msgctxt "TvPlay"
 msgid "Games you install on this device show here."
 msgstr "이 기기에 설치한 게임이 여기에 표시됩니다."
+
+msgctxt "PcCard"
+msgid "Get Moonlight"
+msgstr "Moonlight 받기"
+
+msgctxt "PcCard"
+msgid "Get Steam Link"
+msgstr "Steam Link 받기"
+
+msgctxt "Notice"
+msgid "Got it"
+msgstr "확인"
 
 msgctxt "Marks"
 msgid "Hidden"
@@ -175,6 +231,10 @@ msgstr "숨기기"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "빌드 방식"
+
+msgctxt "FamilyPage"
+msgid "How old is the youngest?"
+msgstr "가장 어린 아이는 몇 살인가요?"
 
 msgctxt "GamePage"
 msgid "Install with Steam"
@@ -256,6 +316,10 @@ msgctxt "Lists"
 msgid "New list"
 msgstr "새 목록"
 
+msgctxt "FamilyPage"
+msgid "No children play here"
+msgstr "어린이는 게임하지 않음"
+
 msgctxt "Found"
 msgid "No game found"
 msgstr "게임을 찾지 못했습니다"
@@ -324,6 +388,14 @@ msgctxt "Found"
 msgid "Only games that run on this device are shown."
 msgstr "이 기기에서 실행되는 게임만 표시됩니다."
 
+msgctxt "PcApps"
+msgid "Open Moonlight"
+msgstr "Moonlight 열기"
+
+msgctxt "PcCard"
+msgid "Open Moonlight"
+msgstr "Moonlight 열기"
+
 msgctxt "GamePage"
 msgid "Open RetroArch"
 msgstr "RetroArch 열기"
@@ -331,6 +403,14 @@ msgstr "RetroArch 열기"
 msgctxt "TvGame"
 msgid "Open RetroArch"
 msgstr "RetroArch 열기"
+
+msgctxt "PcApps"
+msgid "Open Steam Link"
+msgstr "Steam Link 열기"
+
+msgctxt "PcCard"
+msgid "Open Steam Link"
+msgstr "Steam Link 열기"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -388,6 +468,10 @@ msgctxt "Tv"
 msgid "Play"
 msgstr "플레이"
 
+msgctxt "PcCard"
+msgid "Play your PC's games on this device, over your home network. The PC runs them, so it has to be on. These apps, from other makers, do that:"
+msgstr "집 네트워크를 통해 PC에 있는 게임을 이 기기에서 플레이하세요. 게임은 PC에서 실행되므로 PC가 켜져 있어야 합니다. 다른 회사에서 만든 다음 앱으로 할 수 있습니다:"
+
 msgctxt "LastWords"
 msgid "Play {}"
 msgstr "{} 플레이"
@@ -427,6 +511,14 @@ msgstr "한 번 더 누르면 로그아웃합니다"
 msgctxt "SteamCard"
 msgid "Press again to sign out"
 msgstr "한 번 더 누르면 로그아웃합니다"
+
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. They see what you look for and open, and your network address, as any website does."
+msgstr "가격, 평점, 사진은 Google Play와 F-Droid에서 직접 가져옵니다. 다른 웹사이트와 마찬가지로 검색하고 여는 내용과 네트워크 주소가 그곳에 보입니다."
+
+msgctxt "Notice"
+msgid "Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
+msgstr "가격, 평점, 사진은 Steam, GOG, Flathub와 ProtonDB 같은 공개 서비스에서 직접 가져옵니다. 다른 웹사이트와 마찬가지로 검색하고 여는 내용과 네트워크 주소가 그곳에 보입니다."
 
 msgctxt "SafetyRows"
 msgid "Publisher"
@@ -660,6 +752,14 @@ msgctxt "Reviews"
 msgid "Someone who likes it"
 msgstr "마음에 든 사람"
 
+msgctxt "SettingsPage"
+msgid "Sounds"
+msgstr "소리"
+
+msgctxt "SettingsPage"
+msgid "Sounds: a quiet tick or pop as you move about and press things."
+msgstr "소리: 이동하거나 누를 때 조용한 틱 또는 팝 소리가 납니다."
+
 msgctxt "SteamCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam의 자체 로그인 페이지가 작은 창에서 열립니다. 창이 직접 Steam에 보유 게임과 플레이 시간을 묻습니다. Crumpet Games는 Steam 로그인을 절대 받지 않습니다."
@@ -712,6 +812,10 @@ msgctxt "SteamCard"
 msgid "The code refreshes by itself."
 msgstr "코드는 자동으로 새로 고쳐집니다."
 
+msgctxt "Notice"
+msgid "The games are made and sold by others. Crumpet Games does not review them, and none of these stores makes or endorses it."
+msgstr "게임은 다른 이들이 만들고 판매합니다. Crumpet Games는 게임을 검토하지 않으며, 이 스토어들은 Crumpet Games를 만들거나 보증하지 않습니다."
+
 msgctxt "Keys"
 msgid "The new list’s name"
 msgstr "새 목록의 이름"
@@ -735,6 +839,10 @@ msgstr "스토어가 응답하지 않았거나 이 기기에서 작동하는 이
 msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "이 안에는 폴더가 없습니다."
+
+msgctxt "Notice"
+msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
+msgstr "원격 측정은 없습니다. Crumpet Games는 사용자나 플레이하는 게임에 대해 저희에게 아무것도 알리지 않습니다."
 
 msgctxt "RetroCard"
 msgid "These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."
@@ -764,6 +872,10 @@ msgctxt "Folders"
 msgid "Up to the folder this one is in"
 msgstr "이 폴더가 들어 있는 폴더로"
 
+msgctxt "Ages"
+msgid "Up to {}"
+msgstr "{}세까지"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "업데이트"
@@ -772,6 +884,10 @@ msgctxt "Cost"
 msgid "Usually {}"
 msgstr "정가 {}"
 
+msgctxt "PcCard"
+msgid "Valve's own app, for a PC with Steam running."
+msgstr "Valve의 자체 앱입니다. Steam이 실행 중인 PC에서 사용할 수 있습니다."
+
 msgctxt "SteamCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam 앱을 기다리는 중…"
@@ -779,6 +895,10 @@ msgstr "Steam 앱을 기다리는 중…"
 msgctxt "Marks"
 msgid "Want to play"
 msgstr "하고 싶음"
+
+msgctxt "Notice"
+msgid "Welcome to Crumpet Games"
+msgstr "Crumpet Games에 오신 것을 환영합니다"
 
 msgctxt "Reviews"
 msgid "What players say"
@@ -812,6 +932,10 @@ msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "알아 둘 점"
 
+msgctxt "FamilyPage"
+msgid "Yes, switch on family mode"
+msgstr "네, 가족 모드 켜기"
+
 msgctxt "Costs"
 msgid "You have it"
 msgstr "보유 중"
@@ -819,6 +943,10 @@ msgstr "보유 중"
 msgctxt "StoreCard"
 msgid "You have it"
 msgstr "보유 중"
+
+msgctxt "Notice"
+msgid "Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."
+msgstr "어느 스토어의 게임이든 여기서는 하나의 라이브러리에 모이며, 스토어 페이지는 다음 게임을 고르는 데 도움을 줍니다."
 
 msgctxt "Lists"
 msgid "Your lists"
@@ -888,3 +1016,7 @@ msgstr[0] "참고 {n}개"
 msgctxt "AppWindow"
 msgid "{}. Everything shown works here."
 msgstr "{}. 표시된 항목은 모두 이 기기에서 작동합니다."
+
+msgctxt "Notice"
+msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
+msgstr "•  계정도 없고 저희 서버도 없습니다. 라이브러리와 설정은 이 기기의 파일에 보관됩니다."

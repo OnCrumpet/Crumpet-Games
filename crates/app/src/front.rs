@@ -5,6 +5,7 @@
 //! The stores are asked for lists they keep anyway; what is picked from them is decided
 //! here, on this device, and the same for everyone on the same day.
 
+use crate::marks::renewed;
 use crate::{i18n, App, AppWindow, DayPick, Store, StoreRow, StoreShelf};
 use crumpet_fetch::catalog::Catalog;
 use crumpet_fetch::categories::{GameKind, GAME_KINDS};
@@ -12,7 +13,9 @@ use crumpet_fetch::index::Section;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::meta::plain_name;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
+use crumpet_fetch::parental::{Family, Policy};
 use crumpet_fetch::platform::Os;
+use crumpet_fetch::standing::Standing;
 use crumpet_fetch::steam_titles::{self, Players};
 use slint::{ComponentHandle, Model, ModelNotify, ModelRc, ModelTracker, VecModel};
 use std::collections::{HashMap, HashSet};
@@ -23,6 +26,9 @@ use std::time::{Duration, Instant};
 
 /// How many of each store's own list are asked for.
 const EACH: usize = 16;
+/// How many of Flathub's: launchers and emulators are most of what leads its list of games.
+/// (The most Crumpet Fetch gives.)
+const FROM_FLATHUB: usize = 60;
 /// The most in a row, all of it shown.
 const MOST: usize = 24;
 /// Fewer than this are no row of their own.
@@ -36,6 +42,11 @@ pub(crate) struct Front {
     pub picks: Vec<AppSummary>,
     /// Each with its name, in English.
     pub shelves: Vec<(&'static str, Vec<AppSummary>)>,
+}
+
+/// May this be shown in family mode?
+fn suits(policy: &Policy, game: &AppSummary) -> bool {
+    !game.adult && !game.restricted && !policy.too_old(game)
 }
 
 /// How long the first stores to answer wait for the others.
@@ -96,6 +107,8 @@ pub(crate) struct Extra {
     pub tags: Vec<String>,
     /// The game in a line, where its store's list has none.
     pub about: String,
+    /// How it is liked lately, and until when it is cheaper.
+    pub standing: Standing,
     /// What its own page says of it, where its store's list gives a name and a picture only
     /// (Google Play's).
     pub page: Option<AppSummary>,
@@ -121,6 +134,28 @@ fn in_turn(lists: &[Section]) -> Vec<AppSummary> {
         .filter(|game| seen.insert(plain_name(&game.name).to_lowercase()))
         .cloned()
         .collect()
+}
+
+/// What Flathub files as games with a kind of its own ("Adventure"), and is an emulator, an
+/// interpreter or a launcher all the same: as its own list of games had them on 2026-12-24.
+/// (Flathub files none of these as an emulator or a launcher: those that it does, Crumpet
+/// Fetch tells.)
+const HELPERS: [&str; 7] = [
+    "com.fightcade.Fightcade",
+    "com.modrinth.ModrinthApp",
+    "com.pokemmo.PokeMMO",
+    "com.supermodel3.Supermodel",
+    "org.easyrpg.player",
+    "org.mamedev.MAME",
+    "org.scummvm.ScummVM",
+];
+
+/// Is this something games are run or fetched with, and no game itself? Flathub lists both
+/// together. A game says there what kind it is; a launcher says none, or that it installs
+/// things ("PackageManager", which Crumpet Fetch files under utilities as well).
+fn helps_games_run(app: &AppSummary) -> bool {
+    let filed = app.game_kind.is_none_or(|kind| kind == "launchers") || app.categories.contains(&"utilities"); // (not shown)
+    app.id.source == SourceKind::Flathub && (filed || HELPERS.contains(&app.id.key.as_str()))
 }
 
 /// Today's few: well liked by many, each at a store that has a wide picture of it, and none
@@ -205,7 +240,8 @@ impl App {
         let kinds = GAME_KINDS.iter().filter(|kind| kind.key != "launchers").map(|kind| kind.title);
         let names: Vec<slint::SharedString> =
             std::iter::once("All").chain(kinds).map(|name| i18n::tr(name).into()).collect();
-        ui.global::<Store>().set_kinds(ModelRc::new(VecModel::from(names)));
+        let store = ui.global::<Store>();
+        store.set_kinds(renewed(store.get_kinds(), names));
     }
 
     /// Show one kind of game, or with 0 the page as it opens.
@@ -290,12 +326,14 @@ impl App {
         for &store in crate::stores(self.platform.os) {
             let (app, tell) = (self.clone(), tell.clone());
             std::thread::spawn(move || {
-                let mut popular = app.catalog.category_lists_from(store, title, most);
+                // (Of what Flathub has installed most, two in three are left out below.)
+                let ask = if store == SourceKind::Flathub { most.max(FROM_FLATHUB) } else { most };
+                let mut popular = app.catalog.category_lists_from(store, title, ask);
                 popular.retain(|list| list.title != Catalog::PICKS);
                 for list in &mut popular {
-                    // (Flathub lists what helps games run among them. A game says
-                    // what kind it is.)
-                    list.apps.retain(|game| game.id.source != SourceKind::Flathub || game.game_kind.is_some());
+                    list.apps.retain(|game| !helps_games_run(game));
+                    list.apps.truncate(most);
+                    app.for_the_family(&mut list.apps);
                 }
                 let _ = tell.send(Part::Popular(store, popular));
                 drop(tell);
@@ -347,8 +385,9 @@ impl App {
         Front { picks: picks(&listed, &mine, now_unix() / 86_400), shelves: sorted(&popular, &others) }
     }
 
-    /// Who can play each game, and what players call today's picks. (Steam says the first of
-    /// many at once, and keeps it; the second is asked game by game, so only for those few.)
+    /// Who can play each game; and of today's picks also what players call them, how they are
+    /// liked lately and how long they are cheaper. (Steam says the first of many at once, and
+    /// keeps it; the rest is asked game by game, so only for those few.)
     pub(crate) fn learn_extras(&self, games: &[AppSummary], picks: &[AppId]) {
         let mut learnt: HashMap<AppId, Extra> = HashMap::new();
         if self.demo {
@@ -367,23 +406,36 @@ impl App {
                 let id = AppId::new(SourceKind::Steam, title.id.to_string());
                 learnt.insert(id, Extra { players: title.players, ..Default::default() });
             }
-            let told: Vec<(AppId, Vec<String>, String)> = std::thread::scope(|scope| {
+            let told: Vec<(AppId, Vec<String>, String, Standing)> = std::thread::scope(|scope| {
                 let ask = |id: &AppId| {
                     // (GOG's list says no more of a game than which systems it is for.)
                     let gog = id.source == SourceKind::Gog;
                     let about = gog.then(|| self.catalog.source_summary(id).ok()).flatten();
-                    (id.clone(), self.catalog.tags_of(id), about.map(|game| game.summary).unwrap_or_default())
+                    let about = about.map(|game| game.summary).unwrap_or_default();
+                    (id.clone(), self.catalog.tags_of(id), about, self.catalog.standing(id, i18n::language()))
                 };
                 let asked: Vec<_> = picks.iter().map(|id| scope.spawn(move || ask(id))).collect();
                 asked.into_iter().filter_map(|asked| asked.join().ok()).collect()
             });
-            for (id, tags, about) in told {
+            for (id, tags, about, standing) in told {
                 let players = learnt.get(&id).map_or_else(|| self.extra(&id).players, |extra| extra.players);
-                learnt.insert(id, Extra { players, tags, about, page: None });
+                learnt.insert(id, Extra { players, tags, about, standing, page: None });
             }
             learnt.extend(self.read_pages(games));
         }
         self.extras.lock().unwrap().extend(learnt);
+    }
+
+    /// In family mode, only what suits the age: Google Play says how old a game is for on
+    /// its own page alone, so those are read before any of them is shown. (One whose page
+    /// did not come stays, as every game without a rating does.)
+    pub(crate) fn for_the_family(&self, games: &mut Vec<AppSummary>) {
+        let policy = Family::open(&self.files.library).policy();
+        if policy.family_mode && games.iter().any(|game| game.id.source == SourceKind::GooglePlay) {
+            let pages = self.read_pages(games);
+            self.extras.lock().unwrap().extend(pages);
+            games.retain(|game| self.extra(&game.id).page.is_none_or(|page| suits(&policy, &page)));
+        }
     }
 
     /// The pages of those games whose list says next to nothing of them, a few at a time.
@@ -453,7 +505,17 @@ impl App {
         if !extra.about.is_empty() {
             row.summary = extra.about.into();
         }
-        DayPick { game: row, tags: ModelRc::new(VecModel::from(tags)), wide: Default::default(), has_wide: false }
+        let (lately, lately_tone) = crate::choose::lately(game, &extra.standing);
+        let cheaper = extra.standing.sale_ends.filter(|_| game.discount.is_some());
+        DayPick {
+            game: row,
+            tags: ModelRc::new(VecModel::from(tags)),
+            wide: Default::default(),
+            has_wide: false,
+            lately: lately.into(),
+            lately_tone,
+            ends: crate::choose::ends(cheaper, now_unix()).into(),
+        }
     }
 
     /// What was learnt of the games since they were shown; and those to play with others,
@@ -548,6 +610,34 @@ mod tests {
 
     fn list(title: &str, apps: Vec<AppSummary>) -> Section {
         Section { title: title.to_string(), apps }
+    }
+
+    /// As Flathub files them, read by Crumpet Fetch as it reads its lists.
+    #[test]
+    fn launchers_and_emulators_are_not_shown_among_the_games() {
+        let filed = |id: &str, names: &[&str]| {
+            let (categories, game_kind) = crumpet_fetch::categories::map::freedesktop(names);
+            AppSummary { categories, game_kind, ..AppSummary::new(AppId::new(SourceKind::Flathub, id), id) }
+        };
+        let launcher = ["Game", "ActionGame", "AdventureGame", "Simulation", "PackageManager"];
+        for helper in [
+            filed("org.example.Launcher", &launcher),
+            filed("org.example.Emulator", &["Game", "Emulator"]),
+            filed("org.example.Shop", &["Game", "LauncherStore"]),
+            filed("org.scummvm.ScummVM", &["Game", "AdventureGame", "RolePlaying"]),
+        ] {
+            assert!(helps_games_run(&helper), "{}", helper.id.key);
+        }
+        assert!(!helps_games_run(&filed("org.example.Quest", &["Game", "AdventureGame", "RolePlaying"])));
+        assert!(!helps_games_run(&game(SourceKind::Steam, "Says no kind", 4.0)), "Steam sells games alone");
+    }
+
+    #[test]
+    fn in_family_mode_a_game_for_older_children_is_left_out_and_one_without_a_rating_is_not() {
+        let policy = Policy { family_mode: true, adult_on_home: false, up_to_age: Some(12) };
+        let rated = |min_age| AppSummary { min_age, ..game(SourceKind::GooglePlay, "Moss", 4.0) };
+        assert_eq!([None, Some(10), Some(13)].map(|age| suits(&policy, &rated(age))), [true, true, false]);
+        assert!(!suits(&Policy { up_to_age: None, ..policy }, &AppSummary { adult: true, ..rated(None) }));
     }
 
     /// One slow store does not hold back the others, and what it has comes in a row of its
