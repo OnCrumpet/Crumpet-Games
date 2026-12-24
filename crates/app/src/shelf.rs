@@ -98,6 +98,8 @@ fn note(game: &Game, all_here: bool) -> String {
     match (game.installed(), played.is_empty()) {
         (true, true) => i18n::tr("Not played yet"),
         (true, false) if !all_here => format!("{} · {played}", i18n::tr("Installed")),
+        // (On a phone only Steam's are not here, and they are for the PC.)
+        (false, true) if cfg!(target_os = "android") => i18n::tr("On your PC"),
         (false, true) => i18n::tr("Not installed"),
         _ => played,
     }
