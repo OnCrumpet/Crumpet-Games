@@ -163,9 +163,23 @@ impl Order {
 /// The biggest file a store's picture is taken at.
 const MOST_BYTES: u64 = 8 * 1024 * 1024;
 
+/// The most a picture may hold once unpacked: a small file can say it is enormous, and
+/// several are read at once. Room for the largest a store shows, 6000 by 4000 dots.
+const MOST_DOTS: u64 = 24_000_000;
+const MOST_MEMORY: u64 = 256 * 1024 * 1024;
+
 /// Read, and made no larger than it is drawn: whole, in its own shape.
 fn read(path: &std::path::Path, most: (u32, u32)) -> Option<Pixels> {
-    let picture = image::ImageReader::open(path).ok()?.with_guessed_format().ok()?.decode().ok()?;
+    let open = || image::ImageReader::open(path).ok()?.with_guessed_format().ok();
+    let (width, height) = open()?.into_dimensions().ok()?;
+    if u64::from(width) * u64::from(height) > MOST_DOTS {
+        return None;
+    }
+    let mut picture = open()?;
+    let mut limits = image::Limits::default();
+    limits.max_alloc = Some(MOST_MEMORY);
+    picture.limits(limits);
+    let picture = picture.decode().ok()?;
     let clear = picture.color().has_alpha();
     let picture = picture.into_rgba8();
     let (width, height) = picture.dimensions();
@@ -320,6 +334,17 @@ mod tests {
         assert_eq!(read_back(grey.into(), (240, 360)).as_slice()[7], Rgba8Pixel::new(90, 90, 90, 255));
         let deep = image::ImageBuffer::from_pixel(600, 900, image::Rgb([0u16, 0x8080, 0xffff]));
         assert_eq!(read_back(deep.into(), (240, 360)).as_slice()[7], Rgba8Pixel::new(0, 128, 255, 255));
+    }
+
+    #[test]
+    fn a_picture_that_would_fill_the_memory_is_not_unpacked() {
+        let path = std::env::temp_dir().join(format!("crumpet-games-large-{}.png", std::process::id()));
+        image::GrayImage::new(5000, 5000).save(&path).unwrap();
+        assert!(std::fs::metadata(&path).unwrap().len() < 5_000_000, "far smaller than what it holds");
+        assert!(read(&path, (240, 360)).is_none());
+        std::fs::remove_file(&path).unwrap();
+        let largest = image::GrayImage::new(6000, 4000);
+        assert_eq!(read_back(largest.into(), (240, 360)).width(), 240);
     }
 
     #[test]

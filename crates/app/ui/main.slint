@@ -1,15 +1,16 @@
 import { Theme, Sounds, Press, Reach } from "@CrumpetKit";
-import { Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap, WelcomeStep } from "types.slint";
+import { Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap, WelcomeStep, GateStep } from "types.slint";
 import { PlayPage } from "play.slint";
 import { LibraryPage } from "library.slint";
 import { StorePage } from "store.slint";
 import { GamePage } from "game.slint";
 import { SettingsPage } from "settings.slint";
 import { Welcome } from "welcome.slint";
+import { GatePage } from "gate.slint";
 
 import { Tv } from "tv.slint";
 
-export { Theme, Sounds, Reach, Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap, WelcomeStep }
+export { Theme, Sounds, Reach, Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap, WelcomeStep, GateStep }
 
 component Way inherits Press {
     in property <string> text;
@@ -102,6 +103,9 @@ export component AppWindow inherits Window {
         property <bool> game-open: Store.game-open;
         property <bool> typing: Store.typing;
         property <bool> welcoming: Store.welcome != WelcomeStep.none;
+        // A question in place of the pages: nothing behind it can be come to.
+        property <bool> gated: Store.gate != GateStep.none;
+        property <bool> paged: !self.welcoming && !self.gated;
         changed game-open => { if (!Store.by-keys) { self.focus(); } }
         init => { self.focus(); }
         // (Tab is how the way is found; see `Store.wait`.)
@@ -129,17 +133,23 @@ export component AppWindow inherits Window {
             if (event.text == Key.RightArrow) { Store.move-to(3, self.has-focus); return accept; }
             // The search, from anywhere, as in Crumpet Market.
             if ((event.modifiers.control && event.text == "k") || (event.text == "/" && !event.modifiers.control && !event.modifiers.alt)) {
-                if (Store.typing || self.welcoming) { return accept; }
+                if (Store.typing || !self.paged) { return accept; }
                 if (Store.layout == Layout.tv) { Store.type(Store.page == Page.library && !Store.game-open); return accept; }
                 Store.by-keys = true;
                 if (Store.game-open || (Store.page != Page.library && Store.page != Page.store)) { Store.go(Page.store); }
                 Store.want-search = true;
                 return accept;
             }
+            // (The PIN by a real keyboard.)
+            if (Store.gate == GateStep.pin && !event.modifiers.control && !event.modifiers.alt) {
+                if (event.text == Key.Backspace) { Store.gate-clear(); return accept; }
+                if (event.text >= "0" && event.text <= "9") { Store.gate-digit(event.text); return accept; }
+            }
             // (Back is Android's: a button on the screen, or a swipe, as often as a remote's.)
             if (event.text == Key.Escape || event.text == Key.Back) {
                 if (event.text == Key.Escape || Store.layout == Layout.tv) { Store.by-keys = true; }
                 if (Store.welcome == WelcomeStep.notice) { Store.welcome-done(); return accept; }
+                if (self.gated) { Store.gate-cancel(); return accept; }
                 if (Store.typing) { self.focus(); Store.typing = false; return accept; }
                 if (Store.game-open) { self.focus(); Store.close(); return accept; }
                 // (Out of the folders one by one, as they were gone into.)
@@ -158,8 +168,14 @@ export component AppWindow inherits Window {
             width: parent.width - root.safe-area-insets.left - root.safe-area-insets.right;
             height: parent.height - root.safe-area-insets.top - root.safe-area-insets.bottom;
         }
-        if !self.welcoming && Store.layout == Layout.tv && Store.fitted : Tv { width: 100%; height: 100%; }
-        if !self.welcoming && Store.layout == Layout.desk && !root.narrow && Store.fitted : HorizontalLayout {
+        if self.gated && Store.fitted : GatePage {
+            x: root.safe-area-insets.left;
+            y: root.safe-area-insets.top;
+            width: parent.width - root.safe-area-insets.left - root.safe-area-insets.right;
+            height: parent.height - root.safe-area-insets.top - root.safe-area-insets.bottom;
+        }
+        if self.paged && Store.layout == Layout.tv && Store.fitted : Tv { width: 100%; height: 100%; }
+        if self.paged && Store.layout == Layout.desk && !root.narrow && Store.fitted : HorizontalLayout {
             padding-top: root.safe-area-insets.top;
             padding-bottom: root.safe-area-insets.bottom;
             padding-left: root.safe-area-insets.left;
@@ -204,7 +220,7 @@ export component AppWindow inherits Window {
             }
             Pages { horizontal-stretch: 1; }
         }
-        if !self.welcoming && Store.layout == Layout.desk && root.narrow && Store.fitted : VerticalLayout {
+        if self.paged && Store.layout == Layout.desk && root.narrow && Store.fitted : VerticalLayout {
             padding-top: root.safe-area-insets.top;
             Pages { vertical-stretch: 1; }
             Rectangle {

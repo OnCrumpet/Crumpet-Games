@@ -64,6 +64,14 @@ msgctxt "Folders"
 msgid "Cancel"
 msgstr "취소"
 
+msgctxt "GatePage"
+msgid "Cancel"
+msgstr "취소"
+
+msgctxt "GatePage"
+msgid "Cancel the PIN"
+msgstr "PIN 입력 취소"
+
 msgctxt "RetroCard"
 msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
 msgstr "옛 게임기와 컴퓨터용 게임을 보관하는 폴더를 선택하면 라이브러리에 표시됩니다. 게임은 RetroArch가 실행합니다. Crumpet Games는 이 폴더를 읽기만 하며, 이런 게임을 찾거나 다운로드하지 않습니다."
@@ -71,6 +79,10 @@ msgstr "옛 게임기와 컴퓨터용 게임을 보관하는 폴더를 선택하
 msgctxt "Folders"
 msgid "Choose this folder"
 msgstr "이 폴더 선택"
+
+msgctxt "GatePage"
+msgid "Clear"
+msgstr "지우기"
 
 msgctxt "SearchField"
 msgid "Clear search"
@@ -99,6 +111,10 @@ msgstr "어둡게"
 msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "데스크톱"
+
+msgctxt "Digit"
+msgid "Digit {}"
+msgstr "숫자 {}"
 
 msgctxt "FamilyPage"
 msgid "Do children play on this device?"
@@ -296,6 +312,10 @@ msgctxt "SettingsPage"
 msgid "Layout"
 msgstr "레이아웃"
 
+msgctxt "SettingsPage"
+msgid "Leave them out again"
+msgstr "다시 제외하기"
+
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "간단히"
@@ -332,6 +352,10 @@ msgctxt "Shots"
 msgid "Next picture"
 msgstr "다음 사진"
 
+msgctxt "GatePage"
+msgid "No"
+msgstr "아니요"
+
 msgctxt "FamilyPage"
 msgid "No children play here"
 msgstr "어린이는 게임하지 않음"
@@ -351,6 +375,10 @@ msgstr "아직 찾은 게임이 없습니다"
 msgctxt "SettingsPage"
 msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "이 시스템에서 키링을 찾지 못해 Crumpet Games는 로그인 정보를 본인만 읽을 수 있는 비공개 파일에 보관합니다. 키링은 이를 암호화해 보관하고 시스템에 로그인하면 열립니다."
+
+msgctxt "GatePage"
+msgid "No, I am not"
+msgstr "아니요, 아닙니다"
 
 msgctxt "LibraryPage"
 msgid "None of your games fit"
@@ -720,6 +748,10 @@ msgctxt "Shelves"
 msgid "Show fewer"
 msgstr "간략히 보기"
 
+msgctxt "SettingsPage"
+msgid "Show them, with the PIN"
+msgstr "PIN을 입력하고 표시하기"
+
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
 msgstr "브라우저에서 로그인"
@@ -1044,6 +1076,10 @@ msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "알아 둘 점"
 
+msgctxt "GatePage"
+msgid "Yes, I am 18 or over"
+msgstr "예, 만 18세 이상입니다"
+
 msgctxt "FamilyPage"
 msgid "Yes, switch on family mode"
 msgstr "네, 가족 모드 켜기"
@@ -1059,6 +1095,14 @@ msgstr "보유 중"
 msgctxt "Notice"
 msgid "Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."
 msgstr "어느 스토어의 게임이든 여기서는 하나의 라이브러리에 모이며, 스토어 페이지는 다음 게임을 고르는 데 도움을 줍니다."
+
+msgctxt "SettingsPage"
+msgid "Your games for adults are in the library until Crumpet Games is closed."
+msgstr "Crumpet Games를 닫을 때까지 성인용 게임이 라이브러리에 표시됩니다."
+
+msgctxt "SettingsPage"
+msgid "Your games that a store marks as being for adults are left out of the library."
+msgstr "스토어에서 성인용으로 표시한 게임은 라이브러리에 표시되지 않습니다."
 
 msgctxt "Lists"
 msgid "Your lists"
@@ -1128,6 +1172,10 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "참고 {n}개"
+
+msgctxt "GatePage"
+msgid "{} of 4 digits"
+msgstr "4자리 중 {}자리"
 
 msgctxt "AppWindow"
 msgid "{}. Everything shown works here."

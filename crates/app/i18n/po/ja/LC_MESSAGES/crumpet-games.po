@@ -64,6 +64,14 @@ msgctxt "Folders"
 msgid "Cancel"
 msgstr "キャンセル"
 
+msgctxt "GatePage"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "GatePage"
+msgid "Cancel the PIN"
+msgstr "PIN の入力をキャンセル"
+
 msgctxt "RetroCard"
 msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
 msgstr "昔のゲーム機やパソコンのゲームを保存しているフォルダーを選ぶと、ライブラリに表示されます。ゲームは RetroArch で動きます。Crumpet Games はフォルダーを読み取るだけで、こうしたゲームを探したりダウンロードしたりはしません。"
@@ -71,6 +79,10 @@ msgstr "昔のゲーム機やパソコンのゲームを保存しているフォ
 msgctxt "Folders"
 msgid "Choose this folder"
 msgstr "このフォルダーを選ぶ"
+
+msgctxt "GatePage"
+msgid "Clear"
+msgstr "消去"
 
 msgctxt "SearchField"
 msgid "Clear search"
@@ -99,6 +111,10 @@ msgstr "ダーク"
 msgctxt "SettingsPage"
 msgid "Desktop"
 msgstr "デスクトップ"
+
+msgctxt "Digit"
+msgid "Digit {}"
+msgstr "数字の {}"
 
 msgctxt "FamilyPage"
 msgid "Do children play on this device?"
@@ -296,6 +312,10 @@ msgctxt "SettingsPage"
 msgid "Layout"
 msgstr "レイアウト"
 
+msgctxt "SettingsPage"
+msgid "Leave them out again"
+msgstr "もう一度除外する"
+
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "詳細を隠す"
@@ -332,6 +352,10 @@ msgctxt "Shots"
 msgid "Next picture"
 msgstr "次の画像"
 
+msgctxt "GatePage"
+msgid "No"
+msgstr "いいえ"
+
 msgctxt "FamilyPage"
 msgid "No children play here"
 msgstr "子どもは遊びません"
@@ -351,6 +375,10 @@ msgstr "まだゲームが見つかっていません"
 msgctxt "SettingsPage"
 msgid "No keyring was found on this system, so Crumpet Games keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "このシステムにはキーリングが見つからなかったため、Crumpet Games はサインイン情報をあなただけが読める非公開ファイルに保存します。キーリングなら暗号化して保存され、ログイン時に開きます。"
+
+msgctxt "GatePage"
+msgid "No, I am not"
+msgstr "いいえ、違います"
 
 msgctxt "LibraryPage"
 msgid "None of your games fit"
@@ -720,6 +748,10 @@ msgctxt "Shelves"
 msgid "Show fewer"
 msgstr "表示を減らす"
 
+msgctxt "SettingsPage"
+msgid "Show them, with the PIN"
+msgstr "PIN を入力して表示する"
+
 msgctxt "SteamCard"
 msgid "Sign in in a browser"
 msgstr "ブラウザーでサインイン"
@@ -1044,6 +1076,10 @@ msgctxt "SafetyRows"
 msgid "Worth knowing"
 msgstr "知っておくとよいこと"
 
+msgctxt "GatePage"
+msgid "Yes, I am 18 or over"
+msgstr "はい、18 歳以上です"
+
 msgctxt "FamilyPage"
 msgid "Yes, switch on family mode"
 msgstr "はい、ファミリーモードをオンにする"
@@ -1059,6 +1095,14 @@ msgstr "所有しています"
 msgctxt "Notice"
 msgid "Your games are in one library here, whichever store they came from, and the store page helps you choose the next one."
 msgstr "どのストアのゲームも、ここでは 1 つのライブラリにまとまります。ストアのページは次のゲーム選びを手伝います。"
+
+msgctxt "SettingsPage"
+msgid "Your games for adults are in the library until Crumpet Games is closed."
+msgstr "成人向けのゲームは、Crumpet Games を閉じるまでライブラリに表示されます。"
+
+msgctxt "SettingsPage"
+msgid "Your games that a store marks as being for adults are left out of the library."
+msgstr "ストアが成人向けと表示しているゲームは、ライブラリに表示されません。"
 
 msgctxt "Lists"
 msgid "Your lists"
@@ -1128,6 +1172,10 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "注意点 {n} 件"
+
+msgctxt "GatePage"
+msgid "{} of 4 digits"
+msgstr "4 桁中 {} 桁"
 
 msgctxt "AppWindow"
 msgid "{}. Everything shown works here."

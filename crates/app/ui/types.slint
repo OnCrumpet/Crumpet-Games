@@ -8,6 +8,10 @@ export enum Layout { desk, tv }
 // What is shown the first time, before anything else (see welcome.slint).
 export enum WelcomeStep { none, notice, family }
 
+// A question that stands before what was pressed (see gate.slint): whether the person is an
+// adult, or the PIN.
+export enum GateStep { none, adult, pin }
+
 // A key of the on-screen keyboard, as wide as `span` halves of a letter's; one row of them.
 export struct KeyCap {
     label: string,
@@ -334,6 +338,10 @@ export global Store {
     in property <bool> family-here;
     // On, and the age.
     callback set-family(bool, int);
+    // There is a PIN, and it was given to have the person's games for adults shown.
+    in property <bool> family-pin;
+    in property <bool> adults-shown;
+    callback show-adults(bool);
     // What it was told as it was first started.
     callback answer-family(bool, int);
     // The apps that show a PC's games on this device: whether each is here. 0 is Steam
@@ -390,6 +398,17 @@ export global Store {
     // Whether the quiet sounds are on.
     in property <bool> sounds;
     callback set-sounds(bool);
+
+    // What is asked, and how many digits of the PIN are there already.
+    in property <GateStep> gate;
+    in property <string> gate-title;
+    in property <string> gate-text;
+    in property <string> gate-error;
+    in property <int> gate-filled;
+    callback gate-answer(bool);
+    callback gate-digit(string);
+    callback gate-clear();
+    callback gate-cancel();
 
     in property <WelcomeStep> welcome;
     callback welcome-done();

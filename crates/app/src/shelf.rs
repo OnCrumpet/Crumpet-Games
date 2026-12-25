@@ -1,5 +1,6 @@
 //! The games the person has, as cards: on Play, in the library, and on a page each.
 
+use crate::gate::Guarded;
 use crate::marks::{renewed, Mark};
 use crate::pictures::Order as PictureOrder;
 use crate::retro::is_retro;
@@ -13,7 +14,7 @@ use crumpet_fetch::source::steam;
 use crumpet_fetch::steam_titles::Players;
 use crumpet_fetch_accounts::my_games;
 use slint::{ComponentHandle, Model, ModelNotify, ModelRc, ModelTracker, VecModel};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::{Arc, Weak};
 
@@ -162,7 +163,8 @@ impl App {
         let order = PictureOrder::tile(address, format!("{}-games-{kind}", app_key(&game.first().id)), scale);
         // (GOG names a game's cover only when asked for that one game.)
         let of = Some(&game.first().id).filter(|id| !tall && id.source == SourceKind::Gog).cloned();
-        let pixels = self.picture(PictureOrder { exactly: tall, of, ..order });
+        let covered = self.covers_own(game);
+        let pixels = if covered { None } else { self.picture(PictureOrder { exactly: tall, of, ..order }) };
         GameCard {
             id: game.first().id.to_string().into(),
             name: game.name().into(),
@@ -197,17 +199,17 @@ impl App {
         let this = self.looks.fetch_add(1, SeqCst) + 1;
         self.job(
             move |app| {
-                let known = app.all_games(&|| false);
-                app.show(move |app, ui| {
-                    app.looked(ui, this, known);
-                });
-                if app.read_retro() {
-                    let known = app.all_games(&|| false);
+                let meanwhile = |known: Vec<Game>| {
                     app.show(move |app, ui| {
                         app.looked(ui, this, known);
                     });
+                };
+                meanwhile(app.known_games());
+                if app.read_retro() {
+                    meanwhile(app.known_games());
                 }
-                app.all_games(&|| app.looks.load(SeqCst) == this)
+                let going = || app.goes_on(this);
+                app.for_whom(app.all_copies(&going), &going, &meanwhile)
             },
             move |app, ui, all| {
                 if app.looked(ui, this, all) {
@@ -228,9 +230,19 @@ impl App {
         latest
     }
 
-    fn all_games(&self, going: &dyn Fn() -> bool) -> Vec<Game> {
+    /// Is the look with this number still the latest one?
+    pub(crate) fn goes_on(&self, look: usize) -> bool {
+        self.looks.load(SeqCst) == look && !self.over.load(SeqCst)
+    }
+
+    /// The games as far as they are known without asking anybody.
+    fn known_games(&self) -> Vec<Game> {
+        self.for_whom(self.all_copies(&|| false), &|| false, &|_| ())
+    }
+
+    fn all_copies(&self, going: &dyn Fn() -> bool) -> Vec<games::Copy> {
         if self.demo {
-            return games::joined(crate::demo::copies(now_unix()));
+            return crate::demo::copies(now_unix());
         }
         self.catch_up();
         let library = self.library.lock().unwrap().0.clone();
@@ -253,7 +265,19 @@ impl App {
         let bought = my_games::copies(&places, self.catalog.http().as_ref(), going);
         let mut copies: Vec<_> = bought.into_iter().chain(self.retro_copies()).chain(self.on_android()).collect();
         recall(&mut copies, &self.settings.lock().unwrap().started);
-        games::joined(copies)
+        copies
+    }
+
+    /// These games, without those for adults in family mode. While the stores are asked which
+    /// those are, `meanwhile` is given the games as far as that is known.
+    fn for_whom(&self, copies: Vec<games::Copy>, going: &dyn Fn() -> bool, meanwhile: &dyn Fn(Vec<Game>)) -> Vec<Game> {
+        let now = |copies: Vec<games::Copy>| {
+            let mut games = games::joined(copies);
+            self.leave_out_adults(&mut games);
+            games
+        };
+        self.learn_adults(&copies, going, &|| meanwhile(now(copies.clone())));
+        now(copies)
     }
 
     /// The games on an Android device, whichever store they came from, as Android has them.
@@ -280,7 +304,40 @@ impl App {
         Vec::new()
     }
 
-    fn have(self: &Arc<Self>, ui: &AppWindow, all: Vec<Game>) {
+    /// See whether anything was installed, removed or signed in to meanwhile, and only then
+    /// look at everything again: what is on screen is not made anew for nothing.
+    pub(crate) fn look_again(self: &Arc<Self>) {
+        if self.looking_again.swap(true, SeqCst) {
+            return;
+        }
+        self.job(
+            |app| {
+                app.read_retro();
+                let copies = app.all_copies(&|| false);
+                let now = app.for_whom(copies.clone(), &|| false, &|_| ());
+                let changed = *app.games.lock().unwrap() != now;
+                changed || app.adults_owed(&copies)
+            },
+            |app, ui, changed| {
+                app.looking_again.store(false, SeqCst);
+                app.show_accounts(ui);
+                // (One that is under way will say.)
+                if changed && !ui.global::<Store>().get_looking() {
+                    app.look();
+                }
+            },
+        );
+    }
+
+    /// The window is in front again: something may have been installed, or signed in to, or
+    /// family mode switched on, in another.
+    pub(crate) fn come_back(self: &Arc<Self>) {
+        if !self.demo && !self.look_at_family("") {
+            self.look_again();
+        }
+    }
+
+    pub(crate) fn have(self: &Arc<Self>, ui: &AppWindow, all: Vec<Game>) {
         let retro = all.iter().any(|game| is_retro(&game.first().id));
         let shelves =
             crate::shelves(self.platform.os).iter().copied().filter(|shelf| retro || *shelf != SourceKind::Retro);
@@ -293,9 +350,16 @@ impl App {
             // (The last of them may have gone while only they were shown.)
             self.wanted.lock().unwrap().0.source.take_if(|source| *source == SourceKind::Retro);
         }
-        *self.games.lock().unwrap() = all;
+        let before = std::mem::replace(&mut *self.games.lock().unwrap(), all);
         self.show_retro(ui);
         self.show_games(ui);
+        // The store's pages say which games the person has, and which are here.
+        let has = |games: &[Game]| -> HashSet<(AppId, bool)> {
+            games.iter().flat_map(|game| &game.copies).map(|copy| (copy.id.clone(), copy.installed)).collect()
+        };
+        if has(&before) != has(&self.games.lock().unwrap()) {
+            self.show_found_again(ui);
+        }
     }
 
     /// Play's and the library's cards, made again.
@@ -408,9 +472,11 @@ impl App {
         ids: Vec<AppId>,
         show: impl Fn(&AppWindow, Option<slint::Image>) + Send + 'static,
     ) {
+        // (Of something for adults there is none before the PIN.)
+        let covered = ids.iter().any(|id| self.game(&id.to_string()).is_some_and(|game| self.covers_own(&game)));
         self.job(
             move |app| {
-                ids.iter().find_map(|id| {
+                ids.iter().filter(|_| !covered).find_map(|id| {
                     let address = match app.demo {
                         true => crate::demo::wide(id),
                         false => app.catalog.page_art(id).hero,
@@ -429,6 +495,8 @@ impl App {
 
     pub(crate) fn turn_to(self: &Arc<Self>, page: Page) {
         if let Some(ui) = self.ui.upgrade() {
+            // (Changed in another Crumpet app, it is gone by here as well.)
+            let _ = self.look_at_family("");
             ui.global::<Store>().set_game_open(false);
             self.trail.lock().unwrap().clear();
             self.let_empty_lists_go(&ui);
@@ -460,6 +528,14 @@ impl App {
     pub(crate) fn open(self: &Arc<Self>, id: &str) {
         let (Some(ui), Some(at)) = (self.ui.upgrade(), AppId::parse(id)) else { return };
         let listed = self.listed(&at);
+        // Something for adults: whether they are one is asked first, once, or the PIN.
+        let mine = self.game(id);
+        let page = self.extra(&at).page;
+        let adult = listed.iter().chain(&page).any(|game| self.covers(game, mine.is_some()))
+            || mine.as_ref().is_some_and(|game| self.covers_own(game));
+        if adult && !self.lets_through(&ui, mine.is_some(), Guarded::Open(id.to_string())) {
+            return;
+        }
         self.remember_page(&ui, id);
         self.open_known(id, listed);
     }
