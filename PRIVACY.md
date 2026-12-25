@@ -17,12 +17,16 @@ In Crumpet's folder (`~/.config/crumpet` on Linux), in files only you can read:
 - **The sign-in window's own storage** for Steam, GOG, Epic and Amazon (`steam-session`,
   `gog-session`, `epic-session`, `amazon-session`), as a browser keeps a site signed in.
 
+If you sign in to Epic, what Epic says of the games you own is also kept by Legendary, the program
+that speaks to Epic, in the folder `Epic` where the programs Crumpet's apps install go
+(`~/Applications` on Linux). For Amazon it is Nile, in the folder `Amazon` there.
+
 GOG's, Epic's and Amazon's keys to your accounts there are kept in your system's keyring where there is
 one, and in `secrets.json`, a file only you can read, where there is none. Pictures and answers fetched
 from the stores are kept for a while in the cache folder (`~/.cache/crumpet` on Linux).
 
 Signing out of a store in Settings removes its list, what the store said of the games on it, its
-key and the window's storage. Where
+key, the window's storage and what Legendary or Nile kept. Where
 Crumpet Market had Steam make a Steam Web API key for you, signing out of Steam here asks
 Steam to take it away, and says so if that did not get through.
 
@@ -50,6 +54,7 @@ own privacy policy applies. No sign-in is sent unless it is said here.
 | You sign in to Amazon | Amazon; and GitHub, where the makers of Nile publish it | Amazon learns that this device signed in, and lists it among your account's devices, since Nile, the open program that speaks to Amazon, does so as Amazon's own app. Signing out takes it off that list. GitHub learns that this device fetched Nile |
 | You search, not on Android | GitHub, for the list of games of Battle.net, Ubisoft Connect, the EA app and Rockstar's launcher; Microsoft, for the games in Xbox Cloud Gaming | That someone fetched those lists, and the country it is asked for. What you searched for is not sent there |
 | You start an Epic game, signed in to Epic | Epic | That you start a game there: it gives a one-time code, with which the game knows who plays |
+| You start an Epic game, signed in to Epic | Epic; Legendary's own server (`api.legendary.gl`) | That you start a game there: it gives a one-time code, with which the game knows who plays. Legendary asks for it, and may ask its own server as it does when you sign in |
 
 Installing a Steam game, and starting one, is handed to the Steam app. Your own files for older
 consoles are read on your device, and nobody is asked about them.
