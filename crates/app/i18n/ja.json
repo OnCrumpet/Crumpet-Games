@@ -256,6 +256,7 @@
  "No, I am not": "いいえ、違います",
  "Nobody scanned the code in five minutes. Try again when you are ready.": "5 分以内にコードが読み取られませんでした。準備ができたらもう一度お試しください。",
  "None of the files in recent releases work on {}.": "最近のリリースには {} で使えるファイルがありません。",
+ "None of this project's newest releases is of the app you have.": "このプロジェクトの最新リリースの中に、お使いのアプリのものはありません。",
  "None of your games fit": "条件に合うゲームがありません",
  "Not for this device": "このデバイス非対応",
  "Not installed": "未インストール",
