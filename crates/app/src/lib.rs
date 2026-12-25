@@ -261,7 +261,11 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(not(target_os = "android"))]
     crumpet_kit::gamepad::listen(&ui, |ui: &AppWindow| ui.global::<Store>().get_gamepad().then_some(true));
     let timer = options.screenshot.clone().map(|path| take_picture(&ui, path));
-    ui.run()?;
+    let ran = ui.run();
+    // (A sign-out under way: nobody could tell Amazon later.)
+    #[cfg(not(target_os = "android"))]
+    crumpet_fetch_install::nile::until_told();
+    ran?;
     drop(timer);
     Ok(())
 }

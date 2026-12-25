@@ -162,9 +162,29 @@ fn signing_in_and_out_changes_the_shared_library_and_leaves_the_rest_of_it_alone
     assert_eq!(app.keeper.take(secrets::EPIC), None);
     app.amazon_answered(&ui, Err(crumpet_fetch::Error::NotFound("x".into())));
     assert!(store.get_amazon_in(), "a refusal signs nobody out");
+    // One that cannot be written down did not happen: a second try still has the key.
+    let (file, aside) = (&app.files.library, app.files.library.with_extension("aside"));
+    std::fs::rename(file, &aside).unwrap();
+    std::fs::create_dir_all(file.join("in the way")).unwrap();
+    app.amazon_sign_out();
+    assert!(store.get_notice().starts_with("Could not sign out"), "{}", store.get_notice());
+    assert!(app.library.lock().unwrap().0.amazon.is_some());
+    assert_eq!(app.keeper.take(secrets::AMAZON).as_deref(), Some("amazon's own key"));
+    std::fs::remove_dir_all(file).unwrap();
+    std::fs::rename(&aside, file).unwrap();
     app.amazon_sign_out();
     assert!(!store.get_amazon_in() && kept().amazon.is_none());
     assert_eq!(app.keeper.take(secrets::AMAZON), None);
+    // (There is no Nile here to tell Amazon with.) The same where the key is not to be had.
+    let not_told =
+        |why: &str| assert!(store.get_notice().contains("Amazon could not be told"), "{why}: {}", store.get_notice());
+    not_told("without Nile");
+    app.say(&ui, "", false);
+    app.amazon_sign_out();
+    assert_eq!(store.get_notice(), "", "nobody was signed in");
+    app.library.lock().unwrap().0.amazon = Some(account.clone());
+    app.amazon_sign_out();
+    not_told("without a key");
     // One that came to nothing leaves nothing behind; but while another is under way, here
     // or in another Crumpet app, what is there is that one's.
     assert!(!app.epic_answered(&ui, Ok(None)));

@@ -248,7 +248,8 @@ impl App {
         let library = self.library.lock().unwrap().0.clone();
         // What the accounts own there has pages here, sold to anyone else or not.
         self.catalog.set_epic_owned(library.epic.as_ref().map(|a| a.owned.clone()).unwrap_or_default());
-        self.catalog.set_amazon_owned(library.amazon.as_ref().map(|a| a.owned.clone()).unwrap_or_default());
+        let amazons = library.amazon.as_ref().map(|a| a.owned.clone()).unwrap_or_default();
+        self.catalog.set_amazon_owned(amazons, &library.library);
         let os = self.platform.os;
         let places = my_games::Places {
             steam: library.steam.as_ref(),

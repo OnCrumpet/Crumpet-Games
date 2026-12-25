@@ -780,7 +780,14 @@ impl App {
                     true => app.amazon_answered(ui, answer),
                     false => {
                         // Stopped meanwhile: this device is none of the account's after all.
-                        app.tell_amazon_no_more(answer.ok().flatten().map(|(key, _)| key));
+                        match answer {
+                            Ok(Some((key, _))) => app.tell_amazon_no_more(Some(key)),
+                            // (Only the person can mend that.)
+                            Err(e) if e.to_string() == nile::still_on_the_list().to_string() => {
+                                app.say(ui, &format!("Could not sign in to Amazon: {e}"), true)
+                            }
+                            _ => {}
+                        }
                         false
                     }
                 };
@@ -793,10 +800,10 @@ impl App {
     }
 
     /// Take this device off the account's own list of them, which is where the key ends.
+    /// (Without a key, as when the keyring did not answer, Amazon cannot be told: that is said.)
     fn tell_amazon_no_more(self: &Arc<Self>, key: Option<String>) {
-        let Some(key) = key else { return };
         self.job(
-            move |app| nile::signed_out(&app.dirs, Some(&key)),
+            move |app| nile::signed_out(&app.dirs, key.as_deref()),
             |app, ui, told| {
                 if !told {
                     app.say(ui, "Signed out of Amazon on this device, but Amazon could not be told. To end the sign-in there too, remove \"Amazon Games\" from the devices in your Amazon account.", false);
@@ -831,6 +838,12 @@ impl App {
             }
         };
         let many = account.owned.len();
+        // One from an earlier sign-in, or from another Crumpet app's meanwhile, is written over
+        // here: Amazon is told, or that device would stay on the account's list for good.
+        // (Quietly: it may have ended long ago.)
+        if let Some(older) = self.keeper.take(secrets::AMAZON).filter(|older| *older != key) {
+            self.job(move |app| nile::signed_out(&app.dirs, Some(&older)), |_, _, _| {});
+        }
         let written = self.keeper.put(secrets::AMAZON, &key).and_then(|()| {
             let owed = self.keeper.owed();
             self.save(|library| {
@@ -859,7 +872,13 @@ impl App {
     pub(crate) fn amazon_sign_out(self: &Arc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
         self.amazon_stop();
-        let key = self.keeper.look(secrets::AMAZON).flatten();
+        // (Another Crumpet app may have signed out meanwhile, and told Amazon.)
+        self.catch_up();
+        if self.library.lock().unwrap().0.amazon.is_none() {
+            return self.show_accounts(&ui);
+        }
+        let key = self.keeper.take(secrets::AMAZON);
+        let account = self.library.lock().unwrap().0.amazon.clone();
         self.keeper.forget(secrets::AMAZON);
         let owed = self.keeper.owed();
         let written = self.save(|library| {
@@ -867,6 +886,16 @@ impl App {
             library.sign_ins.signed_out = owed;
         });
         if let Err(e) = written {
+            // Still signed in, then, and the key is what a second try tells Amazon with.
+            // Where it cannot be kept again, Amazon is told now or never.
+            match key {
+                Some(key) if self.keeper.put(secrets::AMAZON, &key).is_err() => self.tell_amazon_no_more(Some(key)),
+                _ => {
+                    let library = &mut self.library.lock().unwrap().0;
+                    library.amazon = account;
+                    library.sign_ins.signed_out = self.keeper.owed();
+                }
+            }
             return self.say(&ui, &format!("Could not sign out: {e}"), true);
         }
         self.clear_session("amazon"); // (not shown)
