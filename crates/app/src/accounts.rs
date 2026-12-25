@@ -511,8 +511,8 @@ impl App {
     }
 
     /// Epic's own page, in a small window beside this one. What speaks to Epic from there on
-    /// is Legendary, a program of its own that Crumpet Fetch fetches and runs, and that is
-    /// where the keyring is given Epic's key. [Nobody has signed in to a real account yet.]
+    /// is Legendary, a program of its own that Crumpet Fetch fetches and runs. [Nobody has
+    /// signed in to a real account yet.]
     pub(crate) fn epic_window(self: &Arc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
         let this = self.epic_asked.fetch_add(1, SeqCst) + 1;
