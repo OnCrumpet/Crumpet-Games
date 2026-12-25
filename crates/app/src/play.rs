@@ -193,6 +193,10 @@ impl App {
         let Some(program) = self.program_of(&id) else {
             return self.say(ui, "This game is not where it was installed any more.", true);
         };
+        // (That can take Epic a moment, and a second press would start the game twice.)
+        if !self.epic_opening.lock().unwrap().insert(id.clone()) {
+            return;
+        }
         self.say(ui, &format!("Opening {}…", game.name()), false);
         let started = id.clone();
         self.job(
@@ -207,9 +211,12 @@ impl App {
                 };
                 install::launch_timed_with(&program, &words, Box::new(played)).map(|_| ())
             },
-            move |app, ui, answer| match answer {
-                Ok(()) => app.played(ui, &started, 0),
-                Err(e) => app.say(ui, &format!("Couldn't open it. {e}"), true),
+            move |app, ui, answer| {
+                app.epic_opening.lock().unwrap().remove(&started);
+                match answer {
+                    Ok(()) => app.played(ui, &started, 0),
+                    Err(e) => app.say(ui, &format!("Couldn't open it. {e}"), true),
+                }
             },
         );
     }

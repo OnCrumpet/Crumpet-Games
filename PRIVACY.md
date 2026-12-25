@@ -17,12 +17,16 @@ In Crumpet's folder (`~/.config/crumpet` on Linux), in files only you can read:
 - **The sign-in window's own storage** for Steam, GOG and Epic (`steam-session`, `gog-session`,
   `epic-session`), as a browser keeps a site signed in.
 
+If you sign in to Epic, what Epic says of the games you own is also kept by Legendary, the program
+that speaks to Epic, in the folder `Epic` where the programs Crumpet's apps install go
+(`~/Applications` on Linux).
+
 GOG's and Epic's keys to your accounts there are kept in your system's keyring where there is
 one, and in `secrets.json`, a file only you can read, where there is none. Pictures and answers fetched
 from the stores are kept for a while in the cache folder (`~/.cache/crumpet` on Linux).
 
 Signing out of a store in Settings removes its list, what the store said of the games on it, its
-key and the window's storage. Where
+key, the window's storage and what Legendary kept. Where
 Crumpet Market had Steam make a Steam Web API key for you, signing out of Steam here asks
 Steam to take it away, and says so if that did not get through.
 
@@ -47,7 +51,7 @@ own privacy policy applies. No sign-in is sent unless it is said here.
 | You sign in to Steam or GOG | That store | That this device signed in, and that the list of what you own was read. With Steam's square code, the key Steam gives is used once to read the list and is not kept |
 | You start a GOG game, signed in to GOG, on Linux | GOG; GitHub, where the makers of Comet publish it | As with Crumpet Market: your saves are brought from GOG's cloud and sent there, GOG is told how long you played, and Comet, an open program that stands in for GOG Galaxy, is fetched and records what the game reports. What you switched off about this in Crumpet Market stays off here |
 | You sign in to Epic | Epic; GitHub, where the makers of Legendary publish it; and Legendary's own server (`api.legendary.gl`) | Epic learns that this device signed in, as its own launcher would. GitHub learns that this device fetched Legendary, the open program that speaks to Epic. Legendary asks its own server, at most once a day, for the numbers Epic's launcher goes by; nothing of your account is in that |
-| You start an Epic game, signed in to Epic | Epic | That you start a game there: it gives a one-time code, with which the game knows who plays |
+| You start an Epic game, signed in to Epic | Epic; Legendary's own server (`api.legendary.gl`) | That you start a game there: it gives a one-time code, with which the game knows who plays. Legendary asks for it, and may ask its own server as it does when you sign in |
 
 Installing a Steam game, and starting one, is handed to the Steam app. Your own files for older
 consoles are read on your device, and nobody is asked about them.

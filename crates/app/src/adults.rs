@@ -19,7 +19,8 @@ use std::time::{Duration, Instant};
 
 /// How many games Steam is asked about at a time: more make the address too long.
 const AT_A_TIME: usize = 100;
-/// After this many questions in a row without an answer the others wait for another time.
+/// After this many questions in a row that a store gave no answer to, its others wait for
+/// another time.
 const PATIENCE: usize = 3;
 /// How many of those that are asked about one by one are shown and written down together.
 const A_FEW: usize = 10;
@@ -141,25 +142,27 @@ fn ask_stores(
             None => break,
         }
     }
-    let (mut said, mut unanswered) = (Known::new(), 0);
-    let one_by_one = [SourceKind::Gog, SourceKind::Epic, SourceKind::Flathub].into_iter().flat_map(unknown);
-    for id in one_by_one {
-        if !going() || unanswered >= PATIENCE {
-            break;
-        }
-        match page(id) {
-            Ok(game) => {
-                said.insert(id.to_string(), game.adult);
-                unanswered = 0;
+    let mut said = Known::new();
+    for store in [SourceKind::Gog, SourceKind::Epic, SourceKind::Flathub] {
+        let mut unanswered = 0;
+        for id in unknown(store) {
+            if !going() || unanswered >= PATIENCE {
+                break;
             }
-            // (No longer sold: nobody says anything of it.)
-            Err(Error::NotFound(_)) => {
-                said.insert(id.to_string(), false);
+            match page(id) {
+                Ok(game) => {
+                    said.insert(id.to_string(), game.adult);
+                    unanswered = 0;
+                }
+                // (No longer sold: nobody says anything of it.)
+                Err(Error::NotFound(_)) => {
+                    said.insert(id.to_string(), false);
+                }
+                Err(_) => unanswered += 1,
             }
-            Err(_) => unanswered += 1,
-        }
-        if said.len() >= A_FEW {
-            learnt(std::mem::take(&mut said));
+            if said.len() >= A_FEW {
+                learnt(std::mem::take(&mut said));
+            }
         }
     }
     if !said.is_empty() {
@@ -358,6 +361,13 @@ mod tests {
             Err(Error::Cancelled)
         };
         assert!(handed(&Known::from([("steam:7".into(), true)]), &|| true, &silent).len() == 1);
-        assert_eq!(asked.get(), PATIENCE);
+        assert_eq!(asked.get(), PATIENCE + 1, "and Epic's one game was asked about all the same");
+        // One store that does not answer keeps the others from nothing.
+        let only_epic = |id: &AppId| match id.source {
+            SourceKind::Epic => page(id),
+            _ => Err(Error::Cancelled),
+        };
+        let all = handed(&Known::new(), &|| true, &only_epic);
+        assert!(all.last().unwrap()["epic:aa11"]);
     }
 }
