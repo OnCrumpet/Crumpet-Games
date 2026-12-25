@@ -460,7 +460,7 @@ export component StorePage inherits Scrolled {
         padding: root.edge;
         spacing: 18px;
         Head { text: @tr("Store"); compact: root.compact; field := SearchField {
-            placeholder: Store.android ? @tr("Search Google Play and F-Droid games") : @tr("Search Steam, GOG and Flathub games");
+            placeholder: Store.android ? @tr("Search Google Play and F-Droid games") : @tr("Search Steam, GOG, Epic and Flathub games");
             text <=> Store.query;
             leave(on) => { Store.move-to(on ? 1 : 0, false); }
             accepted(words) => { if (Store.android) { away.focus(); } Store.search(words); }

@@ -1,17 +1,20 @@
-//! Signing in to Steam and GOG, for what the person owns there. A sign-in is every
+//! Signing in to Steam, GOG and Epic, for what the person owns there. A sign-in is every
 //! Crumpet app's: made in Crumpet Market it counts here, and the other way round.
 //!
 //! Crumpet Fetch does it (`crumpet-fetch-accounts`); this shows how far it has got.
 
-use crate::{i18n, App, AppWindow, Store};
-use crumpet_fetch::account::{GogAccount, SteamAccount};
+use crate::{i18n, App, AppWindow, Layout, Store};
+use crumpet_fetch::account::{EpicAccount, GogAccount, SteamAccount};
 use crumpet_fetch::error::{Error, Result};
 use crumpet_fetch::library::{Library, Opened};
 use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::parental::Family;
+use crumpet_fetch_accounts::epic_account;
+use crumpet_fetch_accounts::gog_account::HandedBack;
 use crumpet_fetch_accounts::steam_key::Owed;
 use crumpet_fetch_accounts::steam_qr::{self, Poll};
 use crumpet_fetch_accounts::{gog_account, my_games, secrets, steam_account, steam_key, steam_played, sync, window};
+use crumpet_fetch_install::{install, legendary};
 use slint::ComponentHandle;
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
@@ -22,6 +25,8 @@ const NOT_ASKED: i32 = 0;
 const IN_WINDOW: i32 = 1;
 const BY_CODE: i32 = 2;
 
+/// The file Crumpet Browser's answer comes back in.
+const HAND_BACK: &str = "epic.json"; // (not shown)
 /// A key could not be taken away on Steam.
 const KEY_STAYS: &str = "A Steam Web API key Crumpet Market made may still be on your Steam account. You can remove it on Steam's own page for it.";
 
@@ -128,11 +133,13 @@ impl App {
     pub(crate) fn show_accounts(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let library = self.library.lock().unwrap();
-        let (steam, gog) = (&library.0.steam, &library.0.gog);
+        let (steam, gog, epic) = (&library.0.steam, &library.0.gog, &library.0.epic);
         store.set_steam_in(steam.is_some());
         store.set_gog_in(gog.is_some());
+        store.set_epic_in(epic.is_some());
         store.set_steam_has(steam.as_ref().map(|a| games_and_tools(a.owned.len())).unwrap_or_default().into());
         store.set_gog_has(gog.as_ref().map(|a| games(a.owned.len())).unwrap_or_default().into());
+        store.set_epic_has(epic.as_ref().map(|a| games(a.owned.len())).unwrap_or_default().into());
         store.set_keys_place(match () {
             _ if self.keeper.place() == secrets::Place::File => 1,
             _ if self.keeper.in_trouble() => 2,
@@ -309,7 +316,7 @@ impl App {
     }
 
     /// The folder in which the sign-in window keeps a store's session.
-    fn session(&self, site: &str) -> std::path::PathBuf {
+    pub(crate) fn session(&self, site: &str) -> std::path::PathBuf {
         self.dirs.config.join(format!("{site}-session")) // (not shown)
     }
 
@@ -337,6 +344,7 @@ impl App {
         if self.demo || self.platform.os == crumpet_fetch::platform::Os::Android {
             return;
         }
+        self.settle_epic_sign_in(ui);
         let signed_in = self.library.lock().unwrap().0.steam.as_ref().map(|account| account.steamid.clone());
         let session = window::session_kept(&self.session("steam")); // (not shown)
         match steam_key::owed(&self.dirs.config, signed_in.as_deref(), session) {
@@ -352,6 +360,7 @@ impl App {
                 // (Said as a window opens on it, if it still cannot be cleared then.)
                 let _ = app.window.settle("steam", &app.session("steam")); // (not shown)
                 let _ = app.window.settle("gog", &app.session("gog")); // (not shown)
+                let _ = app.window.settle("epic", &app.session("epic")); // (not shown)
             },
             |_, _, ()| {},
         );
@@ -498,6 +507,200 @@ impl App {
         self.forget_adults(SourceKind::Gog);
         self.show_accounts(&ui);
         self.say(&ui, "Signed out of GOG on this device", false);
+        self.look();
+    }
+
+    /// Epic's own page, in a small window beside this one. What speaks to Epic from there on
+    /// is Legendary, a program of its own that Crumpet Fetch fetches and runs. [Nobody has
+    /// signed in to a real account yet.]
+    pub(crate) fn epic_window(self: &Arc<Self>) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        let this = self.epic_asked.fetch_add(1, SeqCst) + 1;
+        ui.global::<Store>().set_epic_state(IN_WINDOW);
+        if self.demo {
+            return;
+        }
+        let by_remote = ui.global::<Store>().get_layout() == Layout::Tv;
+        let ask = move |app: &Arc<App>| {
+            let mut going = || app.epic_asked.load(SeqCst) == this;
+            let answer = if by_remote { app.ask_browser_for_epic(&going) } else { Err(None) };
+            let code = match answer {
+                Ok(HandedBack::Code(code)) => Some(code),
+                Ok(HandedBack::Declined) => None,
+                other => {
+                    let why = match other {
+                            Err(why) => why,
+                            Ok(_) => Some("The Crumpet Browser on this device is from before it could sign you in to Epic. Update Crumpet Browser to sign in with the remote. The sign-in window is opening instead.".to_string()),
+                        };
+                    if let Some(why) = why {
+                        app.show(move |app, ui| app.say(ui, &why, false));
+                    }
+                    app.window.ask("epic", &app.session("epic"))? // (not shown)
+                }
+            };
+            let Some(code) = code else { return Ok(None) };
+            let http = app.catalog.http();
+            match legendary::sign_in(http.as_ref(), &app.dirs, &code, &mut going) {
+                Err(Error::Cancelled) => Ok(None),
+                answer => answer.map(Some),
+            }
+        };
+        self.job(
+            // (No other Crumpet app takes the window's session for one left over meanwhile.)
+            move |app| (window::signing_in(&app.session("epic")), ask(app)), // (not shown)
+            move |app, ui, (turn, answer)| {
+                let signed_in = app.epic_asked.load(SeqCst) == this && app.epic_answered(ui, answer);
+                drop(turn);
+                if !signed_in {
+                    app.settle_epic_sign_in(ui);
+                }
+            },
+        );
+    }
+
+    /// On a TV Epic's page opens in Crumpet Browser, which a remote can drive, and the
+    /// one-time code it ends with comes back in a file only this person can read. Where
+    /// that cannot be done, why not. [Tried with a stand-in for Crumpet Browser.]
+    pub(crate) fn ask_browser_for_epic(
+        &self,
+        going: &dyn Fn() -> bool,
+    ) -> std::result::Result<HandedBack, Option<String>> {
+        let Some(browser) = install::find_tv_browser(&self.dirs) else {
+            return Err(Some("Crumpet Browser, which a remote can drive, is not on this device. Crumpet Market can install it. The sign-in window is opening instead.".to_string()));
+        };
+        let answered = (|| {
+            let folder = self.dirs.cache.join("hand-back"); // (not shown)
+            std::fs::create_dir_all(&folder)?;
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o700))?;
+            }
+            self.forget_hand_back();
+            let file = folder.join(HAND_BACK);
+            install::launch_with(&browser.program, &browser.args_writing(&epic_account::browser_args(&file), &folder))?;
+            // (One that knows the request says so as soon as it has started.)
+            gog_account::await_hand_back(&file, Duration::from_secs(25), Duration::from_secs(600), going)
+        })();
+        self.forget_hand_back();
+        answered.map_err(|e: Error| {
+            Some(format!("Crumpet Browser could not be used to sign in ({e}). The sign-in window is opening instead."))
+        })
+    }
+
+    /// Before asking, after the answer and when nobody waits any more: a Crumpet Browser
+    /// that answers late must not leave a code lying there.
+    fn forget_hand_back(&self) {
+        let file = self.dirs.cache.join("hand-back").join(HAND_BACK); // (not shown)
+        let _ = std::fs::remove_file(file.with_extension("json.asked")); // (not shown)
+        let _ = std::fs::remove_file(file);
+    }
+
+    /// After a sign-in that came to nothing, and at the start, for one Crumpet Games was
+    /// closed in the middle of: with nobody signed in, neither the window's own session nor
+    /// what Legendary noted of the account stays, or the next person to press "Sign in"
+    /// would come in as the one before.
+    pub(crate) fn settle_epic_sign_in(self: &Arc<Self>, ui: &AppWindow) {
+        // (Another sign-in that has begun since clears up after itself.)
+        let nothing = !window::session_kept(&self.session("epic")) && !legendary::home(&self.dirs).exists();
+        if nothing || ui.global::<Store>().get_epic_state() != NOT_ASKED || self.signed_in_to_epic() {
+            return;
+        }
+        // Another Crumpet app may have signed in: the library they share says so.
+        let library = self.files.library.clone();
+        let nobody = move || match Library::open(&library) {
+            (library, Opened::Read | Opened::Fresh) => library.epic.is_none(),
+            _ => false,
+        };
+        self.job(
+            move |app| {
+                // (not shown)
+                app.window.came_to_nothing("epic", &app.session("epic"), nobody, || {
+                    app.forget_hand_back();
+                    legendary::signed_out(&app.dirs);
+                })
+            },
+            |app, ui, cleared| {
+                if let Err(e) = cleared {
+                    app.say(ui, &e.to_string(), true);
+                }
+            },
+        );
+    }
+
+    fn signed_in_to_epic(&self) -> bool {
+        self.library.lock().unwrap().0.epic.is_some()
+    }
+
+    pub(crate) fn epic_stop(&self) {
+        self.epic_asked.fetch_add(1, SeqCst);
+        self.forget_hand_back();
+        self.window.close();
+        if let Some(ui) = self.ui.upgrade() {
+            ui.global::<Store>().set_epic_state(NOT_ASKED);
+        }
+    }
+
+    /// The key goes to the keyring and what is owned to the library: both, or neither. Says
+    /// whether somebody is signed in now.
+    pub(crate) fn epic_answered(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        answer: Result<Option<(String, EpicAccount)>>,
+    ) -> bool {
+        ui.global::<Store>().set_epic_state(NOT_ASKED);
+        let (key, account) = match answer {
+            Ok(Some(signed_in)) => signed_in,
+            Ok(None) => return false,
+            Err(e) => {
+                self.say(ui, &format!("Could not sign in to Epic: {e}"), true);
+                return false;
+            }
+        };
+        let many = account.owned.len();
+        let written = self.keeper.put(secrets::EPIC, &key).and_then(|()| {
+            let owed = self.keeper.owed();
+            self.save(|library| {
+                library.epic = Some(account);
+                library.sign_ins.signed_out = owed;
+            })
+        });
+        if let Err(e) = written {
+            // (A keyring that did not answer may yet take it: that it is to be forgotten is
+            // written down, where that can be.)
+            self.keeper.forget(secrets::EPIC);
+            let owed = self.keeper.owed();
+            let _ = self.save(|library| {
+                library.epic = None;
+                library.sign_ins.signed_out = owed;
+            });
+            self.say(ui, &format!("Could not sign in to Epic: {e}"), true);
+            return false;
+        }
+        self.show_accounts(ui);
+        self.say(ui, &format!("Signed in to Epic. In your library: {}.", games(many)), false);
+        self.look();
+        true
+    }
+
+    pub(crate) fn epic_sign_out(self: &Arc<Self>) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        self.epic_stop();
+        self.keeper.forget(secrets::EPIC);
+        let owed = self.keeper.owed();
+        let written = self.save(|library| {
+            library.epic = None;
+            library.sign_ins.signed_out = owed;
+        });
+        if let Err(e) = written {
+            return self.say(&ui, &format!("Could not sign out: {e}"), true);
+        }
+        self.clear_session("epic"); // (not shown)
+        self.forget_adults(SourceKind::Epic);
+        // What Legendary noted of the account goes too, once it is not in use.
+        self.job(|app| legendary::signed_out(&app.dirs), |_, _, ()| {});
+        self.show_accounts(&ui);
+        self.say(&ui, "Signed out of Epic on this device", false);
         self.look();
     }
 

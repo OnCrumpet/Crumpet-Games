@@ -12,13 +12,13 @@ use slint::Rgba8Pixel;
 const DAY: u64 = 86_400;
 const HOUR: u64 = 3_600;
 
-/// Name, stores (S, G, F, R for a file: a capital where it is installed; all after a dash: not owned), hours played, days since,
+/// Name, stores (S, G, E for Epic, F, R for a file: a capital where it is installed; all after a dash: not owned), hours played, days since,
 /// who can play (1 alone, 2 together, 3 on one screen as well), sky, ground, sun.
 type Made = (&'static str, &'static str, u64, u64, u8, u32, u32, u32);
 const GAMES: [Made; 30] = [
     ("Saltwick Station", "S", 41, 0, 1, 0x234a73, 0xb9543a, 0xf3e6c4),
     ("Kite Harbour", "Sg", 12, 3, 3, 0x8fd0dc, 0x2c7567, 0xf6c453),
-    ("Orbit Post", "G", 5, 9, 2, 0x2a1d52, 0xef8354, 0xf4e9ff),
+    ("Orbit Post", "Ge", 5, 9, 2, 0x2a1d52, 0xef8354, 0xf4e9ff),
     ("Moss & Lantern", "F", 2, 20, 1, 0x1f3d31, 0xd4573f, 0xf6e7c8),
     ("Pocket Rally", "S", 0, 0, 3, 0x3a2f8f, 0x2f8f5b, 0xffd84d),
     ("Paper Comet", "s", 0, 0, 1, 0xf0dfbf, 0xd9482b, 0xf6b65f),
@@ -30,7 +30,7 @@ const GAMES: [Made; 30] = [
     ("Snow Signal", "s", 0, 0, 2, 0x3f6f94, 0xb9d0dd, 0xff5d4a),
     ("Copper Reef", "f", 0, 0, 1, 0x0c5c74, 0xe07a4a, 0xf2b056),
     ("Velvet Cipher", "s", 27, 45, 2, 0x5b1f45, 0xa5587f, 0xe9b9c9),
-    ("Tin Meridian", "g", 0, 0, 0, 0xcf4d35, 0x22384a, 0xf3dcb8),
+    ("Tin Meridian", "e", 0, 0, 0, 0xcf4d35, 0x22384a, 0xf3dcb8),
     // Not the person's: these are only sold.
     ("Lighthouse Relay", "-s", 0, 0, 2, 0x274b6d, 0x16384a, 0xffe08a),
     ("Wren & Cog", "-g", 0, 0, 1, 0xd8c7a0, 0x5d6b3a, 0xc4552d),
@@ -45,7 +45,7 @@ const GAMES: [Made; 30] = [
     ("The Teacup Cartographer", "-g", 0, 0, 1, 0xf2d8c2, 0x8c5a3c, 0xfff3dc),
     ("Fox at the Switchboard", "-s", 0, 0, 1, 0x1e2a44, 0xc8553d, 0xffd9a0),
     ("Barnacle Parade", "-s", 0, 0, 3, 0x58b7c4, 0xe0a13a, 0xfff0b8),
-    ("Quiet Ballast", "-g", 0, 0, 1, 0x4b5f74, 0x23303d, 0xd6e4ea),
+    ("Quiet Ballast", "-e", 0, 0, 1, 0x4b5f74, 0x23303d, 0xd6e4ea),
     ("Umbrella Weather", "-s", 0, 0, 2, 0x7d8fb3, 0x3d4a75, 0xf2c14e),
     ("Pudding Lane Express", "-f", 0, 0, 2, 0xe9b872, 0x7a3b2e, 0xfff6de),
     ("Knots and Lanterns", "-f", 0, 0, 1, 0x2c2a4a, 0x4f7a6b, 0xffcf70),
@@ -74,6 +74,7 @@ pub(crate) fn copies(now: u64) -> Vec<Copy> {
             let (source, key) = match store.to_ascii_lowercase() {
                 's' => (SourceKind::Steam, (9_000_000 + at).to_string()),
                 'g' => (SourceKind::Gog, (8_000_000 + at).to_string()),
+                'e' => (SourceKind::Epic, format!("game{at}")), // (not shown)
                 'r' => (SourceKind::Retro, format!("/home/you/Games/{}/{name}.zip", CONSOLES[at % 2].0)),
                 _ => (SourceKind::Flathub, format!("org.example.Game{at}")), // (not shown)
             };
@@ -143,6 +144,7 @@ pub(crate) fn store(words: &str) -> Vec<AppSummary> {
         let (source, key) = match stores.trim_start_matches('-').to_lowercase().chars().next() {
             Some('s') => (SourceKind::Steam, (9_000_000 + at).to_string()),
             Some('g') => (SourceKind::Gog, (8_000_000 + at).to_string()),
+            Some('e') => (SourceKind::Epic, format!("game{at}")), // (not shown)
             _ => (SourceKind::Flathub, format!("org.example.Game{at}")), // (not shown)
         };
         found.push(AppSummary {
@@ -183,6 +185,10 @@ pub(crate) fn lists(kind: Option<&str>) -> (Vec<Section>, Vec<Section>) {
         None => vec![
             section("On sale", steam(0).filter(|game| game.discount.is_some()).cloned().collect()),
             section("New on Steam", steam(7).cloned().collect()),
+            section(
+                "Free on Epic right now",
+                all.iter().filter(|game| game.id.source == SourceKind::Epic).cloned().map(given_away).collect(),
+            ),
         ],
     };
     (popular.into(), others)
@@ -197,6 +203,12 @@ pub(crate) fn extra(id: &AppId) -> crate::front::Extra {
         standing: told(id, crumpet_fetch::library::now_unix()).standing,
         ..Default::default()
     }
+}
+
+/// As a store shows a game that costs nothing for a few days.
+fn given_away(game: AppSummary) -> AppSummary {
+    let was = game.price.clone().unwrap_or_default();
+    AppSummary { price: Some("Free".into()), discount: Some(Discount { percent: 100, was }), ..game }
 }
 
 fn made(name: &str) -> Option<&'static Made> {

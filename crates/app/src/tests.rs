@@ -96,7 +96,7 @@ fn the_made_up_library_has_a_game_of_every_kind_once() {
 
 #[test]
 fn signing_in_and_out_changes_the_shared_library_and_leaves_the_rest_of_it_alone() {
-    use crumpet_fetch::account::{GogAccount, SteamAccount};
+    use crumpet_fetch::account::{EpicAccount, EpicGame, GogAccount, SteamAccount};
     use crumpet_fetch::library::Library;
     use crumpet_fetch_accounts::secrets;
     i_slint_backend_testing::init_no_event_loop();
@@ -131,6 +131,15 @@ fn signing_in_and_out_changes_the_shared_library_and_leaves_the_rest_of_it_alone
     let text = std::fs::read_to_string(&app.files.library).unwrap();
     assert!(!text.contains("a key"), "GOG's key is not for the library's file");
 
+    let tide =
+        EpicGame { app: "Tide".into(), namespace: "0a1b".into(), title: "Tidewater".into(), ..Default::default() };
+    let ada = EpicAccount { name: "Ada".into(), owned: vec![tide] };
+    assert!(app.epic_answered(&ui, Ok(Some(("a session".into(), ada.clone())))));
+    assert_eq!(app.keeper.take(secrets::EPIC).as_deref(), Some("a session"));
+    assert_eq!((store.get_epic_in(), store.get_epic_has().as_str()), (true, "1 game"));
+    assert_eq!(kept().epic.unwrap().owned.len(), 1);
+    assert!(!std::fs::read_to_string(&app.files.library).unwrap().contains("a session"));
+
     // Closed, or refused: as it was.
     app.steam_answered(&ui, Ok(None));
     app.gog_answered(&ui, Err(crumpet_fetch::Error::NotFound("x".into())));
@@ -138,11 +147,69 @@ fn signing_in_and_out_changes_the_shared_library_and_leaves_the_rest_of_it_alone
 
     app.steam_sign_out();
     app.gog_sign_out();
+    app.epic_answered(&ui, Err(crumpet_fetch::Error::NotFound("x".into())));
+    assert!(store.get_epic_in() && app.keeper.take(secrets::EPIC).is_some(), "a refusal signs nobody out");
+    app.epic_sign_out();
+    assert!(!store.get_epic_in() && kept().epic.is_none());
+    assert_eq!(app.keeper.take(secrets::EPIC), None);
+    // One that came to nothing leaves nothing behind; but while another is under way, here
+    // or in another Crumpet app, what is there is that one's.
+    assert!(!app.epic_answered(&ui, Ok(None)));
+    let session = app.session("epic");
+    let half = || {
+        std::fs::create_dir_all(&session).unwrap();
+        std::fs::write(session.join("cookies"), "stand-in").unwrap();
+        app.settle_epic_sign_in(&ui);
+        session.join("cookies").exists()
+    };
+    store.set_epic_state(1);
+    assert!(half());
+    store.set_epic_state(0);
+    let another = crumpet_fetch_accounts::window::signing_in(&session);
+    assert!(another.is_some() && half());
+    drop(another);
+    // (On a Mac it takes the real window to clear it.)
+    assert!(!half() || cfg!(target_os = "macos"));
+    theirs(&|library| library.epic = Some(ada.clone()));
+    assert!(half(), "another Crumpet app is signed in");
+    theirs(&|library| library.epic = None);
+    // One that cannot be written down is none: neither the key nor the list stays.
+    let (file, aside) = (&app.files.library, app.files.library.with_extension("aside"));
+    std::fs::rename(file, &aside).unwrap();
+    std::fs::create_dir_all(file.join("in the way")).unwrap();
+    assert!(!app.epic_answered(&ui, Ok(Some(("a session".into(), ada)))));
+    assert!(!store.get_epic_in() && store.get_notice_bad());
+    assert!(app.library.lock().unwrap().0.epic.is_none());
+    assert_eq!(app.keeper.take(secrets::EPIC), None);
+    std::fs::remove_dir_all(file).unwrap();
+    std::fs::rename(&aside, file).unwrap();
     assert!(!store.get_steam_in() && !store.get_gog_in() && !app.played_file().exists());
     assert_eq!(app.keeper.take(secrets::GOG), None);
     let library = kept();
     assert!(library.steam.is_none() && library.gog.is_none());
     assert_eq!(library.sign_ins.github_token, "theirs");
+    let _ = std::fs::remove_dir_all(app.dirs.config.parent().unwrap());
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn on_a_tv_epics_code_comes_back_from_crumpet_browser_and_is_not_left_lying_there() {
+    use crumpet_fetch_accounts::gog_account::HandedBack;
+    use std::os::unix::fs::PermissionsExt;
+    i_slint_backend_testing::init_no_event_loop();
+    let options = Options { demo: true, inline: true, language: Some("en".into()), ..Options::default() };
+    let (_ui, app) = start(&options).unwrap();
+    assert!(app.ask_browser_for_epic(&|| true).unwrap_err().unwrap().contains("is not on this device"));
+    // A stand-in for it: says it was asked, and answers as Crumpet Browser does.
+    std::fs::create_dir_all(&app.dirs.applications).unwrap();
+    let program = app.dirs.applications.join("Crumpet-Browser-9.9.9.AppImage");
+    let script = "#!/bin/sh\nfor a; do case $a in --hand-back-to=*) f=${a#*=};; esac; done\n: > \"$f.asked\"\nprintf '{\"code\":\"0123456789abcdef0123456789abcdef\"}' > \"$f.new\" && mv \"$f.new\" \"$f\"\nsleep 5\n";
+    std::fs::write(&program, script).unwrap();
+    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let answer = app.ask_browser_for_epic(&|| true).unwrap();
+    assert_eq!(answer, HandedBack::Code("0123456789abcdef0123456789abcdef".into()));
+    let left: Vec<_> = std::fs::read_dir(app.dirs.cache.join("hand-back")).unwrap().collect();
+    assert!(left.is_empty(), "{left:?}");
     let _ = std::fs::remove_dir_all(app.dirs.config.parent().unwrap());
 }
 

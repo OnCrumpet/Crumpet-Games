@@ -88,6 +88,10 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "清除搜索"
 
+msgctxt "EpicCard"
+msgid "Confirm signing out of Epic"
+msgstr "确认退出 Epic"
+
 msgctxt "GogCard"
 msgid "Confirm signing out of GOG"
 msgstr "确认退出 GOG"
@@ -201,12 +205,12 @@ msgid "Games on your PC"
 msgstr "您电脑上的游戏"
 
 msgctxt "PlayPage"
-msgid "Games you install from Steam, GOG or Flathub show here."
-msgstr "从 Steam、GOG 或 Flathub 安装的游戏会显示在这里。"
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "从 Steam、GOG、Epic 或 Flathub 安装的游戏会显示在这里。"
 
 msgctxt "TvPlay"
-msgid "Games you install from Steam, GOG or Flathub show here."
-msgstr "从 Steam、GOG 或 Flathub 安装的游戏会显示在这里。"
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "从 Steam、GOG、Epic 或 Flathub 安装的游戏会显示在这里。"
 
 msgctxt "LibraryPage"
 msgid "Games you install on this device show here."
@@ -560,6 +564,10 @@ msgctxt "Marks"
 msgid "Playing"
 msgstr "在玩"
 
+msgctxt "EpicCard"
+msgid "Press again to sign out"
+msgstr "再按一次以退出登录"
+
 msgctxt "GogCard"
 msgid "Press again to sign out"
 msgstr "再按一次以退出登录"
@@ -581,8 +589,8 @@ msgid "Prices, ratings and pictures come straight from Google Play and F-Droid. 
 msgstr "价格、评分和图片直接来自 Google Play 和 F-Droid。与任何网站一样，它们能看到您搜索和打开的内容以及您的网络地址。"
 
 msgctxt "Notice"
-msgid "Prices, ratings and pictures come straight from Steam, GOG and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
-msgstr "价格、评分和图片直接来自 Steam、GOG 和 Flathub，以及 ProtonDB 等开放服务。与任何网站一样，它们能看到您搜索和打开的内容以及您的网络地址。"
+msgid "Prices, ratings and pictures come straight from Steam, GOG, Epic and Flathub, and from open services such as ProtonDB. They see what you look for and open, and your network address, as any website does."
+msgstr "价格、评分和图片直接来自 Steam、GOG、Epic 和 Flathub，以及 ProtonDB 等开放服务。与任何网站一样，它们能看到您搜索和打开的内容以及您的网络地址。"
 
 msgctxt "SafetyRows"
 msgid "Publisher"
@@ -677,12 +685,12 @@ msgid "Search Google Play and F-Droid games"
 msgstr "搜索 Google Play 和 F-Droid 游戏"
 
 msgctxt "SearchBar"
-msgid "Search Steam, GOG and Flathub games"
-msgstr "搜索 Steam、GOG 和 Flathub 上的游戏"
+msgid "Search Steam, GOG, Epic and Flathub games"
+msgstr "搜索 Steam、GOG、Epic 和 Flathub 上的游戏"
 
 msgctxt "StorePage"
-msgid "Search Steam, GOG and Flathub games"
-msgstr "搜索 Steam、GOG 和 Flathub 上的游戏"
+msgid "Search Steam, GOG, Epic and Flathub games"
+msgstr "搜索 Steam、GOG、Epic 和 Flathub 上的游戏"
 
 msgctxt "SearchField"
 msgid "Search apps"
@@ -740,6 +748,10 @@ msgctxt "SteamCard"
 msgid "Sign in in a browser"
 msgstr "在浏览器中登录"
 
+msgctxt "EpicCard"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "在打开的窗口中的 Epic 页面上登录。关闭窗口即可停止。"
+
 msgctxt "GogCard"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 GOG 页面上登录。关闭窗口即可停止。"
@@ -747,6 +759,10 @@ msgstr "在打开的窗口中的 GOG 页面上登录。关闭窗口即可停止�
 msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Steam 页面上登录。关闭窗口即可停止。"
+
+msgctxt "EpicCard"
+msgid "Sign in to Epic"
+msgstr "登录 Epic"
 
 msgctxt "GogCard"
 msgid "Sign in to GOG"
@@ -760,17 +776,21 @@ msgctxt "SteamCard"
 msgid "Sign in to Steam in a browser"
 msgstr "在浏览器中登录 Steam"
 
-msgctxt "LibraryPage"
-msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
-msgstr "登录 Steam 或 GOG，或选择复古游戏文件夹，你的游戏也会显示在这里。"
-
-msgctxt "TvLibrary"
-msgid "Sign in to Steam or GOG, or choose folders of retro games, and your games show here too."
-msgstr "登录 Steam 或 GOG，或选择复古游戏文件夹，你的游戏也会显示在这里。"
-
 msgctxt "SteamCard"
 msgid "Sign in to Steam with a QR code"
 msgstr "用二维码登录 Steam"
+
+msgctxt "LibraryPage"
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "登录 Steam、GOG 或 Epic，或选择复古游戏文件夹，你的游戏也会显示在这里。"
+
+msgctxt "TvLibrary"
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "登录 Steam、GOG 或 Epic，或选择复古游戏文件夹，你的游戏也会显示在这里。"
+
+msgctxt "EpicCard"
+msgid "Sign in to see which Epic games you already own. Epic's own sign-in page opens in a small window. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it."
+msgstr "登录以查看您已拥有哪些 Epic 游戏。Epic 自己的登录页面会在一个小窗口中打开。Epic 没有为其他应用提供官方方式，因此 Crumpet Games 使用 Legendary，这是一个从 GitHub 下载的独立免费程序。您的登录信息与其他登录信息保存在同一处；退出登录会将其删除。"
 
 msgctxt "GogCard"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
@@ -784,6 +804,10 @@ msgctxt "SteamCard"
 msgid "Sign in with a QR code"
 msgstr "用二维码登录"
 
+msgctxt "EpicCard"
+msgid "Sign out"
+msgstr "退出登录"
+
 msgctxt "GogCard"
 msgid "Sign out"
 msgstr "退出登录"
@@ -791,6 +815,10 @@ msgstr "退出登录"
 msgctxt "SteamCard"
 msgid "Sign out"
 msgstr "退出登录"
+
+msgctxt "EpicCard"
+msgid "Sign out of Epic"
+msgstr "退出 Epic"
 
 msgctxt "GogCard"
 msgid "Sign out of GOG"
@@ -799,6 +827,10 @@ msgstr "退出 GOG"
 msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "退出 Steam 账户"
+
+msgctxt "EpicCard"
+msgid "Signed in. Crumpet Games knows {} in your Epic library."
+msgstr "已登录。Crumpet Games 已知你的 Epic 库中有 {}。"
 
 msgctxt "GogCard"
 msgid "Signed in. Crumpet Games knows {} in your GOG library."
@@ -836,6 +868,10 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "不再显示 {} 中的游戏"
 
+msgctxt "EpicCard"
+msgid "Stop waiting"
+msgstr "停止等待"
+
 msgctxt "GogCard"
 msgid "Stop waiting"
 msgstr "停止等待"
@@ -843,6 +879,10 @@ msgstr "停止等待"
 msgctxt "SteamCard"
 msgid "Stop waiting"
 msgstr "停止等待"
+
+msgctxt "EpicCard"
+msgid "Stop waiting for Epic"
+msgstr "停止等待 Epic"
 
 msgctxt "GogCard"
 msgid "Stop waiting for GOG"

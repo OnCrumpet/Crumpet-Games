@@ -19,7 +19,8 @@ use std::time::{Duration, Instant};
 
 /// How many games Steam is asked about at a time: more make the address too long.
 const AT_A_TIME: usize = 100;
-/// After this many questions in a row without an answer the others wait for another time.
+/// After this many questions in a row that a store gave no answer to, its others wait for
+/// another time.
 const PATIENCE: usize = 3;
 /// How many of those that are asked about one by one are shown and written down together.
 const A_FEW: usize = 10;
@@ -65,7 +66,7 @@ fn from_steam(http: &dyn Http, ids: &[u64]) -> Option<Known> {
 
 /// Can its store say? (Of the person's own files nobody can.)
 fn can_be_asked(id: &AppId) -> bool {
-    matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::Flathub)
+    matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Flathub)
 }
 
 /// What is known of the person's games.
@@ -141,24 +142,27 @@ fn ask_stores(
             None => break,
         }
     }
-    let (mut said, mut unanswered) = (Known::new(), 0);
-    for id in unknown(SourceKind::Gog).chain(unknown(SourceKind::Flathub)) {
-        if !going() || unanswered >= PATIENCE {
-            break;
-        }
-        match page(id) {
-            Ok(game) => {
-                said.insert(id.to_string(), game.adult);
-                unanswered = 0;
+    let mut said = Known::new();
+    for store in [SourceKind::Gog, SourceKind::Epic, SourceKind::Flathub] {
+        let mut unanswered = 0;
+        for id in unknown(store) {
+            if !going() || unanswered >= PATIENCE {
+                break;
             }
-            // (No longer sold: nobody says anything of it.)
-            Err(Error::NotFound(_)) => {
-                said.insert(id.to_string(), false);
+            match page(id) {
+                Ok(game) => {
+                    said.insert(id.to_string(), game.adult);
+                    unanswered = 0;
+                }
+                // (No longer sold: nobody says anything of it.)
+                Err(Error::NotFound(_)) => {
+                    said.insert(id.to_string(), false);
+                }
+                Err(_) => unanswered += 1,
             }
-            Err(_) => unanswered += 1,
-        }
-        if said.len() >= A_FEW {
-            learnt(std::mem::take(&mut said));
+            if said.len() >= A_FEW {
+                learnt(std::mem::take(&mut said));
+            }
         }
     }
     if !said.is_empty() {
@@ -328,11 +332,12 @@ mod tests {
         let keys: Vec<String> = (0..25).map(|n| n.to_string()).collect();
         let mut copies = some(&[(SourceKind::Steam, "7"), (SourceKind::Steam, "8"), (SourceKind::Retro, "/a.nes")]);
         copies.extend(keys.iter().map(|key| Copy::new(SourceKind::Gog, key, "Moss")));
+        copies.push(Copy::new(SourceKind::Epic, "aa11", "Moss"));
         let asked = Cell::new(0);
         let page = |id: &AppId| {
             asked.set(asked.get() + 1);
             let mut game = AppSummary::new(id.clone(), "Moss");
-            game.adult = id.key == "3";
+            game.adult = ["3", "aa11"].contains(&id.key.as_str());
             Ok(game)
         };
         let handed = |known: &Known, going: &dyn Fn() -> bool, page: &dyn Fn(&AppId) -> Result<AppSummary>| {
@@ -341,8 +346,8 @@ mod tests {
             all
         };
         let all = handed(&Known::new(), &|| true, &page);
-        assert_eq!(all.iter().map(Known::len).collect::<Vec<_>>(), [2, 10, 10, 5]);
-        assert!(all[0]["steam:7"] && all[1]["gog:3"] && !all[1]["gog:4"]);
+        assert_eq!(all.iter().map(Known::len).collect::<Vec<_>>(), [2, 10, 10, 6]);
+        assert!(all[0]["steam:7"] && all[1]["gog:3"] && !all[1]["gog:4"] && all[3]["epic:aa11"]);
         // Each is asked about once.
         let known: Known = all.into_iter().flatten().collect();
         asked.set(0);
@@ -356,6 +361,13 @@ mod tests {
             Err(Error::Cancelled)
         };
         assert!(handed(&Known::from([("steam:7".into(), true)]), &|| true, &silent).len() == 1);
-        assert_eq!(asked.get(), PATIENCE);
+        assert_eq!(asked.get(), PATIENCE + 1, "and Epic's one game was asked about all the same");
+        // One store that does not answer keeps the others from nothing.
+        let only_epic = |id: &AppId| match id.source {
+            SourceKind::Epic => page(id),
+            _ => Err(Error::Cancelled),
+        };
+        let all = handed(&Known::new(), &|| true, &only_epic);
+        assert!(all.last().unwrap()["epic:aa11"]);
     }
 }

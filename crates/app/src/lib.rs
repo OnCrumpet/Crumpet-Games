@@ -48,7 +48,7 @@ mod welcome;
 pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
     match os {
         Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid],
-        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub],
+        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Epic, SourceKind::Flathub],
     }
 }
 
@@ -57,7 +57,7 @@ pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
 pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
     match os {
         Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::Own, SourceKind::Steam],
-        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Flathub, SourceKind::Retro],
+        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Epic, SourceKind::Flathub, SourceKind::Retro],
     }
 }
 
@@ -149,6 +149,8 @@ pub(crate) struct App {
     window: crumpet_fetch_accounts::window::SignInWindow,
     /// Steam is being asked to take away the key of an account that was signed out of here.
     key_going: std::sync::atomic::AtomicBool,
+    /// The games of Epic's that are being started.
+    epic_opening: Mutex<std::collections::HashSet<String>>,
     /// Counts sign-ins to Steam, so that one stopped is let go.
     steam_asked: std::sync::atomic::AtomicUsize,
     /// What the code on screen says, for the Steam app on this same device.
@@ -188,6 +190,8 @@ pub(crate) struct App {
     waiting: Mutex<std::collections::VecDeque<slint::SharedString>>,
     /// Counts games asked about, so that an answer about an earlier one is let go.
     asked: std::sync::atomic::AtomicUsize,
+    /// Counts sign-ins to Epic, so that what comes of one that was stopped is let go.
+    epic_asked: std::sync::atomic::AtomicUsize,
     /// Counts looks at what games there are, so that an answer to an older one is let go.
     looks: std::sync::atomic::AtomicUsize,
     /// It is being looked whether anything changed while another window was in front.
@@ -391,6 +395,7 @@ impl App {
             let own = std::env::temp_dir().join(own);
             dirs.config = own.join("config");
             dirs.cache = own.join("cache");
+            dirs.applications = own.join("apps");
             dirs.flatpak_roots = Vec::new();
         }
         dirs
@@ -450,6 +455,7 @@ impl App {
             sounds: sounds::Sounds::new(options.inline || options.screenshot.is_some()),
             window: Default::default(),
             key_going: Default::default(),
+            epic_opening: Default::default(),
             steam_asked: Default::default(),
             steam_address: Default::default(),
             asked_layout: options.layout.clone(),
@@ -477,6 +483,7 @@ impl App {
             told: Mutex::default(),
             waiting: Mutex::default(),
             asked: Default::default(),
+            epic_asked: Default::default(),
             looks: Default::default(),
             looking_again: Default::default(),
             minding: Default::default(),
@@ -649,6 +656,9 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_gog_sign_in, |app| app.gog_window());
     on!(on_gog_stop, |app| app.gog_stop());
     on!(on_gog_sign_out, |app| app.gog_sign_out());
+    on!(on_epic_sign_in, |app| app.epic_window());
+    on!(on_epic_stop, |app| app.epic_stop());
+    on!(on_epic_sign_out, |app| app.epic_sign_out());
     on!(on_set_look, |app, look| app.set_look(look));
     on!(on_speak, |app, at| app.speak(at));
     on!(on_narrow, |app, words| app.narrow(|wanted, _| wanted.words = words.to_string()));

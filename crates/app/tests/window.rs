@@ -270,7 +270,10 @@ fn the_store_opens_on_rows_that_say_what_is_owned_and_on_sale() {
     assert_eq!(store.get_day_picks().row_count(), 5);
     assert!(store.get_day_picks().iter().all(|pick| !pick.game.owned && pick.tags.row_count() > 0));
     let titles: Vec<_> = store.get_shelves().iter().map(|shelf| shelf.title.to_string()).collect();
-    assert_eq!(titles, ["Popular now", "On sale", "New on Steam", "Free of charge", "To play together"]);
+    assert_eq!(
+        titles,
+        ["Popular now", "Free on Epic right now", "On sale", "New on Steam", "Free of charge", "To play together"]
+    );
     let popular = store.get_shelves().row_data(0).unwrap();
     let row = |name: &str| popular.games.iter().find(|row| row.name == name).unwrap();
     assert!(!row("Tidal Clock").owned);

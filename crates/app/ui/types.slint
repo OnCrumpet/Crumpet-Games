@@ -318,6 +318,9 @@ export global Store {
     in property <bool> gog-in;
     in property <string> gog-has;
     in property <int> gog-state;
+    in property <bool> epic-in;
+    in property <string> epic-has;
+    in property <int> epic-state;
     // Where sign-ins are kept: 0 the keyring, 1 a file, 2 a keyring that does not answer.
     in property <int> keys-place;
     // 0 as the system, 1 light, 2 dark.
@@ -357,6 +360,9 @@ export global Store {
     callback gog-sign-in();
     callback gog-stop();
     callback gog-sign-out();
+    callback epic-sign-in();
+    callback epic-stop();
+    callback epic-sign-out();
     callback set-look(int);
     callback speak(int);
 
