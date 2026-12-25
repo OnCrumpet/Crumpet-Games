@@ -1,6 +1,7 @@
 //! Starting a game: through Steam, through Flatpak, or as itself for one of GOG's, with
 //! its saves brought into step and its time told as Crumpet Market does.
 
+use crate::gate::Guarded;
 use crate::{i18n, App, AppWindow};
 use crumpet_fetch::error::{Error, Result};
 use crumpet_fetch::games::Game;
@@ -15,7 +16,9 @@ use crumpet_fetch_install::gog_play::Player;
 use crumpet_fetch_install::gog_saves::Keep;
 use crumpet_fetch_install::install;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 impl Player for App {
     fn dirs(&self) -> &crumpet_fetch::dirs::Dirs {
@@ -41,7 +44,30 @@ impl Player for App {
     }
 }
 
+/// Only the person knows which of the two is the one to go on with.
+const SAVES_DIFFER: &str = "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.";
+
+/// How often it is looked whether a game being installed is there, and for how long.
+const EACH: Duration = Duration::from_secs(20);
+const LONGEST_INSTALL: Duration = Duration::from_secs(6 * 3600);
+
 impl App {
+    /// Look now and then whether Steam has a game there, for its page to say so: this window
+    /// may be in front all the while.
+    fn wait_for(self: &Arc<Self>, id: String, until: Instant) {
+        if self.demo {
+            return;
+        }
+        let app = Arc::downgrade(self);
+        slint::Timer::single_shot(EACH, move || {
+            let Some(app) = app.upgrade().filter(|app| !app.over.load(SeqCst)) else { return };
+            if Instant::now() < until && app.game(&id).is_some_and(|game| !game.installed()) {
+                app.look_again();
+                app.wait_for(id, until);
+            }
+        });
+    }
+
     /// What the person switched off in Crumpet Market's settings about GOG stays off
     /// here: they said no to GOG being told, not to one app telling it. (Read each time,
     /// since Market may be open and the choice changed there.)
@@ -60,6 +86,9 @@ impl App {
     pub(crate) fn play(self: &Arc<Self>, id: &str) {
         let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else { return };
         let name = game.name().to_string();
+        if self.covers_own(&game) && !self.lets_through(&ui, true, Guarded::Play(id.to_string())) {
+            return;
+        }
         if self.demo {
             return self.say(&ui, &format!("Opening {name}…"), false);
         }
@@ -119,9 +148,7 @@ impl App {
     fn start_gog(self: &Arc<Self>, id: &str, program: &Path) -> Result<()> {
         if let Some(game) = game_through_proton(self.as_ref(), id) {
             if let Ok(Some(Saves::Differ)) = self.gog_play.saves(self.as_ref(), game, Some(Keep::Ask)) {
-                return Err(Error::Unsupported(i18n::tr(
-                    "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.",
-                )));
+                return Err(Error::Unsupported(i18n::tr(SAVES_DIFFER)));
             }
         }
         self.gog_play.comet_for(self.as_ref(), id, program);
@@ -142,7 +169,9 @@ impl App {
                 // Only sent: nothing here is replaced, in case the game is in truth
                 // still writing.
                 if let Some(game) = game_through_proton(app.as_ref(), &timed) {
-                    let _ = app.gog_play.saves(app.as_ref(), game, Some(Keep::SendOnly));
+                    if let Ok(Some(Saves::Differ)) = app.gog_play.saves(app.as_ref(), game, Some(Keep::SendOnly)) {
+                        app.show(|app, ui| app.say(ui, SAVES_DIFFER, true));
+                    }
                 }
                 if app.gog_play.time_waits(app.as_ref()) {
                     let _ = app.gog_play.tell_time(app.as_ref());
@@ -207,8 +236,18 @@ impl App {
         self.show_games(ui);
     }
 
-    /// Steam installs its own games: it is asked to.
+    /// Have a game installed, once the PIN is given where each install asks for it.
     pub(crate) fn install(self: &Arc<Self>, id: &str) {
+        let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else { return };
+        self.look_at_family("");
+        match self.asks_before_installs() {
+            true => self.ask_to_install(&ui, id, game.name()),
+            false => self.install_now(id),
+        }
+    }
+
+    /// Steam installs its own games: it is asked to.
+    pub(crate) fn install_now(self: &Arc<Self>, id: &str) {
         let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else { return };
         let Some(copy) = game.copies.iter().find(|copy| copy.id.source == SourceKind::Steam) else { return };
         let asked = match self.demo {
@@ -216,7 +255,10 @@ impl App {
             false => install::open_with_system(Path::new(&format!("steam://install/{}", copy.id.key))), // (not shown)
         };
         match asked {
-            Ok(()) => self.say(&ui, "Steam asks where to put it, and installs it.", false),
+            Ok(()) => {
+                self.say(&ui, "Steam asks where to put it, and installs it.", false);
+                self.wait_for(id.to_string(), Instant::now() + LONGEST_INSTALL);
+            }
             Err(e) => self.say(&ui, &format!("Couldn't open it: {e}"), true),
         }
     }

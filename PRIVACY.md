@@ -1,0 +1,57 @@
+# Privacy
+
+Crumpet Games runs entirely on your device. It has no server, no account and no tracking of
+its own, and sends nothing to the people who make it: no usage figures, no crash reports,
+no device id.
+
+## What stays on your device
+
+In Crumpet's folder (`~/.config/crumpet` on Linux), in files only you can read:
+
+- **Crumpet Games' own settings**, in `games/settings.json`: how it looks, the marks and lists
+  you give your games, which folders hold your own files, and when you last started a game
+  that is in no Crumpet app's library.
+- **What every Crumpet app shares**: `library.json` (what was installed, and, if you sign in to
+  Steam, GOG or Epic, the list of what you own there), `family.json` (family mode and its PIN, which
+  is not written as you typed it), and how long you played your Steam games.
+- **The sign-in window's own storage** for Steam, GOG and Epic (`steam-session`, `gog-session`,
+  `epic-session`), as a browser keeps a site signed in.
+
+GOG's and Epic's keys to your accounts there are kept in your system's keyring where there is
+one, and in `secrets.json`, a file only you can read, where there is none. Pictures and answers fetched
+from the stores are kept for a while in the cache folder (`~/.cache/crumpet` on Linux).
+
+Signing out of a store in Settings removes its list, what the store said of the games on it, its
+key and the window's storage. Where
+Crumpet Market had Steam make a Steam Web API key for you, signing out of Steam here asks
+Steam to take it away, and says so if that did not get through.
+
+On Android all of this is inside the app's own storage, which Android keeps from other apps,
+and there the sign-in to Steam is only the list of what you own. Android's backup, to your
+Google account or to a new phone, is told to leave it all out.
+
+## Whom it talks to, for you
+
+Each of these sees your network address and what was asked of it, as any website does, and its
+own privacy policy applies. No sign-in is sent unless it is said here.
+
+| When | Whom | What it learns |
+|---|---|---|
+| The store page opens | The stores: Steam, GOG, Epic and Flathub; on Android Google Play and F-Droid | That someone fetched their lists of games, and the country prices are asked for |
+| You search | The same stores | The words you searched for |
+| A game's page opens, or a game is shown large | The stores that have it, and where they keep their pictures | Which game: for its prices, reviews, pictures, how many play it and games like it |
+| The page of a Steam game opens | ProtonDB | Which game (its Steam number), to say how it runs on Linux |
+| Not on Android: the store page, and a page of a Flathub game | The ratings service GNOME and KDE use (ODRS) | That someone fetched the list of ratings, about once a day; and which game's reviews were asked for |
+| Your library is shown | Steam, GOG and Epic | Which of their games to give names and pictures for: together, these are the ones you have |
+| Your library is shown while family mode is on, or a PIN is set | Steam, GOG, Epic and Flathub | The same games, once each, to learn which are for adults |
+| You sign in to Steam or GOG | That store | That this device signed in, and that the list of what you own was read. With Steam's square code, the key Steam gives is used once to read the list and is not kept |
+| You start a GOG game, signed in to GOG, on Linux | GOG; GitHub, where the makers of Comet publish it | As with Crumpet Market: your saves are brought from GOG's cloud and sent there, GOG is told how long you played, and Comet, an open program that stands in for GOG Galaxy, is fetched and records what the game reports. What you switched off about this in Crumpet Market stays off here |
+| You sign in to Epic | Epic; GitHub, where the makers of Legendary publish it; and Legendary's own server (`api.legendary.gl`) | Epic learns that this device signed in, as its own launcher would. GitHub learns that this device fetched Legendary, the open program that speaks to Epic. Legendary asks its own server, at most once a day, for the numbers Epic's launcher goes by; nothing of your account is in that |
+| You start an Epic game, signed in to Epic | Epic | That you start a game there: it gives a one-time code, with which the game knows who plays |
+
+Installing a Steam game, and starting one, is handed to the Steam app. Your own files for older
+consoles are read on your device, and nobody is asked about them.
+
+## Questions
+
+Open an issue at https://github.com/OnCrumpet/Crumpet-Games/issues.

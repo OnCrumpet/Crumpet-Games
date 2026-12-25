@@ -299,8 +299,21 @@ fn one_game(env: &mut Env, manager: &JObject, info: &JObject, icons: &Path) -> j
     Ok(Some(Game { package, name: label, from, icon }))
 }
 
-/// The app's icon, whole, as a PNG file.
+/// The app's icon, whole, as a PNG file. (Written beside it and then put in its place: a
+/// look at the games may be drawing the icon that another is writing.)
 fn draw_icon(env: &mut Env, manager: &JObject, info: &JObject, file: &Path) -> jni::errors::Result<bool> {
+    static ONE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let one = ONE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let beside = file.with_extension(format!("part{one}")); // (not shown)
+    let drawn = draw_icon_to(env, manager, info, &beside);
+    let written = matches!(drawn, Ok(true)) && std::fs::rename(&beside, file).is_ok();
+    if !written {
+        let _ = std::fs::remove_file(&beside);
+    }
+    drawn.map(|_| written)
+}
+
+fn draw_icon_to(env: &mut Env, manager: &JObject, info: &JObject, file: &Path) -> jni::errors::Result<bool> {
     let sig = jni_sig!("(Landroid/content/pm/ApplicationInfo;)Landroid/graphics/drawable/Drawable;");
     let icon = env.call_method(manager, jni_str!("getApplicationIcon"), sig, &[JValue::Object(info)])?.l()?;
     let config = jni_str!("android/graphics/Bitmap$Config");

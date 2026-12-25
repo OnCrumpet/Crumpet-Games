@@ -186,7 +186,7 @@ fn helps_games_run(app: &AppSummary) -> bool {
 pub(crate) fn picks(listed: &[AppSummary], mine: &dyn Fn(&AppId) -> bool, day: u64) -> Vec<AppSummary> {
     let good = |game: &&AppSummary| {
         let liked = game.rating.is_some_and(|rating| rating.stars >= 4.0 && rating.count >= 100);
-        liked && matches!(game.id.source, SourceKind::Steam | SourceKind::Gog) && !mine(&game.id)
+        liked && !game.adult && matches!(game.id.source, SourceKind::Steam | SourceKind::Gog) && !mine(&game.id)
     };
     let good: Vec<&AppSummary> = listed.iter().filter(good).collect();
     let from = (day as usize).wrapping_mul(PICKS) % good.len().max(1);

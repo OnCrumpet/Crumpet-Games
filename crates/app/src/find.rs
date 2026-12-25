@@ -1,5 +1,6 @@
 //! Finding a game to get: one search across the stores, each game once.
 
+use crate::marks::renewed;
 use crate::pictures::Order as PictureOrder;
 use crate::shelf::marks;
 use crate::{i18n, App, AppWindow, Store, StoreRow};
@@ -86,7 +87,9 @@ impl App {
         let ids: Vec<AppId> = std::iter::once(app.id.clone()).chain(self.also_at(&app.id)).collect();
         let mine = ids.iter().find_map(|id| self.game(&id.to_string()));
         let installed = mine.as_ref().is_some_and(|game| game.installed());
-        let pixels = self.shop_picture(app);
+        // (Something for adults has no picture, and says only that it is, until it is chosen.)
+        let covered = self.covers(app, mine.is_some());
+        let pixels = if covered { None } else { self.shop_picture(app) };
         let through_proton = app.through_proton;
         // (Nobody buys a game at Flathub or F-Droid: there, it is only installed or not.)
         let owned =
@@ -100,7 +103,10 @@ impl App {
                 _ => app.id.to_string().into(),
             },
             name: app.name.as_str().into(),
-            summary: app.summary.as_str().into(),
+            summary: match covered {
+                true => format!("{}. {}", i18n::tr("Adult content"), i18n::tr("Select to view")).into(),
+                false => app.summary.as_str().into(),
+            },
             rating: rating(app).into(),
             price: price(app).into(),
             was: app.discount.as_ref().map(|discount| discount.was.as_str()).unwrap_or_default().into(),
@@ -157,6 +163,11 @@ impl App {
     pub(crate) fn find(self: &Arc<Self>, words: &str) {
         let Some(ui) = self.ui.upgrade() else { return };
         let words = words.trim().to_string();
+        // (Family mode may have been switched on in another Crumpet app: then all begins
+        // anew, this search with it.)
+        if self.look_at_family(&format!("store:{words}")) {
+            return;
+        }
         let store = ui.global::<Store>();
         store.set_kind(0);
         if words.is_empty() {
@@ -207,9 +218,11 @@ impl App {
         store.set_searching(false);
     }
 
-    /// The same games, in another language.
+    /// The same games, in another language, or once the person has other games.
     pub(crate) fn show_found_again(self: &Arc<Self>, ui: &AppWindow) {
-        ui.global::<Store>().set_results(ModelRc::new(VecModel::from(self.found_rows())));
+        // (In the places they have: the keyboard may be on one of them.)
+        let store = ui.global::<Store>();
+        store.set_results(renewed(store.get_results(), self.found_rows()));
         self.show_front_again(ui);
     }
 

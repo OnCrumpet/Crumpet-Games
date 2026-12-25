@@ -72,10 +72,18 @@ impl Chip {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Said {
+    #[serde(deserialize_with = "those_known")]
     pub marks: BTreeMap<String, Mark>,
     pub hidden: BTreeSet<String>,
     /// The person's own lists, by their names. One is there for as long as it has a game.
     pub lists: BTreeMap<String, BTreeSet<String>>,
+}
+
+/// A mark of a later version's that this one does not know is no mark here. (It is no
+/// reason to take the whole file, with all the others in it, for damaged.)
+fn those_known<'a, D: serde::Deserializer<'a>>(read: D) -> Result<BTreeMap<String, Mark>, D::Error> {
+    let marks = BTreeMap::<String, serde_json::Value>::deserialize(read)?;
+    Ok(marks.into_iter().filter_map(|(id, mark)| Some((id, serde_json::from_value(mark).ok()?))).collect())
 }
 
 impl Said {
