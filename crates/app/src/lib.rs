@@ -236,6 +236,11 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
             },
         }
     };
+    #[cfg(not(target_os = "android"))]
+    let note = heard.as_ref().map(|_| {
+        let dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
+        crumpet_kit::instance::note(&dirs.cache, "crumpet-games") // (not shown)
+    });
     let ui = open(&options)?;
     #[cfg(not(target_os = "android"))]
     {
@@ -262,9 +267,13 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     crumpet_kit::gamepad::listen(&ui, |ui: &AppWindow| ui.global::<Store>().get_gamepad().then_some(true));
     let timer = options.screenshot.clone().map(|path| take_picture(&ui, path));
     let ran = ui.run();
-    // (A sign-out under way: nobody could tell Amazon later.)
+    // (Nobody could tell Amazon later. Opened again meanwhile, it is a new start.)
     #[cfg(not(target_os = "android"))]
-    crumpet_fetch_install::nile::until_told();
+    crumpet_fetch_install::nile::closing(|| {
+        if let Some(note) = note {
+            let _ = std::fs::remove_file(note);
+        }
+    });
     ran?;
     drop(timer);
     Ok(())

@@ -891,6 +891,7 @@ impl App {
             match key {
                 Some(key) if self.keeper.put(secrets::AMAZON, &key).is_err() => self.tell_amazon_no_more(Some(key)),
                 _ => {
+                    self.keeper.not_forgotten(secrets::AMAZON);
                     let library = &mut self.library.lock().unwrap().0;
                     library.amazon = account;
                     library.sign_ins.signed_out = self.keeper.owed();
