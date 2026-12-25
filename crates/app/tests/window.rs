@@ -933,6 +933,39 @@ fn an_arrow_up_a_scrolled_page_goes_to_what_is_above_and_not_to_the_pages_names(
 }
 
 #[test]
+fn a_game_only_its_makers_launcher_has_is_found_and_leads_to_that_launcher() {
+    for (layout, size) in [("desk", (1280, 2400)), ("desk", (390, 1600)), ("tv", (1920, 1080))] {
+        let ui = laid_out("store", layout, size);
+        let store = ui.global::<Store>();
+        store.invoke_search("copper tides".into());
+        settle();
+        let found = store.get_results().row_data(0).expect("the launchers' list is searched");
+        store.invoke_open(found.id);
+        settle();
+        assert_eq!(store.get_game().name, "Copper Tides");
+        let button = ElementHandle::find_by_accessible_label(&ui, "See it at Marlin Launcher").next();
+        assert!(button.is_some(), "{layout} {size:?}: the launcher goes by its own name");
+    }
+}
+
+#[test]
+fn a_game_played_in_a_browser_says_what_it_takes_and_leads_to_its_page() {
+    for (layout, size) in [("desk", (1280, 2400)), ("desk", (390, 1600)), ("tv", (1920, 1080))] {
+        let ui = laid_out("store", layout, size);
+        let store = ui.global::<Store>();
+        store.invoke_search("paper comets".into());
+        settle();
+        let found = store.get_results().row_data(0).expect("the games in the cloud are searched");
+        assert_eq!(found.price, "Included with Xbox Game Pass");
+        store.invoke_open(found.id);
+        settle();
+        assert_eq!(store.get_game().name, "Paper Comets");
+        let button = ElementHandle::find_by_accessible_label(&ui, "See it at Xbox Cloud Gaming").next();
+        assert!(button.is_some(), "{layout} {size:?}: it can be opened");
+    }
+}
+
+#[test]
 fn back_from_the_keyboard_on_screen_is_to_the_search_it_was_opened_from() {
     let ui = laid_out("library", "tv", (960, 540));
     let store = ui.global::<Store>();

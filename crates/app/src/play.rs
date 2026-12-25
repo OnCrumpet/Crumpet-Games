@@ -77,7 +77,7 @@ impl App {
         settings.is_some_and(|all: serde_json::Value| all["settings"][choice] == true)
     }
 
-    /// Where a game of GOG's or Epic's starts from, as the library has it.
+    /// Where a game of GOG's, Epic's or Amazon's starts from, as the library has it.
     fn program_of(&self, id: &str) -> Option<PathBuf> {
         let library = self.library.lock().unwrap();
         library.0.installed(id).and_then(|entry| entry.path.clone()).map(PathBuf::from).filter(|path| path.exists())
@@ -100,8 +100,8 @@ impl App {
         if copy.id.source == SourceKind::Gog {
             return self.play_gog(&ui, &game);
         }
-        if copy.id.source == SourceKind::Epic {
-            return self.play_epic(&ui, &game);
+        if matches!(copy.id.source, SourceKind::Epic | SourceKind::Amazon) {
+            return self.play_here(&ui, &game);
         }
         #[cfg(target_os = "android")]
         let started = crate::android::launch(&copy.id.key);
@@ -185,10 +185,11 @@ impl App {
         started.map(|_| ())
     }
 
-    /// Epic is asked for a one-time code first, with which the game knows who plays. Where
-    /// Epic cannot be reached, or nobody is signed in, it starts all the same.
+    /// A game of Epic's or Amazon's. Epic is asked for a one-time code first, with which the
+    /// game knows who plays. Where Epic cannot be reached, or nobody is signed in, it starts
+    /// all the same. (What a game of Amazon's looks for is set where it starts from.)
     /// [Not tried with a real game.]
-    fn play_epic(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
+    fn play_here(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
         let id = game.first().id.to_string();
         let Some(program) = self.program_of(&id) else {
             return self.say(ui, "This game is not where it was installed any more.", true);
@@ -199,9 +200,13 @@ impl App {
         }
         self.say(ui, &format!("Opening {}…", game.name()), false);
         let started = id.clone();
+        let of_epic = game.first().id.source == SourceKind::Epic;
         self.job(
             move |app| {
-                let words = install::epic::words_for(&app.dirs, &app.keeper, &program);
+                let words = match of_epic {
+                    true => install::epic::words_for(&app.dirs, &app.keeper, &program),
+                    false => Vec::new(),
+                };
                 let (app, timed) = (app.clone(), id);
                 let played = move |seconds: u64, _ended: bool| {
                     if seconds > 0 {

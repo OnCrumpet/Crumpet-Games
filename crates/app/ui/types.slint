@@ -321,6 +321,9 @@ export global Store {
     in property <bool> epic-in;
     in property <string> epic-has;
     in property <int> epic-state;
+    in property <bool> amazon-in;
+    in property <string> amazon-has;
+    in property <int> amazon-state;
     // Where sign-ins are kept: 0 the keyring, 1 a file, 2 a keyring that does not answer.
     in property <int> keys-place;
     // 0 as the system, 1 light, 2 dark.
@@ -363,6 +366,9 @@ export global Store {
     callback epic-sign-in();
     callback epic-stop();
     callback epic-sign-out();
+    callback amazon-sign-in();
+    callback amazon-stop();
+    callback amazon-sign-out();
     callback set-look(int);
     callback speak(int);
 

@@ -44,24 +44,33 @@ DEVICES = [
 ]
 # The rows of the store page.
 ROWS = ["Popular now", "On sale", "New on Steam", "New on Epic", "Free on Epic right now", "Free of charge", "To play together", "Similar games"]
+# What a game costs, where that is a membership.
+PRICES = ["Included with Xbox Game Pass"]
 # What the person says of a game, and what one is picked by.
 MARKS = ["Want to play", "Playing", "Finished", "Dropped", "Hidden", "Installed", "Not played yet"]
 # What of a found game the words are in.
 FOUND = ["Developer", "Tag", "Description", "Games"]
+# What a sign-in that its store no longer knows is told as. (The rest of Crumpet Fetch's
+# `said.rs` is of installing, which is Crumpet Market's.)
+SAID = [
+    "Sign in to Epic again.", "Epic no longer knows this sign-in.",
+    "Sign in to Amazon again.", "Amazon no longer knows this sign-in.",
+    "Install {} first.",
+]
 
 # What Crumpet Fetch says when something it does here goes wrong: signing in, reading a
 # store, starting a game. (The rest of its words belong to what only Crumpet Market does.)
 FETCH = {
     "crumpet-fetch": [
         "catalog.rs", "error.rs", "http.rs", "library.rs", "told.rs", "source/fdroid.rs", "source/flathub.rs",
-        "source/gog.rs", "source/play.rs", "source/steam.rs", "source/epic.rs",
+        "source/gog.rs", "source/play.rs", "source/steam.rs", "source/epic.rs", "source/amazon.rs", "source/launchers.rs",
     ],
     "crumpet-fetch-accounts": [
-        "epic_account.rs", "gog_account.rs", "gog_keys.rs", "gog_played.rs", "secrets.rs", "steam_account.rs", "steam_qr.rs", "window.rs",
+        "amazon_account.rs", "epic_account.rs", "gog_account.rs", "gog_keys.rs", "gog_played.rs", "secrets.rs", "steam_account.rs", "steam_qr.rs", "window.rs",
     ],
     "crumpet-fetch-install": [
         "galaxy.rs", "gog_play.rs", "gog_play/comet.rs", "gog_play/saves.rs", "gog_saves.rs", "install/launch.rs",
-        "install/launch/steam_link.rs", "legendary.rs",
+        "install/launch/steam_link.rs", "install/launcher.rs", "legendary.rs", "nile.rs", "side_program.rs",
     ],
 }
 
@@ -70,5 +79,5 @@ if __name__ == "__main__":
     # (The made-up games keep their names in every language.)
     rust = [path for path in sorted(glob.glob(os.path.join(APP, "src", "*.rs"))) if not path.endswith(("demo.rs", "tests.rs"))]
     fetch = [os.path.join(folder(crate), "src", path) for crate, paths in FETCH.items() for path in paths]
-    messages = words.rust_strings(rust) + ONE_WORD + FOUND + REVIEWS + FACTS + KINDS + DEVICES + ROWS + MARKS + TIERS + words.rust_strings(fetch)
+    messages = words.rust_strings(rust) + ONE_WORD + FOUND + SAID + REVIEWS + FACTS + KINDS + DEVICES + ROWS + PRICES + MARKS + TIERS + words.rust_strings(fetch)
     words.gather(ROOT, os.path.join(APP, "i18n"), slint, messages, words.rust_counted(rust + fetch), "crumpet-games", words.shared())

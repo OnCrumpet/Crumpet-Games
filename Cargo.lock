@@ -1263,7 +1263,7 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 [[package]]
 name = "crumpet-fetch"
 version = "0.11.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=85fb5330e3323a6633c32906733c442905873878#85fb5330e3323a6633c32906733c442905873878"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1283,7 +1283,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-accounts"
 version = "0.11.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=85fb5330e3323a6633c32906733c442905873878#85fb5330e3323a6633c32906733c442905873878"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1293,12 +1293,13 @@ dependencies = [
  "qrcode",
  "serde",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]
 name = "crumpet-fetch-install"
 version = "0.11.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=85fb5330e3323a6633c32906733c442905873878#85fb5330e3323a6633c32906733c442905873878"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1306,6 +1307,7 @@ dependencies = [
  "flate2",
  "getrandom 0.3.4",
  "libc",
+ "lzma-rust2",
  "md-5",
  "serde",
  "serde_json",
@@ -1318,9 +1320,11 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-signin"
 version = "0.11.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=85fb5330e3323a6633c32906733c442905873878#85fb5330e3323a6633c32906733c442905873878"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
 dependencies = [
+ "getrandom 0.3.4",
  "serde_json",
+ "sha2",
  "tao",
  "wry",
 ]
@@ -3673,6 +3677,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f56455fff36934a9500d69062aec1c77037179b6f0669e4d5d6b72b84722d6a3"
 dependencies = [
  "twox-hash",
+]
+
+[[package]]
+name = "lzma-rust2"
+version = "0.27.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "20067898f0c218545f6e00c366a15d9e266ef4214de13dd68923f4d57a62ce9f"
+dependencies = [
+ "sha2",
 ]
 
 [[package]]

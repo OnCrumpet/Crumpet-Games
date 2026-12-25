@@ -136,6 +136,21 @@ component EpicCard inherits Card {
     }
 }
 
+component AmazonCard inherits Card {
+    title: "Amazon Games";
+    Words {
+        text: Store.amazon-state != 0 ? @tr("Sign in on Amazon's page in the window that opened. Close it to stop.")
+            : Store.amazon-in ? @tr("Signed in. Crumpet Games knows {} in your Amazon library.", Store.amazon-has)
+            : @tr("Sign in to see the games you got from Amazon, with Prime for instance. Amazon's own sign-in page opens in a small window. Amazon has no official way for other apps to do this, so Crumpet Games uses Nile, a separate free program it downloads from GitHub. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as the others and used for the games only; signing out ends it.");
+    }
+    HorizontalLayout {
+        alignment: start;
+        if !Store.amazon-in && Store.amazon-state == 0 : Button { primary: true; text: @tr("Sign in to Amazon"); clicked => { Store.amazon-sign-in(); } }
+        if Store.amazon-state != 0 : Button { text: @tr("Stop waiting"); accessible-label: @tr("Stop waiting for Amazon"); clicked => { Store.amazon-stop(); } }
+        if Store.amazon-in && Store.amazon-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Amazon"); ask-name: @tr("Confirm signing out of Amazon"); confirmed => { Store.amazon-sign-out(); } }
+    }
+}
+
 // The folders in the one that is shown while choosing: a press goes into one.
 component Folders inherits VerticalLayout {
     spacing: 8px;
@@ -227,12 +242,13 @@ export component SettingsPage inherits Scrolled {
         spacing: 18px;
         Text { text: @tr("Settings"); color: Theme.text; font-size: 30px; font-weight: 800; }
         if !Store.android : Words { text: @tr("Signing in or out here counts in Crumpet Market too: your library is the same in both."); font-size: Theme.text-label; }
-        // [Android: signing in to GOG or Epic, and retro games, are not built yet: see
+        // [Android: signing in to GOG, Epic or Amazon, and retro games, are not built yet: see
         // docs/ANDROID.md.]
         if Store.android : PcCard { }
         SteamCard { }
         if !Store.android : GogCard { }
         if !Store.android : EpicCard { }
+        if !Store.android : AmazonCard { }
         if !Store.android : RetroCard { }
         if !Store.android : Card {
             title: @tr("Where sign-ins are kept");

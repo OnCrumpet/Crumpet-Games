@@ -37,6 +37,9 @@ fn hue(store: SourceKind) -> i32 {
         SourceKind::Steam => 15,
         SourceKind::Gog => 18,
         SourceKind::Epic => 23,
+        SourceKind::Amazon => 14,
+        SourceKind::Launchers => 19,
+        SourceKind::XboxCloud => 17,
         SourceKind::Retro => 5,
         SourceKind::FDroid => 9,
         SourceKind::GooglePlay => 12,
@@ -55,6 +58,7 @@ pub(crate) fn marks(stores: impl IntoIterator<Item = SourceKind>) -> ModelRc<Sto
     let name = |store: SourceKind| match store {
         SourceKind::Retro => i18n::tr("Retro games"),
         SourceKind::Own => i18n::tr("From elsewhere"),
+        SourceKind::Launchers => i18n::tr("Game launchers"),
         store => store.label().to_string(),
     };
     let marks: Vec<StoreMark> =
@@ -242,11 +246,16 @@ impl App {
         }
         self.catch_up();
         let library = self.library.lock().unwrap().0.clone();
+        // What the accounts own there has pages here, sold to anyone else or not.
+        self.catalog.set_epic_owned(library.epic.as_ref().map(|a| a.owned.clone()).unwrap_or_default());
+        let amazons = library.amazon.as_ref().map(|a| a.owned.clone()).unwrap_or_default();
+        self.catalog.set_amazon_owned(amazons, &library.library);
         let os = self.platform.os;
         let places = my_games::Places {
             steam: library.steam.as_ref(),
             gog: library.gog.as_ref(),
             epic: library.epic.as_ref(),
+            amazon: library.amazon.as_ref(),
             library: &library.library,
             flatpak_roots: &self.dirs.flatpak_roots,
             steam_roots: &steam::roots(os),

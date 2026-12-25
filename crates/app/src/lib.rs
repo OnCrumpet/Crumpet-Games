@@ -47,8 +47,16 @@ mod welcome;
 /// The stores games are looked for in: those with games for this device.
 pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
     match os {
-        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid],
-        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Epic, SourceKind::Flathub],
+        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::XboxCloud],
+        _ => &[
+            SourceKind::Steam,
+            SourceKind::Gog,
+            SourceKind::Epic,
+            SourceKind::Amazon,
+            SourceKind::Launchers,
+            SourceKind::XboxCloud,
+            SourceKind::Flathub,
+        ],
     }
 }
 
@@ -57,7 +65,14 @@ pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
 pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
     match os {
         Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::Own, SourceKind::Steam],
-        _ => &[SourceKind::Steam, SourceKind::Gog, SourceKind::Epic, SourceKind::Flathub, SourceKind::Retro],
+        _ => &[
+            SourceKind::Steam,
+            SourceKind::Gog,
+            SourceKind::Epic,
+            SourceKind::Amazon,
+            SourceKind::Flathub,
+            SourceKind::Retro,
+        ],
     }
 }
 
@@ -190,8 +205,9 @@ pub(crate) struct App {
     waiting: Mutex<std::collections::VecDeque<slint::SharedString>>,
     /// Counts games asked about, so that an answer about an earlier one is let go.
     asked: std::sync::atomic::AtomicUsize,
-    /// Counts sign-ins to Epic, so that what comes of one that was stopped is let go.
+    /// Count sign-ins to Epic and to Amazon, so that what comes of one that was stopped is let go.
     epic_asked: std::sync::atomic::AtomicUsize,
+    amazon_asked: std::sync::atomic::AtomicUsize,
     /// Counts looks at what games there are, so that an answer to an older one is let go.
     looks: std::sync::atomic::AtomicUsize,
     /// It is being looked whether anything changed while another window was in front.
@@ -220,6 +236,11 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
             },
         }
     };
+    #[cfg(not(target_os = "android"))]
+    let note = heard.as_ref().map(|_| {
+        let dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
+        crumpet_kit::instance::note(&dirs.cache, "crumpet-games") // (not shown)
+    });
     let ui = open(&options)?;
     #[cfg(not(target_os = "android"))]
     {
@@ -245,7 +266,15 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(not(target_os = "android"))]
     crumpet_kit::gamepad::listen(&ui, |ui: &AppWindow| ui.global::<Store>().get_gamepad().then_some(true));
     let timer = options.screenshot.clone().map(|path| take_picture(&ui, path));
-    ui.run()?;
+    let ran = ui.run();
+    // (Nobody could tell Amazon later. Opened again meanwhile, it is a new start.)
+    #[cfg(not(target_os = "android"))]
+    crumpet_fetch_install::nile::closing(|| {
+        if let Some(note) = note {
+            let _ = std::fs::remove_file(note);
+        }
+    });
+    ran?;
     drop(timer);
     Ok(())
 }
@@ -484,6 +513,7 @@ impl App {
             waiting: Mutex::default(),
             asked: Default::default(),
             epic_asked: Default::default(),
+            amazon_asked: Default::default(),
             looks: Default::default(),
             looking_again: Default::default(),
             minding: Default::default(),
@@ -659,6 +689,9 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_epic_sign_in, |app| app.epic_window());
     on!(on_epic_stop, |app| app.epic_stop());
     on!(on_epic_sign_out, |app| app.epic_sign_out());
+    on!(on_amazon_sign_in, |app| app.amazon_window());
+    on!(on_amazon_stop, |app| app.amazon_stop());
+    on!(on_amazon_sign_out, |app| app.amazon_sign_out());
     on!(on_set_look, |app, look| app.set_look(look));
     on!(on_speak, |app, at| app.speak(at));
     on!(on_narrow, |app, words| app.narrow(|wanted, _| wanted.words = words.to_string()));

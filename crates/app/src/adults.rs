@@ -66,7 +66,10 @@ fn from_steam(http: &dyn Http, ids: &[u64]) -> Option<Known> {
 
 /// Can its store say? (Of the person's own files nobody can.)
 fn can_be_asked(id: &AppId) -> bool {
-    matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Flathub)
+    matches!(
+        id.source,
+        SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Amazon | SourceKind::Flathub
+    )
 }
 
 /// What is known of the person's games.
@@ -143,7 +146,7 @@ fn ask_stores(
         }
     }
     let mut said = Known::new();
-    for store in [SourceKind::Gog, SourceKind::Epic, SourceKind::Flathub] {
+    for store in [SourceKind::Gog, SourceKind::Epic, SourceKind::Amazon, SourceKind::Flathub] {
         let mut unanswered = 0;
         for id in unknown(store) {
             if !going() || unanswered >= PATIENCE {

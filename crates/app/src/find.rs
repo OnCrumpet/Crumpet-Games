@@ -42,11 +42,17 @@ pub(crate) fn off(discount: &Discount) -> String {
 }
 
 /// A game, rather than one of the tools and soundtracks a store also has. (Everything
-/// Steam, GOG and Epic are searched for is a game; Flathub has apps of every kind.)
+/// Steam, GOG, Epic, Amazon, the launchers' list and Xbox Cloud Gaming are searched for is a
+/// game; Flathub has apps of every kind.)
 pub(crate) fn is_a_game(app: &AppSummary) -> bool {
     match app.id.source {
         // (Steam says which finds are a soundtrack, a demo or an add-on.)
-        SourceKind::Steam | SourceKind::Gog | SourceKind::Epic => app.beside.is_none(),
+        SourceKind::Steam
+        | SourceKind::Gog
+        | SourceKind::Epic
+        | SourceKind::Amazon
+        | SourceKind::Launchers
+        | SourceKind::XboxCloud => app.beside.is_none(),
         _ => app.game_kind.is_some() || app.categories.contains(&"games"),
     }
 }
@@ -67,6 +73,8 @@ fn matched(words: &str, app: &AppSummary) -> String {
         Some(Matched::Developer) => format!("{}: {}", i18n::tr("Developer"), app.author),
         Some(Matched::Tag(kind)) => format!("{}: {}", i18n::tr("Tag"), i18n::tr(kind)),
         Some(Matched::Description(word)) => format!("{}: {word}", i18n::tr("Description")),
+        // (Found by the launcher's name: "battle.net".)
+        Some(Matched::Source) if app.id.source == SourceKind::Launchers => app.origin.clone().unwrap_or_default(),
         Some(Matched::Source) => i18n::tr(&format!("{}’s own search", app.id.source.label())),
     }
 }
@@ -252,15 +260,40 @@ impl App {
         })
     }
 
-    /// The game's own page at a store, in the browser.
+    /// The game's own page at a store, in the browser; or its maker's launcher, opened on it.
     pub(crate) fn see_page(self: &Arc<Self>, id: &str) {
         let Some(id) = AppId::parse(id) else { return };
-        // (GOG's pages go by a name, which only the game's entry has.)
-        let page = crumpet_fetch::model::source_page(&id, "").or_else(|| self.told_page(&id));
+        if id.source == SourceKind::Launchers {
+            return self.open_launcher(id);
+        }
+        // (GOG's pages go by a name, which only the game's entry has. Xbox's have it in them
+        // for people.)
+        let name = self.listed(&id).map(|game| game.name).unwrap_or_default();
+        let page = crumpet_fetch::model::source_page(&id, &name).or_else(|| self.told_page(&id));
         let (Some(page), false, Some(ui)) = (page, self.demo, self.ui.upgrade()) else { return };
         if let Err(e) = crate::open_address(&page) {
             self.say(&ui, &format!("Couldn't open it: {e}"), true);
         }
+    }
+
+    /// The launcher installs the game and runs it. Where it is not on this device, that is
+    /// said: Crumpet Games installs no launchers.
+    fn open_launcher(self: &Arc<Self>, id: AppId) {
+        if self.demo {
+            return;
+        }
+        self.job(
+            move |app| {
+                let details = app.catalog.details(&id)?;
+                let option = details.release.iter().flat_map(|release| &release.options).next();
+                let option = option.ok_or_else(|| crumpet_fetch::error::Error::NotFound(id.to_string()))?;
+                crumpet_fetch_install::install::launcher::carry_out(&app.dirs, &option.asset)
+            },
+            |app, ui, answer| match answer {
+                Ok(done) => app.say(ui, &done.message, false),
+                Err(e) => app.say(ui, &e.told("").summary, true),
+            },
+        );
     }
 }
 
