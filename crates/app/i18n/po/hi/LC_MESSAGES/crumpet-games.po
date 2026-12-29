@@ -76,9 +76,17 @@ msgctxt "GatePage"
 msgid "Cancel"
 msgstr "रद्द करें"
 
+msgctxt "InstallNow"
+msgid "Cancel"
+msgstr "रद्द करें"
+
 msgctxt "GatePage"
 msgid "Cancel the PIN"
 msgstr "PIN रद्द करें"
+
+msgctxt "InstallNow"
+msgid "Cancel the download"
+msgstr "डाउनलोड रद्द करें"
 
 msgctxt "RetroCard"
 msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
@@ -264,15 +272,31 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "सबसे छोटे बच्चे की उम्र क्या है?"
 
+msgctxt "GatePage"
+msgid "I have read and accept them"
+msgstr "मैंने इन्हें पढ़ लिया है और स्वीकार करता/करती हूँ"
+
 msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "अगर आपका Steam ऐप इसी फ़ोन पर है, तो वहाँ साइन-इन को मंज़ूरी दें।"
 
 msgctxt "GamePage"
-msgid "Install with Steam"
-msgstr "Steam से इंस्टॉल करें"
+msgid "Install RetroArch"
+msgstr "RetroArch इंस्टॉल करें"
 
-msgctxt "Start"
+msgctxt "RetroCard"
+msgid "Install RetroArch"
+msgstr "RetroArch इंस्टॉल करें"
+
+msgctxt "TvGame"
+msgid "Install RetroArch"
+msgstr "RetroArch इंस्टॉल करें"
+
+msgctxt "InstallWith"
+msgid "Install from {}"
+msgstr "{} से इंस्टॉल करें"
+
+msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "Steam से इंस्टॉल करें"
 
@@ -397,12 +421,12 @@ msgid "None of your games fit"
 msgstr "आपका कोई गेम मेल नहीं खाता"
 
 msgctxt "GamePage"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "इंस्टॉल नहीं है। Crumpet Market इसे इंस्टॉल कर सकता है।"
+msgid "Not installed"
+msgstr "इंस्टॉल नहीं"
 
 msgctxt "Start"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "इंस्टॉल नहीं है। Crumpet Market इसे इंस्टॉल कर सकता है।"
+msgid "Not installed"
+msgstr "इंस्टॉल नहीं"
 
 msgctxt "RetroCard"
 msgid "Not there now. Is its drive plugged in?"
@@ -420,7 +444,7 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "अभी दिखाने के लिए कुछ नहीं है"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "One moment…"
 msgstr "एक पल…"
 
@@ -580,6 +604,10 @@ msgctxt "StoreCard"
 msgid "Press again to sign out"
 msgstr "साइन आउट करने के लिए फिर से दबाएँ"
 
+msgctxt "TakeOff"
+msgid "Press again to uninstall"
+msgstr "अनइंस्टॉल करने के लिए फिर से दबाएँ"
+
 msgctxt "Picks"
 msgid "Previous pick"
 msgstr "पिछली पसंद"
@@ -600,13 +628,25 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "प्रकाशक"
 
-msgctxt "SignInCode"
+msgctxt "StoreCard"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam ऐप से स्कैन करने के लिए QR कोड"
 
 msgctxt "SignInCode"
 msgid "QR code to scan with your phone's camera"
 msgstr "फ़ोन के कैमरे से स्कैन करने के लिए QR कोड"
+
+msgctxt "SignInPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "फ़ोन के कैमरे से स्कैन करने के लिए QR कोड"
+
+msgctxt "StoreCard"
+msgid "QR code to scan with your phone's camera"
+msgstr "फ़ोन के कैमरे से स्कैन करने के लिए QR कोड"
+
+msgctxt "InstallNow"
+msgid "Queued"
+msgstr "कतार में"
 
 msgctxt "SummaryLines"
 msgid "Read more"
@@ -641,8 +681,8 @@ msgid "Retro games"
 msgstr "रेट्रो गेम"
 
 msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
-msgstr "RetroArch इंस्टॉल नहीं है, और इन गेम को इसकी ज़रूरत है। Crumpet Market इसे इंस्टॉल कर सकता है।"
+msgid "RetroArch is not installed, and these games need it."
+msgstr "RetroArch इंस्टॉल नहीं है और इन गेम को इसकी ज़रूरत है।"
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -664,19 +704,19 @@ msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
 msgstr "अपने फ़ोन पर Steam ऐप से एक कोड स्कैन करें। कुछ टाइप नहीं करना। Steam, Crumpet Games को आपके खाते की एक कुंजी देता है, जिसे Crumpet Games एक बार यह पढ़ने के लिए इस्तेमाल करता है कि आपके पास क्या है और आपने कितनी देर खेला, फिर फेंक देता है। अपने घंटे अपडेट करने के लिए फिर से साइन इन करें।"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "इसे अपने फ़ोन के Steam ऐप से स्कैन करें और वहाँ साइन इन मंज़ूर करें।"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "इसे अपने फ़ोन के Steam ऐप से स्कैन करें, या {} खोलें और यह कोड डालें:"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "इसे अपने फ़ोन से स्कैन करें, या {} खोलें और यह कोड डालें:"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "स्कैन हो गया। Steam ऐप में इसे मंज़ूर करें।"
 
@@ -776,11 +816,11 @@ msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें Steam के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
-msgctxt "StoreCard"
+msgctxt "SignInPanel"
 msgid "Sign in on this TV"
 msgstr "इस टीवी पर साइन इन करें"
 
-msgctxt "StoreCard"
+msgctxt "SignInPanel"
 msgid "Sign in on this handheld"
 msgstr "इस हैंडहेल्ड पर साइन इन करें"
 
@@ -860,7 +900,7 @@ msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "Steam से साइन आउट करें"
 
-msgctxt "SignInTyped"
+msgctxt "Beside"
 msgid "Sign-in code {}"
 msgstr "साइन-इन कोड {}"
 
@@ -908,6 +948,10 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "{} के गेम दिखाना बंद करें"
 
+msgctxt "SignInPanel"
+msgid "Stop waiting"
+msgstr "इंतज़ार बंद करें"
+
 msgctxt "StoreCard"
 msgid "Stop waiting"
 msgstr "इंतज़ार बंद करें"
@@ -948,7 +992,7 @@ msgctxt "SettingsPage"
 msgid "TV"
 msgstr "TV"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "The code refreshes by itself."
 msgstr "कोड अपने-आप रीफ़्रेश होता है।"
 
@@ -1004,6 +1048,18 @@ msgctxt "Found"
 msgid "Try again"
 msgstr "फिर कोशिश करें"
 
+msgctxt "TakeOff"
+msgid "Uninstall"
+msgstr "अनइंस्टॉल करें"
+
+msgctxt "TakeOff"
+msgid "Uninstall {}"
+msgstr "{} अनइंस्टॉल करें"
+
+msgctxt "InstallNow"
+msgid "Uninstalling…"
+msgstr "अनइंस्टॉल हो रहा है…"
+
 msgctxt "Folders"
 msgid "Up"
 msgstr "ऊपर"
@@ -1028,11 +1084,11 @@ msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Valve का अपना ऐप, ऐसे PC के लिए जिस पर Steam चल रहा हो।"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam ऐप का इंतज़ार है…"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "Waiting for you. This page updates by itself."
 msgstr "आपका इंतज़ार है। यह पेज अपने-आप अपडेट होता है।"
 
@@ -1056,11 +1112,11 @@ msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "मैं क्या खेलूँ?"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "आपका फ़ोन जो भेजता है वह इस कोड से बनी कुंजी से सील होता है, जो केवल इस टीवी के पास है: इसे कहीं और न डालें। दोनों एक ही घरेलू नेटवर्क पर होने चाहिए।"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
 msgstr "आपका फ़ोन जो भेजता है वह इस कोड से बनी कुंजी से सील होता है, जो केवल इस हैंडहेल्ड के पास है: इसे कहीं और न डालें। दोनों एक ही घरेलू नेटवर्क पर होने चाहिए।"
 

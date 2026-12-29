@@ -406,7 +406,7 @@ impl App {
         if self.demo || self.platform.os == crumpet_fetch::platform::Os::Android {
             return;
         }
-        self.came_to_nothing(Shop::Epic);
+        Shop::ALL.iter().for_each(|shop| self.came_to_nothing(*shop));
         let signed_in = self.library.lock().unwrap().0.steam.as_ref().map(|account| account.steamid.clone());
         let session = window::session_kept(&Shop::Steam.session(&self.dirs));
         match steam_key::owed(&self.dirs.config, signed_in.as_deref(), session) {

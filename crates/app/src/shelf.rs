@@ -597,8 +597,8 @@ impl App {
         store.set_game_who(Default::default());
         store.set_game_played(Default::default());
         store.set_game_last(Default::default());
-        store.set_can_install(false);
         store.set_on_pc(false);
+        self.show_installs(ui);
     }
 
     pub(crate) fn show_game(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
@@ -613,12 +613,15 @@ impl App {
         store.set_game_last(ago(game.last(), now_unix()).into());
         let steams = game.copies.iter().any(|copy| copy.id.source == SourceKind::Steam);
         let on_pc = self.platform.os == Os::Android;
-        store.set_can_install(steams && !on_pc);
         store.set_on_pc(steams && on_pc && !game.installed());
+        self.show_installs(ui);
     }
 
     pub(crate) fn close(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
+            if ui.global::<Store>().get_install_here() {
+                self.let_failed_go(&ui);
+            }
             self.let_empty_lists_go(&ui);
             match self.page_before() {
                 Some((id, known)) => self.open_known(&id, known),

@@ -76,9 +76,17 @@ msgctxt "GatePage"
 msgid "Cancel"
 msgstr "Abbrechen"
 
+msgctxt "InstallNow"
+msgid "Cancel"
+msgstr "Abbrechen"
+
 msgctxt "GatePage"
 msgid "Cancel the PIN"
 msgstr "PIN-Eingabe abbrechen"
+
+msgctxt "InstallNow"
+msgid "Cancel the download"
+msgstr "Download abbrechen"
 
 msgctxt "RetroCard"
 msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
@@ -264,15 +272,31 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "Wie alt ist das jüngste Kind?"
 
+msgctxt "GatePage"
+msgid "I have read and accept them"
+msgstr "Ich habe sie gelesen und akzeptiere sie"
+
 msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "Wenn deine Steam-App auf diesem Handy ist, bestätige die Anmeldung dort."
 
 msgctxt "GamePage"
-msgid "Install with Steam"
-msgstr "Mit Steam installieren"
+msgid "Install RetroArch"
+msgstr "RetroArch installieren"
 
-msgctxt "Start"
+msgctxt "RetroCard"
+msgid "Install RetroArch"
+msgstr "RetroArch installieren"
+
+msgctxt "TvGame"
+msgid "Install RetroArch"
+msgstr "RetroArch installieren"
+
+msgctxt "InstallWith"
+msgid "Install from {}"
+msgstr "Von {} installieren"
+
+msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "Mit Steam installieren"
 
@@ -397,12 +421,12 @@ msgid "None of your games fit"
 msgstr "Keines deiner Spiele passt"
 
 msgctxt "GamePage"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "Nicht installiert. Crumpet Market kann es installieren."
+msgid "Not installed"
+msgstr "Nicht installiert"
 
 msgctxt "Start"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "Nicht installiert. Crumpet Market kann es installieren."
+msgid "Not installed"
+msgstr "Nicht installiert"
 
 msgctxt "RetroCard"
 msgid "Not there now. Is its drive plugged in?"
@@ -420,7 +444,7 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "Im Moment gibt es nichts zu zeigen"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "One moment…"
 msgstr "Einen Moment…"
 
@@ -580,6 +604,10 @@ msgctxt "StoreCard"
 msgid "Press again to sign out"
 msgstr "Noch einmal drücken zum Abmelden"
 
+msgctxt "TakeOff"
+msgid "Press again to uninstall"
+msgstr "Noch einmal drücken zum Deinstallieren"
+
 msgctxt "Picks"
 msgid "Previous pick"
 msgstr "Vorheriger Tipp"
@@ -600,13 +628,25 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "Herausgeber"
 
-msgctxt "SignInCode"
+msgctxt "StoreCard"
 msgid "QR code to scan with the Steam app"
 msgstr "QR-Code zum Scannen mit der Steam-App"
 
 msgctxt "SignInCode"
 msgid "QR code to scan with your phone's camera"
 msgstr "QR-Code zum Scannen mit der Kamera deines Handys"
+
+msgctxt "SignInPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "QR-Code zum Scannen mit der Kamera deines Handys"
+
+msgctxt "StoreCard"
+msgid "QR code to scan with your phone's camera"
+msgstr "QR-Code zum Scannen mit der Kamera deines Handys"
+
+msgctxt "InstallNow"
+msgid "Queued"
+msgstr "In der Warteschlange"
 
 msgctxt "SummaryLines"
 msgid "Read more"
@@ -641,8 +681,8 @@ msgid "Retro games"
 msgstr "Retro-Spiele"
 
 msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
-msgstr "RetroArch ist nicht installiert, und diese Spiele brauchen es. Crumpet Market kann es installieren."
+msgid "RetroArch is not installed, and these games need it."
+msgstr "RetroArch ist nicht installiert, und diese Spiele brauchen es."
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -664,19 +704,19 @@ msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
 msgstr "Scanne einen Code mit der Steam-App auf deinem Handy. Nichts zu tippen. Steam gibt Crumpet Games einen Schlüssel zu deinem Konto, den Crumpet Games einmal nutzt, um zu lesen, was du besitzt und wie lange du gespielt hast, und dann wegwirft. Um deine Stunden zu aktualisieren, melde dich erneut an."
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "Scanne das mit der Steam-App auf deinem Handy und bestätige dort die Anmeldung."
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "Scanne dies mit der Steam-App auf deinem Handy, oder öffne {} und gib diesen Code ein:"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "Scanne das mit deinem Handy, oder öffne {} und gib diesen Code ein:"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "Gescannt. Bestätige es in der Steam-App."
 
@@ -776,11 +816,11 @@ msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "Melde dich im geöffneten Fenster auf der Steam-Seite an. Schließe es, um abzubrechen."
 
-msgctxt "StoreCard"
+msgctxt "SignInPanel"
 msgid "Sign in on this TV"
 msgstr "Auf diesem Fernseher anmelden"
 
-msgctxt "StoreCard"
+msgctxt "SignInPanel"
 msgid "Sign in on this handheld"
 msgstr "Auf diesem Handheld anmelden"
 
@@ -860,7 +900,7 @@ msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "Von Steam abmelden"
 
-msgctxt "SignInTyped"
+msgctxt "Beside"
 msgid "Sign-in code {}"
 msgstr "Anmeldecode {}"
 
@@ -908,6 +948,10 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "Spiele aus {} nicht mehr anzeigen"
 
+msgctxt "SignInPanel"
+msgid "Stop waiting"
+msgstr "Nicht mehr warten"
+
 msgctxt "StoreCard"
 msgid "Stop waiting"
 msgstr "Nicht mehr warten"
@@ -948,7 +992,7 @@ msgctxt "SettingsPage"
 msgid "TV"
 msgstr "TV"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "The code refreshes by itself."
 msgstr "Der Code erneuert sich von selbst."
 
@@ -1004,6 +1048,18 @@ msgctxt "Found"
 msgid "Try again"
 msgstr "Erneut versuchen"
 
+msgctxt "TakeOff"
+msgid "Uninstall"
+msgstr "Deinstallieren"
+
+msgctxt "TakeOff"
+msgid "Uninstall {}"
+msgstr "{} deinstallieren"
+
+msgctxt "InstallNow"
+msgid "Uninstalling…"
+msgstr "Wird deinstalliert…"
+
 msgctxt "Folders"
 msgid "Up"
 msgstr "Nach oben"
@@ -1028,11 +1084,11 @@ msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Valves eigene App, für einen PC, auf dem Steam läuft."
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
 msgstr "Warte auf die Steam-App…"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "Waiting for you. This page updates by itself."
 msgstr "Wartet auf dich. Diese Seite aktualisiert sich von selbst."
 
@@ -1056,11 +1112,11 @@ msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "Was soll ich spielen?"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "Was dein Handy sendet, ist mit einem Schlüssel aus diesem Code versiegelt, den nur dieser Fernseher hat: Gib ihn nirgendwo anders ein. Beide müssen im selben Heimnetz sein."
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
 msgstr "Was dein Handy sendet, ist mit einem Schlüssel aus diesem Code versiegelt, den nur dieser Handheld hat: Gib ihn nirgendwo anders ein. Beide müssen im selben Heimnetz sein."
 

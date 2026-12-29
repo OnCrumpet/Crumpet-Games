@@ -5,7 +5,7 @@
 
 import { Theme, Press, Button, ChoiceChip, EmptyState, Busy } from "@CrumpetKit";
 import { Store, Page, GameCard } from "types.slint";
-import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, Lists, PickBy, PcApps } from "pieces.slint";
+import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, Lists, InstallWays, InstallNow, PickBy, PcApps } from "pieces.slint";
 import { Picks, Kinds, Found, Alike } from "store.slint";
 import { Facts, Tags, Shots, Reviews, Offers } from "choose.slint";
 import { SettingsPage } from "settings.slint";
@@ -42,17 +42,23 @@ component Hero inherits HorizontalLayout {
         horizontal-stretch: 1;
         if root.above != "" : Text { text: root.above; color: Theme.text-dim; font-size: Theme.text-body; font-weight: 600; }
         Text { text: root.game.name; color: Theme.text; font-size: 32px; font-weight: 800; wrap: word-wrap; height: min(self.preferred-height, 80px); overflow: elide; }
-        HorizontalLayout {
-            alignment: start;
-            spacing: 14px;
+        // (Who can play goes under the stores where there is no room beside.)
+        FlexboxLayout {
+            spacing-horizontal: 14px;
+            spacing-vertical: 4px;
             StoreMarks { stores: root.game.stores; font-size: Theme.text-body; }
-            Text { text: Store.game-who; color: Theme.text-dim; font-size: Theme.text-body; }
+            if Store.game-who != "" : Text { text: Store.game-who; color: Theme.text-dim; font-size: Theme.text-body; }
         }
         Text { text: root.game.note + (Store.game-last != "" && Store.game-played != "" ? " · " + Store.game-last : ""); color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
         @children
     }
+    // (As wide as it is at that height, or what the buttons leave: words are longer in some
+    // languages, and a game can come from three stores.)
     Rectangle {
-        width: Store.game-has-wide ? min(root.room * 0.52, root.picture-high * Store.game-wide.width / max(1, Store.game-wide.height)) : root.picture-high * 2 / 3;
+        property <length> wide: Store.game-has-wide ? min(root.room * 0.52, root.picture-high * Store.game-wide.width / max(1, Store.game-wide.height)) : root.picture-high * 2 / 3;
+        min-width: Store.game-has-wide ? min(self.wide, 160px) : self.wide;
+        preferred-width: self.wide;
+        max-width: self.wide;
         if Store.game-has-wide : Rectangle {
             height: min(root.picture-high, parent.width * Store.game-wide.height / max(1, Store.game-wide.width));
             border-radius: Theme.corner-large;
@@ -76,19 +82,15 @@ component Start inherits HorizontalLayout {
         init => { if (root.first) { self.focus(); } }
         clicked => { Store.play(Store.game.id); }
     }
-    if !Store.game.installed && Store.can-install : Button {
-        text: @tr("Install with Steam");
-        primary: true;
-        init => { if (root.first) { self.focus(); } }
-        clicked => { Store.install(Store.game.id); }
-    }
+    // (Taken off from its own page alone, not as the shelf is gone along.)
+    if Store.installs.length > 0 || (Store.game-open && Store.removals.length > 0) : InstallWays { first: root.first; remove: Store.game-open; }
     if Store.on-pc : Button {
         text: @tr("Play on your PC");
         primary: true;
         init => { if (root.first) { self.focus(); } }
         clicked => { Store.play-on-pc(); }
     }
-    if !Store.game.installed && !Store.can-install && !Store.on-pc && Store.game-mine : Text { text: @tr("Not installed. Crumpet Market can install it."); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
+    if !Store.game.installed && Store.installs.length == 0 && !Store.on-pc && Store.game-mine && !Store.installing && !Store.queued : Text { text: @tr("Not installed"); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
     @children
 }
 
@@ -288,13 +290,15 @@ component TvGame inherits Scrolled {
         // (With what it costs there, there is no room for Back: the remote has one.)
         if Store.game-offers.length == 0 : Start {
             if Store.game-retro && Store.game-trouble != "" && Store.retroarch : Button { text: @tr("Open RetroArch"); clicked => { Store.open-retroarch(); } }
+            if Store.game-retro && !Store.retroarch : Button { text: @tr("Install RetroArch"); enabled: !Store.retroarch-coming; clicked => { Store.bring-retroarch(); } }
             Button {
                 text: @tr("Back");
-                init => { if (Store.by-keys && !Store.game.installed && !Store.can-install && !Store.on-pc) { self.focus(); } }
+                init => { if (Store.by-keys && !Store.game.installed && Store.installs.length == 0 && !Store.on-pc) { self.focus(); } }
                 clicked => { Store.back-on-shelf = true; Store.close(); }
             }
         }
     }
+    if Store.game-mine : InstallNow { }
     if Store.game-mine : Marks { }
     if Store.game-mine : Lists { }
     if Store.game-trouble != "" : Text { text: Store.game-trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }

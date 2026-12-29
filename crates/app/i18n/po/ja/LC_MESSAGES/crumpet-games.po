@@ -76,9 +76,17 @@ msgctxt "GatePage"
 msgid "Cancel"
 msgstr "キャンセル"
 
+msgctxt "InstallNow"
+msgid "Cancel"
+msgstr "キャンセル"
+
 msgctxt "GatePage"
 msgid "Cancel the PIN"
 msgstr "PIN の入力をキャンセル"
+
+msgctxt "InstallNow"
+msgid "Cancel the download"
+msgstr "ダウンロードをキャンセル"
 
 msgctxt "RetroCard"
 msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
@@ -264,15 +272,31 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "いちばん小さいお子さまは何歳ですか？"
 
+msgctxt "GatePage"
+msgid "I have read and accept them"
+msgstr "読んで同意します"
+
 msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "Steam アプリがこのスマートフォンに入っている場合は、そのアプリでサインインを承認してください。"
 
 msgctxt "GamePage"
-msgid "Install with Steam"
-msgstr "Steam でインストール"
+msgid "Install RetroArch"
+msgstr "RetroArch をインストール"
 
-msgctxt "Start"
+msgctxt "RetroCard"
+msgid "Install RetroArch"
+msgstr "RetroArch をインストール"
+
+msgctxt "TvGame"
+msgid "Install RetroArch"
+msgstr "RetroArch をインストール"
+
+msgctxt "InstallWith"
+msgid "Install from {}"
+msgstr "{} からインストール"
+
+msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "Steam でインストール"
 
@@ -397,12 +421,12 @@ msgid "None of your games fit"
 msgstr "条件に合うゲームがありません"
 
 msgctxt "GamePage"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "インストールされていません。Crumpet Market でインストールできます。"
+msgid "Not installed"
+msgstr "未インストール"
 
 msgctxt "Start"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "インストールされていません。Crumpet Market でインストールできます。"
+msgid "Not installed"
+msgstr "未インストール"
 
 msgctxt "RetroCard"
 msgid "Not there now. Is its drive plugged in?"
@@ -420,7 +444,7 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "今は表示できるものがありません"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "One moment…"
 msgstr "お待ちください…"
 
@@ -580,6 +604,10 @@ msgctxt "StoreCard"
 msgid "Press again to sign out"
 msgstr "もう一度押すとサインアウトします"
 
+msgctxt "TakeOff"
+msgid "Press again to uninstall"
+msgstr "もう一度押すとアンインストールします"
+
 msgctxt "Picks"
 msgid "Previous pick"
 msgstr "前のおすすめ"
@@ -600,13 +628,25 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "公開元"
 
-msgctxt "SignInCode"
+msgctxt "StoreCard"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam アプリで読み取る QR コード"
 
 msgctxt "SignInCode"
 msgid "QR code to scan with your phone's camera"
 msgstr "スマートフォンのカメラで読み取る QR コード"
+
+msgctxt "SignInPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "スマートフォンのカメラで読み取る QR コード"
+
+msgctxt "StoreCard"
+msgid "QR code to scan with your phone's camera"
+msgstr "スマートフォンのカメラで読み取る QR コード"
+
+msgctxt "InstallNow"
+msgid "Queued"
+msgstr "待機中"
 
 msgctxt "SummaryLines"
 msgid "Read more"
@@ -641,8 +681,8 @@ msgid "Retro games"
 msgstr "レトロゲーム"
 
 msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
-msgstr "RetroArch がインストールされていません。これらのゲームには必要です。Crumpet Market でインストールできます。"
+msgid "RetroArch is not installed, and these games need it."
+msgstr "RetroArch がインストールされていません。これらのゲームに必要です。"
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -664,19 +704,19 @@ msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
 msgstr "スマートフォンの Steam アプリでコードをスキャンします。入力は不要です。Steam はアカウントの鍵を Crumpet Games に渡し、Crumpet Games は所有ゲームとプレイ時間を一度読むのに使ってから破棄します。時間を更新するには、もう一度サインインしてください。"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "スマートフォンの Steam アプリでこれを読み取り、サインインを承認してください。"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "スマートフォンの Steam アプリでこれを読み取るか、{} を開いてこのコードを入力してください:"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "スマートフォンで読み取るか、{} を開いて次のコードを入力してください："
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "読み取りました。Steam アプリで承認してください。"
 
@@ -776,11 +816,11 @@ msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで Steam のページにサインインしてください。中止するにはウィンドウを閉じます。"
 
-msgctxt "StoreCard"
+msgctxt "SignInPanel"
 msgid "Sign in on this TV"
 msgstr "このテレビでサインイン"
 
-msgctxt "StoreCard"
+msgctxt "SignInPanel"
 msgid "Sign in on this handheld"
 msgstr "この携帯ゲーム機でサインイン"
 
@@ -860,7 +900,7 @@ msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "Steam からサインアウト"
 
-msgctxt "SignInTyped"
+msgctxt "Beside"
 msgid "Sign-in code {}"
 msgstr "サインインコード {}"
 
@@ -908,6 +948,10 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "{} のゲームを表示しない"
 
+msgctxt "SignInPanel"
+msgid "Stop waiting"
+msgstr "待つのをやめる"
+
 msgctxt "StoreCard"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
@@ -948,7 +992,7 @@ msgctxt "SettingsPage"
 msgid "TV"
 msgstr "テレビ"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "The code refreshes by itself."
 msgstr "コードは自動で更新されます。"
 
@@ -1004,6 +1048,18 @@ msgctxt "Found"
 msgid "Try again"
 msgstr "もう一度試す"
 
+msgctxt "TakeOff"
+msgid "Uninstall"
+msgstr "アンインストール"
+
+msgctxt "TakeOff"
+msgid "Uninstall {}"
+msgstr "{} をアンインストール"
+
+msgctxt "InstallNow"
+msgid "Uninstalling…"
+msgstr "アンインストール中…"
+
 msgctxt "Folders"
 msgid "Up"
 msgstr "上へ"
@@ -1028,11 +1084,11 @@ msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Valve 自身のアプリです。Steam を起動している PC で使えます。"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam アプリを待っています…"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "Waiting for you. This page updates by itself."
 msgstr "お待ちしています。このページは自動的に更新されます。"
 
@@ -1056,11 +1112,11 @@ msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "何を遊ぶ？"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "スマートフォンが送る内容は、このコードから作られ、このテレビだけが持つ鍵で封をされます。ほかの場所には入力しないでください。両方が同じ家庭内ネットワークにある必要があります。"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
 msgstr "スマートフォンが送る内容は、このコードから作られ、この携帯ゲーム機だけが持つ鍵で封をされます。ほかの場所には入力しないでください。両方が同じ家庭内ネットワークにある必要があります。"
 

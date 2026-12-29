@@ -1,5 +1,5 @@
-import { Theme, Sounds, Press, Reach } from "@CrumpetKit";
-import { Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap, WelcomeStep, SigningIn, StoreAccount, GateStep } from "types.slint";
+import { Theme, Sounds, Press, Reach, InstallCorner } from "@CrumpetKit";
+import { Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap, WelcomeStep, SigningIn, StoreAccount, GateStep, InstallWay } from "types.slint";
 import { PlayPage } from "play.slint";
 import { LibraryPage } from "library.slint";
 import { StorePage } from "store.slint";
@@ -236,6 +236,17 @@ export component AppWindow inherits Window {
                     Foot { text: @tr("Settings"); icon: @image-url("icons/settings.svg"); here: Store.page == Page.settings; clicked => { Store.go(Page.settings); } }
                 }
             }
+        }
+        // What is being installed, on every page but its own.
+        if Store.install-id != "" && !(Store.game-open && Store.install-here) && self.paged && Store.fitted : InstallCorner {
+            u: Store.layout == Layout.tv ? 1.2px : 1px;
+            x: parent.width - self.width - 20px - root.safe-area-insets.right;
+            y: parent.height - self.height - (root.narrow && Store.layout != Layout.tv ? 72px : 20px) - root.safe-area-insets.bottom;
+            name: Store.install-name;
+            status: Store.install-status;
+            progress: Store.install-share;
+            failed: Store.install-failed;
+            clicked => { Store.corner(); }
         }
         if Store.notice != "" : Rectangle {
             x: (parent.width - self.width) / 2;

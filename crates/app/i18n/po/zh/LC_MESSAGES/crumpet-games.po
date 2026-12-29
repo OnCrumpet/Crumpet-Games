@@ -76,9 +76,17 @@ msgctxt "GatePage"
 msgid "Cancel"
 msgstr "取消"
 
+msgctxt "InstallNow"
+msgid "Cancel"
+msgstr "取消"
+
 msgctxt "GatePage"
 msgid "Cancel the PIN"
 msgstr "取消输入 PIN"
+
+msgctxt "InstallNow"
+msgid "Cancel the download"
+msgstr "取消下载"
 
 msgctxt "RetroCard"
 msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
@@ -264,15 +272,31 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "最小的孩子几岁？"
 
+msgctxt "GatePage"
+msgid "I have read and accept them"
+msgstr "我已阅读并接受"
+
 msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "如果你的 Steam 应用就在这部手机上，请在其中批准登录。"
 
 msgctxt "GamePage"
-msgid "Install with Steam"
-msgstr "用 Steam 安装"
+msgid "Install RetroArch"
+msgstr "安装 RetroArch"
 
-msgctxt "Start"
+msgctxt "RetroCard"
+msgid "Install RetroArch"
+msgstr "安装 RetroArch"
+
+msgctxt "TvGame"
+msgid "Install RetroArch"
+msgstr "安装 RetroArch"
+
+msgctxt "InstallWith"
+msgid "Install from {}"
+msgstr "从 {} 安装"
+
+msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "用 Steam 安装"
 
@@ -397,12 +421,12 @@ msgid "None of your games fit"
 msgstr "没有符合条件的游戏"
 
 msgctxt "GamePage"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "未安装。可以用 Crumpet Market 安装。"
+msgid "Not installed"
+msgstr "未安装"
 
 msgctxt "Start"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "未安装。可以用 Crumpet Market 安装。"
+msgid "Not installed"
+msgstr "未安装"
 
 msgctxt "RetroCard"
 msgid "Not there now. Is its drive plugged in?"
@@ -420,7 +444,7 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "暂时没有可显示的内容"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "One moment…"
 msgstr "请稍候…"
 
@@ -580,6 +604,10 @@ msgctxt "StoreCard"
 msgid "Press again to sign out"
 msgstr "再按一次以退出登录"
 
+msgctxt "TakeOff"
+msgid "Press again to uninstall"
+msgstr "再按一次以卸载"
+
 msgctxt "Picks"
 msgid "Previous pick"
 msgstr "上一个推荐"
@@ -600,13 +628,25 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "发布者"
 
-msgctxt "SignInCode"
+msgctxt "StoreCard"
 msgid "QR code to scan with the Steam app"
 msgstr "供 Steam 应用扫描的二维码"
 
 msgctxt "SignInCode"
 msgid "QR code to scan with your phone's camera"
 msgstr "用手机相机扫描的二维码"
+
+msgctxt "SignInPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
+
+msgctxt "StoreCard"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
+
+msgctxt "InstallNow"
+msgid "Queued"
+msgstr "已排队"
 
 msgctxt "SummaryLines"
 msgid "Read more"
@@ -641,8 +681,8 @@ msgid "Retro games"
 msgstr "复古游戏"
 
 msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
-msgstr "未安装 RetroArch，而这些游戏需要它。可以用 Crumpet Market 安装。"
+msgid "RetroArch is not installed, and these games need it."
+msgstr "尚未安装 RetroArch，而这些游戏需要它。"
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -664,19 +704,19 @@ msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
 msgstr "用手机上的 Steam 应用扫描二维码，无需输入。Steam 会给 Crumpet Games 一个你账户的密钥，Crumpet Games 只用它读取一次你拥有的游戏和游玩时长，然后丢弃。要更新时长，请重新登录。"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "用手机上的 Steam 应用扫描此码，并在应用中批准登录。"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "用手机上的 Steam 应用扫描，或打开 {} 并输入此代码："
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "用手机扫描此码，或打开 {} 并输入此代码："
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "已扫描。请在 Steam 应用中批准。"
 
@@ -776,11 +816,11 @@ msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Steam 页面上登录。关闭窗口即可停止。"
 
-msgctxt "StoreCard"
+msgctxt "SignInPanel"
 msgid "Sign in on this TV"
 msgstr "在这台电视上登录"
 
-msgctxt "StoreCard"
+msgctxt "SignInPanel"
 msgid "Sign in on this handheld"
 msgstr "在这台掌机上登录"
 
@@ -860,7 +900,7 @@ msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "退出 Steam 账户"
 
-msgctxt "SignInTyped"
+msgctxt "Beside"
 msgid "Sign-in code {}"
 msgstr "登录代码 {}"
 
@@ -908,6 +948,10 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "不再显示 {} 中的游戏"
 
+msgctxt "SignInPanel"
+msgid "Stop waiting"
+msgstr "停止等待"
+
 msgctxt "StoreCard"
 msgid "Stop waiting"
 msgstr "停止等待"
@@ -948,7 +992,7 @@ msgctxt "SettingsPage"
 msgid "TV"
 msgstr "电视"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "The code refreshes by itself."
 msgstr "二维码会自动刷新。"
 
@@ -1004,6 +1048,18 @@ msgctxt "Found"
 msgid "Try again"
 msgstr "重试"
 
+msgctxt "TakeOff"
+msgid "Uninstall"
+msgstr "卸载"
+
+msgctxt "TakeOff"
+msgid "Uninstall {}"
+msgstr "卸载 {}"
+
+msgctxt "InstallNow"
+msgid "Uninstalling…"
+msgstr "正在卸载…"
+
 msgctxt "Folders"
 msgid "Up"
 msgstr "向上"
@@ -1028,11 +1084,11 @@ msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Valve 自家的应用，用于正在运行 Steam 的电脑。"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
 msgstr "正在等待 Steam 应用…"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "Waiting for you. This page updates by itself."
 msgstr "正在等待你。此页面会自动更新。"
 
@@ -1056,11 +1112,11 @@ msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "玩什么好？"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "手机发送的内容会用由此代码生成的密钥加密，只有这台电视拥有该密钥：请不要在其他地方输入。两者必须在同一家庭网络中。"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
 msgstr "手机发送的内容会用由此代码生成的密钥加密，只有这台掌机拥有该密钥：请不要在其他地方输入。两者必须在同一家庭网络中。"
 

@@ -54,9 +54,10 @@ own privacy policy applies. No sign-in is sent unless it is said here.
 | You sign in to GOG or Epic on a TV with another device | GitHub Pages, and your home network | The other device opens a page of Crumpet's there (`oncrumpet.github.io/Crumpet-Market/signin`), which sees that somebody opened it. What it hands your TV, over your home network, is sealed with a key made from the code on the TV's screen |
 | You are signed in to Epic | Epic, and Legendary's own server as above | About every six hours while Crumpet Games is open, Epic is asked what you own, so that a game you got there since is shown |
 | You search | Microsoft, for the games in Xbox Cloud Gaming; and, not on Android, GitHub, for the list of games of Battle.net, Ubisoft Connect, the EA app and Rockstar's launcher | That someone fetched those lists, and the country Microsoft's is asked for. What you searched for is not sent there |
+| You install a game | The store it is from: GOG, Epic or Flathub; and where it needs something first (Proton for a Windows game on Linux, RetroArch for your own files), whoever publishes that: GitHub, Flathub or your system's own package servers | That this device downloads it; for GOG and Epic, that your account does |
 | You start an Epic game, signed in to Epic | Epic; Legendary's own server (`api.legendary.gl`) | That you start a game there: it gives a one-time code, with which the game knows who plays. Legendary asks for it, and may ask its own server as it does when you sign in |
 
-Installing a Steam game, and starting one, is handed to the Steam app. Your own files for older
+Installing a Steam game, uninstalling it and starting one is handed to the Steam app. Your own files for older
 consoles are read on your device, and nobody is asked about them.
 
 ## Questions

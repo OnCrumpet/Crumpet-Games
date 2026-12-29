@@ -488,6 +488,96 @@ fn installing_asks_for_the_pin_where_that_was_chosen() {
 }
 
 #[test]
+fn games_are_installed_one_after_the_other_and_either_can_be_called_off() {
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    let ways = |ways: slint::ModelRc<InstallWay>| ways.iter().map(|way| way.store.to_string()).collect::<Vec<_>>();
+    // Each store the person has it at, and nothing to take off.
+    store.invoke_open("steam:9000008".into());
+    assert_eq!((ways(store.get_installs()), ways(store.get_removals())), (vec!["Steam".into(), "GOG".into()], vec![]));
+    store.invoke_open("gog:8000006".into());
+    assert_eq!(ways(store.get_installs()), ["GOG"]);
+    store.invoke_install("gog:8000006".into());
+    assert!(store.get_installing() && store.get_install_here() && !store.get_queued());
+    assert_eq!((store.get_install_status().as_str(), store.get_installs().row_count()), ("Downloading: 42%", 0));
+    // The next one waits, and its page says so; what is going is told on every page.
+    store.invoke_open("epic:game14".into());
+    assert!(!store.get_installing() && !store.get_install_here());
+    store.invoke_install("epic:game14".into());
+    assert!(store.get_queued() && !store.get_installing());
+    assert_eq!(store.get_notice(), "Tin Meridian is queued. It starts when Hollow Ferry has finished.");
+    assert_eq!(store.get_install_name(), "Hollow Ferry");
+    // Called off, it can be asked for again.
+    store.invoke_stop_install();
+    assert!(!store.get_queued() && store.get_install_name() == "Hollow Ferry");
+    assert_eq!(ways(store.get_installs()), ["Epic Games"]);
+    store.invoke_install("epic:game14".into());
+    // With the first called off, the next begins.
+    store.invoke_corner();
+    assert_eq!(store.get_game().name, "Hollow Ferry");
+    store.invoke_stop_install();
+    assert!(!store.get_installing() && store.get_install_name() == "Tin Meridian");
+    assert_eq!(ways(store.get_installs()), ["GOG"]);
+    drop(app);
+}
+
+#[test]
+fn what_went_wrong_stands_on_its_page_until_it_was_read() {
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    store.invoke_open("gog:8000006".into());
+    app.went_wrong(&ui, "gog:8000006", "Hollow Ferry", "No room.");
+    assert!(store.get_install_failed() && store.get_install_here() && store.get_install_status() == "No room.");
+    assert_eq!(store.get_installs().row_count(), 1, "it can be tried again");
+    store.invoke_close();
+    assert_eq!((store.get_install_id().as_str(), store.get_install_failed()), ("", false));
+}
+
+#[test]
+fn licences_are_read_before_anything_is_installed() {
+    use crate::installing::Waiting;
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    store.invoke_open("gog:8000006".into());
+    let owed = [crumpet_fetch::agreements::Agreement {
+        key: "a".into(),
+        name: "A licence".into(),
+        url: "https://example.org/terms".into(),
+    }];
+    let ask = || app.ask_to_accept(&ui, Waiting::of("gog:8000006", "Hollow Ferry"), &owed);
+    ask();
+    assert_eq!(store.get_gate(), GateStep::Agree);
+    assert!(store.get_gate_text().contains("https://example.org/terms"), "{}", store.get_gate_text());
+    store.invoke_gate_cancel();
+    assert!(store.get_gate() == GateStep::None && !store.get_installing());
+    let accepted = || -> Vec<String> {
+        app.library.lock().unwrap().0.accepted.iter().map(|one| one.agreement.key.clone()).collect()
+    };
+    assert_eq!(accepted(), Vec::<String>::new());
+    ask();
+    store.invoke_gate_answer(true);
+    assert!(store.get_gate() == GateStep::None && store.get_installing());
+    assert_eq!(accepted(), ["a"], "for every Crumpet app, and not asked again");
+}
+
+#[test]
+fn taking_a_game_off_asks_for_the_pin_as_installing_does() {
+    let (ui, _app) = with_family("library", &Family { pin_for_installs: true, ..pin(false) });
+    let store = ui.global::<Store>();
+    store.invoke_open("flathub:org.example.Game3".into());
+    assert_eq!(store.get_removals().iter().map(|way| way.store.to_string()).collect::<Vec<_>>(), ["Flathub"]);
+    store.invoke_uninstall("flathub:org.example.Game3".into());
+    assert_eq!((store.get_gate(), store.get_notice().as_str()), (GateStep::Pin, ""));
+    type_pin(&store, "0420");
+    assert_eq!((store.get_gate(), store.get_notice().as_str()), (GateStep::None, "Moss & Lantern uninstalled"));
+    // And so does what a game needs, which is no game.
+    store.invoke_bring_retroarch();
+    assert_eq!((store.get_gate(), store.get_install_id().as_str()), (GateStep::Pin, ""));
+    type_pin(&store, "0420");
+    assert!(store.get_retroarch_coming() && store.get_install_name() == "RetroArch");
+}
+
+#[test]
 fn a_game_for_adults_in_the_store_is_covered_until_the_person_says_they_are_one() {
     use crumpet_fetch::model::{AppId, AppSummary};
     let (ui, app) = with_family("store", &Family::default());

@@ -37,7 +37,7 @@ fn home() -> PathBuf {
 /// known to be in the way.
 fn trouble(program: Option<&retroarch::RetroArch>, game: &Found) -> String {
     let Some(program) = program else {
-        return i18n::tr("RetroArch plays this game, and it is not installed. Crumpet Market can install it.");
+        return i18n::tr("RetroArch plays this game, and it is not installed.");
     };
     match program.start(game, false) {
         Err(why) if why.in_retroarch => i18n::tr(&format!(

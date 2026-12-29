@@ -47,23 +47,22 @@ impl Player for App {
 /// Only the person knows which of the two is the one to go on with.
 const SAVES_DIFFER: &str = "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.";
 
-/// How often it is looked whether a game being installed is there, and for how long.
+/// How often it is looked whether Steam has a game there, or has taken it off.
 const EACH: Duration = Duration::from_secs(20);
-const LONGEST_INSTALL: Duration = Duration::from_secs(6 * 3600);
 
 impl App {
     /// Look now and then whether Steam has a game there, for its page to say so: this window
     /// may be in front all the while.
-    fn wait_for(self: &Arc<Self>, id: String, until: Instant) {
+    pub(crate) fn wait_for(self: &Arc<Self>, id: String, coming: bool, until: Instant) {
         if self.demo {
             return;
         }
         let app = Arc::downgrade(self);
         slint::Timer::single_shot(EACH, move || {
             let Some(app) = app.upgrade().filter(|app| !app.over.load(SeqCst)) else { return };
-            if Instant::now() < until && app.game(&id).is_some_and(|game| !game.installed()) {
+            if Instant::now() < until && app.game(&id).is_some_and(|game| game.installed() != coming) {
                 app.look_again();
-                app.wait_for(id, until);
+                app.wait_for(id, coming, until);
             }
         });
     }
@@ -246,32 +245,5 @@ impl App {
             }
         }
         self.show_games(ui);
-    }
-
-    /// Have a game installed, once the PIN is given where each install asks for it.
-    pub(crate) fn install(self: &Arc<Self>, id: &str) {
-        let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else { return };
-        self.look_at_family("");
-        match self.asks_before_installs() {
-            true => self.ask_to_install(&ui, id, game.name()),
-            false => self.install_now(id),
-        }
-    }
-
-    /// Steam installs its own games: it is asked to.
-    pub(crate) fn install_now(self: &Arc<Self>, id: &str) {
-        let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else { return };
-        let Some(copy) = game.copies.iter().find(|copy| copy.id.source == SourceKind::Steam) else { return };
-        let asked = match self.demo {
-            true => Ok(()),
-            false => install::open_with_system(Path::new(&format!("steam://install/{}", copy.id.key))), // (not shown)
-        };
-        match asked {
-            Ok(()) => {
-                self.say(&ui, "Steam asks where to put it, and installs it.", false);
-                self.wait_for(id.to_string(), Instant::now() + LONGEST_INSTALL);
-            }
-            Err(e) => self.say(&ui, &format!("Couldn't open it: {e}"), true),
-        }
     }
 }

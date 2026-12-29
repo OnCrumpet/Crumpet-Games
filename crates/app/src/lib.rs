@@ -34,6 +34,7 @@ mod fonts;
 mod front;
 mod gate;
 mod i18n;
+mod installing;
 mod marks;
 mod pc;
 mod pictures;
@@ -220,6 +221,8 @@ pub(crate) struct App {
     minding: std::sync::atomic::AtomicBool,
     /// Counts searches, so that an answer to an older one is let go.
     search: std::sync::atomic::AtomicUsize,
+    /// What is being installed or taken off.
+    installs: installing::Installs,
     /// Counts notices, so that a line goes away only if it is still the one shown.
     notices: std::sync::atomic::AtomicUsize,
 }
@@ -525,6 +528,7 @@ impl App {
             looking_again: Default::default(),
             minding: Default::default(),
             search: Default::default(),
+            installs: Default::default(),
             notices: Default::default(),
         })
     }
@@ -672,6 +676,10 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_show_mark, |app, at| app.show_mark(at));
     on!(on_play, |app, id| app.play(&id));
     on!(on_install, |app, id| app.install(&id));
+    on!(on_uninstall, |app, id| app.uninstall(&id));
+    on!(on_stop_install, |app| app.stop_install());
+    on!(on_corner, |app| app.corner());
+    on!(on_bring_retroarch, |app| app.bring_retroarch());
     on!(on_open, |app, id| app.open(&id));
     on!(on_close, |app| app.close());
     on!(on_search, |app, words| app.find(&words));

@@ -276,8 +276,8 @@ impl App {
         }
     }
 
-    /// The launcher installs the game and runs it. Where it is not on this device, that is
-    /// said: Crumpet Games installs no launchers.
+    /// The launcher installs the game and runs it. Where it is not on this device, it is
+    /// installed first.
     fn open_launcher(self: &Arc<Self>, id: AppId) {
         if self.demo {
             return;
@@ -291,7 +291,13 @@ impl App {
             },
             |app, ui, answer| match answer {
                 Ok(done) => app.say(ui, &done.message, false),
-                Err(e) => app.say(ui, &e.told("").summary, true),
+                Err(e) => {
+                    let sources = app.catalog.available_sources();
+                    match crumpet_fetch_install::first::missing_after_all(&e, &app.platform, &sources) {
+                        Some(first) if !first.any.is_empty() => app.bring(ui, first),
+                        _ => app.say(ui, &e.told("").summary, true),
+                    }
+                }
             },
         );
     }

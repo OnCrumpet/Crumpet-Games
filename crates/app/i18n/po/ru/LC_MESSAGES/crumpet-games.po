@@ -76,9 +76,17 @@ msgctxt "GatePage"
 msgid "Cancel"
 msgstr "Отмена"
 
+msgctxt "InstallNow"
+msgid "Cancel"
+msgstr "Отмена"
+
 msgctxt "GatePage"
 msgid "Cancel the PIN"
 msgstr "Отменить ввод PIN"
+
+msgctxt "InstallNow"
+msgid "Cancel the download"
+msgstr "Отменить загрузку"
 
 msgctxt "RetroCard"
 msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
@@ -264,15 +272,31 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "Сколько лет самому младшему?"
 
+msgctxt "GatePage"
+msgid "I have read and accept them"
+msgstr "Я прочитал(а) и принимаю их"
+
 msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "Если приложение Steam установлено на этом телефоне, подтвердите вход в нём."
 
 msgctxt "GamePage"
-msgid "Install with Steam"
-msgstr "Установить через Steam"
+msgid "Install RetroArch"
+msgstr "Установить RetroArch"
 
-msgctxt "Start"
+msgctxt "RetroCard"
+msgid "Install RetroArch"
+msgstr "Установить RetroArch"
+
+msgctxt "TvGame"
+msgid "Install RetroArch"
+msgstr "Установить RetroArch"
+
+msgctxt "InstallWith"
+msgid "Install from {}"
+msgstr "Установить из {}"
+
+msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "Установить через Steam"
 
@@ -397,12 +421,12 @@ msgid "None of your games fit"
 msgstr "Ни одна из ваших игр не подходит"
 
 msgctxt "GamePage"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "Не установлена. Её может установить Crumpet Market."
+msgid "Not installed"
+msgstr "Не установлен"
 
 msgctxt "Start"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "Не установлена. Её может установить Crumpet Market."
+msgid "Not installed"
+msgstr "Не установлен"
 
 msgctxt "RetroCard"
 msgid "Not there now. Is its drive plugged in?"
@@ -420,7 +444,7 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "Сейчас показать нечего"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "One moment…"
 msgstr "Минутку…"
 
@@ -580,6 +604,10 @@ msgctxt "StoreCard"
 msgid "Press again to sign out"
 msgstr "Нажмите ещё раз, чтобы выйти"
 
+msgctxt "TakeOff"
+msgid "Press again to uninstall"
+msgstr "Нажмите ещё раз, чтобы удалить с устройства"
+
 msgctxt "Picks"
 msgid "Previous pick"
 msgstr "Предыдущий выбор"
@@ -600,13 +628,25 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "Издатель"
 
-msgctxt "SignInCode"
+msgctxt "StoreCard"
 msgid "QR code to scan with the Steam app"
 msgstr "QR-код для сканирования в приложении Steam"
 
 msgctxt "SignInCode"
 msgid "QR code to scan with your phone's camera"
 msgstr "QR-код для сканирования камерой телефона"
+
+msgctxt "SignInPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "QR-код для сканирования камерой телефона"
+
+msgctxt "StoreCard"
+msgid "QR code to scan with your phone's camera"
+msgstr "QR-код для сканирования камерой телефона"
+
+msgctxt "InstallNow"
+msgid "Queued"
+msgstr "В очереди"
 
 msgctxt "SummaryLines"
 msgid "Read more"
@@ -641,8 +681,8 @@ msgid "Retro games"
 msgstr "Ретроигры"
 
 msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
-msgstr "RetroArch не установлен, а эти игры без него не работают. Его может установить Crumpet Market."
+msgid "RetroArch is not installed, and these games need it."
+msgstr "RetroArch не установлен, а этим играм он нужен."
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -664,19 +704,19 @@ msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
 msgstr "Отсканируйте код приложением Steam на телефоне. Ничего вводить не нужно. Steam даёт Crumpet Games ключ к вашему аккаунту, которым Crumpet Games один раз читает, что у вас есть и сколько вы играли, а затем выбрасывает. Чтобы обновить часы, войдите снова."
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "Отсканируйте это приложением Steam на телефоне и подтвердите вход."
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "Отсканируйте это приложением Steam на телефоне или откройте {} и введите этот код:"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "Отсканируйте это телефоном или откройте {} и введите этот код:"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "Отсканировано. Подтвердите вход в приложении Steam."
 
@@ -776,11 +816,11 @@ msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице Steam в открывшемся окне. Закройте его, чтобы остановить."
 
-msgctxt "StoreCard"
+msgctxt "SignInPanel"
 msgid "Sign in on this TV"
 msgstr "Войти на этом телевизоре"
 
-msgctxt "StoreCard"
+msgctxt "SignInPanel"
 msgid "Sign in on this handheld"
 msgstr "Войти на этой портативной консоли"
 
@@ -860,7 +900,7 @@ msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "Выйти из Steam"
 
-msgctxt "SignInTyped"
+msgctxt "Beside"
 msgid "Sign-in code {}"
 msgstr "Код для входа: {}"
 
@@ -908,6 +948,10 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "Больше не показывать игры из {}"
 
+msgctxt "SignInPanel"
+msgid "Stop waiting"
+msgstr "Не ждать"
+
 msgctxt "StoreCard"
 msgid "Stop waiting"
 msgstr "Не ждать"
@@ -948,7 +992,7 @@ msgctxt "SettingsPage"
 msgid "TV"
 msgstr "ТВ"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "The code refreshes by itself."
 msgstr "Код обновляется сам."
 
@@ -1004,6 +1048,18 @@ msgctxt "Found"
 msgid "Try again"
 msgstr "Повторить"
 
+msgctxt "TakeOff"
+msgid "Uninstall"
+msgstr "Удалить с устройства"
+
+msgctxt "TakeOff"
+msgid "Uninstall {}"
+msgstr "Удалить {} с устройства"
+
+msgctxt "InstallNow"
+msgid "Uninstalling…"
+msgstr "Удаление…"
+
 msgctxt "Folders"
 msgid "Up"
 msgstr "Вверх"
@@ -1028,11 +1084,11 @@ msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Приложение самой Valve, для ПК с запущенным Steam."
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
 msgstr "Ожидание приложения Steam…"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "Waiting for you. This page updates by itself."
 msgstr "Ждём вас. Эта страница обновится сама."
 
@@ -1056,11 +1112,11 @@ msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "Во что поиграть?"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "То, что отправляет телефон, запечатано ключом, полученным из этого кода, и он есть только у этого телевизора: не вводите код больше нигде. Оба устройства должны быть в одной домашней сети."
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
 msgstr "То, что отправляет телефон, запечатано ключом, полученным из этого кода, и он есть только у этой портативной консоли: не вводите код больше нигде. Оба устройства должны быть в одной домашней сети."
 

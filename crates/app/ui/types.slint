@@ -18,7 +18,7 @@ export enum WelcomeStep { none, notice, family }
 
 // A question that stands before what was pressed (see gate.slint): whether the person is an
 // adult, or the PIN.
-export enum GateStep { none, adult, pin }
+export enum GateStep { none, adult, pin, agree }
 
 // A key of the on-screen keyboard, as wide as `span` halves of a letter's; one row of them.
 export struct KeyCap {
@@ -124,6 +124,9 @@ export struct Words {
     // Who, and when.
     who: string,
 }
+
+// A copy of a game that can be installed or taken off, and its store's name.
+export struct InstallWay { id: string, store: string }
 
 // A store that has the game, and what it costs there.
 export struct Offer {
@@ -235,7 +238,28 @@ export global Store {
     in property <string> game-who;
     in property <string> game-played;
     in property <string> game-last;
-    in property <bool> can-install;
+    // The stores its copies that are not here can be installed from, and those of the
+    // copies that are, to take off again.
+    in property <[InstallWay]> installs;
+    in property <[InstallWay]> removals;
+    // It is being installed, waits its turn, or is being taken off.
+    in property <bool> installing;
+    in property <bool> queued;
+    in property <bool> leaving;
+    // What is being installed, or went wrong: this game or another. "" where nothing is.
+    in property <string> install-id;
+    in property <string> install-name;
+    in property <string> install-status;
+    in property <float> install-share;
+    in property <bool> install-failed;
+    // It cannot be stopped half way.
+    in property <bool> install-locked;
+    // It is the game whose page is open.
+    in property <bool> install-here;
+    callback uninstall(string);
+    callback stop-install();
+    // The corner that says so was pressed.
+    callback corner();
     // It is the person's at Steam, and this is a phone or an Android TV: it is played on
     // their PC and shown here.
     in property <bool> on-pc;
@@ -282,6 +306,8 @@ export global Store {
     in property <bool> game-retro;
     in property <string> game-trouble;
     callback open-retroarch();
+    callback bring-retroarch();
+    in property <bool> retroarch-coming;
     callback open(string);
     // Show what is known of a game without opening its page.
     callback peek(string);

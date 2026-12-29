@@ -18,6 +18,10 @@ pub(crate) enum Guarded {
     Open(String),
     Play(String),
     Install(String),
+    Uninstall(String),
+    /// Something a game needs, which waits in `installing.rs`; and the licences of an install.
+    Bring,
+    Accept,
     /// Show the person's own games for adults in family mode.
     ShowAdults,
 }
@@ -102,13 +106,19 @@ impl App {
     }
 
     pub(crate) fn ask_to_install(self: &Arc<Self>, ui: &AppWindow, id: &str, name: &str) {
-        self.ask(
-            ui,
-            GateStep::Pin,
-            &i18n::tr(&format!("Enter the PIN to install {name}")),
-            &i18n::tr("Installing and removing apps on this device needs the PIN."),
-            Guarded::Install(id.to_string()),
-        );
+        self.ask_pin(ui, &format!("Enter the PIN to install {name}"), Guarded::Install(id.to_string()));
+    }
+
+    /// The PIN for putting something on this device or taking it off.
+    pub(crate) fn ask_pin(self: &Arc<Self>, ui: &AppWindow, title: &str, waiting: Guarded) {
+        let why = i18n::tr("Installing and removing apps on this device needs the PIN.");
+        self.ask(ui, GateStep::Pin, &i18n::tr(title), &why, waiting);
+    }
+
+    /// Licences an install accepts for the person, by name and address, to be read first.
+    pub(crate) fn ask_to_agree(self: &Arc<Self>, ui: &AppWindow, licences: &str) {
+        let title = i18n::tr("Licences installing it accepts for you");
+        self.ask(ui, GateStep::Agree, &title, licences, Guarded::Accept);
     }
 
     fn ask(&self, ui: &AppWindow, step: GateStep, title: &str, text: &str, waiting: Guarded) {
@@ -132,9 +142,10 @@ impl App {
     }
 
     /// The person stepped back from the question: nothing happens.
-    pub(crate) fn gate_cancel(&self) {
+    pub(crate) fn gate_cancel(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
             self.close_gate(&ui);
+            self.not_accepted(&ui);
         }
     }
 
@@ -142,6 +153,9 @@ impl App {
     pub(crate) fn gate_answer(self: &Arc<Self>, yes: bool) {
         let Some(ui) = self.ui.upgrade() else { return };
         let waiting = self.close_gate(&ui);
+        if waiting == Some(Guarded::Accept) {
+            return if yes { self.accepted(&ui) } else { self.not_accepted(&ui) };
+        }
         if !yes {
             return;
         }
@@ -206,6 +220,9 @@ impl App {
             Some(Guarded::Open(id)) => self.open(&id),
             Some(Guarded::Play(id)) => self.play(&id),
             Some(Guarded::Install(id)) => self.install_now(&id),
+            Some(Guarded::Uninstall(id)) => self.uninstall_now(&id),
+            Some(Guarded::Bring) => self.bring_now(ui),
+            Some(Guarded::Accept) => self.accepted(ui),
             Some(Guarded::ShowAdults) => {
                 self.gates.shown.store(true, SeqCst);
                 self.show_family(ui);

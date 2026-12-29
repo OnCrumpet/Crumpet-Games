@@ -1,4 +1,4 @@
-import { Theme, Button, ConfirmButton, ChoiceChip, ChipRow, ToggleRow, Busy, Press } from "@CrumpetKit";
+import { Theme, Button, ConfirmButton, ChoiceChip, ChipRow, ToggleRow, Press, SignInPanel, SignInWords } from "@CrumpetKit";
 import { Store, Layout, SigningIn, StoreAccount } from "types.slint";
 import { Scrolled } from "pieces.slint";
 import { Ages } from "family.slint";
@@ -51,46 +51,6 @@ component Way inherits Rectangle {
     }
 }
 
-// The code that leads another device to a sign-in here.
-component SignInCode inherits Rectangle {
-    in property <bool> steam;
-    width: 216px;
-    height: 216px;
-    border-radius: Theme.corner-large;
-    background: white;
-    accessible-role: image;
-    accessible-label: root.steam ? @tr("QR code to scan with the Steam app") : @tr("QR code to scan with your phone's camera");
-    if Store.signin-code.width > 0 : Image { width: 200px; height: 200px; source: Store.signin-code; image-rendering: pixelated; accessible-role: none; }
-    if Store.signin-code.width == 0 : Busy { width: 120px; }
-}
-
-// The same for typing, and how far the other device has got.
-component SignInTyped inherits VerticalLayout {
-    in property <bool> steam;
-    alignment: center;
-    spacing: 8px;
-    if Store.signin-letters != "" : Words { text: root.steam ? @tr("Scan this with the Steam app on your phone, or open {} and enter this code:", Store.signin-page) : @tr("Scan this with your phone, or open {} and enter this code:", Store.signin-page); }
-    if Store.signin-letters == "" && root.steam : Words { text: @tr("Scan this with the Steam app on your phone and approve the sign-in there."); }
-    if Store.signin-letters != "" : Text { text: Store.signin-lines; color: Theme.text; font-size: Theme.text-heading; font-weight: 800; letter-spacing: 1px; accessible-label: @tr("Sign-in code {}", Store.signin-letters); }
-    Text {
-        text: Store.signin-code.width == 0 || Store.signin-answered ? @tr("One moment…")
-            : root.steam && Store.signin-scanned ? @tr("Scanned. Approve it in the Steam app.")
-            : root.steam ? @tr("Waiting for the Steam app…")
-            : @tr("Waiting for you. This page updates by itself.");
-        color: Theme.text;
-        font-size: Theme.text-label;
-        font-weight: 600;
-        wrap: word-wrap;
-        accessible-live-region: polite;
-    }
-    Words {
-        font-size: Theme.text-label;
-        text: root.steam ? @tr("The code refreshes by itself.")
-            : Store.handheld ? @tr("What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network.")
-            : @tr("What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network.");
-    }
-}
-
 // The person's account at a store. On a TV what can be pressed is on the left and what there
 // is to know on the right, with every way to sign in at once: on the TV, by scanning a code or
 // by opening a page on any device. Elsewhere one is under the other.
@@ -110,21 +70,44 @@ component StoreCard inherits Card {
     property <bool> tv: Store.layout == Layout.tv;
     property <bool> steam: root.shop == 0;
     property <bool> elsewhere: root.account.state == SigningIn.elsewhere;
-    property <bool> codes: root.elsewhere && !Store.signin-alone;
     property <string> told: root.account.state == SigningIn.window ? root.in-window
         : root.account.state == SigningIn.browser ? @tr("The sign-in page is opening in Crumpet Browser.")
         : root.elsewhere && !Store.signin-alone ? ""
         : root.elsewhere ? (Store.handheld ? @tr("A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead.") : @tr("A phone cannot reach this TV: no home network was found. Sign in on this TV instead."))
         : root.account.inside ? root.known : root.about;
-    if root.tv : HorizontalLayout {
+    // (A Steam sign-in is refreshed and approved in the Steam app; the others hand their
+    // answer to this device through a page.)
+    if root.elsewhere : SignInPanel {
+        tv: root.tv;
+        narrow: root.narrow;
+        handheld: Store.handheld;
+        by-keys: Store.by-keys;
+        code: Store.signin-code;
+        code-name: root.steam ? @tr("QR code to scan with the Steam app") : @tr("QR code to scan with your phone's camera");
+        how: Store.signin-letters == "" ? (root.steam ? @tr("Scan this with the Steam app on your phone and approve the sign-in there.") : "")
+            : root.steam ? @tr("Scan this with the Steam app on your phone, or open {} and enter this code:", Store.signin-page) : SignInWords.scan(Store.signin-page);
+        letters: Store.signin-letters;
+        lines: Store.signin-lines;
+        doing: Store.signin-code.width == 0 || Store.signin-answered ? SignInWords.moment
+            : root.steam && Store.signin-scanned ? @tr("Scanned. Approve it in the Steam app.")
+            : root.steam ? @tr("Waiting for the Steam app…") : SignInWords.waiting;
+        note: root.steam ? @tr("The code refreshes by itself.") : Store.handheld ? SignInWords.sealed-handheld : SignInWords.sealed-tv;
+        about: root.told;
+        alone: Store.signin-alone;
+        last: root.tv && root.steam && !self.alone ? @tr("Steam gives Crumpet Games a key to your account. Crumpet Games uses it once to read what you own, then throws it away.") : "";
+        // (Android has neither the window nor Crumpet Browser.)
+        can-here: root.tv && !Store.android;
+        stop-name: root.stop-name;
+        here => { Store.sign-in(root.shop, SigningIn.browser); }
+        stop => { Store.sign-in-stop(); }
+    }
+    if root.tv && !root.elsewhere : HorizontalLayout {
         spacing: 28px;
         VerticalLayout {
             width: 300px;
             alignment: start;
             spacing: 10px;
             if !root.account.inside && root.account.state == SigningIn.no : Button { primary: true; text: root.sign-in; init => { if (Store.by-keys && Store.signin-from == root.shop) { Store.signin-from = -1; self.focus(); } } clicked => { Store.signin-from = root.shop; Store.sign-in(root.shop, SigningIn.elsewhere); } }
-            // (Android has neither the window nor Crumpet Browser.)
-            if root.elsewhere && !Store.android : Button { primary: true; text: Store.handheld ? @tr("Sign in on this handheld") : @tr("Sign in on this TV"); init => { if (Store.by-keys) { self.focus(); } } clicked => { Store.sign-in(root.shop, SigningIn.browser); } }
             if root.account.state != SigningIn.no : Button { text: @tr("Stop waiting"); accessible-label: root.stop-name; clicked => { Store.sign-in-stop(); } }
             if root.account.inside && root.account.state == SigningIn.no : ConfirmButton { init => { if (Store.by-keys && Store.signin-from == root.shop) { Store.signin-from = -1; self.focus(); } } label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: root.sign-out-name; ask-name: root.confirm-name; confirmed => { Store.sign-out(root.shop); } }
         }
@@ -133,15 +116,9 @@ component StoreCard inherits Card {
             horizontal-stretch: 1;
             spacing: 14px;
             if root.told != "" : Words { text: root.told; }
-            if root.codes : HorizontalLayout {
-                spacing: 18px;
-                VerticalLayout { alignment: start; SignInCode { steam: root.steam; } }
-                SignInTyped { steam: root.steam; horizontal-stretch: 1; }
-            }
-            if root.codes && root.steam : Words { font-size: Theme.text-label; text: @tr("Steam gives Crumpet Games a key to your account. Crumpet Games uses it once to read what you own, then throws it away."); }
         }
     }
-    if !root.tv && root.told != "" : Words { text: root.told; }
+    if !root.tv && !root.elsewhere && root.told != "" : Words { text: root.told; }
     if !root.tv && root.steam && !root.account.inside && root.account.state == SigningIn.no : Way {
         primary: true;
         title: @tr("Sign in with a QR code");
@@ -156,23 +133,13 @@ component StoreCard inherits Card {
         about: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in.");
         clicked => { Store.sign-in(root.shop, SigningIn.window); }
     }
-    if !root.tv && root.codes && !root.narrow : HorizontalLayout {
-        spacing: 18px;
-        VerticalLayout { alignment: start; SignInCode { steam: root.steam; } }
-        SignInTyped { steam: root.steam; horizontal-stretch: 1; }
-    }
-    if !root.tv && root.codes && root.narrow : VerticalLayout {
-        spacing: 14px;
-        HorizontalLayout { alignment: start; SignInCode { steam: root.steam; } }
-        SignInTyped { steam: root.steam; }
-    }
     if !root.tv && root.elsewhere && root.steam && Store.android : Way {
         title: @tr("Open the Steam app");
         name: self.title;
         about: @tr("If this is the phone with your Steam app, approve the sign-in there.");
         clicked => { Store.steam-here(); }
     }
-    if !root.tv && (!root.steam || root.account.inside || root.account.state != SigningIn.no) : HorizontalLayout {
+    if !root.tv && !root.elsewhere && (!root.steam || root.account.inside || root.account.state != SigningIn.no) : HorizontalLayout {
         alignment: start;
         if !root.account.inside && root.account.state == SigningIn.no : Button { primary: true; text: root.sign-in; clicked => { Store.sign-in(root.shop, SigningIn.window); } }
         if root.account.state != SigningIn.no : Button { text: @tr("Stop waiting"); accessible-label: root.stop-name; clicked => { Store.sign-in-stop(); } }
@@ -262,7 +229,11 @@ component RetroCard inherits Card {
     if Store.retro-folders.length > 0 : Words { text: @tr("{n} game found" | "{n} games found" % Store.retro-games); }
     if Store.retro-unknown > 0 : Words { text: @tr("{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn." | "{n} files were left out because nothing says which console they are for. Put them in folders with the console's name, such as psx or saturn." % Store.retro-unknown); }
     if Store.retro-too-many : Words { text: @tr("These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."); color: Theme.warn; }
-    if Store.retro-folders.length > 0 && !Store.retroarch : Words { text: @tr("RetroArch is not installed, and these games need it. Crumpet Market can install it."); color: Theme.warn; }
+    if Store.retro-folders.length > 0 && !Store.retroarch : Words { text: @tr("RetroArch is not installed, and these games need it."); color: Theme.warn; }
+    if Store.retro-folders.length > 0 && !Store.retroarch : HorizontalLayout {
+        alignment: start;
+        Button { text: @tr("Install RetroArch"); primary: true; enabled: !Store.retroarch-coming; clicked => { Store.bring-retroarch(); } }
+    }
     if !Store.choosing : HorizontalLayout {
         alignment: start;
         Button { text: @tr("Add a folder"); accessible-label: @tr("Add a folder of retro games"); clicked => { Store.choose-folder(); } }

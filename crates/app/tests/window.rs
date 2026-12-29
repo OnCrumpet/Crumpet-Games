@@ -1071,12 +1071,12 @@ fn a_steam_game_on_a_phone_is_played_on_the_pc() {
         store.invoke_open(game.id);
         settle();
         store.set_android(true);
-        store.set_can_install(false);
+        store.set_installs(Default::default());
         store.set_on_pc(true);
         settle();
         let here = |name: &str| ElementHandle::find_by_accessible_label(&ui, name).next().is_some();
         assert!(here("Play on your PC") && !here("Install with Steam"), "{layout}");
-        assert!(!here("Not installed. Crumpet Market can install it."), "{layout}");
+        assert!(!here("Not installed"), "{layout}");
         // With neither app here, Settings says what they are.
         store.set_steam_link(false);
         store.set_moonlight(false);

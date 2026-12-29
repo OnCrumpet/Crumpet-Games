@@ -76,9 +76,17 @@ msgctxt "GatePage"
 msgid "Cancel"
 msgstr "취소"
 
+msgctxt "InstallNow"
+msgid "Cancel"
+msgstr "취소"
+
 msgctxt "GatePage"
 msgid "Cancel the PIN"
 msgstr "PIN 입력 취소"
+
+msgctxt "InstallNow"
+msgid "Cancel the download"
+msgstr "다운로드 취소"
 
 msgctxt "RetroCard"
 msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
@@ -264,15 +272,31 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "가장 어린 아이는 몇 살인가요?"
 
+msgctxt "GatePage"
+msgid "I have read and accept them"
+msgstr "읽었으며 동의합니다"
+
 msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "이 휴대전화에 Steam 앱이 있다면 그 앱에서 로그인을 승인하세요."
 
 msgctxt "GamePage"
-msgid "Install with Steam"
-msgstr "Steam으로 설치"
+msgid "Install RetroArch"
+msgstr "RetroArch 설치"
 
-msgctxt "Start"
+msgctxt "RetroCard"
+msgid "Install RetroArch"
+msgstr "RetroArch 설치"
+
+msgctxt "TvGame"
+msgid "Install RetroArch"
+msgstr "RetroArch 설치"
+
+msgctxt "InstallWith"
+msgid "Install from {}"
+msgstr "{}에서 설치"
+
+msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "Steam으로 설치"
 
@@ -397,12 +421,12 @@ msgid "None of your games fit"
 msgstr "조건에 맞는 게임이 없습니다"
 
 msgctxt "GamePage"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "설치되지 않았습니다. Crumpet Market에서 설치할 수 있습니다."
+msgid "Not installed"
+msgstr "설치되지 않음"
 
 msgctxt "Start"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "설치되지 않았습니다. Crumpet Market에서 설치할 수 있습니다."
+msgid "Not installed"
+msgstr "설치되지 않음"
 
 msgctxt "RetroCard"
 msgid "Not there now. Is its drive plugged in?"
@@ -420,7 +444,7 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "지금은 표시할 항목이 없습니다"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "One moment…"
 msgstr "잠시만요…"
 
@@ -580,6 +604,10 @@ msgctxt "StoreCard"
 msgid "Press again to sign out"
 msgstr "한 번 더 누르면 로그아웃합니다"
 
+msgctxt "TakeOff"
+msgid "Press again to uninstall"
+msgstr "한 번 더 누르면 설치를 제거합니다"
+
 msgctxt "Picks"
 msgid "Previous pick"
 msgstr "이전 추천"
@@ -600,13 +628,25 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "게시자"
 
-msgctxt "SignInCode"
+msgctxt "StoreCard"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam 앱으로 스캔할 QR 코드"
 
 msgctxt "SignInCode"
 msgid "QR code to scan with your phone's camera"
 msgstr "휴대폰 카메라로 스캔할 QR 코드"
+
+msgctxt "SignInPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "휴대폰 카메라로 스캔할 QR 코드"
+
+msgctxt "StoreCard"
+msgid "QR code to scan with your phone's camera"
+msgstr "휴대폰 카메라로 스캔할 QR 코드"
+
+msgctxt "InstallNow"
+msgid "Queued"
+msgstr "대기 중"
 
 msgctxt "SummaryLines"
 msgid "Read more"
@@ -641,8 +681,8 @@ msgid "Retro games"
 msgstr "레트로 게임"
 
 msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
-msgstr "RetroArch가 설치되지 않았습니다. 이 게임들에 필요합니다. Crumpet Market에서 설치할 수 있습니다."
+msgid "RetroArch is not installed, and these games need it."
+msgstr "RetroArch가 설치되어 있지 않으며, 이 게임들에 필요합니다."
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -664,19 +704,19 @@ msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
 msgstr "휴대폰의 Steam 앱으로 코드를 스캔하세요. 입력할 것은 없습니다. Steam이 Crumpet Games에 계정 키를 주며, Crumpet Games는 보유 게임과 플레이 시간을 한 번 읽는 데 쓰고 버립니다. 시간을 업데이트하려면 다시 로그인하세요."
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "휴대폰의 Steam 앱으로 이 코드를 스캔하고 앱에서 로그인을 승인하세요."
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "휴대폰의 Steam 앱으로 스캔하거나, {}을(를) 열고 이 코드를 입력하세요:"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "휴대전화로 스캔하거나 {}을(를) 열고 이 코드를 입력하세요:"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "스캔했습니다. Steam 앱에서 승인하세요."
 
@@ -776,11 +816,11 @@ msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "열린 창의 Steam 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
 
-msgctxt "StoreCard"
+msgctxt "SignInPanel"
 msgid "Sign in on this TV"
 msgstr "이 TV에서 로그인"
 
-msgctxt "StoreCard"
+msgctxt "SignInPanel"
 msgid "Sign in on this handheld"
 msgstr "이 휴대용 게임기에서 로그인"
 
@@ -860,7 +900,7 @@ msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "Steam에서 로그아웃"
 
-msgctxt "SignInTyped"
+msgctxt "Beside"
 msgid "Sign-in code {}"
 msgstr "로그인 코드 {}"
 
@@ -908,6 +948,10 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "{}의 게임을 더 이상 표시하지 않기"
 
+msgctxt "SignInPanel"
+msgid "Stop waiting"
+msgstr "기다리지 않기"
+
 msgctxt "StoreCard"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
@@ -948,7 +992,7 @@ msgctxt "SettingsPage"
 msgid "TV"
 msgstr "TV"
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "The code refreshes by itself."
 msgstr "코드는 자동으로 새로 고쳐집니다."
 
@@ -1004,6 +1048,18 @@ msgctxt "Found"
 msgid "Try again"
 msgstr "다시 시도"
 
+msgctxt "TakeOff"
+msgid "Uninstall"
+msgstr "설치 제거"
+
+msgctxt "TakeOff"
+msgid "Uninstall {}"
+msgstr "{} 설치 제거"
+
+msgctxt "InstallNow"
+msgid "Uninstalling…"
+msgstr "제거하는 중…"
+
 msgctxt "Folders"
 msgid "Up"
 msgstr "위로"
@@ -1028,11 +1084,11 @@ msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Valve의 자체 앱입니다. Steam이 실행 중인 PC에서 사용할 수 있습니다."
 
-msgctxt "SignInTyped"
+msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam 앱을 기다리는 중…"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "Waiting for you. This page updates by itself."
 msgstr "기다리고 있습니다. 이 페이지는 자동으로 업데이트됩니다."
 
@@ -1056,11 +1112,11 @@ msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "뭘 플레이할까?"
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "휴대폰이 보내는 내용은 이 코드로 만든 키로 봉인되며, 그 키는 이 TV에만 있습니다. 다른 곳에는 입력하지 마세요. 둘 다 같은 가정 내 네트워크에 있어야 합니다."
 
-msgctxt "SignInTyped"
+msgctxt "SignInWords"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
 msgstr "휴대폰이 보내는 내용은 이 코드로 만든 키로 봉인되며, 그 키는 이 휴대용 게임기에만 있습니다. 다른 곳에는 입력하지 마세요. 둘 다 같은 가정 내 네트워크에 있어야 합니다."
 
