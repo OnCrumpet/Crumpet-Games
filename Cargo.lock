@@ -1262,8 +1262,8 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "crumpet-fetch"
-version = "0.11.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
+version = "0.12.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=e06d7971455f1032098a3d21c890f47e47e69860#e06d7971455f1032098a3d21c890f47e47e69860"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1282,14 +1282,15 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-accounts"
-version = "0.11.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
+version = "0.12.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=e06d7971455f1032098a3d21c890f47e47e69860#e06d7971455f1032098a3d21c890f47e47e69860"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
  "getrandom 0.3.4",
  "keyring",
  "md-5",
+ "pbkdf2",
  "qrcode",
  "serde",
  "serde_json",
@@ -1298,8 +1299,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-install"
-version = "0.11.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
+version = "0.12.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=e06d7971455f1032098a3d21c890f47e47e69860#e06d7971455f1032098a3d21c890f47e47e69860"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1319,8 +1320,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-signin"
-version = "0.11.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
+version = "0.12.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=e06d7971455f1032098a3d21c890f47e47e69860#e06d7971455f1032098a3d21c890f47e47e69860"
 dependencies = [
  "getrandom 0.3.4",
  "serde_json",
@@ -1359,8 +1360,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-kit"
-version = "0.3.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=4f25d42dc8575a6e25265e294424472b6bfaefb2#4f25d42dc8575a6e25265e294424472b6bfaefb2"
+version = "0.5.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=857772e93a781677c5ca0423d65c850fcc8f81f4#857772e93a781677c5ca0423d65c850fcc8f81f4"
 dependencies = [
  "gilrs",
  "jni 0.22.4",
@@ -4663,6 +4664,17 @@ dependencies = [
  "parley_data",
  "parley_emoji",
  "skrifa 0.44.0",
+]
+
+[[package]]
+name = "pbkdf2"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "112d82ceb8c5bf524d9af484d4e4970c9fd5a0cc15ba14ad93dccd28873b0629"
+dependencies = [
+ "digest",
+ "hmac",
+ "sha2",
 ]
 
 [[package]]
