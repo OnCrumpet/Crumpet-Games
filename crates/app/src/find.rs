@@ -278,10 +278,11 @@ impl App {
 
     /// The launcher installs the game and runs it. Where it is not on this device, it is
     /// installed first.
-    fn open_launcher(self: &Arc<Self>, id: AppId) {
+    pub(crate) fn open_launcher(self: &Arc<Self>, id: AppId) {
         if self.demo {
             return;
         }
+        let page = id.to_string();
         self.job(
             move |app| {
                 let details = app.catalog.details(&id)?;
@@ -289,12 +290,12 @@ impl App {
                 let option = option.ok_or_else(|| crumpet_fetch::error::Error::NotFound(id.to_string()))?;
                 crumpet_fetch_install::install::launcher::carry_out(&app.dirs, &option.asset)
             },
-            |app, ui, answer| match answer {
+            move |app, ui, answer| match answer {
                 Ok(done) => app.say(ui, &done.message, false),
                 Err(e) => {
                     let sources = app.catalog.available_sources();
                     match crumpet_fetch_install::first::missing_after_all(&e, &app.platform, &sources) {
-                        Some(first) if !first.any.is_empty() => app.bring(ui, first),
+                        Some(first) if !first.any.is_empty() => app.bring_for(ui, first, &page),
                         _ => app.say(ui, &e.told("").summary, true),
                     }
                 }

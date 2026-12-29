@@ -425,8 +425,8 @@ export component InstallNow inherits VerticalLayout {
     alignment: start;
     if Store.leaving : Text { text: @tr("Uninstalling…"); color: Theme.text; font-size: Theme.text-label; accessible-live-region: polite; }
     if Store.queued : Text { text: @tr("Queued"); color: Theme.text; font-size: Theme.text-label; }
-    if Store.installing : Text { text: Store.install-status; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
-    if Store.installing : HorizontalLayout { alignment: start; ProgressBar { width: 320px; height: 6px; value: Store.install-share; } }
+    if Store.installing : Text { text: Store.page-status; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+    if Store.installing : HorizontalLayout { alignment: start; ProgressBar { width: 320px; height: 6px; value: Store.page-share; } }
     if Store.queued || (Store.installing && !Store.install-locked) : HorizontalLayout {
         alignment: start;
         Button { text: @tr("Cancel"); accessible-label: @tr("Cancel the download"); init => { if (root.first) { self.focus(); } } clicked => { Store.stop-install(); } }

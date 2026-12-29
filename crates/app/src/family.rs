@@ -124,7 +124,9 @@ impl App {
                 // (Its button goes with the page, and an empty library has nothing to come to.)
                 ui.invoke_take_keyboard();
             }
+            app.installs.nobody_answers();
             let next = crate::begin(&ui, &app.options, Some(&app));
+            next.show_installs(&ui);
             next.look();
             match asked {
                 true => next.go_to(&next.options.page),

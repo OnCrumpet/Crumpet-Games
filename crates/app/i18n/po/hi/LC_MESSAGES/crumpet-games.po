@@ -444,7 +444,7 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "अभी दिखाने के लिए कुछ नहीं है"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "One moment…"
 msgstr "एक पल…"
 
@@ -712,7 +712,7 @@ msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "इसे अपने फ़ोन के Steam ऐप से स्कैन करें, या {} खोलें और यह कोड डालें:"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "इसे अपने फ़ोन से स्कैन करें, या {} खोलें और यह कोड डालें:"
 
@@ -1088,7 +1088,7 @@ msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam ऐप का इंतज़ार है…"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "Waiting for you. This page updates by itself."
 msgstr "आपका इंतज़ार है। यह पेज अपने-आप अपडेट होता है।"
 
@@ -1112,11 +1112,11 @@ msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "मैं क्या खेलूँ?"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "आपका फ़ोन जो भेजता है वह इस कोड से बनी कुंजी से सील होता है, जो केवल इस टीवी के पास है: इसे कहीं और न डालें। दोनों एक ही घरेलू नेटवर्क पर होने चाहिए।"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
 msgstr "आपका फ़ोन जो भेजता है वह इस कोड से बनी कुंजी से सील होता है, जो केवल इस हैंडहेल्ड के पास है: इसे कहीं और न डालें। दोनों एक ही घरेलू नेटवर्क पर होने चाहिए।"
 

@@ -381,7 +381,9 @@ impl App {
                     }
                 }
                 Err(e) if sign_in::sign_in_again(&e) => app.say(ui, &e.to_string(), true),
-                _ => {}
+                // (No network, say: at the next look, not in some hours.)
+                Err(_) => *app.owned_asked.lock().unwrap() = None,
+                Ok(None) => {}
             },
         );
     }

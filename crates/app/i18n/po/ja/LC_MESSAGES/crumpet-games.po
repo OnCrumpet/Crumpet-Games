@@ -444,7 +444,7 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "今は表示できるものがありません"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "One moment…"
 msgstr "お待ちください…"
 
@@ -712,7 +712,7 @@ msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "スマートフォンの Steam アプリでこれを読み取るか、{} を開いてこのコードを入力してください:"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "スマートフォンで読み取るか、{} を開いて次のコードを入力してください："
 
@@ -1088,7 +1088,7 @@ msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam アプリを待っています…"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "Waiting for you. This page updates by itself."
 msgstr "お待ちしています。このページは自動的に更新されます。"
 
@@ -1112,11 +1112,11 @@ msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "何を遊ぶ？"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "スマートフォンが送る内容は、このコードから作られ、このテレビだけが持つ鍵で封をされます。ほかの場所には入力しないでください。両方が同じ家庭内ネットワークにある必要があります。"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
 msgstr "スマートフォンが送る内容は、このコードから作られ、この携帯ゲーム機だけが持つ鍵で封をされます。ほかの場所には入力しないでください。両方が同じ家庭内ネットワークにある必要があります。"
 

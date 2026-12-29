@@ -222,7 +222,9 @@ pub(crate) struct App {
     /// Counts searches, so that an answer to an older one is let go.
     search: std::sync::atomic::AtomicUsize,
     /// What is being installed or taken off.
-    installs: installing::Installs,
+    installs: Arc<installing::Installs>,
+    /// The one that took this one's place when family mode changed (see `family.rs`).
+    next: Mutex<Option<Arc<App>>>,
     /// Counts notices, so that a line goes away only if it is still the one shown.
     notices: std::sync::atomic::AtomicUsize,
 }
@@ -259,6 +261,16 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
                 }
             });
         }
+        // Closing the window ends the program, and that must not cut off what is being
+        // installed: the system's package manager, stopped half way, can leave it broken.
+        let weak = ui.as_weak();
+        ui.window().on_close_requested(move || {
+            let running = RUNNING.lock().unwrap().upgrade();
+            match weak.upgrade().zip(running).is_some_and(|(ui, app)| app.stays_open(&ui)) {
+                true => slint::CloseRequestResponse::KeepWindowShown,
+                false => slint::CloseRequestResponse::HideWindow,
+            }
+        });
         // Something may have been installed, or signed in to, in another window.
         use slint::winit_030::{winit::event::WindowEvent, EventResult, WinitWindowAccessor};
         ui.window().on_winit_window_event(|_, event| {
@@ -398,9 +410,12 @@ fn begin(ui: &AppWindow, options: &Options, before: Option<&App>) -> Arc<App> {
     let language = options.language.clone().unwrap_or_else(|| i18n::chosen(&settings.language));
     i18n::set_language(&language);
     let _ = slint::select_bundled_translation(i18n::language());
-    let app = App::new(ui, options, dirs, files, (settings, opened));
+    // (What is being installed goes on, whatever begins anew.)
+    let installs = before.map(|before| before.installs.clone()).unwrap_or_default();
+    let app = App::new(ui, options, dirs, files, (settings, opened), installs);
     if let Some(before) = before {
         *app.own_scale.lock().unwrap() = *before.own_scale.lock().unwrap();
+        *before.next.lock().unwrap() = Some(app.clone());
     }
     // (Tests, which do all at once, run side by side.)
     if !options.inline {
@@ -439,7 +454,14 @@ impl App {
         dirs
     }
 
-    fn new(ui: &AppWindow, options: &Options, dirs: Dirs, files: Files, settings: (Settings, Opened)) -> Arc<App> {
+    fn new(
+        ui: &AppWindow,
+        options: &Options,
+        dirs: Dirs,
+        files: Files,
+        settings: (Settings, Opened),
+        installs: Arc<installing::Installs>,
+    ) -> Arc<App> {
         use crumpet_fetch_accounts::secrets;
         let platform = Platform::detect();
         let (library, opened) = accounts::open_library(&files.library, options.demo);
@@ -528,7 +550,8 @@ impl App {
             looking_again: Default::default(),
             minding: Default::default(),
             search: Default::default(),
-            installs: Default::default(),
+            installs,
+            next: Mutex::default(),
             notices: Default::default(),
         })
     }
@@ -570,6 +593,50 @@ impl App {
         let app = self.clone();
         let _ = slint::invoke_from_event_loop(move || {
             if let Some(ui) = app.ui.upgrade().filter(|_| !app.over.load(SeqCst)) {
+                change(&app, &ui);
+                app.mind_keyboard();
+            }
+        });
+    }
+
+    /// The one that is in the window now: this one, or what took its place.
+    pub(crate) fn latest(self: &Arc<Self>) -> Arc<App> {
+        let mut app = self.clone();
+        loop {
+            let next = app.next.lock().unwrap().clone();
+            match next {
+                Some(next) => app = next,
+                None => return app,
+            }
+        }
+    }
+
+    /// As [`App::job`] and [`App::show`], for an install: it goes on when all begins anew, and
+    /// is told of by whatever is in the window then.
+    pub(crate) fn lasting_job<T: Send + 'static>(
+        self: &Arc<Self>,
+        work: impl FnOnce(&Arc<App>) -> T + Send + 'static,
+        then: impl FnOnce(&Arc<App>, &AppWindow, T) + Send + 'static,
+    ) {
+        let app = self.clone();
+        if self.inline {
+            let answer = work(&app);
+            return self.show_latest(move |app, ui| then(app, ui, answer));
+        }
+        std::thread::spawn(move || {
+            let answer = work(&app);
+            app.show_latest(move |app, ui| then(app, ui, answer));
+        });
+    }
+
+    pub(crate) fn show_latest(self: &Arc<Self>, change: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static) {
+        if self.inline {
+            return self.latest().show(change);
+        }
+        let app = self.clone();
+        let _ = slint::invoke_from_event_loop(move || {
+            let app = app.latest();
+            if let Some(ui) = app.ui.upgrade() {
                 change(&app, &ui);
                 app.mind_keyboard();
             }

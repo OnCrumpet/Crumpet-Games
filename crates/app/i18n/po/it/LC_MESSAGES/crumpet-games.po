@@ -444,7 +444,7 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "Niente da mostrare al momento"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "One moment…"
 msgstr "Un momento…"
 
@@ -712,7 +712,7 @@ msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "Scansiona questo con l'app di Steam sul telefono, oppure apri {} e inserisci questo codice:"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "Inquadra questo con il telefono, oppure apri {} e inserisci questo codice:"
 
@@ -1088,7 +1088,7 @@ msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
 msgstr "In attesa dell'app Steam…"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "Waiting for you. This page updates by itself."
 msgstr "In attesa di te. Questa pagina si aggiorna da sola."
 
@@ -1112,11 +1112,11 @@ msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "A cosa gioco?"
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "Ciò che invia il telefono è sigillato con una chiave ricavata da questo codice, che ha solo questa TV: non inserirlo da nessun'altra parte. Entrambi devono essere sulla stessa rete domestica."
 
-msgctxt "SignInWords"
+msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
 msgstr "Ciò che invia il telefono è sigillato con una chiave ricavata da questo codice, che ha solo questa console portatile: non inserirlo da nessun'altra parte. Entrambi devono essere sulla stessa rete domestica."
 

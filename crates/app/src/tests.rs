@@ -269,20 +269,20 @@ fn a_damaged_file_is_said_and_kept_and_one_mark_too_new_loses_no_others() {
     let _ = std::fs::remove_dir_all(folder);
 }
 
-fn some_time() {
+pub(crate) fn some_time() {
     for _ in 0..3 {
         i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(20));
     }
 }
 
-fn type_pin(store: &Store, pin: &str) {
+pub(crate) fn type_pin(store: &Store, pin: &str) {
     pin.chars().for_each(|digit| store.invoke_gate_digit(digit.to_string().into()));
     some_time();
 }
 
 /// The made-up games, with one of the person's own marked as being for adults, and family
 /// mode and the PIN as another Crumpet app wrote them down.
-fn with_family(page: &str, family: &Family) -> (AppWindow, Arc<App>) {
+pub(crate) fn with_family(page: &str, family: &Family) -> (AppWindow, Arc<App>) {
     use crumpet_fetch::library::{InstalledApp, Library};
     i_slint_backend_testing::init_no_event_loop();
     let options =
@@ -302,12 +302,12 @@ fn with_family(page: &str, family: &Family) -> (AppWindow, Arc<App>) {
     (ui, app)
 }
 
-fn choose_family(library: &std::path::Path, family: &Family) {
+pub(crate) fn choose_family(library: &std::path::Path, family: &Family) {
     let mut was = Family::open(library);
     family.clone().save_beside(&Family::file(library), &mut was).unwrap();
 }
 
-fn pin(family_mode: bool) -> Family {
+pub(crate) fn pin(family_mode: bool) -> Family {
     let mut family = Family { family_mode, ..Family::default() };
     family.set_pin("0420");
     family

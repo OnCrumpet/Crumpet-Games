@@ -1,4 +1,4 @@
-import { Theme, Button, ConfirmButton, ChoiceChip, ChipRow, ToggleRow, Press, SignInPanel, SignInWords } from "@CrumpetKit";
+import { Theme, Button, ConfirmButton, ChoiceChip, ChipRow, ToggleRow, Press, SignInPanel } from "@CrumpetKit";
 import { Store, Layout, SigningIn, StoreAccount } from "types.slint";
 import { Scrolled } from "pieces.slint";
 import { Ages } from "family.slint";
@@ -84,14 +84,16 @@ component StoreCard inherits Card {
         by-keys: Store.by-keys;
         code: Store.signin-code;
         code-name: root.steam ? @tr("QR code to scan with the Steam app") : @tr("QR code to scan with your phone's camera");
-        how: Store.signin-letters == "" ? (root.steam ? @tr("Scan this with the Steam app on your phone and approve the sign-in there.") : "")
-            : root.steam ? @tr("Scan this with the Steam app on your phone, or open {} and enter this code:", Store.signin-page) : SignInWords.scan(Store.signin-page);
+        page: Store.signin-page;
+        // (What is the same for every store's sign-in, the panel says itself.)
+        how: !root.steam ? "" : Store.signin-letters == "" ? @tr("Scan this with the Steam app on your phone and approve the sign-in there.")
+            : @tr("Scan this with the Steam app on your phone, or open {} and enter this code:", Store.signin-page);
         letters: Store.signin-letters;
         lines: Store.signin-lines;
-        doing: Store.signin-code.width == 0 || Store.signin-answered ? SignInWords.moment
-            : root.steam && Store.signin-scanned ? @tr("Scanned. Approve it in the Steam app.")
-            : root.steam ? @tr("Waiting for the Steam app…") : SignInWords.waiting;
-        note: root.steam ? @tr("The code refreshes by itself.") : Store.handheld ? SignInWords.sealed-handheld : SignInWords.sealed-tv;
+        answered: Store.signin-answered;
+        doing: !root.steam ? "" : Store.signin-scanned ? @tr("Scanned. Approve it in the Steam app.") : @tr("Waiting for the Steam app…");
+        note: root.steam ? @tr("The code refreshes by itself.") : "";
+        sealed: !root.steam;
         about: root.told;
         alone: Store.signin-alone;
         last: root.tv && root.steam && !self.alone ? @tr("Steam gives Crumpet Games a key to your account. Crumpet Games uses it once to read what you own, then throws it away.") : "";

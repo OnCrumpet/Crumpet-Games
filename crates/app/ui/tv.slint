@@ -193,9 +193,10 @@ component TvLibrary inherits VerticalLayout {
                 padding: 16px;
                 spacing: 10px;
                 // (As high for every game, so that the words stay where they are. Steam's
-                // and GOG's wide pictures are about half as high as wide.)
+                // and GOG's wide pictures are about half as high as wide. What is being installed
+                // stands in this corner of the window: there is less room then.)
                 art := Rectangle {
-                    height: self.width * 0.47;
+                    height: self.width * (Store.in-corner ? 0.36 : 0.47);
                     property <length> high: min(self.height, self.width * Store.game-wide.height / max(1, Store.game-wide.width));
                     if Store.game-has-wide : Rectangle {
                         width: art.high * Store.game-wide.width / max(1, Store.game-wide.height);
@@ -211,7 +212,7 @@ component TvLibrary inherits VerticalLayout {
                 Text { text: Store.game.name == "" ? "" : Store.game.note; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
                 if Store.game-who != "" : Text { text: Store.game-who; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
                 Rectangle { vertical-stretch: 1; }
-                HorizontalLayout {
+                if !Store.in-corner : HorizontalLayout {
                     spacing: 12px;
                     Text { text: @tr("{n} game" | "{n} games" % Store.games.length); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; horizontal-stretch: 1; }
                     if Store.looking : Busy { width: 60px; }
@@ -286,7 +287,9 @@ component TvGame inherits Scrolled {
     spacing: 14px;
     Hero {
         room: root.width - 12px;
-        if Store.game-offers.length > 0 : Offers { first: Store.by-keys; }
+        // (Free to have: nobody owns it first.)
+        if Store.game-offers.length > 0 && Store.installs.length > 0 : InstallWays { first: Store.by-keys; }
+        if Store.game-offers.length > 0 && !Store.installing && !Store.queued : Offers { first: Store.by-keys; }
         // (With what it costs there, there is no room for Back: the remote has one.)
         if Store.game-offers.length == 0 : Start {
             if Store.game-retro && Store.game-trouble != "" && Store.retroarch : Button { text: @tr("Open RetroArch"); clicked => { Store.open-retroarch(); } }
@@ -298,7 +301,7 @@ component TvGame inherits Scrolled {
             }
         }
     }
-    if Store.game-mine : InstallNow { }
+    if Store.install-told : InstallNow { first: Store.by-keys && !Store.game-mine; }
     if Store.game-mine : Marks { }
     if Store.game-mine : Lists { }
     if Store.game-trouble != "" : Text { text: Store.game-trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }

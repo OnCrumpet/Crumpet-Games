@@ -256,6 +256,13 @@ export global Store {
     in property <bool> install-locked;
     // It is the game whose page is open.
     in property <bool> install-here;
+    // How far the one on the open page is, which may still be looked up while another is
+    // being installed.
+    in property <string> page-status;
+    in property <float> page-share;
+    // Whether the open page has anything to say of installing it, and whether the corner has.
+    out property <bool> install-told: root.installing || root.queued || root.leaving || (root.install-here && root.install-failed);
+    out property <bool> in-corner: root.install-id != "" && !(root.game-open && root.install-here);
     callback uninstall(string);
     callback stop-install();
     // The corner that says so was pressed.

@@ -7,7 +7,7 @@ use crumpet_fetch::error::{Error, Result};
 use crumpet_fetch::games::Game;
 use crumpet_fetch::http::Http;
 use crumpet_fetch::library::now_unix;
-use crumpet_fetch::model::SourceKind;
+use crumpet_fetch::model::{AppId, SourceKind};
 #[cfg(not(target_os = "android"))]
 use crumpet_fetch::source::steam;
 use crumpet_fetch_accounts::secrets::Keeper;
@@ -60,7 +60,12 @@ impl App {
         let app = Arc::downgrade(self);
         slint::Timer::single_shot(EACH, move || {
             let Some(app) = app.upgrade().filter(|app| !app.over.load(SeqCst)) else { return };
-            if Instant::now() < until && app.game(&id).is_some_and(|game| game.installed() != coming) {
+            // (This copy of it: the person may have the game from another store too.)
+            let copy = AppId::parse(&id);
+            let stands = app.game(&id).is_some_and(|game| {
+                game.copies.iter().any(|one| Some(&one.id) == copy.as_ref() && one.installed != coming)
+            });
+            if Instant::now() < until && stands {
                 app.look_again();
                 app.wait_for(id, coming, until);
             }

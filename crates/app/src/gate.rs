@@ -7,6 +7,7 @@ use crumpet_fetch::games::Game;
 use crumpet_fetch::model::AppSummary;
 use crumpet_fetch::parental::{Family, Gate, Misses};
 use slint::ComponentHandle;
+use std::collections::VecDeque;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::{Arc, Mutex};
@@ -29,6 +30,8 @@ pub(crate) enum Guarded {
 #[derive(Default)]
 pub(crate) struct Gates {
     waiting: Mutex<Option<Guarded>>,
+    /// Questions that came while another was on screen: each is asked once that is answered.
+    later: Mutex<VecDeque<(GateStep, String, String, Guarded)>>,
     /// The digits entered so far.
     entry: Mutex<String>,
     misses: Mutex<Misses>,
@@ -122,6 +125,10 @@ impl App {
     }
 
     fn ask(&self, ui: &AppWindow, step: GateStep, title: &str, text: &str, waiting: Guarded) {
+        if self.gates.waiting.lock().unwrap().is_some() {
+            let later = (step, title.to_string(), text.to_string(), waiting);
+            return self.gates.later.lock().unwrap().push_back(later);
+        }
         *self.gates.waiting.lock().unwrap() = Some(waiting);
         self.gates.entry.lock().unwrap().clear();
         let store = ui.global::<Store>();
@@ -141,11 +148,24 @@ impl App {
         self.gates.waiting.lock().unwrap().take()
     }
 
+    /// A question that waited until there was none on screen.
+    fn ask_next(&self, ui: &AppWindow) {
+        let none = self.gates.waiting.lock().unwrap().is_none();
+        let next = if none { self.gates.later.lock().unwrap().pop_front() } else { None };
+        if let Some((step, title, text, waiting)) = next {
+            self.ask(ui, step, &title, &text, waiting);
+        }
+    }
+
     /// The person stepped back from the question: nothing happens.
     pub(crate) fn gate_cancel(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
-            self.close_gate(&ui);
-            self.not_accepted(&ui);
+            match self.close_gate(&ui) {
+                Some(Guarded::Accept) => self.not_accepted(&ui),
+                Some(Guarded::Bring) => self.not_brought(),
+                _ => {}
+            }
+            self.ask_next(&ui);
         }
     }
 
@@ -154,10 +174,14 @@ impl App {
         let Some(ui) = self.ui.upgrade() else { return };
         let waiting = self.close_gate(&ui);
         if waiting == Some(Guarded::Accept) {
-            return if yes { self.accepted(&ui) } else { self.not_accepted(&ui) };
+            match yes {
+                true => self.accepted(&ui),
+                false => self.not_accepted(&ui),
+            }
+            return self.ask_next(&ui);
         }
         if !yes {
-            return;
+            return self.ask_next(&ui);
         }
         let kept = {
             let mut family = self.family.lock().unwrap();
@@ -230,6 +254,7 @@ impl App {
             }
             None => {}
         }
+        self.ask_next(ui);
     }
 
     /// In family mode: show the person's own games for adults, once the PIN was given, or

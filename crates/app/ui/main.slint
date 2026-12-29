@@ -238,15 +238,23 @@ export component AppWindow inherits Window {
             }
         }
         // What is being installed, on every page but its own.
-        if Store.install-id != "" && !(Store.game-open && Store.install-here) && self.paged && Store.fitted : InstallCorner {
-            u: Store.layout == Layout.tv ? 1.2px : 1px;
+        if Store.in-corner && self.paged && Store.fitted : Rectangle {
             x: parent.width - self.width - 20px - root.safe-area-insets.right;
             y: parent.height - self.height - (root.narrow && Store.layout != Layout.tv ? 72px : 20px) - root.safe-area-insets.bottom;
-            name: Store.install-name;
-            status: Store.install-status;
-            progress: Store.install-share;
-            failed: Store.install-failed;
-            clicked => { Store.corner(); }
+            width: corner.width;
+            height: corner.height;
+            corner := InstallCorner {
+                x: 0;
+                y: 0;
+                u: Store.layout == Layout.tv ? 1.2px : 1px;
+                name: Store.install-name;
+                status: Store.install-status;
+                progress: Store.install-share;
+                failed: Store.install-failed;
+                clicked => { Store.corner(); }
+            }
+            // (For the keyboard and the remote.)
+            Press { ring-radius: corner.border-radius; clicked => { Store.corner(); } }
         }
         if Store.notice != "" : Rectangle {
             x: (parent.width - self.width) / 2;

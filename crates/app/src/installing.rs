@@ -16,7 +16,7 @@ use crumpet_fetch::runrecipe;
 use crumpet_fetch::told::First;
 use crumpet_fetch_accounts::gog_keys::Working;
 use crumpet_fetch_accounts::{epic_account, store_account};
-use crumpet_fetch_install::carry::{self, Carrier, LinedUp, News, Wanted};
+use crumpet_fetch_install::carry::{self, Carried, Carrier, LinedUp, News, Wanted};
 use crumpet_fetch_install::install::{self, Action, Dirs};
 use crumpet_fetch_install::os::{Host, RealHost};
 use crumpet_fetch_install::take_away::{self, By, Gone};
@@ -80,14 +80,34 @@ pub(crate) struct Installs {
     stop: AtomicBool,
     /// Being looked up, before it has its turn.
     asked: Mutex<HashSet<String>>,
-    /// Waits for these licences to be accepted.
-    agreeing: Mutex<Option<(Waiting, Vec<Agreement>)>>,
-    /// Waits for the PIN, though it is no game (see [`App::bring`]).
-    bringing: Mutex<Option<First>>,
+    /// Each waits for these licences to be accepted, in the order they are asked about.
+    agreeing: Mutex<VecDeque<(Waiting, Vec<Agreement>)>>,
+    /// Waits for the PIN, though it is no game (see [`App::bring`]), and for which page.
+    bringing: Mutex<VecDeque<(First, String)>>,
+    /// What is brought for a page that is not its own, by the ids of both. That page shows how
+    /// far it is, and what was pressed there goes on once it is in.
+    brought_for: Mutex<Vec<(String, String)>>,
     /// The PIN was given for that one.
     allowed: AtomicBool,
     /// Being taken off.
     leaving: Mutex<HashSet<String>>,
+    /// In place of installing anything, for the tests.
+    #[cfg(test)]
+    stand_in: Mutex<Option<tests::StandIn>>,
+}
+
+impl Installs {
+    /// The questions on screen are gone, unanswered: what waited for them is let go of. (What
+    /// is going, or has its turn, was allowed before.)
+    pub(crate) fn nobody_answers(&self) {
+        let mut gone: Vec<String> = Vec::new();
+        gone.extend(self.agreeing.lock().unwrap().drain(..).map(|(waiting, _)| waiting.id));
+        self.bringing.lock().unwrap().clear();
+        let mut now = self.now.lock().unwrap();
+        if now.as_ref().is_some_and(|now| gone.contains(&now.id)) {
+            *now = None;
+        }
+    }
 }
 
 /// What an install borrows of this app.
@@ -131,7 +151,13 @@ impl Carrier for Carrying {
         self.0.accepted_licences().into_iter().map(|done| done.agreement.key).collect()
     }
     fn going(&self) -> bool {
-        !self.0.installs.stop.load(SeqCst) && !self.0.over.load(SeqCst)
+        !self.0.installs.stop.load(SeqCst)
+    }
+    #[cfg(test)]
+    fn instead(&self, wanted: &Wanted, progress: &mut carry::Progress) -> Option<Result<install::Outcome>> {
+        let stand_in = self.0.installs.stand_in.lock().unwrap().clone();
+        let done = stand_in?(&wanted.id());
+        Some(if progress(1, Some(2)) { done } else { Err(Error::Cancelled) })
     }
 }
 
@@ -167,6 +193,9 @@ fn copies(game: &Game, here: bool, os: Os) -> Vec<InstallWay> {
 /// What to call going wrong, in a sentence or two.
 fn why(e: &Error, name: &str) -> String {
     let told = e.told(name);
+    if told.action == crumpet_fetch::told::Action::UpdateSystem {
+        return i18n::tr(UPDATES_FIRST);
+    }
     match told.detail.is_empty() {
         true => said_here(&told.summary),
         false => format!("{} {}", said_here(&told.summary), said_here(&told.detail)), // (not shown)
@@ -178,6 +207,9 @@ fn why(e: &Error, name: &str) -> String {
 fn said_here(text: &str) -> String {
     i18n::tr(text).replace("Crumpet Market", "Crumpet Games") // (not shown)
 }
+
+/// (Crumpet Fetch's own words say that the app updates the system. This one does not.)
+const UPDATES_FIRST: &str = "Updates are waiting for your system, and they have to go in before anything new does. Update everything in Crumpet Market or the way you usually do, then try again.";
 
 fn percent(share: u8) -> String {
     i18n::tr(&format!("Downloading: {share}%"))
@@ -199,10 +231,13 @@ impl App {
         let ways = |here| match &game {
             Some(game) => copies(game, here, self.platform.os),
             // Flathub's are free to have: nobody owns them first.
+            None if here || self.platform.os != Os::Linux => Vec::new(),
             None => AppId::parse(&open)
-                .filter(|id| !here && id.source == SourceKind::Flathub && self.platform.os == Os::Linux)
-                .map(|id| vec![way(&id)])
-                .unwrap_or_default(),
+                .into_iter()
+                .flat_map(|id| std::iter::once(id.clone()).chain(self.also_at(&id)))
+                .filter(|id| id.source == SourceKind::Flathub)
+                .map(|id| way(&id))
+                .collect(),
         };
         let (on, off) = match going || queued || leaving {
             true => Default::default(),
@@ -220,7 +255,11 @@ impl App {
                 || asked.iter().any(|id| retroarch(id))
                 || turns.waiting().any(|(id, _)| retroarch(id)),
         );
-        store.set_install_here(!now.id.is_empty() && of_page(&now.id));
+        let now_here = !now.id.is_empty() && of_page(&now.id);
+        store.set_install_here(now_here);
+        // (Another may be going while this one is looked up.)
+        store.set_page_status(if now_here { now.status.clone() } else { i18n::tr("Getting it ready…") }.into());
+        store.set_page_share(if now_here { now.share } else { 0.0 });
         store.set_install_id(now.id.into());
         store.set_install_name(now.name.into());
         store.set_install_status(now.status.into());
@@ -237,10 +276,28 @@ impl App {
         let retro = AppId::parse(&open).is_some_and(|id| id.source == SourceKind::Retro);
         let mut ids: Vec<String> = match self.game(&open) {
             Some(game) => crate::shelf::ids(&game).iter().map(AppId::to_string).collect(),
-            None => vec![open],
+            None => match AppId::parse(&open) {
+                Some(id) => std::iter::once(id.clone()).chain(self.also_at(&id)).map(|id| id.to_string()).collect(),
+                None => vec![open],
+            },
         };
         ids.extend(retro.then(|| RETROARCH[0].to_string()));
+        let brought = self.installs.brought_for.lock().unwrap();
+        let brought = brought.iter().filter(|(_, page)| ids.contains(page)).map(|(id, _)| id.clone());
+        let brought: Vec<String> = brought.collect();
+        ids.extend(brought);
         ids
+    }
+
+    /// Would closing the window cut something off? Then it is said, and the window stays.
+    #[cfg(any(test, not(target_os = "android")))]
+    pub(crate) fn stays_open(self: &Arc<Self>, ui: &AppWindow) -> bool {
+        let going = self.installs.turns.lock().unwrap().going().is_some();
+        let busy = going || !self.installs.leaving.lock().unwrap().is_empty();
+        if busy {
+            self.say(ui, "Something is still being installed. Close Crumpet Games when it has finished.", true);
+        }
+        busy
     }
 
     /// Have this copy of a game installed, once the PIN is given where each install asks
@@ -266,7 +323,7 @@ impl App {
     pub(crate) fn install_now(self: &Arc<Self>, id: &str) {
         let (Some(ui), Some(copy)) = (self.ui.upgrade(), AppId::parse(id)) else { return };
         if copy.source == SourceKind::Steam {
-            return self.ask_steam(&ui, id, &format!("steam://install/{}", copy.key));
+            return self.ask_steam(&ui, id, &format!("steam://install/{}", copy.key), true);
             // (not shown)
         }
         let name = self.name_of(id);
@@ -279,11 +336,23 @@ impl App {
     /// Something the person's games need, which is no game itself: RetroArch, a maker's
     /// launcher. It is put in, not asked of the person.
     pub(crate) fn bring(self: &Arc<Self>, ui: &AppWindow, first: First) {
+        self.bring_for(ui, first, "");
+    }
+
+    /// The same, for the page of the game `page`, which goes on once it is in.
+    pub(crate) fn bring_for(self: &Arc<Self>, ui: &AppWindow, first: First, page: &str) {
         let id = first.any.first().map(AppId::to_string).unwrap_or_default();
         let name = first.name.clone();
         if self.asks_before_installs() && !self.installs.allowed.swap(false, SeqCst) {
-            *self.installs.bringing.lock().unwrap() = Some(first);
+            self.installs.bringing.lock().unwrap().push_back((first, page.to_string()));
             return self.ask_pin(ui, &format!("Enter the PIN to install {name}"), Guarded::Bring);
+        }
+        if !page.is_empty() {
+            let brought = (id.clone(), page.to_string());
+            let mut brought_for = self.installs.brought_for.lock().unwrap();
+            if !brought_for.contains(&brought) {
+                brought_for.push(brought);
+            }
         }
         self.look_for(ui, &id, &name, move |app| {
             let nothing = || LinedUp { all: Vec::new(), owed: Vec::new() };
@@ -298,11 +367,37 @@ impl App {
 
     /// The PIN was given for it.
     pub(crate) fn bring_now(self: &Arc<Self>, ui: &AppWindow) {
-        let first = self.installs.bringing.lock().unwrap().take();
-        if let Some(first) = first {
+        let first = self.installs.bringing.lock().unwrap().pop_front();
+        if let Some((first, page)) = first {
             self.installs.allowed.store(true, SeqCst);
-            self.bring(ui, first);
+            self.bring_for(ui, first, &page);
         }
+    }
+
+    /// Or it was not.
+    pub(crate) fn not_brought(&self) {
+        self.installs.bringing.lock().unwrap().pop_front();
+    }
+
+    /// What was brought is in: what was pressed on the page it was for goes on by itself.
+    fn go_on_after(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        for page in self.no_longer_brought(id) {
+            match AppId::parse(&page) {
+                Some(launcher) if launcher.source == SourceKind::Launchers => self.open_launcher(launcher),
+                // (Steam's own word is the last one: it is not brought twice.)
+                Some(game) if game.source == SourceKind::Steam => {
+                    self.ask_steam(ui, &page, &format!("steam://install/{}", game.key), false)
+                    // (not shown)
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// The pages it was brought for, which wait for it no more.
+    fn no_longer_brought(&self, id: &str) -> Vec<String> {
+        let mut brought = self.installs.brought_for.lock().unwrap();
+        brought.extract_if(.., |(one, _)| one.eq_ignore_ascii_case(id)).map(|(_, page)| page).collect()
     }
 
     pub(crate) fn bring_retroarch(self: &Arc<Self>) {
@@ -320,6 +415,10 @@ impl App {
         name: &str,
         work: impl FnOnce(&Arc<App>) -> std::result::Result<LinedUp, String> + Send + 'static,
     ) {
+        // (It could not be put in the library: said before it is fetched, not after.)
+        if let Some(why) = &self.unreadable {
+            return self.say(ui, why, true);
+        }
         {
             let turns = self.installs.turns.lock().unwrap();
             if turns.is_going(id) || turns.is_waiting(id) {
@@ -340,7 +439,7 @@ impl App {
         }
         self.show_installs(ui);
         let (asked, name) = (id.to_string(), name.to_string());
-        self.job(work, move |app, ui, answer| {
+        self.lasting_job(work, move |app, ui, answer| {
             if !app.installs.asked.lock().unwrap().remove(&asked) {
                 return; // (Cancelled meanwhile.)
             }
@@ -407,13 +506,13 @@ impl App {
 
     pub(crate) fn ask_to_accept(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting, owed: &[Agreement]) {
         let named: Vec<String> = owed.iter().map(|one| format!("{}\n{}", one.name, one.url)).collect();
-        *self.installs.agreeing.lock().unwrap() = Some((waiting, owed.to_vec()));
+        self.installs.agreeing.lock().unwrap().push_back((waiting, owed.to_vec()));
         self.ask_to_agree(ui, &named.join("\n\n"));
     }
 
     /// The licences were read and accepted.
     pub(crate) fn accepted(self: &Arc<Self>, ui: &AppWindow) {
-        let waiting = self.installs.agreeing.lock().unwrap().take();
+        let waiting = self.installs.agreeing.lock().unwrap().pop_front();
         if let Some((waiting, read)) = waiting {
             // (Where it cannot be written down this app knows it all the same, until it is
             // closed; they are asked again then.)
@@ -425,7 +524,9 @@ impl App {
 
     /// Or they were not: nothing is installed.
     pub(crate) fn not_accepted(self: &Arc<Self>, ui: &AppWindow) {
-        if self.installs.agreeing.lock().unwrap().take().is_some() {
+        let waiting = self.installs.agreeing.lock().unwrap().pop_front();
+        if let Some((waiting, _)) = waiting {
+            self.no_longer_brought(&waiting.id);
             if self.installs.turns.lock().unwrap().going().is_none() {
                 *self.installs.now.lock().unwrap() = None;
             }
@@ -453,23 +554,31 @@ impl App {
         let Waiting { id, name, all } = waiting;
         *self.installs.now.lock().unwrap() =
             Some(Now { id: id.clone(), name: name.clone(), status: percent(0), ..Now::default() });
-        if self.demo {
+        if self.demo && !self.stands_in() {
             // (Nothing is installed: it stands as one does that is under way.)
             self.now_is(ui, |now| (now.status, now.share) = (percent(42), 0.42));
             return;
         }
         self.show_installs(ui);
-        self.job(
+        self.lasting_job(
             move |app| app.carry_all(all),
             move |app, ui, answer| match answer {
-                Ok(()) => {
-                    app.say(ui, &format!("{name} is installed"), false);
+                Ok(note) => {
+                    match note {
+                        // (That it is in is seen on its page.)
+                        Some(note) => app.say(ui, &note, true),
+                        None => app.say(ui, &format!("{name} is installed"), false),
+                    }
                     app.next_one(ui, None);
+                    app.go_on_after(ui, &id);
                     // (RetroArch is no game: what waits for it is told.)
                     app.look_at_retroarch();
                     app.look();
                 }
-                Err(Error::Cancelled) => app.next_one(ui, None),
+                Err(Error::Cancelled) => {
+                    app.no_longer_brought(&id);
+                    app.next_one(ui, None);
+                }
                 Err(e) => {
                     let failed = Now { id, name: name.clone(), status: why(&e, &name), failed: true, ..Now::default() };
                     app.next_one(ui, Some(failed));
@@ -478,8 +587,19 @@ impl App {
         );
     }
 
-    /// Each in its turn, the game last, and into the library as it is in.
-    fn carry_all(self: &Arc<Self>, all: Vec<Wanted>) -> Result<()> {
+    #[cfg(test)]
+    fn stands_in(&self) -> bool {
+        self.installs.stand_in.lock().unwrap().is_some()
+    }
+    #[cfg(not(test))]
+    fn stands_in(&self) -> bool {
+        false
+    }
+
+    /// Each in its turn, the game last, and into the library as it is in. What the person is
+    /// to hear of it all the same is the answer.
+    fn carry_all(self: &Arc<Self>, all: Vec<Wanted>) -> Result<Option<String>> {
+        let mut note = None;
         let carrying = Carrying(self.clone());
         let mut all = VecDeque::from(all);
         let mut had = HashSet::new();
@@ -488,14 +608,21 @@ impl App {
             // are not cut short.
             let action = &wanted.option.plan.action;
             let locked = matches!(action, Action::RunCommand | Action::SystemPackage | Action::Click);
-            self.show(move |app, ui| app.now_is(ui, |now| now.locked = locked));
+            self.show_latest(move |app, ui| app.now_is(ui, |now| now.locked = locked));
             let (app, called) = (self.clone(), wanted.name.clone());
             let tell = Rc::new(move |news: News| {
                 let called = called.clone();
-                app.show(move |app, ui| app.news(ui, news, &called));
+                app.show_latest(move |app, ui| app.news(ui, news, &called));
             });
             let dirs = self.dirs.clone();
-            match carry::carry_out(&wanted, &carrying, tell).result {
+            // (The turn is held until it is in the library.)
+            let Carried { result, lines, turn: _turn, .. } = carry::carry_out(&wanted, &carrying, tell);
+            // The one line of it that asks something of the person.
+            note = lines.iter().find(|line| line.starts_with("Your GOG sign-in could not be kept")).cloned().or(note); // (not shown)
+            if result.as_ref().is_err_and(|e| !matches!(e, Error::Cancelled)) {
+                lines.iter().for_each(|line| eprintln!("crumpet-games: {line}"));
+            }
+            match result {
                 Ok(outcome) => {
                     self.catch_up();
                     let library = self.library.lock().unwrap().0.clone();
@@ -521,7 +648,7 @@ impl App {
                 }
             }
         }
-        Ok(())
+        Ok(note)
     }
 
     fn news(self: &Arc<Self>, ui: &AppWindow, news: News, called: &str) {
@@ -550,9 +677,11 @@ impl App {
     /// The one that was going has ended; `failed` is what is said of it.
     fn next_one(self: &Arc<Self>, ui: &AppWindow, failed: Option<Now>) {
         let next = self.installs.turns.lock().unwrap().over();
-        if let (Some(failed), Some(_)) = (&failed, &next) {
+        let another = next.is_some() || !self.installs.asked.lock().unwrap().is_empty();
+        if let Some(failed) = failed.as_ref().filter(|_| another) {
             // (The next one takes its place in the corner.)
             self.say(ui, &failed.status, true);
+            self.no_longer_brought(&failed.id);
         }
         *self.installs.now.lock().unwrap() = failed;
         match next {
@@ -564,9 +693,12 @@ impl App {
     pub(crate) fn went_wrong(self: &Arc<Self>, ui: &AppWindow, id: &str, name: &str, why: &str) {
         let failed =
             Now { id: id.to_string(), name: name.to_string(), status: why.to_string(), failed: true, ..Now::default() };
-        match self.installs.turns.lock().unwrap().going().is_none() {
-            true => *self.installs.now.lock().unwrap() = Some(failed),
-            false => self.say(ui, why, true),
+        let none = self.installs.turns.lock().unwrap().going().is_none();
+        if none {
+            *self.installs.now.lock().unwrap() = Some(failed);
+        } else {
+            self.say(ui, why, true);
+            self.no_longer_brought(id);
         }
         self.show_installs(ui);
     }
@@ -579,6 +711,8 @@ impl App {
             let mut asked = self.installs.asked.lock().unwrap();
             ids.iter().any(|id| asked.remove(id))
         };
+        // (What was pressed there does not go on.)
+        ids.iter().for_each(|id| drop(self.no_longer_brought(id)));
         let (gone, going) = {
             let mut turns = self.installs.turns.lock().unwrap();
             let gone = ids.iter().find_map(|id| turns.let_go(id));
@@ -593,30 +727,39 @@ impl App {
             }
         } else if going {
             self.installs.stop.store(true, SeqCst);
-            if self.demo {
+            if self.demo && !self.stands_in() {
                 return self.next_one(&ui, None);
             }
         }
         self.show_installs(&ui);
     }
 
-    /// The corner was pressed: the page of the game it is about; what went wrong with
-    /// something that is no game has been read then.
+    /// The corner was pressed: the page of the game it is about, or the one it is brought for.
+    /// With neither, what went wrong is said whole, which the corner has no room for.
     pub(crate) fn corner(self: &Arc<Self>) {
         let (Some(ui), Some(now)) = (self.ui.upgrade(), self.installs.now.lock().unwrap().clone()) else { return };
-        match self.game(&now.id).is_some() {
-            true => self.open(&now.id),
-            false => self.let_failed_go(&ui),
+        let brought = self.installs.brought_for.lock().unwrap();
+        let page = brought.iter().find(|(id, _)| *id == now.id).map(|(_, page)| page.clone());
+        drop(brought);
+        let games = AppId::parse(&now.id).is_some_and(|id| self.game(&now.id).is_some() || self.listed(&id).is_some());
+        match page.or(games.then(|| now.id.clone())) {
+            Some(page) => self.open(&page),
+            None if now.failed => {
+                self.say(&ui, &now.status, true);
+                self.let_failed_go(&ui);
+            }
+            None => {}
         }
     }
 
     /// What went wrong was read: it leaves the corner.
     pub(crate) fn let_failed_go(self: &Arc<Self>, ui: &AppWindow) {
         let mut now = self.installs.now.lock().unwrap();
-        if now.as_ref().is_some_and(|now| now.failed) {
-            *now = None;
-        }
+        let failed = now.take_if(|now| now.failed);
         drop(now);
+        if let Some(failed) = failed {
+            self.no_longer_brought(&failed.id);
+        }
         self.show_installs(ui);
     }
 
@@ -636,7 +779,7 @@ impl App {
         let entry = self.library.lock().unwrap().0.installed(id).cloned();
         let Some(by) = take_away::by_whom(id, entry.as_ref()) else { return };
         if let By::Steam(address) = by {
-            return self.ask_steam(&ui, id, &address);
+            return self.ask_steam(&ui, id, &address, false);
         }
         let name = self.name_of(id);
         if self.demo {
@@ -647,7 +790,7 @@ impl App {
         }
         self.show_installs(&ui);
         let (id, gone) = (id.to_string(), id.to_string());
-        self.job(
+        self.lasting_job(
             move |app| {
                 let save: carry::Save = &|change| app.save(|library| change(library));
                 match &by {
@@ -674,8 +817,9 @@ impl App {
         );
     }
 
-    /// Steam does it, and asks the person first.
-    fn ask_steam(self: &Arc<Self>, ui: &AppWindow, id: &str, address: &str) {
+    /// Steam does it, and asks the person first. Where Steam is not on this device it is put in,
+    /// if `may_bring`, and asked then.
+    fn ask_steam(self: &Arc<Self>, ui: &AppWindow, id: &str, address: &str, may_bring: bool) {
         let putting_in = address.starts_with("steam://install"); // (not shown)
         let asked = match self.demo {
             true => Ok(()),
@@ -690,7 +834,18 @@ impl App {
                 self.say(ui, &said, false);
                 self.wait_for(id.to_string(), putting_in, Instant::now() + LONGEST);
             }
-            Err(e) => self.say(ui, &format!("Couldn't open it: {e}"), true),
+            Err(e) => {
+                let first = first::missing_after_all(&e, &self.platform, &self.catalog.available_sources());
+                match first.filter(|first| may_bring && !first.any.is_empty()) {
+                    Some(first) => {
+                        // (The PIN was given for this, where it is asked for.)
+                        self.installs.allowed.store(true, SeqCst);
+                        self.bring_for(ui, first, id);
+                        self.installs.allowed.store(false, SeqCst);
+                    }
+                    None => self.say(ui, &format!("Couldn't open it: {e}"), true),
+                }
+            }
         }
     }
 
@@ -700,3 +855,6 @@ impl App {
         self.ask_pin(ui, &title, Guarded::Uninstall(id.to_string()));
     }
 }
+
+#[cfg(test)]
+mod tests;

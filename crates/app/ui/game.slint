@@ -46,7 +46,11 @@ export component GamePage inherits Scrolled {
                         if !Store.game-mine && Store.game.note != "" : Text { text: Store.game.note; color: Theme.text-dim; font-size: Theme.text-label; }
                         if Store.game-who != "" : Text { text: Store.game-who; color: Theme.text-dim; font-size: Theme.text-label; }
                     }
-                    if Store.game-offers.length > 0 : Offers { first: Store.by-keys; }
+                    // (Free to have: nobody owns it first.)
+                    if !Store.game-mine && !root.compact && Store.installs.length > 0 : InstallWays { first: Store.by-keys; }
+                    if !Store.game-mine && root.compact && Store.installs.length > 0 : InstallWaysUnder { first: Store.by-keys; }
+                    if !Store.game-mine && Store.install-told : InstallNow { first: Store.by-keys; }
+                    if Store.game-offers.length > 0 && !Store.installing && !Store.queued : Offers { first: Store.by-keys; }
                     if Store.game-mine : HorizontalLayout {
                         alignment: start;
                         spacing: 12px;
@@ -59,7 +63,7 @@ export component GamePage inherits Scrolled {
                     }
                     // (In a narrow window in rows of their own, for they are too wide beside.)
                     if Store.game-mine && root.compact && (Store.installs.length > 0 || Store.removals.length > 0) : InstallWaysUnder { first: Store.by-keys; }
-                    if Store.game-mine : InstallNow { }
+                    if Store.game-mine && Store.install-told : InstallNow { }
                     if Store.game-mine : Marks { }
                     if Store.game-mine : Lists { }
                     if Store.game-played != "" : FlexboxLayout {
