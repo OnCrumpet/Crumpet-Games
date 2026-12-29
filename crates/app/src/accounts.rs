@@ -1,36 +1,21 @@
-//! Signing in to Steam, GOG, Epic and Amazon, for what the person owns there. A sign-in is every
+//! Signing in to Steam, GOG and Epic, for what the person owns there. A sign-in is every
 //! Crumpet app's: made in Crumpet Market it counts here, and the other way round.
 //!
 //! Crumpet Fetch does it (`crumpet-fetch-accounts`); this shows how far it has got.
 
-use crate::{i18n, App, AppWindow, Layout, Store};
-use crumpet_fetch::account::{AmazonAccount, EpicAccount, GogAccount, SteamAccount};
+use crate::{i18n, App, AppWindow, SigningIn, Store, StoreAccount};
 use crumpet_fetch::error::{Error, Result};
+use crumpet_fetch::http::Http;
 use crumpet_fetch::library::{Library, Opened};
-use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::parental::Family;
-use crumpet_fetch_accounts::gog_account::HandedBack;
 use crumpet_fetch_accounts::steam_key::Owed;
-use crumpet_fetch_accounts::steam_qr::{self, Poll};
-use crumpet_fetch_accounts::{amazon_account, epic_account};
-use crumpet_fetch_accounts::{gog_account, my_games, secrets, steam_account, steam_key, steam_played, sync, window};
+use crumpet_fetch_accounts::{sealed, secrets, steam_key, steam_qr, sync, window};
 use crumpet_fetch_install::install::Dirs;
-use crumpet_fetch_install::{install, legendary, nile, said};
+use crumpet_fetch_install::sign_in::{self, Account, Asked, Asks, Shop, SignedIn, Step, Way, KEY_STAYS};
 use slint::ComponentHandle;
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
-
-/// How a sign-in stands, by the numbers the page has for it.
-const NOT_ASKED: i32 = 0;
-const IN_WINDOW: i32 = 1;
-const BY_CODE: i32 = 2;
-
-/// The files Crumpet Browser's answers come back in.
-const FROM_EPIC: &str = "epic.json"; // (not shown)
-const FROM_AMAZON: &str = "amazon.json"; // (not shown)
-/// A key could not be taken away on Steam.
-const KEY_STAYS: &str = "A Steam Web API key Crumpet Market made may still be on your Steam account. You can remove it on Steam's own page for it.";
+use std::time::Instant;
 
 /// Did the window say that Steam took the key away? Only Steam's own word counts.
 pub(crate) fn is_gone(line: Option<&str>) -> bool {
@@ -84,7 +69,7 @@ fn games_and_tools(many: usize) -> String {
     i18n::trn("{n} game or tool", "{n} games and tools", many)
 }
 
-/// Steam's square code, dark on light whatever the theme (phones read no other).
+/// A square code, dark on light whatever the theme (phones read no other).
 fn code_image(text: &str) -> slint::Image {
     let Some(code) = steam_qr::code(text) else { return slint::Image::default() };
     const MARGIN: usize = 2;
@@ -115,6 +100,63 @@ pub(crate) fn open_library(file: &std::path::Path, demo: bool) -> (Library, Open
     (library, opened)
 }
 
+/// What a sign-in of Crumpet Fetch's borrows of this app.
+struct Asking {
+    app: Arc<App>,
+    shop: Shop,
+    /// Which sign-in it is, by [`App::asked_in`].
+    this: usize,
+}
+
+impl Asking {
+    /// Change what is on screen, unless this sign-in is over by then.
+    fn show(&self, change: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static) {
+        let this = self.this;
+        self.app.show(move |app, ui| {
+            if app.asked_in.load(SeqCst) == this {
+                change(app, ui);
+            }
+        });
+    }
+}
+
+impl Asks for Asking {
+    fn app(&self) -> &str {
+        "Crumpet Games"
+    }
+    fn http(&self) -> Arc<dyn Http> {
+        self.app.catalog.http()
+    }
+    fn dirs(&self) -> &Dirs {
+        &self.app.dirs
+    }
+    fn going(&self) -> bool {
+        self.app.asked_in.load(SeqCst) == self.this
+    }
+    fn step(&self, step: Step) {
+        let shop = self.shop;
+        self.show(move |app, ui| app.step(ui, shop, step));
+    }
+    fn translated(&self, words: &str) -> String {
+        i18n::tr(words)
+    }
+    fn language(&self) -> String {
+        i18n::language().to_string()
+    }
+    fn window(&self, site: &str, folder: &std::path::Path) -> Result<Option<String>> {
+        self.app.window.ask(site, folder)
+    }
+}
+
+/// The letters to type, `ABCD-EFGH-JKLM-NPQR`, with the second half under the first: beside
+/// the code to scan there is no room for all of them, and they are not to break within four.
+fn on_two_lines(letters: &str) -> String {
+    match letters.match_indices('-').nth(1) {
+        Some((at, _)) => format!("{}\n{}", &letters[..=at], &letters[at + 1..]),
+        None => letters.to_string(),
+    }
+}
+
 impl App {
     /// Change the library every Crumpet app shares, and write it down.
     pub(crate) fn save(&self, change: impl FnOnce(&mut Library)) -> Result<()> {
@@ -135,15 +177,18 @@ impl App {
     pub(crate) fn show_accounts(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let library = self.library.lock().unwrap();
-        let (steam, gog, epic, amazon) = (&library.0.steam, &library.0.gog, &library.0.epic, &library.0.amazon);
-        store.set_steam_in(steam.is_some());
-        store.set_gog_in(gog.is_some());
-        store.set_epic_in(epic.is_some());
-        store.set_amazon_in(amazon.is_some());
-        store.set_steam_has(steam.as_ref().map(|a| games_and_tools(a.owned.len())).unwrap_or_default().into());
-        store.set_gog_has(gog.as_ref().map(|a| games(a.owned.len())).unwrap_or_default().into());
-        store.set_epic_has(epic.as_ref().map(|a| games(a.owned.len())).unwrap_or_default().into());
-        store.set_amazon_has(amazon.as_ref().map(|a| games(a.owned.len())).unwrap_or_default().into());
+        let signing = *self.signing.lock().unwrap();
+        store.set_signing(signing.is_some());
+        let accounts = Shop::ALL.map(|shop| {
+            let has = match shop {
+                Shop::Steam => library.0.steam.as_ref().map(|a| games_and_tools(a.owned.len())),
+                Shop::Gog => library.0.gog.as_ref().map(|a| games(a.owned.len())),
+                Shop::Epic => library.0.epic.as_ref().map(|a| games(a.owned.len())),
+            };
+            let state = signing.filter(|(which, _)| *which == shop).map_or(SigningIn::No, |(_, how)| how);
+            StoreAccount { inside: shop.signed_in(&library.0), has: has.unwrap_or_default().into(), state }
+        });
+        store.set_accounts(crate::marks::renewed(store.get_accounts(), accounts.to_vec()));
         store.set_keys_place(match () {
             _ if self.keeper.place() == secrets::Place::File => 1,
             _ if self.keeper.in_trouble() => 2,
@@ -151,52 +196,80 @@ impl App {
         });
     }
 
-    /// Steam's own page, in a small window beside this one.
-    pub(crate) fn steam_window(self: &Arc<Self>) {
+    /// How the sign-in that is under way goes on, or that there is none.
+    fn signing_is(&self, ui: &AppWindow, signing: Option<(Shop, SigningIn)>) {
+        *self.signing.lock().unwrap() = signing;
+        self.show_accounts(ui);
+    }
+
+    /// Sign in to a store: Crumpet Fetch does it, and this shows how far it has got. One at a
+    /// time: another one that is under way is stopped, as is the same one where the person
+    /// goes on in another way.
+    pub(crate) fn sign_in(self: &Arc<Self>, shop: Shop, how: SigningIn) {
         let Some(ui) = self.ui.upgrade() else { return };
-        let this = self.steam_asked.fetch_add(1, SeqCst) + 1;
-        self.clear_earlier_session();
-        ui.global::<Store>().set_steam_state(IN_WINDOW);
+        let way = match how {
+            SigningIn::No => return,
+            SigningIn::Window => Way::Window,
+            SigningIn::Elsewhere => Way::Elsewhere,
+            SigningIn::Browser => Way::Browser,
+        };
+        self.sign_in_stop();
+        let this = self.asked_in.fetch_add(1, SeqCst) + 1;
+        match shop {
+            Shop::Steam => self.clear_earlier_session(),
+            Shop::Gog => {
+                self.gog_play.keys.changed();
+            }
+            Shop::Epic => {}
+        }
+        let store = ui.global::<Store>();
+        store.set_signin_code(Default::default());
+        store.set_signin_letters(Default::default());
+        store.set_signin_lines(Default::default());
+        store.set_signin_scanned(false);
+        store.set_signin_answered(false);
+        store.set_signin_alone(false);
+        store.set_signin_page(sealed::PAGE.trim_start_matches("https://").trim_end_matches('/').into());
+        self.signing_is(&ui, Some((shop, how)));
         if self.demo {
+            if how == SigningIn::Elsewhere {
+                let address = "https://example.org/a-code-that-signs-in-to-nothing".to_string();
+                self.step(&ui, shop, Step::Codes { address, letters: Some("ABCD-EFGH-JKLM-NPQR".into()) });
+            }
             return;
         }
         self.job(
-            |app| {
-                let line = app.window.ask("steam", &app.dirs.config.join("steam-session"))?; // (not shown)
-                let read = |line: String| {
-                    steam_account::parse(&line).ok_or_else(|| Error::Parse("Steam's answer could not be read.".into()))
-                };
-                line.map(read).transpose()
-            },
-            move |app, ui, answer| {
-                if app.steam_asked.load(SeqCst) == this {
-                    app.steam_answered(ui, answer);
+            move |app| sign_in::ask(shop, way, &Asking { app: app.clone(), shop, this }),
+            move |app, ui, Asked { answer, turn }| {
+                // (Stopped meanwhile: it is for nobody.)
+                let signed_in = app.asked_in.load(SeqCst) == this && app.signed_in(ui, shop, answer);
+                drop(turn);
+                if !signed_in {
+                    app.came_to_nothing(shop);
                 }
             },
         );
     }
 
-    /// A code to scan with the Steam app on a phone, and to approve there.
-    pub(crate) fn steam_code(self: &Arc<Self>) {
-        let Some(ui) = self.ui.upgrade() else { return };
-        let this = self.steam_asked.fetch_add(1, SeqCst) + 1;
-        self.clear_earlier_session();
+    /// Show how far a sign-in has got.
+    fn step(self: &Arc<Self>, ui: &AppWindow, shop: Shop, step: Step) {
         let store = ui.global::<Store>();
-        store.set_steam_state(BY_CODE);
-        store.set_steam_scanned(false);
-        store.set_steam_code(Default::default());
-        if self.demo {
-            store.set_steam_code(code_image("https://example.org/a-code-that-signs-in-to-nothing"));
-            return;
+        match step {
+            Step::Codes { address, letters } => {
+                store.set_signin_code(code_image(&address));
+                let letters = letters.unwrap_or_default();
+                store.set_signin_lines(on_two_lines(&letters).into());
+                store.set_signin_letters(letters.into());
+                *self.steam_address.lock().unwrap() = address;
+            }
+            Step::NoOtherDevice => store.set_signin_alone(true),
+            Step::Scanned(scanned) => store.set_signin_scanned(scanned),
+            Step::Answered => store.set_signin_answered(true),
+            Step::WindowInstead(why) => {
+                self.say(ui, &why, false);
+                self.signing_is(ui, Some((shop, SigningIn::Window)));
+            }
         }
-        self.job(
-            move |app| app.wait_for_scan(this),
-            move |app, ui, answer| {
-                if app.steam_asked.load(SeqCst) == this {
-                    app.steam_answered(ui, answer);
-                }
-            },
-        );
     }
 
     /// The sign-in the code stands for, shown to the Steam app on this same device: a phone
@@ -213,127 +286,112 @@ impl App {
         }
     }
 
-    /// Show Steam's code, a new one each time it changes, until it is approved: `None`
-    /// where the person stopped waiting.
-    fn wait_for_scan(self: &Arc<Self>, this: usize) -> Result<Option<SteamAccount>> {
-        const LONGEST: Duration = Duration::from_secs(300);
-        let http = self.catalog.http();
-        let mut session = steam_qr::start(http.as_ref(), "Crumpet Games")
-            .map_err(|e| Error::Unsupported(format!("Could not start signing in to Steam: {e}")))?;
-        let (mut shown, mut was_scanned, began) = (String::new(), false, Instant::now());
-        loop {
-            if session.challenge_url != shown {
-                shown = session.challenge_url.clone();
-                let address = shown.clone();
-                *self.steam_address.lock().unwrap() = shown.clone();
-                self.show(move |app, ui| {
-                    if app.steam_asked.load(SeqCst) == this {
-                        ui.global::<Store>().set_steam_code(code_image(&address));
-                    }
-                });
-            }
-            // In short steps, so that being stopped is noticed at once.
-            let until = Instant::now() + Duration::from_secs(session.interval);
-            while Instant::now() < until {
-                if self.steam_asked.load(SeqCst) != this {
-                    return Ok(None);
-                }
-                std::thread::sleep(Duration::from_millis(200));
-            }
-            match steam_qr::poll(http.as_ref(), &mut session)? {
-                Poll::Done(account) => return Ok(Some(account)),
-                Poll::Expired => {
-                    return Err(Error::Unsupported(
-                        "The code ran out, or the sign-in was refused in the Steam app. Try again.".into(),
-                    ))
-                }
-                Poll::Waiting { .. } if began.elapsed() > LONGEST => {
-                    return Err(Error::Unsupported(
-                        "Nobody scanned the code in five minutes. Try again when you are ready.".into(),
-                    ))
-                }
-                Poll::Waiting { scanned } if scanned != was_scanned => {
-                    was_scanned = scanned;
-                    self.show(move |app, ui| {
-                        if app.steam_asked.load(SeqCst) == this {
-                            ui.global::<Store>().set_steam_scanned(scanned);
-                        }
-                    });
-                }
-                Poll::Waiting { .. } => {}
-            }
+    /// Stop the sign-in that is under way, where there is one.
+    pub(crate) fn sign_in_stop(self: &Arc<Self>) {
+        let Some((shop, _)) = self.signing.lock().unwrap().take() else { return };
+        self.asked_in.fetch_add(1, SeqCst);
+        if shop == Shop::Gog {
+            self.gog_play.keys.changed();
         }
-    }
-
-    pub(crate) fn steam_stop(&self) {
-        self.steam_asked.fetch_add(1, SeqCst);
+        sign_in::forget_hand_back(&self.dirs, shop);
         self.window.close();
         if let Some(ui) = self.ui.upgrade() {
-            ui.global::<Store>().set_steam_state(NOT_ASKED);
+            self.show_accounts(&ui);
         }
     }
 
-    pub(crate) fn steam_answered(self: &Arc<Self>, ui: &AppWindow, answer: Result<Option<SteamAccount>>) {
-        ui.global::<Store>().set_steam_state(NOT_ASKED);
-        let account = match answer {
-            Ok(Some(account)) => account,
+    /// Says whether somebody is signed in now.
+    pub(crate) fn signed_in(self: &Arc<Self>, ui: &AppWindow, shop: Shop, answer: Result<Option<SignedIn>>) -> bool {
+        self.signing_is(ui, None);
+        let new = match answer {
+            Ok(Some(new)) => new,
             // Closed, or stopped: nothing changes.
-            Ok(None) => return,
-            Err(e) => return self.say(ui, &e.to_string(), true),
+            Ok(None) => return false,
+            Err(e) => {
+                self.say(ui, &shop.could_not(&e), true);
+                return false;
+            }
         };
-        let (many, played) = (account.owned.len(), account.played.clone());
-        let mut key_stays = false;
-        let another = self.library.lock().unwrap().0.steam.as_ref().is_some_and(|was| was.steamid != account.steamid);
-        if let Err(e) = self.save(|library| library.steam = Some(account)) {
-            return self.say(ui, &format!("Could not sign in to Steam: {e}"), true);
-        }
-        // (The window is signed in as the new account by now: it cannot take away a key of
-        // the other's.)
-        if another && self.forget_steam_key() {
-            steam_key::settled(&self.dirs.config);
-            key_stays = true;
-        }
-        // How long each game was played, where Steam said, beside what the Steam app's own
-        // files here say.
-        let hours = self.played_file();
-        let _ = match played.is_empty() {
-            true => std::fs::remove_file(&hours).map_err(Error::from),
-            false => steam_played::keep(&hours, &played),
+        let many = new.account.owned();
+        let said = match &new.account {
+            Account::Steam(_) => format!("Signed in to Steam. In your library: {}.", games_and_tools(many)),
+            Account::Gog(_) => format!("Signed in to GOG. In your library: {}.", games(many)),
+            Account::Epic(_) => format!("Signed in to Epic. In your library: {}.", games(many)),
         };
+        let kept = sign_in::keep(new, &self.dirs, &self.keeper, &|change| self.save(|library| change(library)));
         self.show_accounts(ui);
-        match key_stays {
-            true => self.say(ui, KEY_STAYS, true),
-            false => self.say(ui, &format!("Signed in to Steam. In your library: {}.", games_and_tools(many)), false),
+        match kept {
+            Err(e) => {
+                self.say(ui, &shop.could_not(&e), true);
+                false
+            }
+            Ok(kept) => {
+                match kept.key_stays {
+                    true => self.say(ui, KEY_STAYS, true),
+                    false => self.say(ui, &said, false),
+                }
+                self.look();
+                true
+            }
         }
-        self.look();
     }
 
-    /// The Steam key Crumpet Market may keep for the account, to bring the hours up to
-    /// date: with the account gone from here, so is its key. Says whether Crumpet Market had
-    /// Steam make it: it is then to be taken away there too, and that is noted.
-    fn forget_steam_key(&self) -> bool {
-        if steam_key::kept(&self.dirs.config).is_none() {
-            return false;
-        }
-        self.keeper.forget(secrets::STEAM_KEY);
-        steam_key::forget(&self.dirs.config)
-    }
-
-    /// The folder in which the sign-in window keeps a store's session.
-    pub(crate) fn session(&self, site: &str) -> std::path::PathBuf {
-        self.dirs.config.join(format!("{site}-session")) // (not shown)
-    }
-
-    /// Clear the window's session of a store that was signed out of: it must not be there
-    /// for whoever signs in next.
-    fn clear_session(self: &Arc<Self>, site: &'static str) {
-        if self.demo {
-            let _ = std::fs::remove_dir_all(self.session(site));
+    /// After a sign-in that came to nothing, and at the start, for one Crumpet Games was
+    /// closed in the middle of. (Another one that has begun since clears up after itself.)
+    pub(crate) fn came_to_nothing(self: &Arc<Self>, shop: Shop) {
+        let under_way = self.signing.lock().unwrap().is_some_and(|(which, _)| which == shop);
+        if under_way || shop.signed_in(&self.library.lock().unwrap().0) {
             return;
         }
-        self.window.sign_out(&self.session(site));
         self.job(
-            move |app| app.window.settle(site, &app.session(site)),
+            move |app| sign_in::came_to_nothing(shop, &app.dirs, &app.files.library, &app.window),
+            |app, ui, cleared| {
+                if let Err(e) = cleared {
+                    app.say(ui, &e.to_string(), true);
+                }
+            },
+        );
+    }
+
+    /// Ask Epic what the person owns there now, every few hours: a game got on Epic's own site
+    /// is then here too.
+    pub(crate) fn ask_what_is_owned(self: &Arc<Self>) {
+        let shop = Shop::Epic;
+        let android = self.platform.os == crumpet_fetch::platform::Os::Android;
+        if self.demo || android || !shop.signed_in(&self.library.lock().unwrap().0) {
+            return;
+        }
+        let mut asked = self.owned_asked.lock().unwrap();
+        if asked.is_some_and(|asked| asked.elapsed() < sign_in::OWNED_FOR) {
+            return;
+        }
+        *asked = Some(Instant::now());
+        drop(asked);
+        self.job(
+            move |app| {
+                let mut going = || !app.over.load(SeqCst) && shop.signed_in(&app.library.lock().unwrap().0);
+                sign_in::owned_again(shop, app.catalog.http().as_ref(), &app.dirs, &app.keeper, &mut going)
+            },
+            |app, ui, owned| match owned {
+                Ok(Some(account)) => {
+                    let save = |change: &mut dyn FnMut(&mut Library)| app.save(|library| change(library));
+                    if sign_in::keep_owned(account, &save).unwrap_or(false) {
+                        app.show_accounts(ui);
+                        app.look();
+                    }
+                }
+                Err(e) if sign_in::sign_in_again(&e) => app.say(ui, &e.to_string(), true),
+                _ => {}
+            },
+        );
+    }
+
+    /// Clear the window's session of Steam: it must not be there for whoever signs in next.
+    fn clear_steams_session(self: &Arc<Self>) {
+        let session = Shop::Steam.session(&self.dirs);
+        self.window.sign_out(&session);
+        self.job(
+            move |app| app.window.settle(Shop::Steam.site(), &session),
             |app, ui, cleared| {
                 if let Err(e) = cleared {
                     app.say(ui, &e.to_string(), true);
@@ -348,10 +406,9 @@ impl App {
         if self.demo || self.platform.os == crumpet_fetch::platform::Os::Android {
             return;
         }
-        self.settle_epic_sign_in(ui);
-        self.settle_amazon_sign_in(ui);
+        self.came_to_nothing(Shop::Epic);
         let signed_in = self.library.lock().unwrap().0.steam.as_ref().map(|account| account.steamid.clone());
-        let session = window::session_kept(&self.session("steam")); // (not shown)
+        let session = window::session_kept(&Shop::Steam.session(&self.dirs));
         match steam_key::owed(&self.dirs.config, signed_in.as_deref(), session) {
             Owed::Nothing => {}
             Owed::Ask => self.take_key_away(),
@@ -363,10 +420,9 @@ impl App {
         self.job(
             |app| {
                 // (Said as a window opens on it, if it still cannot be cleared then.)
-                let _ = app.window.settle("steam", &app.session("steam")); // (not shown)
-                let _ = app.window.settle("gog", &app.session("gog")); // (not shown)
-                let _ = app.window.settle("epic", &app.session("epic")); // (not shown)
-                let _ = app.window.settle("amazon", &app.session("amazon")); // (not shown)
+                for shop in Shop::ALL {
+                    let _ = app.window.settle(shop.site(), &shop.session(&app.dirs));
+                }
             },
             |_, _, ()| {},
         );
@@ -380,7 +436,7 @@ impl App {
         self.key_going.store(true, SeqCst);
         self.job(
             move |app| {
-                let session = app.session("steam"); // (not shown)
+                let session = Shop::Steam.session(&app.dirs);
                 let still = app.steam_asked.load(SeqCst) == this && window::session_kept(&session);
                 let said = still.then(|| app.window.ask("steam-key-revoke", &session)); // (not shown)
                 is_gone(said.and_then(|said| said.ok()).flatten().as_deref())
@@ -392,7 +448,7 @@ impl App {
                 if app.steam_asked.load(SeqCst) == this {
                     app.key_going.store(false, SeqCst);
                     if !signed_in {
-                        app.clear_session("steam"); // (not shown)
+                        app.clear_steams_session();
                     }
                 }
                 if !gone {
@@ -407,507 +463,49 @@ impl App {
     /// nothing of it. (Whoever pressed the button hears if the key may still be there.)
     fn clear_earlier_session(self: &Arc<Self>) {
         self.catch_up();
+        self.steam_asked.fetch_add(1, SeqCst);
         let signed_in = self.library.lock().unwrap().0.steam.is_some();
         if self.key_going.swap(false, SeqCst) && !signed_in {
-            self.clear_session("steam"); // (not shown)
+            self.clear_steams_session();
         }
     }
 
-    pub(crate) fn steam_sign_out(self: &Arc<Self>) {
+    /// Forget an account on this device; the games that are here stay.
+    pub(crate) fn sign_out(self: &Arc<Self>, shop: Shop) {
         let Some(ui) = self.ui.upgrade() else { return };
-        self.steam_stop();
-        let made = self.forget_steam_key();
-        let owed = self.keeper.owed();
-        let written = self.save(|library| {
-            library.steam = None;
-            library.sign_ins.signed_out = owed;
-        });
-        if let Err(e) = written {
-            return self.say(&ui, &format!("Could not sign out: {e}"), true);
+        self.sign_in_stop();
+        // (Another Crumpet app may have signed out meanwhile.)
+        self.catch_up();
+        if !shop.signed_in(&self.library.lock().unwrap().0) {
+            self.forget_adults(shop.kind());
+            return self.show_accounts(&ui);
         }
-        match made {
-            true => self.take_key_away(),
-            false => self.clear_session("steam"), // (not shown)
+        if shop == Shop::Gog {
+            self.gog_play.signed_out(self.as_ref());
         }
-        let _ = std::fs::remove_file(self.played_file());
-        my_games::forget(&self.dirs.cache, SourceKind::Steam);
-        self.forget_adults(SourceKind::Steam);
+        let save = |change: &mut dyn FnMut(&mut Library)| self.save(|library| change(library));
+        let signed_out = match sign_in::sign_out(shop, &self.dirs, &self.keeper, &self.window, &save) {
+            Ok(signed_out) => signed_out,
+            Err(e) => return self.say(&ui, &format!("Could not sign out: {e}"), true),
+        };
+        self.forget_adults(shop.kind());
         self.show_accounts(&ui);
-        self.say(&ui, "Signed out of Steam on this device", false);
-        self.look();
-    }
-
-    /// GOG's own page, in a small window beside this one.
-    pub(crate) fn gog_window(self: &Arc<Self>) {
-        let Some(ui) = self.ui.upgrade() else { return };
-        let this = self.gog_play.keys.changed();
-        ui.global::<Store>().set_gog_state(IN_WINDOW);
-        if self.demo {
-            return;
+        self.say(&ui, shop.signed_out_said(), false);
+        if signed_out.revoke {
+            self.take_key_away();
         }
         self.job(
-            |app| {
-                let line = app.window.ask("gog", &app.dirs.config.join("gog-session"))?; // (not shown)
-                let Some(line) = line else { return Ok(None) };
-                let code = gog_account::code_of(&line)
-                    .ok_or_else(|| Error::Parse("GOG's answer could not be read.".into()))?;
-                gog_account::library(app.catalog.http().as_ref(), &code).map(Some)
-            },
-            move |app, ui, answer| {
-                if app.gog_play.keys.sign_in() == this {
-                    app.gog_answered(ui, answer);
-                }
-            },
-        );
-    }
-
-    pub(crate) fn gog_stop(&self) {
-        self.gog_play.keys.changed();
-        self.window.close();
-        if let Some(ui) = self.ui.upgrade() {
-            ui.global::<Store>().set_gog_state(NOT_ASKED);
-        }
-    }
-
-    pub(crate) fn gog_answered(self: &Arc<Self>, ui: &AppWindow, answer: Result<Option<(GogAccount, String)>>) {
-        ui.global::<Store>().set_gog_state(NOT_ASKED);
-        let (account, key) = match answer {
-            Ok(Some(got)) => got,
-            Ok(None) => return,
-            Err(e) => return self.say(ui, &format!("Could not read your GOG library: {e}"), true),
-        };
-        // GOG's key goes where sign-ins are kept and nowhere else. Not kept, the person is
-        // not signed in: half would be worse.
-        if let Err(e) = self.keeper.put(secrets::GOG, &key) {
-            return self.say(ui, &format!("Could not sign in to GOG: {e}"), true);
-        }
-        let (many, owed) = (account.owned.len(), self.keeper.owed());
-        let written = self.save(|library| {
-            library.gog = Some(account);
-            library.sign_ins.signed_out = owed;
-        });
-        if let Err(e) = written {
-            self.keeper.forget(secrets::GOG);
-            return self.say(ui, &format!("Could not sign in to GOG: {e}"), true);
-        }
-        self.show_accounts(ui);
-        self.say(ui, &format!("Signed in to GOG. In your library: {}.", games(many)), false);
-        self.look();
-    }
-
-    pub(crate) fn gog_sign_out(self: &Arc<Self>) {
-        let Some(ui) = self.ui.upgrade() else { return };
-        self.gog_stop();
-        self.gog_play.signed_out(self.as_ref());
-        self.keeper.forget(secrets::GOG);
-        let owed = self.keeper.owed();
-        let written = self.save(|library| {
-            library.gog = None;
-            library.sign_ins.signed_out = owed;
-        });
-        if let Err(e) = written {
-            return self.say(&ui, &format!("Could not sign out: {e}"), true);
-        }
-        self.clear_session("gog"); // (not shown)
-        my_games::forget(&self.dirs.cache, SourceKind::Gog);
-        self.forget_adults(SourceKind::Gog);
-        self.show_accounts(&ui);
-        self.say(&ui, "Signed out of GOG on this device", false);
-        self.look();
-    }
-
-    /// Epic's own page, in a small window beside this one. What speaks to Epic from there on
-    /// is Legendary, a program of its own that Crumpet Fetch fetches and runs. [Nobody has
-    /// signed in to a real account yet.]
-    pub(crate) fn epic_window(self: &Arc<Self>) {
-        let Some(ui) = self.ui.upgrade() else { return };
-        let this = self.epic_asked.fetch_add(1, SeqCst) + 1;
-        ui.global::<Store>().set_epic_state(IN_WINDOW);
-        if self.demo {
-            return;
-        }
-        let by_remote = ui.global::<Store>().get_layout() == Layout::Tv;
-        let ask = move |app: &Arc<App>| {
-            let mut going = || app.epic_asked.load(SeqCst) == this;
-            let answer =
-                if by_remote { app.ask_browser(FROM_EPIC, epic_account::browser_args, &going) } else { Err(None) };
-            let code = match answer {
-                Ok(HandedBack::Code(code)) => Some(code),
-                Ok(HandedBack::Declined) => None,
-                other => {
-                    let why = match other {
-                            Err(why) => why,
-                            Ok(_) => Some("The Crumpet Browser on this device is from before it could sign you in to Epic. Update Crumpet Browser to sign in with the remote. The sign-in window is opening instead.".to_string()),
-                        };
-                    if let Some(why) = why {
-                        app.show(move |app, ui| app.say(ui, &why, false));
-                    }
-                    app.window.ask("epic", &app.session("epic"))? // (not shown)
-                }
-            };
-            let Some(code) = code else { return Ok(None) };
-            let http = app.catalog.http();
-            match legendary::sign_in(http.as_ref(), &app.dirs, &code, &mut going) {
-                Err(Error::Cancelled) => Ok(None),
-                answer => answer.map(Some),
-            }
-        };
-        self.job(
-            // (No other Crumpet app takes the window's session for one left over meanwhile.)
-            move |app| (window::signing_in(&app.session("epic")), ask(app)), // (not shown)
-            move |app, ui, (turn, answer)| {
-                let signed_in = app.epic_asked.load(SeqCst) == this && app.epic_answered(ui, answer);
-                drop(turn);
-                if !signed_in {
-                    app.settle_epic_sign_in(ui);
-                }
-            },
-        );
-    }
-
-    /// On a TV a store's page opens in Crumpet Browser, which a remote can drive, and the
-    /// one-time code it ends with comes back in a file (`name`) only this person can read.
-    /// Where that cannot be done, why not. [Tried with a stand-in for Crumpet Browser.]
-    pub(crate) fn ask_browser(
-        &self,
-        name: &str,
-        args: fn(&std::path::Path) -> Vec<String>,
-        going: &dyn Fn() -> bool,
-    ) -> std::result::Result<HandedBack, Option<String>> {
-        let Some(browser) = install::find_tv_browser(&self.dirs) else {
-            return Err(Some("Crumpet Browser, which a remote can drive, is not on this device. Crumpet Market can install it. The sign-in window is opening instead.".to_string()));
-        };
-        let answered = (|| {
-            let folder = self.dirs.cache.join("hand-back"); // (not shown)
-            std::fs::create_dir_all(&folder)?;
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::PermissionsExt;
-                std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o700))?;
-            }
-            self.forget_hand_back(name);
-            let file = folder.join(name);
-            install::launch_with(&browser.program, &browser.args_writing(&args(&file), &folder))?;
-            // (One that knows the request says so as soon as it has started.)
-            gog_account::await_hand_back(&file, Duration::from_secs(25), Duration::from_secs(600), going)
-        })();
-        self.forget_hand_back(name);
-        answered.map_err(|e: Error| {
-            Some(format!("Crumpet Browser could not be used to sign in ({e}). The sign-in window is opening instead."))
-        })
-    }
-
-    /// Before asking, after the answer and when nobody waits any more: a Crumpet Browser
-    /// that answers late must not leave a code lying there.
-    fn forget_hand_back(&self, name: &str) {
-        let file = self.dirs.cache.join("hand-back").join(name); // (not shown)
-        let _ = std::fs::remove_file(file.with_extension("json.asked")); // (not shown)
-        let _ = std::fs::remove_file(file);
-    }
-
-    /// After a sign-in that came to nothing, and at the start, for one Crumpet Games was
-    /// closed in the middle of: with nobody signed in (as `nobody` reads the library),
-    /// neither the window's own session nor what the program in `home` noted of the account
-    /// stays, or the next person to press "Sign in" would come in as the one before.
-    fn came_to_nothing(
-        self: &Arc<Self>,
-        site: &'static str,
-        hand_back: &'static str,
-        home: std::path::PathBuf,
-        nobody: fn(&Library) -> bool,
-        forget: fn(&Dirs),
-    ) {
-        let nothing = !window::session_kept(&self.session(site)) && !home.exists();
-        if nothing || !nobody(&self.library.lock().unwrap().0) {
-            return;
-        }
-        // Another Crumpet app may have signed in: the library they share says so.
-        let library = self.files.library.clone();
-        let nobody = move || match Library::open(&library) {
-            (library, Opened::Read | Opened::Fresh) => nobody(&library),
-            _ => false,
-        };
-        self.job(
-            move |app| {
-                app.window.came_to_nothing(site, &app.session(site), nobody, || {
-                    app.forget_hand_back(hand_back);
-                    forget(&app.dirs);
-                })
-            },
+            move |app| sign_in::after_sign_out(signed_out, &app.dirs, &app.window),
             |app, ui, cleared| {
                 if let Err(e) = cleared {
                     app.say(ui, &e.to_string(), true);
                 }
             },
         );
-    }
-
-    pub(crate) fn settle_epic_sign_in(self: &Arc<Self>, ui: &AppWindow) {
-        // (Another sign-in that has begun since clears up after itself.)
-        if ui.global::<Store>().get_epic_state() == NOT_ASKED {
-            let home = legendary::home(&self.dirs);
-            self.came_to_nothing("epic", FROM_EPIC, home, |library| library.epic.is_none(), legendary::signed_out);
-            // (not shown)
-        }
-    }
-
-    pub(crate) fn settle_amazon_sign_in(self: &Arc<Self>, ui: &AppWindow) {
-        if ui.global::<Store>().get_amazon_state() == NOT_ASKED {
-            let forget = |dirs: &Dirs| {
-                nile::signed_out(dirs, None);
-            };
-            let home = nile::home(&self.dirs);
-            self.came_to_nothing("amazon", FROM_AMAZON, home, |library| library.amazon.is_none(), forget);
-            // (not shown)
-        }
-    }
-
-    pub(crate) fn epic_stop(&self) {
-        self.epic_asked.fetch_add(1, SeqCst);
-        self.forget_hand_back(FROM_EPIC);
-        self.window.close();
-        if let Some(ui) = self.ui.upgrade() {
-            ui.global::<Store>().set_epic_state(NOT_ASKED);
-        }
-    }
-
-    /// The key goes to the keyring and what is owned to the library: both, or neither. Says
-    /// whether somebody is signed in now.
-    pub(crate) fn epic_answered(
-        self: &Arc<Self>,
-        ui: &AppWindow,
-        answer: Result<Option<(String, EpicAccount)>>,
-    ) -> bool {
-        ui.global::<Store>().set_epic_state(NOT_ASKED);
-        let (key, account) = match answer {
-            Ok(Some(signed_in)) => signed_in,
-            Ok(None) => return false,
-            Err(e) => {
-                self.say(ui, &format!("Could not sign in to Epic: {e}"), true);
-                return false;
-            }
-        };
-        let many = account.owned.len();
-        let written = self.keeper.put(secrets::EPIC, &key).and_then(|()| {
-            let owed = self.keeper.owed();
-            self.save(|library| {
-                library.epic = Some(account);
-                library.sign_ins.signed_out = owed;
-            })
-        });
-        if let Err(e) = written {
-            // (A keyring that did not answer may yet take it: that it is to be forgotten is
-            // written down, where that can be.)
-            self.keeper.forget(secrets::EPIC);
-            let owed = self.keeper.owed();
-            let _ = self.save(|library| {
-                library.epic = None;
-                library.sign_ins.signed_out = owed;
-            });
-            self.say(ui, &format!("Could not sign in to Epic: {e}"), true);
-            return false;
-        }
-        self.show_accounts(ui);
-        self.say(ui, &format!("Signed in to Epic. In your library: {}.", games(many)), false);
-        self.look();
-        true
-    }
-
-    pub(crate) fn epic_sign_out(self: &Arc<Self>) {
-        let Some(ui) = self.ui.upgrade() else { return };
-        self.epic_stop();
-        self.keeper.forget(secrets::EPIC);
-        let owed = self.keeper.owed();
-        let written = self.save(|library| {
-            library.epic = None;
-            library.sign_ins.signed_out = owed;
-        });
-        if let Err(e) = written {
-            return self.say(&ui, &format!("Could not sign out: {e}"), true);
-        }
-        self.clear_session("epic"); // (not shown)
-        self.forget_adults(SourceKind::Epic);
-        // What Legendary noted of the account goes too, once it is not in use.
-        self.job(|app| legendary::signed_out(&app.dirs), |_, _, ()| {});
-        self.show_accounts(&ui);
-        self.say(&ui, "Signed out of Epic on this device", false);
-        self.look();
-    }
-
-    /// Amazon's own page, in the same way. What speaks to Amazon from there on is Nile, a
-    /// program of its own too, and the key it gets goes to the keyring from here.
-    /// [Nobody has signed in to a real account yet.]
-    pub(crate) fn amazon_window(self: &Arc<Self>) {
-        let Some(ui) = self.ui.upgrade() else { return };
-        let this = self.amazon_asked.fetch_add(1, SeqCst) + 1;
-        ui.global::<Store>().set_amazon_state(IN_WINDOW);
-        if self.demo {
-            return;
-        }
-        let by_remote = ui.global::<Store>().get_layout() == Layout::Tv;
-        let ask = move |app: &Arc<App>| {
-            let mut going = || app.amazon_asked.load(SeqCst) == this;
-            let answer = match by_remote {
-                true => app.ask_browser(FROM_AMAZON, amazon_account::browser_args, &going),
-                false => Err(None),
-            };
-            let line = match answer {
-                Ok(HandedBack::Code(line)) => Some(line),
-                Ok(HandedBack::Declined) => None,
-                other => {
-                    let why = match other {
-                            Err(why) => why,
-                            Ok(_) => Some("The Crumpet Browser on this device is from before it could sign you in to Amazon. Update Crumpet Browser to sign in with the remote. The sign-in window is opening instead.".to_string()),
-                        };
-                    if let Some(why) = why {
-                        app.show(move |app, ui| app.say(ui, &why, false));
-                    }
-                    app.window.ask("amazon", &app.session("amazon"))? // (not shown)
-                }
-            };
-            let Some(line) = line else { return Ok(None) };
-            let said = amazon_account::signed_in(&line).ok_or_else(said::sign_in_to_amazon_again)?;
-            match nile::sign_in(app.catalog.http().as_ref(), &app.dirs, &said, &mut going) {
-                Err(Error::Cancelled) => Ok(None),
-                answer => answer.map(Some),
-            }
-        };
-        self.job(
-            // (No other Crumpet app takes the window's session for one left over meanwhile.)
-            move |app| (window::signing_in(&app.session("amazon")), ask(app)), // (not shown)
-            move |app, ui, (turn, answer)| {
-                let signed_in = match app.amazon_asked.load(SeqCst) == this {
-                    true => app.amazon_answered(ui, answer),
-                    false => {
-                        // Stopped meanwhile: this device is none of the account's after all.
-                        match answer {
-                            Ok(Some((key, _))) => app.tell_amazon_no_more(Some(key)),
-                            // (Only the person can mend that.)
-                            Err(e) if e.to_string() == nile::still_on_the_list().to_string() => {
-                                app.say(ui, &format!("Could not sign in to Amazon: {e}"), true)
-                            }
-                            _ => {}
-                        }
-                        false
-                    }
-                };
-                drop(turn);
-                if !signed_in {
-                    app.settle_amazon_sign_in(ui);
-                }
-            },
-        );
-    }
-
-    /// Take this device off the account's own list of them, which is where the key ends.
-    /// (Without a key, as when the keyring did not answer, Amazon cannot be told: that is said.)
-    fn tell_amazon_no_more(self: &Arc<Self>, key: Option<String>) {
-        self.job(
-            move |app| nile::signed_out(&app.dirs, key.as_deref()),
-            |app, ui, told| {
-                if !told {
-                    app.say(ui, "Signed out of Amazon on this device, but Amazon could not be told. To end the sign-in there too, remove \"Amazon Games\" from the devices in your Amazon account.", false);
-                }
-            },
-        );
-    }
-
-    pub(crate) fn amazon_stop(&self) {
-        self.amazon_asked.fetch_add(1, SeqCst);
-        self.forget_hand_back(FROM_AMAZON);
-        self.window.close();
-        if let Some(ui) = self.ui.upgrade() {
-            ui.global::<Store>().set_amazon_state(NOT_ASKED);
-        }
-    }
-
-    /// The key goes to the keyring and what is owned to the library: both, or neither. Says
-    /// whether somebody is signed in now.
-    pub(crate) fn amazon_answered(
-        self: &Arc<Self>,
-        ui: &AppWindow,
-        answer: Result<Option<(String, AmazonAccount)>>,
-    ) -> bool {
-        ui.global::<Store>().set_amazon_state(NOT_ASKED);
-        let (key, account) = match answer {
-            Ok(Some(signed_in)) => signed_in,
-            Ok(None) => return false,
-            Err(e) => {
-                self.say(ui, &format!("Could not sign in to Amazon: {e}"), true);
-                return false;
-            }
-        };
-        let many = account.owned.len();
-        // One from an earlier sign-in, or from another Crumpet app's meanwhile, is written over
-        // here: Amazon is told, or that device would stay on the account's list for good.
-        // (Quietly: it may have ended long ago.)
-        if let Some(older) = self.keeper.take(secrets::AMAZON).filter(|older| *older != key) {
-            self.job(move |app| nile::signed_out(&app.dirs, Some(&older)), |_, _, _| {});
-        }
-        let written = self.keeper.put(secrets::AMAZON, &key).and_then(|()| {
-            let owed = self.keeper.owed();
-            self.save(|library| {
-                library.amazon = Some(account);
-                library.sign_ins.signed_out = owed;
-            })
-        });
-        if let Err(e) = written {
-            // (As with Epic's.)
-            self.keeper.forget(secrets::AMAZON);
-            let owed = self.keeper.owed();
-            let _ = self.save(|library| {
-                library.amazon = None;
-                library.sign_ins.signed_out = owed;
-            });
-            self.tell_amazon_no_more(Some(key));
-            self.say(ui, &format!("Could not sign in to Amazon: {e}"), true);
-            return false;
-        }
-        self.show_accounts(ui);
-        self.say(ui, &format!("Signed in to Amazon. In your library: {}.", games(many)), false);
-        self.look();
-        true
-    }
-
-    pub(crate) fn amazon_sign_out(self: &Arc<Self>) {
-        let Some(ui) = self.ui.upgrade() else { return };
-        self.amazon_stop();
-        // (Another Crumpet app may have signed out meanwhile, and told Amazon.)
-        self.catch_up();
-        if self.library.lock().unwrap().0.amazon.is_none() {
-            return self.show_accounts(&ui);
-        }
-        let key = self.keeper.take(secrets::AMAZON);
-        let account = self.library.lock().unwrap().0.amazon.clone();
-        self.keeper.forget(secrets::AMAZON);
-        let owed = self.keeper.owed();
-        let written = self.save(|library| {
-            library.amazon = None;
-            library.sign_ins.signed_out = owed;
-        });
-        if let Err(e) = written {
-            // Still signed in, then, and the key is what a second try tells Amazon with.
-            // Where it cannot be kept again, Amazon is told now or never.
-            match key {
-                Some(key) if self.keeper.put(secrets::AMAZON, &key).is_err() => self.tell_amazon_no_more(Some(key)),
-                _ => {
-                    self.keeper.not_forgotten(secrets::AMAZON);
-                    let library = &mut self.library.lock().unwrap().0;
-                    library.amazon = account;
-                    library.sign_ins.signed_out = self.keeper.owed();
-                }
-            }
-            return self.say(&ui, &format!("Could not sign out: {e}"), true);
-        }
-        self.clear_session("amazon"); // (not shown)
-        self.forget_adults(SourceKind::Amazon);
-        self.show_accounts(&ui);
-        self.say(&ui, "Signed out of Amazon on this device", false);
-        self.tell_amazon_no_more(key);
         self.look();
     }
 
     pub(crate) fn played_file(&self) -> std::path::PathBuf {
-        self.dirs.config.join("steam-played.json") // (not shown)
+        sign_in::steams_hours(&self.dirs)
     }
 }

@@ -335,6 +335,7 @@ impl App {
     pub(crate) fn come_back(self: &Arc<Self>) {
         if !self.demo && !self.look_at_family("") {
             self.look_again();
+            self.ask_what_is_owned();
         }
     }
 

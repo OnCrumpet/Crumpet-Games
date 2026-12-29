@@ -4,6 +4,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgctxt "StoreCard"
+msgid "A phone cannot reach this TV: no home network was found. Sign in on this TV instead."
+msgstr "スマートフォンからこのテレビに接続できません。家庭内ネットワークが見つかりませんでした。代わりにこのテレビでサインインしてください。"
+
+msgctxt "StoreCard"
+msgid "A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead."
+msgstr "スマートフォンからこの携帯ゲーム機に接続できません。家庭内ネットワークが見つかりませんでした。代わりにこの携帯ゲーム機でサインインしてください。"
+
 msgctxt "SafetyRows"
 msgid "A protection"
 msgstr "保護"
@@ -87,10 +95,6 @@ msgstr "消去"
 msgctxt "SearchField"
 msgid "Clear search"
 msgstr "検索を消去"
-
-msgctxt "AmazonCard"
-msgid "Confirm signing out of Amazon"
-msgstr "Amazon からのサインアウトを確認"
 
 msgctxt "EpicCard"
 msgid "Confirm signing out of Epic"
@@ -209,12 +213,12 @@ msgid "Games on your PC"
 msgstr "PC のゲーム"
 
 msgctxt "PlayPage"
-msgid "Games you install from Steam, GOG, Epic, Amazon or Flathub show here."
-msgstr "Steam、GOG、Epic、Amazon、Flathub からインストールしたゲームがここに表示されます。"
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "Steam、GOG、Epic、Flathub からインストールしたゲームがここに表示されます。"
 
 msgctxt "TvPlay"
-msgid "Games you install from Steam, GOG, Epic, Amazon or Flathub show here."
-msgstr "Steam、GOG、Epic、Amazon、Flathub からインストールしたゲームがここに表示されます。"
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "Steam、GOG、Epic、Flathub からインストールしたゲームがここに表示されます。"
 
 msgctxt "LibraryPage"
 msgid "Games you install on this device show here."
@@ -260,7 +264,7 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "いちばん小さいお子さまは何歳ですか？"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "Steam アプリがこのスマートフォンに入っている場合は、そのアプリでサインインを承認してください。"
 
@@ -416,6 +420,10 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "今は表示できるものがありません"
 
+msgctxt "SignInTyped"
+msgid "One moment…"
+msgstr "お待ちください…"
+
 msgctxt "PlayPage"
 msgid "One of your games, picked for you. Finished and dropped ones are left out."
 msgstr "あなたのゲームから 1 本を選びます。クリア済みと途中でやめたものは除きます。"
@@ -464,7 +472,7 @@ msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "設定を開く"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Open the Steam app"
 msgstr "Steam アプリを開く"
 
@@ -568,19 +576,7 @@ msgctxt "Marks"
 msgid "Playing"
 msgstr "プレイ中"
 
-msgctxt "AmazonCard"
-msgid "Press again to sign out"
-msgstr "もう一度押すとサインアウトします"
-
-msgctxt "EpicCard"
-msgid "Press again to sign out"
-msgstr "もう一度押すとサインアウトします"
-
-msgctxt "GogCard"
-msgid "Press again to sign out"
-msgstr "もう一度押すとサインアウトします"
-
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Press again to sign out"
 msgstr "もう一度押すとサインアウトします"
 
@@ -604,9 +600,13 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "公開元"
 
-msgctxt "SteamCard"
+msgctxt "SignInCode"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam アプリで読み取る QR コード"
+
+msgctxt "SignInCode"
+msgid "QR code to scan with your phone's camera"
+msgstr "スマートフォンのカメラで読み取る QR コード"
 
 msgctxt "SummaryLines"
 msgid "Read more"
@@ -660,15 +660,23 @@ msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "同じ画面"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
 msgstr "スマートフォンの Steam アプリでコードをスキャンします。入力は不要です。Steam はアカウントの鍵を Crumpet Games に渡し、Crumpet Games は所有ゲームとプレイ時間を一度読むのに使ってから破棄します。時間を更新するには、もう一度サインインしてください。"
 
-msgctxt "SteamCard"
+msgctxt "SignInTyped"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "スマートフォンの Steam アプリでこれを読み取り、サインインを承認してください。"
 
-msgctxt "SteamCard"
+msgctxt "SignInTyped"
+msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
+msgstr "スマートフォンの Steam アプリでこれを読み取るか、{} を開いてこのコードを入力してください:"
+
+msgctxt "SignInTyped"
+msgid "Scan this with your phone, or open {} and enter this code:"
+msgstr "スマートフォンで読み取るか、{} を開いて次のコードを入力してください："
+
+msgctxt "SignInTyped"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "読み取りました。Steam アプリで承認してください。"
 
@@ -752,13 +760,9 @@ msgctxt "SettingsPage"
 msgid "Show them, with the PIN"
 msgstr "PIN を入力して表示する"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Sign in in a browser"
 msgstr "ブラウザーでサインイン"
-
-msgctxt "AmazonCard"
-msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
-msgstr "開いたウィンドウで Amazon のページにサインインしてください。中止するにはウィンドウを閉じます。"
 
 msgctxt "EpicCard"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
@@ -772,9 +776,13 @@ msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで Steam のページにサインインしてください。中止するにはウィンドウを閉じます。"
 
-msgctxt "AmazonCard"
-msgid "Sign in to Amazon"
-msgstr "Amazon にサインイン"
+msgctxt "StoreCard"
+msgid "Sign in on this TV"
+msgstr "このテレビでサインイン"
+
+msgctxt "StoreCard"
+msgid "Sign in on this handheld"
+msgstr "この携帯ゲーム機でサインイン"
 
 msgctxt "EpicCard"
 msgid "Sign in to Epic"
@@ -789,60 +797,56 @@ msgid "Sign in to GitHub"
 msgstr "GitHub にサインイン"
 
 msgctxt "SteamCard"
+msgid "Sign in to Steam"
+msgstr "Steam にサインイン"
+
+msgctxt "StoreCard"
 msgid "Sign in to Steam in a browser"
 msgstr "ブラウザーで Steam にサインイン"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Sign in to Steam with a QR code"
 msgstr "QR コードで Steam にサインイン"
 
 msgctxt "LibraryPage"
-msgid "Sign in to Steam, GOG, Epic or Amazon, or choose folders of retro games, and your games show here too."
-msgstr "Steam、GOG、Epic、Amazon のいずれかにサインインするか、レトロゲームのフォルダーを選ぶと、あなたのゲームもここに表示されます。"
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "Steam、GOG、Epic のいずれかにサインインするか、レトロゲームのフォルダーを選ぶと、あなたのゲームもここに表示されます。"
 
 msgctxt "TvLibrary"
-msgid "Sign in to Steam, GOG, Epic or Amazon, or choose folders of retro games, and your games show here too."
-msgstr "Steam、GOG、Epic、Amazon のいずれかにサインインするか、レトロゲームのフォルダーを選ぶと、あなたのゲームもここに表示されます。"
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "Steam、GOG、Epic のいずれかにサインインするか、レトロゲームのフォルダーを選ぶと、あなたのゲームもここに表示されます。"
 
-msgctxt "AmazonCard"
-msgid "Sign in to see the games you got from Amazon, with Prime for instance. Amazon's own sign-in page opens in a small window. Amazon has no official way for other apps to do this, so Crumpet Games uses Nile, a separate free program it downloads from GitHub. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as the others and used for the games only; signing out ends it."
-msgstr "サインインすると、Prime などで Amazon から入手したゲームを表示できます。Amazon のサインインページが小さなウィンドウで開きます。Amazon はほかのアプリ向けの公式な方法を用意していないため、Crumpet Games は GitHub からダウンロードする別の無料プログラム Nile を使います。このデバイスは、Amazon アカウントのデバイス一覧に \"Amazon Games\" として表示されます。Amazon が渡すキーは、ゲームだけでなくアカウント全体のものです。ほかのサインイン情報と同じ場所に保存し、ゲームのためだけに使います。サインアウトすると無効になります。"
+msgctxt "EpicCard"
+msgid "Sign in to see which Epic games you already own. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it."
+msgstr "サインインすると、すでに持っている Epic のゲームがわかります。Epic はほかのアプリ向けの公式な方法を用意していないため、Crumpet Games は GitHub からダウンロードする別の無料プログラム Legendary を使います。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
 
 msgctxt "EpicCard"
 msgid "Sign in to see which Epic games you already own. Epic's own sign-in page opens in a small window. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it."
 msgstr "サインインすると、すでに持っている Epic のゲームがわかります。Epic のサインインページが小さなウィンドウで開きます。Epic はほかのアプリ向けの公式な方法を用意していないため、Crumpet Games は GitHub からダウンロードする別の無料プログラム Legendary を使います。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
 
 msgctxt "GogCard"
+msgid "Sign in to see which GOG games you already own. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
+msgstr "サインインすると、すでに持っている GOG のゲームがわかります。Crumpet Games は GOG から受け取ったキーを、ほかのサインイン情報と同じ場所に保存し、あなたのゲームを取得できるようにします。サインアウトすると削除されます。"
+
+msgctxt "GogCard"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "サインインすると、すでに持っている GOG のゲームがわかります。GOG のサインインページが小さなウィンドウで開きます。Crumpet Games は GOG から受け取ったキーを、ほかのサインイン情報と同じ場所に保存し、あなたのゲームを取得できるようにします。サインアウトすると削除されます。"
+
+msgctxt "SteamCard"
+msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device."
+msgstr "サインインすると、所有している Steam ゲームとそれぞれのプレイ時間がわかります。Crumpet Games はその一覧をこのデバイスに保存します。"
 
 msgctxt "SteamCard"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device. Choose how:"
 msgstr "サインインすると、所有している Steam ゲームとそれぞれのプレイ時間がわかります。Crumpet Games はその一覧をこのデバイスに保存します。方法を選んでください："
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Sign in with a QR code"
 msgstr "QR コードでサインイン"
 
-msgctxt "AmazonCard"
+msgctxt "StoreCard"
 msgid "Sign out"
 msgstr "サインアウト"
-
-msgctxt "EpicCard"
-msgid "Sign out"
-msgstr "サインアウト"
-
-msgctxt "GogCard"
-msgid "Sign out"
-msgstr "サインアウト"
-
-msgctxt "SteamCard"
-msgid "Sign out"
-msgstr "サインアウト"
-
-msgctxt "AmazonCard"
-msgid "Sign out of Amazon"
-msgstr "Amazon からサインアウト"
 
 msgctxt "EpicCard"
 msgid "Sign out of Epic"
@@ -856,9 +860,9 @@ msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "Steam からサインアウト"
 
-msgctxt "AmazonCard"
-msgid "Signed in. Crumpet Games knows {} in your Amazon library."
-msgstr "サインインしました。Crumpet Games は Amazon ライブラリの {} を認識しています。"
+msgctxt "SignInTyped"
+msgid "Sign-in code {}"
+msgstr "サインインコード {}"
 
 msgctxt "EpicCard"
 msgid "Signed in. Crumpet Games knows {} in your Epic library."
@@ -892,7 +896,11 @@ msgctxt "SettingsPage"
 msgid "Sounds: a quiet tick or pop as you move about and press things."
 msgstr "サウンド：移動したりボタンを押したりするときに、小さな音が鳴ります。"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
+msgid "Steam gives Crumpet Games a key to your account. Crumpet Games uses it once to read what you own, then throws it away."
+msgstr "Steam は Crumpet Games にアカウントのキーを渡します。Crumpet Games はそれを一度だけ使って持っているものを読み取り、その後破棄します。"
+
+msgctxt "StoreCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam 自身のサインインページが小さなウィンドウで開きます。ウィンドウ自身が所有ゲームとプレイ時間を Steam に尋ねます。Crumpet Games が Steam のサインインを受け取ることはありません。"
 
@@ -900,25 +908,9 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "{} のゲームを表示しない"
 
-msgctxt "AmazonCard"
+msgctxt "StoreCard"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
-
-msgctxt "EpicCard"
-msgid "Stop waiting"
-msgstr "待つのをやめる"
-
-msgctxt "GogCard"
-msgid "Stop waiting"
-msgstr "待つのをやめる"
-
-msgctxt "SteamCard"
-msgid "Stop waiting"
-msgstr "待つのをやめる"
-
-msgctxt "AmazonCard"
-msgid "Stop waiting for Amazon"
-msgstr "Amazon を待つのをやめる"
 
 msgctxt "EpicCard"
 msgid "Stop waiting for Epic"
@@ -956,7 +948,7 @@ msgctxt "SettingsPage"
 msgid "TV"
 msgstr "テレビ"
 
-msgctxt "SteamCard"
+msgctxt "SignInTyped"
 msgid "The code refreshes by itself."
 msgstr "コードは自動で更新されます。"
 
@@ -975,6 +967,10 @@ msgstr "新しいリストの名前"
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "次のおすすめ"
+
+msgctxt "StoreCard"
+msgid "The sign-in page is opening in Crumpet Browser."
+msgstr "サインインページを Crumpet Browser で開いています。"
 
 msgctxt "Found"
 msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
@@ -1032,9 +1028,13 @@ msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Valve 自身のアプリです。Steam を起動している PC で使えます。"
 
-msgctxt "SteamCard"
+msgctxt "SignInTyped"
 msgid "Waiting for the Steam app…"
 msgstr "Steam アプリを待っています…"
+
+msgctxt "SignInTyped"
+msgid "Waiting for you. This page updates by itself."
+msgstr "お待ちしています。このページは自動的に更新されます。"
 
 msgctxt "Marks"
 msgid "Want to play"
@@ -1055,6 +1055,14 @@ msgstr "{} のプレイヤーの声"
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "何を遊ぶ？"
+
+msgctxt "SignInTyped"
+msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
+msgstr "スマートフォンが送る内容は、このコードから作られ、このテレビだけが持つ鍵で封をされます。ほかの場所には入力しないでください。両方が同じ家庭内ネットワークにある必要があります。"
+
+msgctxt "SignInTyped"
+msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
+msgstr "スマートフォンが送る内容は、このコードから作られ、この携帯ゲーム機だけが持つ鍵で封をされます。ほかの場所には入力しないでください。両方が同じ家庭内ネットワークにある必要があります。"
 
 msgctxt "Folders"
 msgid "Where are they?"

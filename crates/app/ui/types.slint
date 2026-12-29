@@ -5,6 +5,14 @@ export enum Page { play, library, store, settings }
 
 export enum Layout { desk, tv }
 
+// How a sign-in stands: not under way; on the store's page in the window beside this one;
+// waiting for another device; or on the store's page in Crumpet Browser, on this device.
+export enum SigningIn { no, window, elsewhere, browser }
+
+// The person's account at a store: whether they are signed in, what is known of there
+// ("798 games"), and how a sign-in stands.
+export struct StoreAccount { inside: bool, has: string, state: SigningIn }
+
 // What is shown the first time, before anything else (see welcome.slint).
 export enum WelcomeStep { none, notice, family }
 
@@ -307,23 +315,25 @@ export global Store {
     callback search(string);
     callback open-in-store(string);
 
-    // Settings. For each store: whether the person is signed in, what is known of there
-    // ("798 games"), and how a sign-in stands: 0 none, 1 in the window beside this one,
-    // 2 by the code below.
-    in property <bool> steam-in;
-    in property <string> steam-has;
-    in property <int> steam-state;
-    in property <image> steam-code;
-    in property <bool> steam-scanned;
-    in property <bool> gog-in;
-    in property <string> gog-has;
-    in property <int> gog-state;
-    in property <bool> epic-in;
-    in property <string> epic-has;
-    in property <int> epic-state;
-    in property <bool> amazon-in;
-    in property <string> amazon-has;
-    in property <int> amazon-state;
+    // Settings. The accounts at Steam, GOG and Epic, which are counted from 0 in what
+    // is asked of them too.
+    in property <[StoreAccount]> accounts;
+    // One of them is being signed in to.
+    in property <bool> signing;
+    // For a sign-in on another device: the code to scan, the page to open instead and what to
+    // type there. The Steam app has scanned it; the other device has answered; or none can
+    // reach this one.
+    in property <image> signin-code;
+    in property <string> signin-page;
+    in property <string> signin-letters;
+    // The same on two lines, as it is shown.
+    in property <string> signin-lines;
+    // The store whose sign-in was begun from its button, which has the keyboard again after it.
+    in-out property <int> signin-from: -1;
+    in property <bool> signin-scanned;
+    in property <bool> signin-answered;
+    in property <bool> signin-alone;
+    in property <bool> handheld;
     // Where sign-ins are kept: 0 the keyring, 1 a file, 2 a keyring that does not answer.
     in property <int> keys-place;
     // 0 as the system, 1 light, 2 dark.
@@ -354,21 +364,11 @@ export global Store {
     in property <string> device-name;
     // On a phone, a tablet or a TV of Android's, which has other stores.
     in property <bool> android;
-    // With a code to scan, or else in a window.
-    callback steam-sign-in(bool);
+    callback sign-in(int, SigningIn);
+    callback sign-in-stop();
+    callback sign-out(int);
     // The sign-in for the Steam app on this same phone.
     callback steam-here();
-    callback steam-stop();
-    callback steam-sign-out();
-    callback gog-sign-in();
-    callback gog-stop();
-    callback gog-sign-out();
-    callback epic-sign-in();
-    callback epic-stop();
-    callback epic-sign-out();
-    callback amazon-sign-in();
-    callback amazon-stop();
-    callback amazon-sign-out();
     callback set-look(int);
     callback speak(int);
 

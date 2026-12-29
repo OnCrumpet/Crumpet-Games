@@ -54,7 +54,6 @@ FOUND = ["Developer", "Tag", "Description", "Games"]
 # `said.rs` is of installing, which is Crumpet Market's.)
 SAID = [
     "Sign in to Epic again.", "Epic no longer knows this sign-in.",
-    "Sign in to Amazon again.", "Amazon no longer knows this sign-in.",
     "Install {} first.",
 ]
 
@@ -66,11 +65,11 @@ FETCH = {
         "source/gog.rs", "source/play.rs", "source/steam.rs", "source/epic.rs", "source/amazon.rs", "source/launchers.rs",
     ],
     "crumpet-fetch-accounts": [
-        "amazon_account.rs", "epic_account.rs", "gog_account.rs", "gog_keys.rs", "gog_played.rs", "secrets.rs", "steam_account.rs", "steam_qr.rs", "window.rs",
+        "amazon_account.rs", "epic_account.rs", "gog_account.rs", "gog_keys.rs", "gog_played.rs", "phone.rs", "sealed.rs", "secrets.rs", "steam_account.rs", "steam_qr.rs", "window.rs",
     ],
     "crumpet-fetch-install": [
         "galaxy.rs", "gog_play.rs", "gog_play/comet.rs", "gog_play/saves.rs", "gog_saves.rs", "install/launch.rs",
-        "install/launch/steam_link.rs", "install/launcher.rs", "legendary.rs", "nile.rs", "side_program.rs",
+        "install/launch/steam_link.rs", "install/launcher.rs", "legendary.rs", "nile.rs", "side_program.rs", "sign_in.rs",
     ],
 }
 

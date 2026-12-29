@@ -1,6 +1,6 @@
 //! The window, pressed as a person presses it (with the made-up games).
 
-use crumpet_games::{open, AppWindow, Options, Page, Reach, Store, WelcomeStep};
+use crumpet_games::{open, AppWindow, Options, Page, Reach, SigningIn, Store, WelcomeStep};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, Model};
@@ -900,6 +900,49 @@ fn back_leads_out_of_the_folders_before_it_leaves_the_settings() {
     assert!(store.get_choosing() && store.get_choosing_at() == "");
     key(&ui, Key::Escape);
     assert!(!store.get_choosing() && store.get_page() == Page::Settings);
+    key(&ui, Key::Escape);
+    assert_eq!(store.get_page(), Page::Play);
+}
+
+#[test]
+fn on_a_tv_every_sign_in_has_all_three_ways_and_its_buttons_on_the_left() {
+    let ui = laid_out("settings", "tv", (960, 540));
+    let store = ui.global::<Store>();
+    let state = |shop: usize| store.get_accounts().row_data(shop).unwrap().state;
+    let there = |name: &str| ElementHandle::find_by_accessible_label(&ui, name).next();
+    for (shop, name) in ["Steam", "GOG", "Epic"].into_iter().enumerate() {
+        for _ in 0..40 {
+            if there(&format!("Sign in to {name}")).is_some() {
+                break;
+            }
+            key(&ui, Key::DownArrow);
+        }
+        press(&ui, &format!("Sign in to {name}"));
+        settle();
+        assert!(state(shop) == SigningIn::Elsewhere, "{name}");
+        // On this TV, by scanning a code, and by a page and letters to type.
+        let here = there("Sign in on this TV").expect("a way to do it on the TV itself").absolute_position();
+        let scan =
+            if shop == 0 { "QR code to scan with the Steam app" } else { "QR code to scan with your phone's camera" };
+        let scan = there(scan).expect("a code to scan");
+        // All of it is in sight, whichever store it is.
+        assert!(scan.absolute_position().y + scan.size().height <= 540.0, "{name}");
+        let scan = scan.absolute_position();
+        let typed = there("Sign-in code ABCD-EFGH-JKLM-NPQR").expect("letters to type").absolute_position();
+        assert!(here.x < scan.x && scan.x < typed.x, "{name}: {} {} {}", here.x, scan.x, typed.x);
+        press(&ui, "Sign in on this TV");
+        settle();
+        assert!(state(shop) == SigningIn::Browser && there("Sign in on this TV").is_none(), "{name}");
+        // Back stops it, and only then leaves the page.
+        key(&ui, Key::Escape);
+        settle();
+        assert!(state(shop) == SigningIn::No && store.get_page() == Page::Settings, "{name}");
+        // The keyboard is on the store's button again.
+        key(&ui, Key::Return);
+        assert!(state(shop) == SigningIn::Elsewhere, "{name}");
+        key(&ui, Key::Escape);
+        settle();
+    }
     key(&ui, Key::Escape);
     assert_eq!(store.get_page(), Page::Play);
 }

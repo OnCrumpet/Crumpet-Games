@@ -1,7 +1,7 @@
 //! Changing the language, alone in its process: it is one for the whole of it, and other
 //! tests, beside this one, would change it back.
 
-use crumpet_games::{open, AppWindow, Options, Reach, Store, Theme};
+use crumpet_games::{open, AppWindow, Options, Reach, SigningIn, Store, Theme};
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, Model};
@@ -59,18 +59,16 @@ fn settings_change_the_look_and_the_language_at_once() {
     press(&ui, "Einstellungen");
     press(&ui, "English");
     press(&ui, "Sign in to Steam with a QR code");
-    assert!(store.get_steam_state() == 2 && store.get_steam_code().size().width > 20);
+    let state = |shop: usize| store.get_accounts().iter().nth(shop).unwrap().state;
+    assert!(state(0) == SigningIn::Elsewhere && store.get_signin_code().size().width > 20);
     press(&ui, "Stop waiting for Steam");
-    assert_eq!(store.get_steam_state(), 0);
-    press(&ui, "Sign in to GOG");
-    press(&ui, "Stop waiting for GOG");
-    assert_eq!(store.get_gog_state(), 0);
-    press(&ui, "Sign in to Epic");
-    press(&ui, "Stop waiting for Epic");
-    assert_eq!(store.get_epic_state(), 0);
-    press(&ui, "Sign in to Amazon");
-    press(&ui, "Stop waiting for Amazon");
-    assert_eq!(store.get_amazon_state(), 0);
+    assert!(state(0) == SigningIn::No);
+    for (at, shop) in ["GOG", "Epic"].into_iter().enumerate() {
+        press(&ui, &format!("Sign in to {shop}"));
+        assert!(state(at + 1) == SigningIn::Window);
+        press(&ui, &format!("Stop waiting for {shop}"));
+        assert!(state(at + 1) == SigningIn::No);
+    }
     // What the keyboard is on is brought into view: the last row of languages, at the end.
     let ui = open(&Options { size: Some((760, 480)), ..options }).unwrap();
     key(&ui, Key::DownArrow);

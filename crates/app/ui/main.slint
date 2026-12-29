@@ -1,5 +1,5 @@
 import { Theme, Sounds, Press, Reach } from "@CrumpetKit";
-import { Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap, WelcomeStep, GateStep } from "types.slint";
+import { Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap, WelcomeStep, SigningIn, StoreAccount, GateStep } from "types.slint";
 import { PlayPage } from "play.slint";
 import { LibraryPage } from "library.slint";
 import { StorePage } from "store.slint";
@@ -10,7 +10,7 @@ import { GatePage } from "gate.slint";
 
 import { Tv } from "tv.slint";
 
-export { Theme, Sounds, Reach, Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap, WelcomeStep, GateStep }
+export { Theme, Sounds, Reach, Store, Page, GameCard, StoreRow, StoreMark, StoreShelf, DayPick, Choice, Layout, KeyRow, KeyCap, WelcomeStep, GateStep, SigningIn, StoreAccount }
 
 component Way inherits Press {
     in property <string> text;
@@ -157,6 +157,8 @@ export component AppWindow inherits Window {
                     if (Store.choosing-at != "") { Store.choose-up(); } else { Store.stop-choosing(); }
                     return accept;
                 }
+                // (Out of a sign-in, on a TV.)
+                if (Store.page == Page.settings && Store.signing && Store.layout == Layout.tv) { Store.sign-in-stop(); return accept; }
                 // (From the first page, Android's Back leaves the app.)
                 if ((Store.layout == Layout.tv || event.text == Key.Back) && Store.page != Page.play) { self.focus(); Store.go(Page.play); return accept; }
             }

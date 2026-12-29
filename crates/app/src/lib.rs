@@ -13,6 +13,7 @@ use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::parental::Family;
 use crumpet_fetch::platform::{Os, Platform};
 use crumpet_fetch_accounts::secrets::Keeper;
+use crumpet_fetch_install::sign_in::Shop;
 use settings::Settings;
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
@@ -166,8 +167,14 @@ pub(crate) struct App {
     key_going: std::sync::atomic::AtomicBool,
     /// The games of Epic's that are being started.
     epic_opening: Mutex<std::collections::HashSet<String>>,
-    /// Counts sign-ins to Steam, so that one stopped is let go.
+    /// Counts sign-ins to a store, so that one stopped is let go; and those to Steam, which
+    /// end the taking away of a key.
+    asked_in: std::sync::atomic::AtomicUsize,
     steam_asked: std::sync::atomic::AtomicUsize,
+    /// The sign-in that is under way, and how the person is doing it.
+    signing: Mutex<Option<(Shop, SigningIn)>>,
+    /// When Epic was last asked what the person owns there.
+    owned_asked: Mutex<Option<std::time::Instant>>,
     /// What the code on screen says, for the Steam app on this same device.
     steam_address: Mutex<String>,
     asked_layout: Option<String>,
@@ -205,9 +212,6 @@ pub(crate) struct App {
     waiting: Mutex<std::collections::VecDeque<slint::SharedString>>,
     /// Counts games asked about, so that an answer about an earlier one is let go.
     asked: std::sync::atomic::AtomicUsize,
-    /// Count sign-ins to Epic and to Amazon, so that what comes of one that was stopped is let go.
-    epic_asked: std::sync::atomic::AtomicUsize,
-    amazon_asked: std::sync::atomic::AtomicUsize,
     /// Counts looks at what games there are, so that an answer to an older one is let go.
     looks: std::sync::atomic::AtomicUsize,
     /// It is being looked whether anything changed while another window was in front.
@@ -369,6 +373,7 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     }
     let app = begin(&ui, options, None);
     app.finish_signing_out(&ui);
+    app.ask_what_is_owned();
     // (Where that is still to be asked, looking begins with the answer.)
     if !app.asks_about_family() {
         app.look();
@@ -402,6 +407,7 @@ fn begin(ui: &AppWindow, options: &Options, before: Option<&App>) -> Arc<App> {
     ui.global::<Theme>().set_jam(true);
     ui.global::<Store>().set_device_name(i18n::tr(app.platform.friendly()).into());
     ui.global::<Store>().set_android(app.platform.os == Os::Android);
+    ui.global::<Store>().set_handheld(app.platform.friendly() == "This handheld"); // (not shown)
     app.show_kinds(ui);
     app.show_settings(ui);
     app.show_welcome(ui);
@@ -485,7 +491,10 @@ impl App {
             window: Default::default(),
             key_going: Default::default(),
             epic_opening: Default::default(),
+            asked_in: Default::default(),
             steam_asked: Default::default(),
+            signing: Default::default(),
+            owned_asked: Default::default(),
             steam_address: Default::default(),
             asked_layout: options.layout.clone(),
             asked_light: options.light,
@@ -512,8 +521,6 @@ impl App {
             told: Mutex::default(),
             waiting: Mutex::default(),
             asked: Default::default(),
-            epic_asked: Default::default(),
-            amazon_asked: Default::default(),
             looks: Default::default(),
             looking_again: Default::default(),
             minding: Default::default(),
@@ -678,20 +685,19 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     });
     on!(on_set_still, |app, still| app.set_still(still));
     on!(on_open_in_store, |app, id| app.see_page(&id));
-    on!(on_steam_sign_in, |app, by_code| if by_code { app.steam_code() } else { app.steam_window() });
+    on!(on_sign_in, |app, shop, how| {
+        if let Some(shop) = Shop::ALL.get(shop as usize) {
+            app.sign_in(*shop, how);
+        }
+    });
+    on!(on_sign_in_stop, |app| app.sign_in_stop());
+    on!(on_sign_out, |app, shop| {
+        if let Some(shop) = Shop::ALL.get(shop as usize) {
+            app.sign_out(*shop);
+        }
+    });
     on!(on_steam_here, |app| app.steam_here());
     on!(on_play_on_pc, |app| app.play_on_pc());
-    on!(on_steam_stop, |app| app.steam_stop());
-    on!(on_steam_sign_out, |app| app.steam_sign_out());
-    on!(on_gog_sign_in, |app| app.gog_window());
-    on!(on_gog_stop, |app| app.gog_stop());
-    on!(on_gog_sign_out, |app| app.gog_sign_out());
-    on!(on_epic_sign_in, |app| app.epic_window());
-    on!(on_epic_stop, |app| app.epic_stop());
-    on!(on_epic_sign_out, |app| app.epic_sign_out());
-    on!(on_amazon_sign_in, |app| app.amazon_window());
-    on!(on_amazon_stop, |app| app.amazon_stop());
-    on!(on_amazon_sign_out, |app| app.amazon_sign_out());
     on!(on_set_look, |app, look| app.set_look(look));
     on!(on_speak, |app, at| app.speak(at));
     on!(on_narrow, |app, words| app.narrow(|wanted, _| wanted.words = words.to_string()));
