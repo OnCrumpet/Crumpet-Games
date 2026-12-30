@@ -172,6 +172,14 @@ export struct RetroFolder {
     missing: bool,
 }
 
+// A program that is not here, and which systems' games of the person's need it.
+export struct RetroNeed {
+    id: string,
+    name: string,
+    systems: string,
+    coming: bool,
+}
+
 export global Store {
     in-out property <Page> page;
     callback go(Page);
@@ -358,9 +366,26 @@ export global Store {
     // starting it, with what to do about that.
     in property <bool> game-retro;
     in property <string> game-trouble;
+    // Whether Play starts it, or puts right what is in the way; else what is to be installed,
+    // or whether RetroArch's own menu is what is left.
+    in property <bool> game-ready: true;
+    in property <string> game-get;
+    in property <string> game-get-id;
+    in property <bool> game-get-coming;
+    in property <bool> game-in-retroarch;
     callback open-retroarch();
-    callback bring-retroarch();
-    in property <bool> retroarch-coming;
+    callback bring-player(string);
+    // The programs here that play it, and whether what is chosen counts for every game of its
+    // system; and the programs in its folder, where one has to be chosen.
+    in property <string> game-system;
+    in property <[Choice]> game-players;
+    in property <bool> game-players-all;
+    callback play-in(int);
+    callback play-all-in(bool);
+    in property <[Choice]> game-files;
+    callback start-with(int);
+    // The launcher that opens the game's page and does not start it; "" for any other.
+    in property <string> game-opens-in;
     callback open(string);
     // Show what is known of a game without opening its page.
     callback peek(string);
@@ -464,7 +489,10 @@ export global Store {
     in property <int> retro-games;
     in property <int> retro-unknown;
     in property <bool> retro-too-many;
-    in property <bool> retroarch;
+    in property <[RetroNeed]> retro-needs;
+    // What is here to play them, by name.
+    in property <string> retro-players;
+    in property <bool> retro-off;
     callback drop-folder(int);
     // Choosing another: where it has come to ("" at the start), and the folders there.
     in property <bool> choosing;

@@ -268,6 +268,9 @@ impl App {
             // (Only what a Crumpet app installed is in the library they share.)
             self.change(ui, |settings| {
                 settings.started.insert(id.to_string(), now_unix());
+                if seconds > 0 {
+                    *settings.timed.entry(id.to_string()).or_default() += seconds;
+                }
             });
         }
         if let Err(e) = written {

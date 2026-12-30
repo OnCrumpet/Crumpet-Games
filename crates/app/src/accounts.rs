@@ -25,7 +25,7 @@ pub(crate) fn is_gone(line: Option<&str>) -> bool {
 
 /// What to tell the person of the files read at the start: which was damaged or could not
 /// be read, and what became of it. Nothing where all was well.
-pub(crate) fn told_of(settings: &Opened, library: &Opened, family: &(Family, Opened)) -> Vec<String> {
+pub(crate) fn told_of(settings: &Opened, library: &Opened, own: &Opened, family: &(Family, Opened)) -> Vec<String> {
     let aside = |file: &std::path::Path| file.file_name().unwrap_or_default().to_string_lossy().into_owned();
     let mut told = Vec::new();
     match &family.1 {
@@ -51,6 +51,11 @@ pub(crate) fn told_of(settings: &Opened, library: &Opened, family: &(Family, Ope
         Opened::Unreadable(_) => {
             told.push(i18n::tr("Your library could not be read. It is left as it is, and nothing is written to it."))
         }
+    }
+    match own {
+        Opened::Read | Opened::Fresh => {}
+        Opened::SetAside(file) => told.push(i18n::tr(&format!("The list of folders with your retro games was damaged, and starts empty. What could not be read is kept in the file {}.", aside(file)))),
+        Opened::Unreadable(_) => told.push(i18n::tr("The list of folders with your retro games could not be read. It is left as it is, and nothing you change in it is kept.")),
     }
     match settings {
         Opened::Read | Opened::Fresh => {}
@@ -505,9 +510,5 @@ impl App {
             },
         );
         self.look();
-    }
-
-    pub(crate) fn played_file(&self) -> std::path::PathBuf {
-        sign_in::steams_hours(&self.dirs)
     }
 }

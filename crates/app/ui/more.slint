@@ -1,6 +1,6 @@
 // What a game's page says for someone who wants to know more, in every layout.
 
-import { Theme, Button, Press } from "@CrumpetKit";
+import { Theme, Button, Press, ChoiceChip } from "@CrumpetKit";
 import { Store, CompareCell, Tone } from "types.slint";
 import { Cost } from "pieces.slint";
 
@@ -46,6 +46,30 @@ export component AddOnOf inherits Text {
     color: Theme.text-dim;
     font-size: Theme.text-label;
     wrap: word-wrap;
+}
+
+component Ask inherits Text {
+    color: Theme.text-dim;
+    font-size: Theme.text-body;
+    vertical-alignment: center;
+    height: 32px;
+}
+
+// Of one of the person's own files: which of the programs in its folder starts it, and what
+// plays it where several here would do.
+export component PlayedIn inherits VerticalLayout {
+    spacing: 10px;
+    if Store.game-files.length > 0 : FlexboxLayout {
+        spacing: 8px;
+        Ask { text: @tr("What starts it"); }
+        for file in Store.game-files : ChoiceChip { text: file.name; selected: file.on; clicked => { Store.start-with(file.at); } }
+    }
+    if Store.game-players.length > 1 : FlexboxLayout {
+        spacing: 8px;
+        Ask { text: @tr("What plays it"); }
+        for player in Store.game-players : ChoiceChip { text: player.name; selected: player.on; clicked => { Store.play-in(player.at); } }
+        ChoiceChip { text: @tr("For every {} game", Store.game-system); selected: Store.game-players-all; clicked => { Store.play-all-in(!Store.game-players-all); } }
+    }
 }
 
 // What its store ticks off, and what it is made with: "Sound" and beside it what of it.

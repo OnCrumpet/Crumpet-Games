@@ -29,7 +29,7 @@ FACTS = [
     "in your language", "into your language", "is needed as well", "of space needed", "reviews, last 30 days",
     "runs this Windows game here", "since it came out", "with a controller", "ends within a day",
     "{} in the last 30 days", "installs", "Purchases", "offered in the game",
-    "age rating",
+    "age rating", "the year it came out", "made it",
 ]
 # And of a review at Steam, by someone who has played for so long.
 REVIEWS = ["Recommended", "Not recommended", "1 hour played", "{} hours played"]
@@ -37,6 +37,11 @@ REVIEWS = ["Recommended", "Not recommended", "1 hour played", "{} hours played"]
 KINDS = [
     "Action", "Adventure", "Arcade and platform", "Puzzle and word", "Board and card", "Role-playing", "Shooter",
     "Strategy", "Simulation", "Racing", "Sports", "Kids and family", "All",
+]
+# And those of games for older consoles, finer than that (its `retro::facts::GENRES`).
+GENRES = [
+    "Survival horror", "Point and click", "Interactive fiction", "Pinball", "Fighting", "Beat 'em up", "Shoot 'em up",
+    "Platform", "Music", "Quiz", "Casino", "Board game", "Card game", "Puzzle", "Educational", "Party games",
 ]
 DEVICES = [
     "This handheld", "This TV", "This Windows PC", "This phone", "This Linux computer", "This Mac",
@@ -62,7 +67,7 @@ FOUND = ["Developer", "Tag", "Description", "Games"]
 FETCH = {
     "crumpet-fetch": [
         "addons.rs", "source/addons.rs", "source/addons/balatro.rs", "source/addons/hollow_knight.rs", "source/addons/kerbal.rs", "source/addons/luanti.rs",
-        "advice.rs", "catalog.rs", "compare.rs", "elsewhere.rs", "error.rs", "http.rs", "library.rs", "made.rs", "marks.rs", "needs.rs", "told.rs", "source/fdroid.rs", "source/flathub.rs",
+        "advice.rs", "catalog.rs", "compare.rs", "elsewhere.rs", "error.rs", "http.rs", "library.rs", "made.rs", "marks.rs", "needs.rs", "told.rs", "retro/starts.rs", "source/fdroid.rs", "source/flathub.rs",
         "source/gog.rs", "source/play.rs", "source/steam.rs", "source/epic.rs", "source/launchers.rs",
     ],
     "crumpet-fetch-accounts": [
@@ -89,6 +94,6 @@ if __name__ == "__main__":
     # (The made-up games keep their names in every language.)
     rust = [path for path in sorted(glob.glob(os.path.join(APP, "src", "*.rs"))) if not path.endswith(("demo.rs", "tests.rs"))]
     fetch = [os.path.join(folder(crate), "src", path) for crate, paths in FETCH.items() for path in paths] + of_installing()
-    messages = words.rust_strings(rust) + ONE_WORD + FOUND + REVIEWS + FACTS + KINDS + DEVICES + ROWS + COMPARED + PARTS + MARKS + TIERS + words.rust_strings(fetch)
+    messages = words.rust_strings(rust) + ONE_WORD + FOUND + REVIEWS + FACTS + KINDS + GENRES + DEVICES + ROWS + COMPARED + PARTS + MARKS + TIERS + words.rust_strings(fetch)
     messages = [text for text in messages if text not in NOT_FOR_PEOPLE]
     words.gather(ROOT, os.path.join(APP, "i18n"), slint, messages, words.rust_counted(rust + fetch), "crumpet-games", words.shared())

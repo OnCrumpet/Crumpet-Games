@@ -97,8 +97,8 @@ msgid "Cancel the download"
 msgstr "ダウンロードをキャンセル"
 
 msgctxt "RetroCard"
-msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
-msgstr "昔のゲーム機やパソコンのゲームを保存しているフォルダーを選ぶと、ライブラリに表示されます。ゲームは RetroArch で動きます。Crumpet Games はフォルダーを読み取るだけで、こうしたゲームを探したりダウンロードしたりはしません。"
+msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. Crumpet Games looks for what plays them on this device, and installs what is missing when you say so. It only reads these folders: it does not find or download such games."
+msgstr "昔のゲーム機やパソコンのゲームを保存しているフォルダーを選ぶと、ライブラリに表示されます。Crumpet Games は、このデバイスでそれらを動かすものを探し、足りないものは確認のうえインストールします。フォルダーを読み取るだけで、こうしたゲームを探したりダウンロードしたりはしません。"
 
 msgctxt "Folders"
 msgid "Choose this folder"
@@ -230,6 +230,10 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "クリア済み"
 
+msgctxt "PlayedIn"
+msgid "For every {} game"
+msgstr "{} のゲームすべてに使う"
+
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "ゲーム自身の説明をもとに探したため、かなり違うものもあるかもしれません。"
@@ -354,18 +358,6 @@ msgctxt "InstallWith"
 msgid "Install"
 msgstr "インストール"
 
-msgctxt "GamePage"
-msgid "Install RetroArch"
-msgstr "RetroArch をインストール"
-
-msgctxt "RetroCard"
-msgid "Install RetroArch"
-msgstr "RetroArch をインストール"
-
-msgctxt "TvGame"
-msgid "Install RetroArch"
-msgstr "RetroArch をインストール"
-
 msgctxt "InstallWith"
 msgid "Install from {}"
 msgstr "{} からインストール"
@@ -373,6 +365,18 @@ msgstr "{} からインストール"
 msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "Steam でインストール"
+
+msgctxt "GamePage"
+msgid "Install {}"
+msgstr "{} をインストール"
+
+msgctxt "RetroCard"
+msgid "Install {}"
+msgstr "{} をインストール"
+
+msgctxt "Start"
+msgid "Install {}"
+msgstr "{} をインストール"
 
 msgctxt "LibraryPage"
 msgid "Installed"
@@ -534,6 +538,10 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "今は表示できるものがありません"
 
+msgctxt "RetroCard"
+msgid "On this device to play them: {}"
+msgstr "このデバイスで動かせるもの: {}"
+
 msgctxt "SignInPanel"
 msgid "One moment…"
 msgstr "お待ちください…"
@@ -577,6 +585,14 @@ msgstr "Steam Link を開く"
 msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "Steam Link を開く"
+
+msgctxt "GamePage"
+msgid "Open in {}"
+msgstr "{} で開く"
+
+msgctxt "Start"
+msgid "Open in {}"
+msgstr "{} で開く"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -777,10 +793,6 @@ msgstr "置き換える"
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "レトロゲーム"
-
-msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it."
-msgstr "RetroArch がインストールされていません。これらのゲームに必要です。"
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -1270,9 +1282,17 @@ msgctxt "Reviews"
 msgid "What players say at {}"
 msgstr "{} のプレイヤーの声"
 
+msgctxt "PlayedIn"
+msgid "What plays it"
+msgstr "動かすもの"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "何を遊ぶ？"
+
+msgctxt "PlayedIn"
+msgid "What starts it"
+msgstr "起動するもの"
 
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
@@ -1353,6 +1373,10 @@ msgstr "最後のプレイ"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "プレイ時間"
+
+msgctxt "RetroCard"
+msgid "{0} is not on this device yet. It plays your games for: {1}"
+msgstr "{0} はまだこのデバイスにありません。次のゲームを動かします: {1}"
 
 msgctxt "Shots"
 msgid "{0} of {1}"

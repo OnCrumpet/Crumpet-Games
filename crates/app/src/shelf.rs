@@ -9,7 +9,6 @@ use crumpet_fetch::icons::app_key;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::Os;
-use crumpet_fetch::source::steam;
 use crumpet_fetch::steam_titles::Players;
 use crumpet_fetch_accounts::my_games;
 use slint::{ComponentHandle, Model, ModelNotify, ModelRc, ModelTracker, VecModel};
@@ -81,10 +80,13 @@ fn marks_of(game: &Game) -> ModelRc<StoreMark> {
     ModelRc::new(VecModel::from(all))
 }
 
-/// When each was last started, where only Crumpet Games wrote it down.
-pub(crate) fn recall(copies: &mut [games::Copy], started: &BTreeMap<String, u64>) {
+/// When each was last started and how long it was played, where only Crumpet Games wrote it
+/// down.
+pub(crate) fn recall(copies: &mut [games::Copy], started: &BTreeMap<String, u64>, timed: &BTreeMap<String, u64>) {
     for copy in copies {
-        copy.last = copy.last.max(started.get(&copy.id.to_string()).copied().unwrap_or(0));
+        let id = copy.id.to_string();
+        copy.last = copy.last.max(started.get(&id).copied().unwrap_or(0));
+        copy.played += timed.get(&id).copied().unwrap_or(0);
     }
 }
 
@@ -219,12 +221,13 @@ impl App {
                         app.looked(ui, this, known);
                     });
                 };
-                meanwhile(app.known_games());
-                if app.read_retro() {
-                    meanwhile(app.known_games());
+                // (The first time without the person's own folders, which may be on a slow drive.)
+                if app.games.lock().unwrap().is_empty() && !app.retro.lock().unwrap().kept().folders.is_empty() {
+                    meanwhile(app.for_whom(app.all_copies(&|| false, false), &|| false, &|_| ()));
                 }
+                meanwhile(app.for_whom(app.all_copies(&|| false, true), &|| false, &|_| ()));
                 let going = || app.goes_on(this);
-                app.for_whom(app.all_copies(&going), &going, &meanwhile)
+                app.for_whom(app.all_copies(&going, true), &going, &meanwhile)
             },
             move |app, ui, all| {
                 if app.looked(ui, this, all) {
@@ -250,13 +253,12 @@ impl App {
         self.looks.load(SeqCst) == look && !self.over.load(SeqCst)
     }
 
-    /// The games as far as they are known without asking anybody.
-    fn known_games(&self) -> Vec<Game> {
-        self.for_whom(self.all_copies(&|| false), &|| false, &|_| ())
-    }
-
-    fn all_copies(&self, going: &dyn Fn() -> bool) -> Vec<games::Copy> {
+    /// Every copy of every game the person has. With a `going` that says no at once nobody is
+    /// asked, and without `own` the folders of their own console games are not read.
+    fn all_copies(&self, going: &dyn Fn() -> bool, own: bool) -> Vec<games::Copy> {
+        let (kept, here) = if own { self.own_games_go_by() } else { Default::default() };
         if self.demo {
+            self.have_own_games(crate::demo::shelf(), here, &kept);
             return crate::demo::copies(now_unix());
         }
         self.catch_up();
@@ -265,26 +267,15 @@ impl App {
         self.catalog.set_epic_owned(library.epic.as_ref().map(|a| a.owned.clone()).unwrap_or_default());
         // (A game that no store here gives a page to has it from the library.)
         self.catalog.set_theirs(&library.library, &library.favourites);
-        let os = self.platform.os;
-        let places = my_games::Places {
-            steam: library.steam.as_ref(),
-            gog: library.gog.as_ref(),
-            epic: library.epic.as_ref(),
-            // (Nobody signs in to itch.io here yet: what an app installed from there is in the library.)
-            itch: None,
-            library: &library.library,
-            flatpak_roots: &self.dirs.flatpak_roots,
-            steam_roots: &steam::roots(os),
-            steam_libraries: &steam::default_libraries(os),
-            steam_played: &self.played_file(),
-            cache: &self.dirs.cache,
-        };
-        let bought = my_games::copies(&places, self.catalog.http().as_ref(), going);
-        let places = self.other_programs(&library);
-        let elsewhere = self.catalog.games_elsewhere(&places).copies;
-        let mut copies: Vec<_> =
-            bought.into_iter().chain(elsewhere).chain(self.retro_copies()).chain(self.on_android()).collect();
-        recall(&mut copies, &self.settings.lock().unwrap().started);
+        // (By what is switched on in any Crumpet app. What is for adults is this app's to find out
+        // and to cover: it asks the stores, and shows them once the PIN is given.)
+        let found = my_games::found_here(&self.catalog, &self.dirs, &library, &kept, &here, going);
+        if own {
+            self.have_own_games(found.own, here, &kept);
+        }
+        let mut copies: Vec<_> = found.copies.into_iter().chain(self.on_android()).collect();
+        let settings = self.settings.lock().unwrap();
+        recall(&mut copies, &settings.started, &settings.timed);
         copies
     }
 
@@ -340,8 +331,7 @@ impl App {
         }
         self.job(
             |app| {
-                app.read_retro();
-                let copies = app.all_copies(&|| false);
+                let copies = app.all_copies(&|| false, true);
                 let now = app.for_whom(copies.clone(), &|| false, &|_| ());
                 let changed = *app.games.lock().unwrap() != now;
                 changed || app.adults_owed(&copies)
@@ -349,6 +339,7 @@ impl App {
             |app, ui, changed| {
                 app.looking_again.store(false, SeqCst);
                 app.show_accounts(ui);
+                app.show_retro(ui);
                 // (One that is under way will say.)
                 if changed && !ui.global::<Store>().get_looking() {
                     app.look();
@@ -638,6 +629,7 @@ impl App {
         store.set_game_played(Default::default());
         store.set_game_last(Default::default());
         store.set_on_pc(false);
+        store.set_game_opens_in(Default::default());
         self.show_installs(ui);
     }
 
@@ -645,6 +637,9 @@ impl App {
         let store = ui.global::<Store>();
         store.set_game(self.card(game, true));
         let said = self.said();
+        // (A launcher that opens only the page of its game does not play it.)
+        let opens = game.first().through.as_ref().filter(|through| through.only_page);
+        store.set_game_opens_in(opens.map(|through| through.launcher.name()).unwrap_or_default().into());
         store.set_game_mark(Mark::number(said.mark(game)));
         store.set_game_hidden(said.hides(game));
         self.show_lists(ui, game, &said);

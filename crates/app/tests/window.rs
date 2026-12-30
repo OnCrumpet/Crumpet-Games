@@ -644,6 +644,13 @@ fn a_consoles_game_is_named_with_its_console_and_found_by_its_own_chip() {
     assert!(!store.get_game_asking() && store.get_game_offers().row_count() == 0);
     store.invoke_play(store.get_game().id);
     assert_eq!(store.get_notice(), "Opening Pixel Lantern…");
+    // Nothing here plays the other one: what does is a press away, and Play is not there.
+    press(&ui, "Library");
+    press(&ui, "Rocket Allotment");
+    settle();
+    assert!(!store.get_game_ready() && !store.get_game_trouble().is_empty());
+    press(&ui, "Install Glassbox");
+    assert_eq!((store.get_install_name().as_str(), store.get_game_get_coming()), ("Glassbox", true));
     // Another game's page says nothing of a file.
     press(&ui, "Library");
     press(&ui, "Retro games");
@@ -821,6 +828,7 @@ fn everything_that_can_be_pressed_has_a_name() {
         "game:steam:9000000",
         "game:steam:9000015",
         "game:retro:/home/you/Games/snes/Pixel Lantern.zip",
+        "game:retro:/home/you/Games/gc/Rocket Allotment.zip",
     ];
     for (page, layout) in pages.into_iter().flat_map(|page| [(page, "desk"), (page, "tv"), (page, "phone")]) {
         // (A phone is a desk's window, as narrow as one.)

@@ -97,8 +97,8 @@ msgid "Cancel the download"
 msgstr "Annuler le téléchargement"
 
 msgctxt "RetroCard"
-msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
-msgstr "Choisissez les dossiers où vous gardez vos jeux pour consoles et ordinateurs anciens, et ils s'afficheront dans votre bibliothèque. RetroArch les fait tourner. Crumpet Games ne fait que lire ces dossiers : il ne cherche ni ne télécharge de tels jeux."
+msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. Crumpet Games looks for what plays them on this device, and installs what is missing when you say so. It only reads these folders: it does not find or download such games."
+msgstr "Choisissez les dossiers où vous gardez vos jeux pour consoles et ordinateurs anciens, et ils s'afficheront dans votre bibliothèque. Crumpet Games cherche ce qui les fait tourner sur cet appareil et installe ce qui manque quand vous le demandez. Il ne fait que lire ces dossiers : il ne cherche ni ne télécharge de tels jeux."
 
 msgctxt "Folders"
 msgid "Choose this folder"
@@ -232,6 +232,10 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "Terminé"
 
+msgctxt "PlayedIn"
+msgid "For every {} game"
+msgstr "Pour tous les jeux {}"
+
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "Trouvés d’après leur propre description : certains peuvent être bien différents."
@@ -356,18 +360,6 @@ msgctxt "InstallWith"
 msgid "Install"
 msgstr "Installer"
 
-msgctxt "GamePage"
-msgid "Install RetroArch"
-msgstr "Installer RetroArch"
-
-msgctxt "RetroCard"
-msgid "Install RetroArch"
-msgstr "Installer RetroArch"
-
-msgctxt "TvGame"
-msgid "Install RetroArch"
-msgstr "Installer RetroArch"
-
 msgctxt "InstallWith"
 msgid "Install from {}"
 msgstr "Installer depuis {}"
@@ -375,6 +367,18 @@ msgstr "Installer depuis {}"
 msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "Installer avec Steam"
+
+msgctxt "GamePage"
+msgid "Install {}"
+msgstr "Installer {}"
+
+msgctxt "RetroCard"
+msgid "Install {}"
+msgstr "Installer {}"
+
+msgctxt "Start"
+msgid "Install {}"
+msgstr "Installer {}"
 
 msgctxt "LibraryPage"
 msgid "Installed"
@@ -536,6 +540,10 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "Rien à afficher pour l’instant"
 
+msgctxt "RetroCard"
+msgid "On this device to play them: {}"
+msgstr "Sur cet appareil pour y jouer : {}"
+
 msgctxt "SignInPanel"
 msgid "One moment…"
 msgstr "Un instant…"
@@ -579,6 +587,14 @@ msgstr "Ouvrir Steam Link"
 msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "Ouvrir Steam Link"
+
+msgctxt "GamePage"
+msgid "Open in {}"
+msgstr "Ouvrir dans {}"
+
+msgctxt "Start"
+msgid "Open in {}"
+msgstr "Ouvrir dans {}"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -779,10 +795,6 @@ msgstr "Remplacer"
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "Jeux rétro"
-
-msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it."
-msgstr "RetroArch n’est pas installé et ces jeux en ont besoin."
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -1272,9 +1284,17 @@ msgctxt "Reviews"
 msgid "What players say at {}"
 msgstr "Ce qu'en disent les joueurs sur {}"
 
+msgctxt "PlayedIn"
+msgid "What plays it"
+msgstr "Ce qui le fait tourner"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "À quoi jouer ?"
+
+msgctxt "PlayedIn"
+msgid "What starts it"
+msgstr "Ce qui le lance"
 
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
@@ -1355,6 +1375,10 @@ msgstr "dernière partie"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "temps de jeu"
+
+msgctxt "RetroCard"
+msgid "{0} is not on this device yet. It plays your games for: {1}"
+msgstr "{0} n'est pas encore sur cet appareil. Il fait tourner vos jeux pour : {1}"
 
 msgctxt "Shots"
 msgid "{0} of {1}"

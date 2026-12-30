@@ -185,7 +185,7 @@ impl App {
     }
 
     /// Does it matter which are for adults?
-    fn minds_adults(&self) -> bool {
+    pub(crate) fn minds_adults(&self) -> bool {
         let family = self.family();
         family.family_mode || family.has_pin()
     }
@@ -199,12 +199,14 @@ impl App {
         // (What a Crumpet app installed was marked then.)
         let library = self.library.lock().unwrap().0.library.clone();
         let marked = library.into_iter().filter(|app| app.adult).map(|app| (app.id, true));
+        // (Of a console's game no store is asked: Crumpet Fetch knows some.)
+        let own: Vec<_> = self.retro.lock().unwrap().adults().iter().map(|id| (id.to_string(), true)).collect();
         let known = {
             let mut adults = self.adults.lock().unwrap();
             if adults.known.is_empty() && !self.demo {
                 adults.known = kept(&self.adults_file());
             }
-            adults.known.extend(marked);
+            adults.known.extend(marked.chain(own));
             adults.known.clone()
         };
         if self.demo || !going() {

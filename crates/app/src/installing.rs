@@ -34,16 +34,6 @@ use std::time::{Duration, Instant};
 const KEY_AGE: Duration = Duration::from_secs(5 * 60);
 /// How long is waited for Steam to do what it was asked.
 const LONGEST: Duration = Duration::from_secs(6 * 3600);
-/// What plays the person's games for older consoles, where a device may have it from.
-const RETROARCH: [&str; 6] = [
-    "flathub:org.libretro.RetroArch",
-    "pacman:retroarch",
-    "apt:retroarch",
-    "dnf:retroarch",
-    "zypper:retroarch",
-    "winget:Libretro.RetroArch",
-];
-
 /// A game that is to be installed, with all that goes in before it.
 #[derive(Clone)]
 pub(crate) struct Waiting {
@@ -300,12 +290,7 @@ impl App {
         store.set_queued(queued);
         store.set_leaving(leaving);
         let now = self.installs.now.lock().unwrap().clone().unwrap_or_default();
-        let retroarch = |id: &str| id == RETROARCH[0];
-        store.set_retroarch_coming(
-            turns.going().is_some_and(retroarch)
-                || asked.iter().any(|id| retroarch(id))
-                || turns.waiting().any(|(id, _)| retroarch(id)),
-        );
+        drop((turns, asked));
         let now_here = !now.id.is_empty() && of_page(&now.id);
         store.set_install_here(now_here);
         // (Another may be going while this one is looked up.)
@@ -317,6 +302,18 @@ impl App {
         store.set_install_share(now.share);
         store.set_install_failed(now.failed);
         store.set_install_locked(now.locked);
+        // (What plays the person's own games, from their page or from Settings.)
+        store.set_game_get_coming(
+            AppId::parse(&open)
+                .is_some_and(|id| self.player_of_page(&id).is_some_and(|player| self.is_coming(&player))),
+        );
+        self.show_retro(ui);
+    }
+
+    /// Is this being looked up, or on its way, or behind something that is?
+    pub(crate) fn is_coming(&self, id: &str) -> bool {
+        let turns = self.installs.turns.lock().unwrap();
+        turns.is_going(id) || turns.is_waiting(id) || self.installs.asked.lock().unwrap().contains(id)
     }
 
     /// What an install may be called that the open page is about: any copy of its game, and
@@ -324,7 +321,7 @@ impl App {
     fn of_page(&self, ui: &AppWindow) -> Vec<String> {
         let store = ui.global::<Store>();
         let open = store.get_game().id.to_string();
-        let retro = AppId::parse(&open).is_some_and(|id| id.source == SourceKind::Retro);
+        let player = AppId::parse(&open).and_then(|id| self.player_of_page(&id));
         let mut ids: Vec<String> = match self.game(&open) {
             Some(game) => crate::shelf::ids(&game).iter().map(AppId::to_string).collect(),
             None => match AppId::parse(&open) {
@@ -332,7 +329,7 @@ impl App {
                 None => vec![open],
             },
         };
-        ids.extend(retro.then(|| RETROARCH[0].to_string()));
+        ids.extend(player);
         let brought = self.installs.brought_for.lock().unwrap();
         let brought = brought.iter().filter(|(_, page)| ids.contains(page)).map(|(id, _)| id.clone());
         let brought: Vec<String> = brought.collect();
@@ -387,13 +384,9 @@ impl App {
         });
     }
 
-    /// Something the person's games need, which is no game itself: RetroArch, a maker's
-    /// launcher. It is put in, not asked of the person.
-    pub(crate) fn bring(self: &Arc<Self>, ui: &AppWindow, first: First) {
-        self.bring_for(ui, first, "");
-    }
-
-    /// The same, for the page of the game `page`, which goes on once it is in.
+    /// Something the person's games need, which is no game itself: what plays a console's, a maker's
+    /// launcher. It is put in, not asked of the person. `page` is the game it is for, which goes on
+    /// once it is in; "" for none.
     pub(crate) fn bring_for(self: &Arc<Self>, ui: &AppWindow, first: First, page: &str) {
         let id = first.any.first().map(AppId::to_string).unwrap_or_default();
         let name = first.name.clone();
@@ -452,15 +445,6 @@ impl App {
     fn no_longer_brought(&self, id: &str) -> Vec<String> {
         let mut brought = self.installs.brought_for.lock().unwrap();
         brought.extract_if(.., |(one, _)| one.eq_ignore_ascii_case(id)).map(|(_, page)| page).collect()
-    }
-
-    pub(crate) fn bring_retroarch(self: &Arc<Self>) {
-        let Some(ui) = self.ui.upgrade() else { return };
-        if self.look_at_family("") {
-            return; // (All begins anew, by what was chosen in another app.)
-        }
-        let any = RETROARCH.iter().filter_map(|id| AppId::parse(id)).collect();
-        self.bring(&ui, First { name: "RetroArch".to_string(), any, ..First::default() });
     }
 
     /// Work out what goes in, away from the window, and then have its turn or ask.
@@ -661,8 +645,8 @@ impl App {
                         return app.look_anew(id);
                     }
                     app.go_on_after(ui, &id);
-                    // (RetroArch is no game: what waits for it is told.)
-                    app.look_at_retroarch();
+                    // (What plays a console's games is no game: what waits for it is told.)
+                    app.look_at_players();
                     app.show_add_ons_again(ui);
                     app.look();
                 }

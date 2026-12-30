@@ -7,7 +7,7 @@ import { Theme, Press, Button, ChoiceChip, EmptyState, Busy } from "@CrumpetKit"
 import { Store, Page, GameCard } from "types.slint";
 import { Scrolled, Shelf, Picture, StoreMarks, Heading, Marks, Lists, InstallWays, InstallNow, PickBy, PcApps } from "pieces.slint";
 import { Picks, Gifts, Kinds, Found, Alike, AddOnRows } from "store.slint";
-import { CanRun, Notes, CompareStores, AddOnOf } from "more.slint";
+import { CanRun, Notes, CompareStores, AddOnOf, PlayedIn } from "more.slint";
 import { Facts, Tags, Shots, Reviews, Offers } from "choose.slint";
 import { SettingsPage, Folders } from "settings.slint";
 
@@ -76,12 +76,19 @@ component Start inherits HorizontalLayout {
     in property <bool> first: Store.by-keys;
     alignment: start;
     spacing: 12px;
-    if Store.game.installed : Button {
-        text: @tr("Play");
-        accessible-label: @tr("Play {}", Store.game.name);
+    if Store.game.installed && Store.game-ready : Button {
+        text: Store.game-opens-in != "" ? @tr("Open in {}", Store.game-opens-in) : @tr("Play");
+        accessible-label: Store.game-opens-in != "" ? self.text : @tr("Play {}", Store.game.name);
         primary: true;
         init => { if (root.first) { self.focus(); } }
         clicked => { Store.play(Store.game.id); }
+    }
+    if Store.game-get != "" : Button {
+        text: @tr("Install {}", Store.game-get);
+        primary: true;
+        enabled: !Store.game-get-coming;
+        init => { if (root.first) { self.focus(); } }
+        clicked => { Store.bring-player(Store.game-get-id); }
     }
     // (Taken off from its own page alone, not as the shelf is gone along.)
     if Store.installs.length > 0 || (Store.game-open && Store.removals.length > 0) : InstallWays { first: root.first; remove: Store.game-open; }
@@ -294,8 +301,7 @@ component TvGame inherits Scrolled {
         if Store.game-offers.length > 0 && !Store.installing && !Store.queued : Offers { first: Store.by-keys; }
         // (With what it costs there, there is no room for Back: the remote has one.)
         if Store.game-offers.length == 0 : Start {
-            if Store.game-retro && Store.game-trouble != "" && Store.retroarch : Button { text: @tr("Open RetroArch"); clicked => { Store.open-retroarch(); } }
-            if Store.game-retro && !Store.retroarch : Button { text: @tr("Install RetroArch"); enabled: !Store.retroarch-coming; clicked => { Store.bring-retroarch(); } }
+            if Store.game-in-retroarch : Button { text: @tr("Open RetroArch"); clicked => { Store.open-retroarch(); } }
             Button {
                 text: @tr("Back");
                 init => { if (Store.by-keys && !Store.game.installed && Store.installs.length == 0 && !Store.on-pc) { self.focus(); } }
@@ -309,6 +315,7 @@ component TvGame inherits Scrolled {
     if Store.choosing && Store.finding-game : Folders { }
     if Store.add-on-of != "" : AddOnOf { }
     if Store.game-trouble != "" : Text { text: Store.game-trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
+    if Store.game-files.length > 0 || Store.game-players.length > 1 : PlayedIn { }
     if Store.game-about != "" : Text { text: Store.game-about; color: Store.game-retro ? Theme.text-dim : Theme.text; font-size: Store.game-retro ? Theme.text-body : Theme.text-label; wrap: word-wrap; }
     if Store.game-facts.length > 0 : Facts { }
     if Store.run-title != "" : CanRun { }

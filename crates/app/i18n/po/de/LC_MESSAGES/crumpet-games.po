@@ -97,8 +97,8 @@ msgid "Cancel the download"
 msgstr "Download abbrechen"
 
 msgctxt "RetroCard"
-msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
-msgstr "Wähle die Ordner, in denen du Spiele für ältere Konsolen und Computer aufbewahrst, dann erscheinen sie in deiner Bibliothek. RetroArch spielt sie ab. Crumpet Games liest diese Ordner nur: Solche Spiele sucht oder lädt es nicht."
+msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. Crumpet Games looks for what plays them on this device, and installs what is missing when you say so. It only reads these folders: it does not find or download such games."
+msgstr "Wähle die Ordner, in denen du Spiele für ältere Konsolen und Computer aufbewahrst, dann erscheinen sie in deiner Bibliothek. Crumpet Games sucht, was sie auf diesem Gerät abspielt, und installiert auf deinen Wunsch, was fehlt. Es liest diese Ordner nur: Solche Spiele sucht oder lädt es nicht."
 
 msgctxt "Folders"
 msgid "Choose this folder"
@@ -232,6 +232,10 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "Durchgespielt"
 
+msgctxt "PlayedIn"
+msgid "For every {} game"
+msgstr "Für alle {}-Spiele"
+
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "Nach ihren eigenen Beschreibungen gefunden, einige können also ganz anders sein."
@@ -356,18 +360,6 @@ msgctxt "InstallWith"
 msgid "Install"
 msgstr "Installieren"
 
-msgctxt "GamePage"
-msgid "Install RetroArch"
-msgstr "RetroArch installieren"
-
-msgctxt "RetroCard"
-msgid "Install RetroArch"
-msgstr "RetroArch installieren"
-
-msgctxt "TvGame"
-msgid "Install RetroArch"
-msgstr "RetroArch installieren"
-
 msgctxt "InstallWith"
 msgid "Install from {}"
 msgstr "Von {} installieren"
@@ -375,6 +367,18 @@ msgstr "Von {} installieren"
 msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "Mit Steam installieren"
+
+msgctxt "GamePage"
+msgid "Install {}"
+msgstr "{} installieren"
+
+msgctxt "RetroCard"
+msgid "Install {}"
+msgstr "{} installieren"
+
+msgctxt "Start"
+msgid "Install {}"
+msgstr "{} installieren"
 
 msgctxt "LibraryPage"
 msgid "Installed"
@@ -536,6 +540,10 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "Im Moment gibt es nichts zu zeigen"
 
+msgctxt "RetroCard"
+msgid "On this device to play them: {}"
+msgstr "Auf diesem Gerät zum Spielen da: {}"
+
 msgctxt "SignInPanel"
 msgid "One moment…"
 msgstr "Einen Moment…"
@@ -579,6 +587,14 @@ msgstr "Steam Link öffnen"
 msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "Steam Link öffnen"
+
+msgctxt "GamePage"
+msgid "Open in {}"
+msgstr "In {} öffnen"
+
+msgctxt "Start"
+msgid "Open in {}"
+msgstr "In {} öffnen"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -779,10 +795,6 @@ msgstr "Ersetzen"
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "Retro-Spiele"
-
-msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it."
-msgstr "RetroArch ist nicht installiert, und diese Spiele brauchen es."
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -1272,9 +1284,17 @@ msgctxt "Reviews"
 msgid "What players say at {}"
 msgstr "Was Spielende bei {} sagen"
 
+msgctxt "PlayedIn"
+msgid "What plays it"
+msgstr "Was es abspielt"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "Was soll ich spielen?"
+
+msgctxt "PlayedIn"
+msgid "What starts it"
+msgstr "Was es startet"
 
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
@@ -1355,6 +1375,10 @@ msgstr "zuletzt gespielt"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "Spielzeit"
+
+msgctxt "RetroCard"
+msgid "{0} is not on this device yet. It plays your games for: {1}"
+msgstr "{0} ist noch nicht auf diesem Gerät. Es spielt deine Spiele für: {1}"
 
 msgctxt "Shots"
 msgid "{0} of {1}"

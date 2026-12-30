@@ -97,8 +97,8 @@ msgid "Cancel the download"
 msgstr "取消下载"
 
 msgctxt "RetroCard"
-msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
-msgstr "选择你存放老式主机和电脑游戏的文件夹，它们就会显示在你的游戏库里。游戏由 RetroArch 运行。Crumpet Games 只读取这些文件夹，不会查找或下载这类游戏。"
+msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. Crumpet Games looks for what plays them on this device, and installs what is missing when you say so. It only reads these folders: it does not find or download such games."
+msgstr "选择你存放老式主机和电脑游戏的文件夹，它们就会显示在你的游戏库里。Crumpet Games 会在这台设备上寻找能运行它们的程序，并在你同意后安装缺少的程序。它只读取这些文件夹，不会查找或下载这类游戏。"
 
 msgctxt "Folders"
 msgid "Choose this folder"
@@ -230,6 +230,10 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "已通关"
 
+msgctxt "PlayedIn"
+msgid "For every {} game"
+msgstr "用于所有 {} 游戏"
+
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "根据游戏自己的介绍找到，有些可能差别很大。"
@@ -354,18 +358,6 @@ msgctxt "InstallWith"
 msgid "Install"
 msgstr "安装"
 
-msgctxt "GamePage"
-msgid "Install RetroArch"
-msgstr "安装 RetroArch"
-
-msgctxt "RetroCard"
-msgid "Install RetroArch"
-msgstr "安装 RetroArch"
-
-msgctxt "TvGame"
-msgid "Install RetroArch"
-msgstr "安装 RetroArch"
-
 msgctxt "InstallWith"
 msgid "Install from {}"
 msgstr "从 {} 安装"
@@ -373,6 +365,18 @@ msgstr "从 {} 安装"
 msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "用 Steam 安装"
+
+msgctxt "GamePage"
+msgid "Install {}"
+msgstr "安装 {}"
+
+msgctxt "RetroCard"
+msgid "Install {}"
+msgstr "安装 {}"
+
+msgctxt "Start"
+msgid "Install {}"
+msgstr "安装 {}"
 
 msgctxt "LibraryPage"
 msgid "Installed"
@@ -534,6 +538,10 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "暂时没有可显示的内容"
 
+msgctxt "RetroCard"
+msgid "On this device to play them: {}"
+msgstr "这台设备上可用来运行它们的程序：{}"
+
 msgctxt "SignInPanel"
 msgid "One moment…"
 msgstr "请稍候…"
@@ -577,6 +585,14 @@ msgstr "打开 Steam Link"
 msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "打开 Steam Link"
+
+msgctxt "GamePage"
+msgid "Open in {}"
+msgstr "在 {} 中打开"
+
+msgctxt "Start"
+msgid "Open in {}"
+msgstr "在 {} 中打开"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -777,10 +793,6 @@ msgstr "替换"
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "复古游戏"
-
-msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it."
-msgstr "尚未安装 RetroArch，而这些游戏需要它。"
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -1270,9 +1282,17 @@ msgctxt "Reviews"
 msgid "What players say at {}"
 msgstr "{} 上的玩家怎么说"
 
+msgctxt "PlayedIn"
+msgid "What plays it"
+msgstr "用什么运行"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "玩什么好？"
+
+msgctxt "PlayedIn"
+msgid "What starts it"
+msgstr "用什么启动"
 
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
@@ -1353,6 +1373,10 @@ msgstr "上次游玩"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "游戏时长"
+
+msgctxt "RetroCard"
+msgid "{0} is not on this device yet. It plays your games for: {1}"
+msgstr "这台设备上还没有 {0}。它能运行你的这些游戏：{1}"
 
 msgctxt "Shots"
 msgid "{0} of {1}"

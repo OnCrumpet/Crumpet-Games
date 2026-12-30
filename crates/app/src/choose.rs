@@ -242,7 +242,7 @@ impl Model for Shots {
     }
 }
 
-fn model<T: Clone + 'static>(all: Vec<T>) -> ModelRc<T> {
+pub(crate) fn model<T: Clone + 'static>(all: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(all))
 }
 
@@ -257,7 +257,7 @@ impl App {
         // (Of the person's own files there is nobody to ask.)
         if ids.iter().all(crate::retro::is_retro) {
             self.forget_told(ui);
-            return self.look_at_retroarch();
+            return self.look_at_players();
         }
         let this = self.asked.fetch_add(1, SeqCst) + 1;
         let known = Told { game: known, ..Told::default() };

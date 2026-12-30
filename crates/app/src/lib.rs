@@ -494,7 +494,8 @@ impl App {
         let (library, opened) = accounts::open_library(&files.library, options.demo);
         // Family mode is chosen once, for every Crumpet app.
         let family = Family::open_told(&files.library);
-        let damaged = accounts::told_of(&settings.1, &opened, &family);
+        let (retro, own) = retro::Retro::open(&files.library, &settings.0.retro_folders);
+        let damaged = accounts::told_of(&settings.1, &opened, &own, &family);
         let family = family.0;
         let unreadable = match opened {
             Opened::Unreadable(why) => Some(why),
@@ -569,7 +570,7 @@ impl App {
             marked: Mutex::default(),
             shelves: Mutex::default(),
             picking: Mutex::default(),
-            retro: Mutex::default(),
+            retro: Mutex::new(retro),
             pictures: Default::default(),
             found: Mutex::default(),
             alike: Mutex::default(),
@@ -810,7 +811,10 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_uninstall, |app, id| app.uninstall(&id));
     on!(on_stop_install, |app| app.stop_install());
     on!(on_corner, |app| app.corner());
-    on!(on_bring_retroarch, |app| app.bring_retroarch());
+    on!(on_bring_player, |app, program| app.bring_player(&program));
+    on!(on_play_in, |app, at| app.play_in(at));
+    on!(on_play_all_in, |app, all| app.play_all_in(all));
+    on!(on_start_with, |app, at| app.start_with(at));
     on!(on_open, |app, id| app.open(&id));
     on!(on_close, |app| app.close());
     on!(on_search, |app, words| app.find(&words));

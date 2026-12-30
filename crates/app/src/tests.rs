@@ -230,10 +230,10 @@ fn a_game_no_crumpet_app_installed_was_still_played_after_a_restart() {
     // As it is read when the app is next started.
     let kept = settings::Settings::open(&app.files.settings).0.started;
     let mut copies = [copy];
-    shelf::recall(&mut copies, &kept);
+    shelf::recall(&mut copies, &kept, &Default::default());
     assert!(copies[0].last > 0);
     let last = copies[0].last;
-    shelf::recall(&mut copies, &[(id, 5)].into());
+    shelf::recall(&mut copies, &[(id, 5)].into(), &Default::default());
     assert_eq!(copies[0].last, last, "what its store knows later stands");
 }
 
@@ -257,14 +257,14 @@ fn a_damaged_file_is_said_and_kept_and_one_mark_too_new_loses_no_others() {
     assert_eq!(std::fs::read_to_string(aside).unwrap(), "{\"look\":");
     i18n::set_language("en");
     let well = (Family::default(), Opened::Fresh);
-    let told = accounts::told_of(&opened, &Opened::Read, &well);
+    let told = accounts::told_of(&opened, &Opened::Read, &Opened::Fresh, &well);
     assert!(told.len() == 1 && told[0].contains(aside.file_name().unwrap().to_str().unwrap()), "{told:?}");
-    assert!(accounts::told_of(&Opened::Fresh, &Opened::Read, &well).is_empty());
+    assert!(accounts::told_of(&Opened::Fresh, &Opened::Read, &Opened::Read, &well).is_empty());
     // Family mode stands in where its file was damaged, and the person hears of it.
     let on = Family { family_mode: true, ..Family::default() };
     let damaged = || Opened::Unreadable("x".into());
-    assert_eq!(accounts::told_of(&damaged(), &damaged(), &(on.clone(), damaged())).len(), 3);
-    assert!(accounts::told_of(&Opened::Read, &Opened::Read, &(on, Opened::Read)).is_empty());
+    assert_eq!(accounts::told_of(&damaged(), &damaged(), &damaged(), &(on.clone(), damaged())).len(), 4);
+    assert!(accounts::told_of(&Opened::Read, &Opened::Read, &Opened::Read, &(on, Opened::Read)).is_empty());
     let _ = std::fs::remove_dir_all(folder);
 }
 
@@ -570,10 +570,10 @@ fn taking_a_game_off_asks_for_the_pin_as_installing_does() {
     type_pin(&store, "0420");
     assert_eq!((store.get_gate(), store.get_notice().as_str()), (GateStep::None, "Moss & Lantern uninstalled"));
     // And so does what a game needs, which is no game.
-    store.invoke_bring_retroarch();
+    store.invoke_bring_player("glassbox".into());
     assert_eq!((store.get_gate(), store.get_install_id().as_str()), (GateStep::Pin, ""));
     type_pin(&store, "0420");
-    assert!(store.get_retroarch_coming() && store.get_install_name() == "RetroArch");
+    assert!(store.get_retro_needs().row_data(0).unwrap().coming && store.get_install_name() == "Glassbox");
 }
 
 #[test]

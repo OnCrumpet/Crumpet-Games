@@ -97,8 +97,8 @@ msgid "Cancel the download"
 msgstr "다운로드 취소"
 
 msgctxt "RetroCard"
-msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
-msgstr "옛 게임기와 컴퓨터용 게임을 보관하는 폴더를 선택하면 라이브러리에 표시됩니다. 게임은 RetroArch가 실행합니다. Crumpet Games는 이 폴더를 읽기만 하며, 이런 게임을 찾거나 다운로드하지 않습니다."
+msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. Crumpet Games looks for what plays them on this device, and installs what is missing when you say so. It only reads these folders: it does not find or download such games."
+msgstr "옛 게임기와 컴퓨터용 게임을 보관하는 폴더를 선택하면 라이브러리에 표시됩니다. Crumpet Games는 이 기기에서 게임을 실행할 프로그램을 찾고, 없는 것은 원할 때 설치합니다. 이 폴더를 읽기만 하며, 이런 게임을 찾거나 다운로드하지 않습니다."
 
 msgctxt "Folders"
 msgid "Choose this folder"
@@ -230,6 +230,10 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "완료"
 
+msgctxt "PlayedIn"
+msgid "For every {} game"
+msgstr "모든 {} 게임에 사용"
+
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "게임의 자체 설명을 바탕으로 찾았으므로 꽤 다른 게임도 있을 수 있습니다."
@@ -354,18 +358,6 @@ msgctxt "InstallWith"
 msgid "Install"
 msgstr "설치"
 
-msgctxt "GamePage"
-msgid "Install RetroArch"
-msgstr "RetroArch 설치"
-
-msgctxt "RetroCard"
-msgid "Install RetroArch"
-msgstr "RetroArch 설치"
-
-msgctxt "TvGame"
-msgid "Install RetroArch"
-msgstr "RetroArch 설치"
-
 msgctxt "InstallWith"
 msgid "Install from {}"
 msgstr "{}에서 설치"
@@ -373,6 +365,18 @@ msgstr "{}에서 설치"
 msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "Steam으로 설치"
+
+msgctxt "GamePage"
+msgid "Install {}"
+msgstr "{} 설치"
+
+msgctxt "RetroCard"
+msgid "Install {}"
+msgstr "{} 설치"
+
+msgctxt "Start"
+msgid "Install {}"
+msgstr "{} 설치"
 
 msgctxt "LibraryPage"
 msgid "Installed"
@@ -534,6 +538,10 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "지금은 표시할 항목이 없습니다"
 
+msgctxt "RetroCard"
+msgid "On this device to play them: {}"
+msgstr "이 기기에서 게임을 실행할 프로그램: {}"
+
 msgctxt "SignInPanel"
 msgid "One moment…"
 msgstr "잠시만요…"
@@ -577,6 +585,14 @@ msgstr "Steam Link 열기"
 msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "Steam Link 열기"
+
+msgctxt "GamePage"
+msgid "Open in {}"
+msgstr "{}에서 열기"
+
+msgctxt "Start"
+msgid "Open in {}"
+msgstr "{}에서 열기"
 
 msgctxt "LibraryPage"
 msgid "Open settings"
@@ -777,10 +793,6 @@ msgstr "바꾸기"
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "레트로 게임"
-
-msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it."
-msgstr "RetroArch가 설치되어 있지 않으며, 이 게임들에 필요합니다."
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -1270,9 +1282,17 @@ msgctxt "Reviews"
 msgid "What players say at {}"
 msgstr "{} 플레이어들의 이야기"
 
+msgctxt "PlayedIn"
+msgid "What plays it"
+msgstr "실행 프로그램"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "뭘 플레이할까?"
+
+msgctxt "PlayedIn"
+msgid "What starts it"
+msgstr "시작 파일"
 
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
@@ -1353,6 +1373,10 @@ msgstr "마지막 플레이"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "플레이 시간"
+
+msgctxt "RetroCard"
+msgid "{0} is not on this device yet. It plays your games for: {1}"
+msgstr "{0}이(가) 아직 이 기기에 없습니다. 실행할 수 있는 게임: {1}"
 
 msgctxt "Shots"
 msgid "{0} of {1}"

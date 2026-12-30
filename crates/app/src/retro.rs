@@ -1,33 +1,50 @@
-//! Games for older consoles that the person has as files: the folders chosen for them in
-//! Settings, and starting one in RetroArch. What is in the folders, and which core plays
-//! what, is Crumpet Fetch's (`crumpet_fetch::retro`).
+//! Games for older consoles and computers that the person has as files: the folders chosen for
+//! them in Settings, what plays them, and starting one. What is in the folders, which program
+//! plays what, and what is missing for it is Crumpet Fetch's (`crumpet_fetch::retro`); the
+//! folders and choices are in one file for every Crumpet app (`retro::kept`).
 
+use crate::choose::model;
 use crate::gate::Guarded;
 use crate::marks::renewed;
-use crate::{i18n, App, AppWindow, Layout, RetroFolder, Store};
-use crumpet_fetch::games::Copy;
+use crate::{i18n, App, AppWindow, Choice, Fact, Layout, RetroFolder, RetroNeed, Store, Tone};
+use crumpet_fetch::library::Opened;
 use crumpet_fetch::model::{AppId, SourceKind};
+use crumpet_fetch::retro::facts::Facts;
+use crumpet_fetch::retro::kept::Kept;
+use crumpet_fetch::retro::starts::{self, Here, Missing, RETROARCH};
 use crumpet_fetch::retro::{self, retroarch, Found, Shelf};
-use crumpet_fetch_install::{cores, install};
+use crumpet_fetch_install::{cores, first, install};
 use slint::{ComponentHandle, SharedString};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
 
-/// What the chosen folders held and which RetroArch was here when they were last read;
-/// and where the person is while choosing another.
+/// What the chosen folders held and what was here to play it when they were last read; and
+/// where the person is while choosing another.
 #[derive(Default)]
 pub(crate) struct Retro {
     shelf: Shelf,
-    program: Option<retroarch::RetroArch>,
+    here: Here,
+    /// The folders and choices, and what their file held when it was last read or written.
+    kept: Kept,
+    was: Kept,
+    /// For each program that is not here, and that games in the folders need: what is missing.
+    needs: Vec<(Missing, Vec<&'static str>)>,
+    /// Those known to be for adults.
+    adults: Vec<AppId>,
+    /// How it stands with the game whose page was open last.
+    page: Option<(AppId, Stands)>,
     /// A core could not be fetched, so the person is told how RetroArch does it.
     by_hand: bool,
     /// A test's.
     #[cfg(test)]
-    stand_in: Option<retroarch::RetroArch>,
+    stand_in: Option<Here>,
     /// Empty at the start, where there is a choice of places.
     at: PathBuf,
 }
+
+/// The word this app goes by in the file it shares with the others.
+const THIS_APP: &str = "crumpet-games"; // (not shown)
 
 /// The most folders shown of one folder: more could not be gone through with a remote.
 const SHOWN: usize = 200;
@@ -40,29 +57,104 @@ fn home() -> PathBuf {
     std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default()
 }
 
-/// Why a game does not start as things are, and what to do about it; "" where nothing is
-/// known to be in the way, or Play puts it right.
-fn trouble(program: Option<&retroarch::RetroArch>, game: &Found, by_hand: bool) -> String {
-    let Some(program) = program else {
-        return i18n::tr("RetroArch plays this game, and it is not installed.");
-    };
-    match program.start(game, false) {
-        Err(why) if why.fetch.is_some() && !by_hand => String::new(),
-        Err(why) if why.in_retroarch => i18n::tr(&format!(
-            "RetroArch has no core for {} games yet. A core is what plays the games of one console. In RetroArch, choose Load Core, then Download a Core, then “{}”.",
-            why.system.name, why.get
-        )),
-        Err(why) => i18n::tr(&format!(
-            "RetroArch has no core for {} games yet. A core is what plays the games of one console. Your system has cores as packages of its own: look for “{}”.",
-            why.system.name, why.get
-        )),
-        Ok(start) if !start.needs.is_empty() => i18n::tr(&format!(
-            "If it does not start: its core asks for files from the console itself, which only you can add. It looks for {} in {}.",
-            start.needs.join(", "),
-            start.folder.display()
-        )),
-        Ok(_) => String::new(),
+/// How it stands with one of these games on this device. Texts are in English until shown.
+#[derive(Debug, Clone, Default, PartialEq)]
+struct Stands {
+    /// Play starts it, or puts right what is in the way.
+    ready: bool,
+    /// What is in the way, or may be; "" where nothing is known to be.
+    trouble: String,
+    /// The core to choose in RetroArch's own menu, where that is what is left.
+    core: Option<String>,
+    /// What can be installed to put it right.
+    missing: Option<Missing>,
+    choices: Vec<starts::Choice>,
+    /// What was chosen is for every game of the system.
+    for_all: bool,
+    /// The programs in its folder, where nothing says which of them starts it; and the one
+    /// the person chose.
+    files: Vec<String>,
+    file: Option<String>,
+    facts: Option<Facts>,
+}
+
+/// The core it lacks, where Crumpet can fetch it.
+fn core_to_fetch(here: &Here, game: &Found) -> Option<Box<retroarch::CoreToFetch>> {
+    here.retroarch.as_ref().and_then(|program| program.start(game, false).err()).and_then(|why| why.fetch)
+}
+
+impl Stands {
+    /// Reads files: not on the thread that draws.
+    fn of(here: &Here, kept: &Kept, game: &Found, by_hand: bool) -> Stands {
+        let key = game.path.to_string_lossy();
+        let mut stands = Stands {
+            choices: here.choices(kept, game),
+            for_all: !kept.programs.contains_key(key.as_ref()) && kept.programs.contains_key(game.system.key),
+            file: kept.files.get(key.as_ref()).cloned(),
+            ..Stands::default()
+        };
+        match here.start(kept, game, false) {
+            Ok(start) => (stands.ready, stands.trouble) = (true, start.note),
+            Err(Missing::Core { .. }) if !by_hand && core_to_fetch(here, game).is_some() => stands.ready = true,
+            Err(missing) => {
+                stands.trouble = missing.words();
+                match &missing {
+                    Missing::Core { title, in_retroarch: true, .. } => stands.core = Some(title.clone()),
+                    Missing::Which(files) => stands.files = files.clone(),
+                    _ => {}
+                }
+                stands.missing = Some(missing).filter(|missing| missing.get().is_some());
+            }
+        }
+        // (Chosen once, it can be chosen anew.)
+        if stands.file.is_some() {
+            let mut unchosen = kept.clone();
+            unchosen.files.remove(key.as_ref());
+            if let Err(Missing::Which(files)) = here.start(&unchosen, game, false) {
+                stands.files = files;
+            }
+        }
+        stands
     }
+
+    /// What is in the way, in the person's language.
+    fn words(&self) -> String {
+        let trouble = i18n::tr(&self.trouble);
+        match &self.core {
+            Some(core) => {
+                let how = format!("In RetroArch, choose Load Core, then Download a Core, then “{core}”.");
+                format!("{trouble} {}", i18n::tr(&how)) // (not shown)
+            }
+            None => trouble,
+        }
+    }
+}
+
+/// For each program that is not here and that these games need: what is missing, and for which
+/// systems. One game of each system is looked at.
+fn needs_of(here: &Here, kept: &Kept, shelf: &Shelf) -> Vec<(Missing, Vec<&'static str>)> {
+    let mut seen: Vec<&str> = Vec::new();
+    let mut needs: Vec<(Missing, Vec<&'static str>)> = Vec::new();
+    for game in &shelf.games {
+        if seen.contains(&game.system.key) {
+            continue;
+        }
+        seen.push(game.system.key);
+        let Err(missing @ Missing::Program { .. }) = here.start(kept, game, false) else { continue };
+        let Some(id) = missing.get().map(|get| get.id) else { continue };
+        match needs.iter_mut().find(|(other, _)| other.get().is_some_and(|get| get.id == id)) {
+            Some((_, systems)) => systems.push(game.system.name),
+            None => needs.push((missing, vec![game.system.name])),
+        }
+    }
+    needs
+}
+
+/// By what id to count how long a game is played in this program; none where the program
+/// counts it.
+fn id_to_time(game: &Found, program: &str) -> Option<String> {
+    let id = || AppId::new(SourceKind::Retro, game.path.display().to_string()).to_string();
+    (program != RETROARCH).then(id)
 }
 
 /// What came of pressing Play.
@@ -70,46 +162,72 @@ enum Answer {
     Started,
     /// A core has to go in first, and what goes in here needs the PIN. What it is called.
     Ask(String),
+    /// A program that plays it goes in first.
+    Bring(Missing),
+}
+
+impl Retro {
+    /// The folders and choices in the file all Crumpet apps share, beside the library, with
+    /// those this app kept by itself `before`; and what became of that file.
+    pub(crate) fn open(library: &Path, before: &[PathBuf]) -> (Retro, Opened) {
+        let file = Kept::file(library);
+        let (mut kept, opened) = Kept::open(&file);
+        let mut was = kept.clone();
+        if !before.is_empty() && kept.take_over(THIS_APP, before) {
+            let _ = kept.save_beside(&file, &mut was);
+        }
+        (Retro { kept, was, ..Retro::default() }, opened)
+    }
+
+    pub(crate) fn kept(&self) -> &Kept {
+        &self.kept
+    }
+
+    pub(crate) fn adults(&self) -> &[AppId] {
+        &self.adults
+    }
 }
 
 impl App {
-    fn find_retroarch(&self) -> Option<retroarch::RetroArch> {
+    /// What this device has to play them with. Reads folders.
+    fn look_for_players(&self) -> Here {
         #[cfg(test)]
         if let Some(stand_in) = self.retro.lock().unwrap().stand_in.clone() {
-            return Some(stand_in);
+            return stand_in;
         }
-        let home = home();
-        // (`config` is Crumpet's own folder in the person's.)
-        let config = self.dirs.config.parent().unwrap_or(&self.dirs.config);
-        retroarch::RetroArch::find(&retroarch::Places {
-            home: &home,
-            config,
-            flatpak_roots: &self.dirs.flatpak_roots,
-            flatpak: &self.dirs.flatpak,
-            programs: &self.dirs.programs,
-            root: Path::new("/"),
-        })
+        self.catalog.players(&self.dirs)
     }
 
-    /// Read the chosen folders. `true` where there is one.
-    pub(crate) fn read_retro(&self) -> bool {
-        let folders = self.settings.lock().unwrap().retro_folders.clone();
-        let (shelf, program) = match folders.is_empty() || self.demo {
-            true => Default::default(),
-            false => (retro::look(&folders), self.find_retroarch()),
+    /// The folders and choices, with what another Crumpet app changed meanwhile, and what is
+    /// here to play the games.
+    pub(crate) fn own_games_go_by(&self) -> (Kept, Here) {
+        let mut now = self.retro.lock().unwrap();
+        if !self.demo && now.kept == now.was {
+            if let (theirs, Opened::Read) = Kept::open(&Kept::file(&self.files.library)) {
+                (now.kept, now.was) = (theirs.clone(), theirs);
+            }
+        }
+        let kept = now.kept.clone();
+        drop(now);
+        // (Nothing is looked for that nobody has a use for.)
+        let here = if kept.folders.is_empty() && !self.demo { Here::default() } else { self.look_for_players() };
+        (kept, here)
+    }
+
+    /// The folders were read, by these choices.
+    pub(crate) fn have_own_games(&self, shelf: Shelf, here: Here, kept: &Kept) {
+        let needs = needs_of(&here, kept, &shelf);
+        let id = |game: &Found| AppId::new(SourceKind::Retro, game.path.display().to_string());
+        let for_adults = |game: &&Found| self.catalog.facts_of(game).is_some_and(|facts| facts.adult);
+        let adults = match self.minds_adults() {
+            true => shelf.games.iter().filter(for_adults).map(id).collect(),
+            false => Vec::new(),
         };
         let mut now = self.retro.lock().unwrap();
         // (Chosen anew meanwhile: whoever reads those has the later word.)
-        if self.settings.lock().unwrap().retro_folders == folders {
-            (now.shelf, now.program) = (shelf, program);
+        if now.kept == *kept {
+            (now.shelf, now.here, now.needs, now.adults) = (shelf, here, needs, adults);
         }
-        !folders.is_empty()
-    }
-
-    /// The games in them, as they were last read.
-    pub(crate) fn retro_copies(&self) -> Vec<Copy> {
-        let now = self.retro.lock().unwrap();
-        retro::copies(&now.shelf, now.program.as_ref())
     }
 
     fn retro_game(&self, id: &AppId) -> Option<Found> {
@@ -117,36 +235,177 @@ impl App {
         now.shelf.games.iter().find(|game| is_retro(id) && game.path == Path::new(&id.key)).cloned()
     }
 
-    /// What a game's page says of one of these: where its file is, and what is in the way
-    /// of starting it.
+    /// What a game's page says of one of these: where its file is, what is known of it, what
+    /// plays it, and what is in the way of starting it.
     pub(crate) fn show_retro_game(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let id = AppId::parse(&store.get_game().id).filter(is_retro);
         store.set_game_retro(id.is_some());
-        store.set_game_trouble(SharedString::new());
+        let now = self.retro.lock().unwrap();
+        let page = now.page.as_ref().filter(|(of, _)| Some(of) == id.as_ref()).map(|(_, stands)| stands.clone());
+        drop(now);
+        // (Until it is known, Play is there, and says what is in the way.)
+        let stands = page.unwrap_or_else(|| Stands { ready: true, ..Stands::default() });
+        store.set_game_ready(stands.ready);
+        store.set_game_trouble(stands.words().into());
+        store.set_game_in_retroarch(stands.core.is_some());
+        let get = stands.missing.as_ref().and_then(Missing::get);
+        store.set_game_get(get.map(|get| get.name).unwrap_or_default().into());
+        store.set_game_get_id(get.map(|get| get.id).unwrap_or_default().into());
+        store.set_game_get_coming(get.is_some_and(|get| self.is_coming(&get.app.to_string())));
+        let players = (0..).zip(&stands.choices);
+        let players = players.map(|(at, one)| Choice { name: one.name.into(), at, on: one.now }).collect();
+        store.set_game_players(renewed(store.get_game_players(), players));
+        store.set_game_players_all(stands.for_all);
+        let files = (0..).zip(&stands.files);
+        let on = |file: &String| Some(file) == stands.file.as_ref();
+        let files = files.map(|(at, file)| Choice { name: file.into(), at, on: on(file) }).collect();
+        store.set_game_files(renewed(store.get_game_files(), files));
         let Some(id) = id else { return };
         store.set_game_about(i18n::tr(&format!("Your file: {}", id.key)).into());
-        if let Some(game) = self.retro_game(&id) {
-            let now = self.retro.lock().unwrap();
-            store.set_game_trouble(trouble(now.program.as_ref(), &game, now.by_hand).into());
+        let system = self.retro_game(&id).map(|game| game.system.name).unwrap_or_default();
+        store.set_game_system(system.into());
+        let Some(known) = stands.facts else { return };
+        let mut facts: Vec<Fact> = Vec::new();
+        let mut say = |value: String, about: &str| {
+            facts.push(Fact { value: value.into(), about: i18n::tr(about).into(), tone: Tone::Plain });
+        };
+        if known.year > 0 {
+            say(known.year.to_string(), "the year it came out");
+        }
+        if !known.maker.is_empty() {
+            say(known.maker.clone(), "made it");
+        }
+        store.set_game_facts(model(facts));
+        store.set_game_tags(model(match known.genre {
+            "" => Vec::new(),
+            genre => vec![i18n::tr(genre).into()],
+        }));
+        let who = match known.players {
+            0 => String::new(),
+            1 => i18n::tr("One player"),
+            most => i18n::tr(&format!("Up to {most} players")),
+        };
+        store.set_game_who(who.into());
+    }
+
+    /// How it stands with the game whose page is open: a program or a core may have come since
+    /// the folders were read.
+    pub(crate) fn look_at_players(self: &Arc<Self>) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        let id = AppId::parse(&ui.global::<Store>().get_game().id).filter(is_retro);
+        self.job(
+            move |app| {
+                let (kept, here) = app.own_games_go_by();
+                let by_hand = app.retro.lock().unwrap().by_hand;
+                let page = id.and_then(|id| Some((app.retro_game(&id)?, id))).map(|(game, id)| {
+                    let facts = app.catalog.facts_of(&game);
+                    (id, Stands { facts, ..Stands::of(&here, &kept, &game, by_hand) })
+                });
+                let shelf = app.retro.lock().unwrap().shelf.clone();
+                let needs = needs_of(&here, &kept, &shelf);
+                let mut now = app.retro.lock().unwrap();
+                if now.kept == kept {
+                    (now.here, now.needs, now.page) = (here, needs, page);
+                }
+            },
+            |app, ui, ()| {
+                app.show_retro_game(ui);
+                app.show_retro(ui);
+                app.show_installs(ui);
+            },
+        );
+    }
+
+    /// What is missing for the game whose page is open, or for those in the folders, that this
+    /// program puts right.
+    pub(crate) fn missing_player(&self, program: &str) -> Option<Missing> {
+        let now = self.retro.lock().unwrap();
+        let page = now.page.as_ref().and_then(|(_, stands)| stands.missing.as_ref());
+        let mut all = page.into_iter().chain(now.needs.iter().map(|(missing, _)| missing));
+        all.find(|missing| missing.get().is_some_and(|get| get.id == program)).cloned()
+    }
+
+    /// What has to be installed for the game whose page this is, by its id.
+    pub(crate) fn player_of_page(&self, page: &AppId) -> Option<String> {
+        let now = self.retro.lock().unwrap();
+        let (_, stands) = now.page.as_ref().filter(|(of, _)| of == page)?;
+        Some(stands.missing.as_ref()?.get()?.app.to_string())
+    }
+
+    /// Have a program put in that plays some of these games.
+    pub(crate) fn bring_player(self: &Arc<Self>, program: &str) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        if self.look_at_family("") {
+            return; // (All begins anew, by what was chosen in another app.)
+        }
+        let store = ui.global::<Store>();
+        let open =
+            if store.get_game_open() || store.get_layout() == Layout::Tv { store.get_game().id } else { "".into() };
+        if let Some(first) = self.missing_player(program).as_ref().and_then(first::for_own_game) {
+            let page = AppId::parse(&open).filter(is_retro).map(|id| id.to_string()).unwrap_or_default();
+            self.bring_for(&ui, first, &page);
         }
     }
 
-    /// A core may have been added since the folders were read.
-    pub(crate) fn look_at_retroarch(self: &Arc<Self>) {
-        if !self.demo {
-            self.job(
-                |app| app.find_retroarch(),
-                |app, ui, program| {
-                    app.retro.lock().unwrap().program = program;
-                    app.show_retro_game(ui);
-                    app.show_retro(ui);
-                },
-            );
+    // ---- what plays them ----
+
+    /// Something was chosen: written down, and shown.
+    fn change_own(self: &Arc<Self>, ui: &AppWindow, change: impl FnOnce(&mut Kept)) {
+        let written = {
+            let now = &mut *self.retro.lock().unwrap();
+            change(&mut now.kept);
+            now.kept.save_beside(&Kept::file(&self.files.library), &mut now.was)
+        };
+        if written.is_err() {
+            self.say(ui, "Your settings could not be written down.", true);
         }
+        self.show_retro(ui);
     }
 
-    /// Start one. Where RetroArch has no core for it yet, that is fetched first.
+    /// Change what is chosen for the game whose page is open.
+    fn change_game(self: &Arc<Self>, change: impl FnOnce(&mut Kept, &Found, &Stands)) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        let page = self.retro.lock().unwrap().page.clone();
+        let open = AppId::parse(&ui.global::<Store>().get_game().id);
+        let Some((id, stands)) = page.filter(|(id, _)| Some(id) == open.as_ref()) else { return };
+        let Some(game) = self.retro_game(&id) else { return };
+        self.change_own(&ui, |kept| change(kept, &game, &stands));
+        self.look_at_players();
+    }
+
+    /// This is what plays it from now on, or every game of its system where that was chosen.
+    pub(crate) fn play_in(self: &Arc<Self>, at: i32) {
+        self.change_game(|kept, game, stands| {
+            let Some(choice) = stands.choices.get(at as usize) else { return };
+            match stands.for_all {
+                true => kept.choose(game.system.key, Some(choice.id)),
+                false => kept.choose(&game.path.to_string_lossy(), Some(choice.id)),
+            }
+        });
+    }
+
+    /// What plays it plays every game of its system, or this one alone again.
+    pub(crate) fn play_all_in(self: &Arc<Self>, all: bool) {
+        self.change_game(|kept, game, stands| {
+            let now = stands.choices.iter().find(|choice| choice.now).map(|choice| choice.id);
+            let key = game.path.to_string_lossy();
+            kept.choose(game.system.key, now.filter(|_| all));
+            kept.choose(&key, now.filter(|_| !all));
+        });
+    }
+
+    /// Which of the programs in its folder starts it.
+    pub(crate) fn start_with(self: &Arc<Self>, at: i32) {
+        self.change_game(|kept, game, stands| {
+            if let Some(file) = stands.files.get(at as usize) {
+                kept.files.insert(game.path.to_string_lossy().into_owned(), file.clone());
+            }
+        });
+    }
+
+    /// Start one. Where RetroArch has no core for it yet, that is fetched first, and where
+    /// nothing here plays it, what does goes in.
     pub(crate) fn play_retro(self: &Arc<Self>, ui: &AppWindow, id: &AppId, name: &str) {
         if self.look_at_family("") {
             return; // (All begins anew, by what was chosen in another app.)
@@ -167,26 +426,36 @@ impl App {
         let of = id.to_string();
         self.lasting_job(
             move |app| {
-                if !game.path.is_file() {
+                if !game.path.exists() {
                     return Err(i18n::tr("The file of this game is not there any more."));
                 }
-                let mut program = app.find_retroarch();
-                let missing = program.as_ref().and_then(|program| program.start(&game, whole).err());
-                if let Some(core) = missing.as_ref().and_then(|why| why.fetch.as_deref()) {
-                    if !may_fetch {
-                        return Ok(Answer::Ask(missing.as_ref().map(|why| why.get.clone()).unwrap_or_default()));
+                let (kept, mut here) = app.own_games_go_by();
+                let mut start = here.start(&kept, &game, whole);
+                if let Err(Missing::Core { title, .. }) = &start {
+                    if let Some(core) = core_to_fetch(&here, &game) {
+                        if !may_fetch {
+                            return Ok(Answer::Ask(title.clone()));
+                        }
+                        app.fetch_core(&core, game.system.name)?;
+                        here = app.look_for_players();
+                        start = here.start(&kept, &game, whole);
                     }
-                    app.fetch_core(core, game.system.name)?;
-                    program = app.find_retroarch();
                 }
-                app.retro.lock().unwrap().program = program.clone();
-                let start = program.as_ref().and_then(|program| program.start(&game, whole).ok());
-                let Some(start) = start else { return Err(trouble(program.as_ref(), &game, true)) };
-                let app = app.clone();
-                // (RetroArch writes down how long a game was played as it ends.)
-                let ended = move |_: u64, ended: bool| {
+                app.latest().retro.lock().unwrap().here = here;
+                let start = match start {
+                    Ok(start) => start,
+                    Err(missing) if missing.get().is_some() => return Ok(Answer::Bring(missing)),
+                    Err(missing) => return Err(i18n::tr(&missing.words())),
+                };
+                // (RetroArch writes down how long a game was played as it ends. Of the others
+                // it is counted here.)
+                let (app, timed) = (app.clone(), id_to_time(&game, start.id));
+                let ended = move |seconds: u64, ended: bool| {
+                    if let Some(id) = timed.clone().filter(|_| seconds > 0) {
+                        app.show_latest(move |app, ui| app.played(ui, &id, seconds));
+                    }
                     if ended {
-                        app.look();
+                        app.latest().look();
                     }
                 };
                 let started = install::launch_timed_with(&start.program, &start.args, Box::new(ended));
@@ -196,13 +465,19 @@ impl App {
                 Ok(Answer::Started) => {
                     app.played(ui, &of, 0);
                     // (What was in the way before is not any more.)
-                    app.show_retro_game(ui);
+                    app.look_at_players();
                 }
                 Ok(Answer::Ask(core)) => {
                     app.ask_pin(ui, &format!("Enter the PIN to install {core}"), Guarded::Core(of));
                 }
+                Ok(Answer::Bring(missing)) => {
+                    let Some(first) = first::for_own_game(&missing) else { return };
+                    app.say(ui, &format!("Getting {}, which plays this game…", first.name), false);
+                    app.bring_for(ui, first, &of);
+                    app.look_at_players();
+                }
                 Err(why) => {
-                    app.show_retro_game(ui);
+                    app.look_at_players();
                     app.say(ui, &why, true);
                 }
             },
@@ -224,7 +499,8 @@ impl App {
     /// RetroArch itself, to get a core in.
     pub(crate) fn open_retroarch(self: &Arc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
-        let Some((program, args)) = self.retro.lock().unwrap().program.as_ref().map(retroarch::RetroArch::open) else {
+        let Some((program, args)) = self.retro.lock().unwrap().here.retroarch.as_ref().map(retroarch::RetroArch::open)
+        else {
             return;
         };
         self.say(&ui, "Opening RetroArch…", false);
@@ -233,7 +509,7 @@ impl App {
                 let app = app.clone();
                 let ended = move |_: u64, ended: bool| {
                     if ended {
-                        app.look_at_retroarch();
+                        app.look_at_players();
                     }
                 };
                 install::launch_timed_with(&program, &args, Box::new(ended))
@@ -250,35 +526,47 @@ impl App {
 
     pub(crate) fn show_retro(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
-        let folders = self.settings.lock().unwrap().retro_folders.clone();
         let now = self.retro.lock().unwrap();
-        let row = |folder: &PathBuf| RetroFolder {
+        let folder = |folder: &PathBuf| RetroFolder {
             path: folder.display().to_string().into(),
             missing: now.shelf.missing.contains(folder),
         };
-        store.set_retro_folders(renewed(store.get_retro_folders(), folders.iter().map(row).collect()));
-        let found = if self.demo {
-            crate::demo::copies(crumpet_fetch::library::now_unix()).iter().filter(|copy| is_retro(&copy.id)).count()
-        } else {
-            now.shelf.games.len()
-        };
-        store.set_retro_games(found as i32);
+        let folders: Vec<RetroFolder> = now.kept.folders.iter().map(folder).collect();
+        let needs: Vec<(starts::Get, String)> = now
+            .needs
+            .iter()
+            .filter_map(|(missing, systems)| Some((missing.get()?.clone(), systems.join(", "))))
+            .collect();
+        let players = now.here.emulators.iter().map(|one| one.emulator.name);
+        let players: Vec<&str> = now.here.retroarch.iter().map(|_| "RetroArch").chain(players).collect(); // (not shown)
+        store.set_retro_players(players.join(", ").into());
+        store.set_retro_games(now.shelf.games.len() as i32);
         store.set_retro_unknown(now.shelf.unknown.len() as i32);
         store.set_retro_too_many(now.shelf.too_many);
-        store.set_retroarch(now.program.is_some() || self.demo);
+        drop(now);
+        store.set_retro_folders(renewed(store.get_retro_folders(), folders));
+        let need = |(get, systems): (starts::Get, String)| RetroNeed {
+            id: get.id.into(),
+            name: get.name.into(),
+            systems: systems.into(),
+            coming: self.is_coming(&get.app.to_string()),
+        };
+        store.set_retro_needs(renewed(store.get_retro_needs(), needs.into_iter().map(need).collect()));
+        // (Switched off, in whichever Crumpet app, none are shown, whatever is chosen here.)
+        store.set_retro_off(self.catalog.disabled.contains(&SourceKind::Retro));
     }
 
     /// Changed folders are read, and the library with them.
-    fn change_retro(self: &Arc<Self>, change: impl FnOnce(&mut Vec<PathBuf>)) {
+    fn change_folders(self: &Arc<Self>, change: impl FnOnce(&mut Kept)) {
         let Some(ui) = self.ui.upgrade() else { return };
-        self.change(&ui, |settings| change(&mut settings.retro_folders));
+        self.change_own(&ui, change);
         self.look();
     }
 
     pub(crate) fn drop_folder(self: &Arc<Self>, at: i32) {
-        self.change_retro(|folders| {
-            if (at as usize) < folders.len() {
-                folders.remove(at as usize);
+        self.change_folders(|kept| {
+            if let Some(folder) = kept.folders.get(at as usize).cloned() {
+                kept.remove(&folder);
             }
         });
     }
@@ -345,10 +633,8 @@ impl App {
             return self.found_the_game(at);
         }
         self.stop_choosing();
-        self.change_retro(|folders| {
-            if !folders.contains(&at) {
-                folders.push(at);
-            }
+        self.change_folders(|kept| {
+            kept.add(&at);
         });
     }
 
@@ -367,34 +653,64 @@ mod tests {
     use crate::tests::{pin, type_pin, with_family};
     use crate::GateStep;
     use crumpet_fetch::parental::Family;
+    use slint::Model;
 
-    /// One of the person's own games, and a RetroArch from Flathub without a core.
-    fn with_a_game(name: &str, family: &Family) -> (AppWindow, Arc<App>, AppId, PathBuf) {
+    /// Some of the person's own games in a folder that is chosen, and what is in `flatpaks` to
+    /// play them.
+    fn with_games(name: &str, family: &Family, games: &[&str], flatpaks: &[&str]) -> (AppWindow, Arc<App>, PathBuf) {
         let (ui, app) = with_family("library", family);
         let place = std::env::temp_dir().join(format!("crumpet-games-retro-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&place);
-        let games = place.join("games");
-        std::fs::create_dir_all(&games).unwrap();
-        std::fs::write(games.join("Moss.nes"), b"").unwrap();
-        std::fs::create_dir_all(place.join("flatpak/app/org.libretro.RetroArch")).unwrap();
-        let program = retroarch::RetroArch::find(&retroarch::Places {
-            home: &place,
-            config: &place.join("config"),
-            flatpak_roots: &[place.join("flatpak")],
-            flatpak: Path::new("/nothing/flatpak"),
-            programs: &[],
-            root: &place,
+        for game in games {
+            let game = place.join("games").join(game);
+            std::fs::create_dir_all(game.parent().unwrap()).unwrap();
+            std::fs::write(game, b"").unwrap();
+        }
+        for id in flatpaks {
+            std::fs::create_dir_all(place.join("flatpak/app").join(id)).unwrap();
+        }
+        let here = Here::find(&retro::emulators::Places {
+            usual: retroarch::Places {
+                home: &place,
+                config: &place.join("config"),
+                flatpak_roots: &[place.join("flatpak")],
+                flatpak: Path::new("/nothing/flatpak"),
+                programs: &[],
+                root: &place,
+            },
+            apps: &[],
         });
-        let shelf = retro::look(&[games]);
-        let id = AppId::new(SourceKind::Retro, shelf.games[0].path.display().to_string());
-        *app.retro.lock().unwrap() = Retro { shelf, program: program.clone(), stand_in: program, ..Retro::default() };
-        (ui, app, id, place)
+        let kept = {
+            let mut now = app.retro.lock().unwrap();
+            now.kept.add(&place.join("games"));
+            now.stand_in = Some(here.clone());
+            now.kept.clone()
+        };
+        app.have_own_games(retro::look_at_all(&kept.folders), here, &kept);
+        (ui, app, place)
     }
+
+    fn id_of(app: &App, name: &str) -> AppId {
+        let now = app.retro.lock().unwrap();
+        let game = now.shelf.games.iter().find(|game| game.name == name).unwrap();
+        AppId::new(SourceKind::Retro, game.path.display().to_string())
+    }
+
+    /// Its page, as far as this file fills it.
+    fn open(ui: &AppWindow, app: &Arc<App>, id: &AppId) {
+        let store = ui.global::<Store>();
+        store.set_game(crate::GameCard { id: id.to_string().into(), installed: true, ..Default::default() });
+        store.set_game_open(true);
+        app.look_at_players();
+    }
+
+    const RETROARCH_HERE: &str = "org.libretro.RetroArch";
 
     #[test]
     fn what_play_fetches_asks_for_the_pin_once() {
-        let (ui, app, id, place) = with_a_game("pin", &Family { pin_for_installs: true, ..pin(false) });
-        let store = ui.global::<Store>();
+        let family = Family { pin_for_installs: true, ..pin(false) };
+        let (ui, app, place) = with_games("pin", &family, &["Moss.nes"], &[RETROARCH_HERE]);
+        let (store, id) = (ui.global::<Store>(), id_of(&app, "Moss"));
         app.play_retro(&ui, &id, "Moss");
         app.play_retro(&ui, &id, "Moss");
         assert_eq!(store.get_gate(), GateStep::Pin, "{}", store.get_notice());
@@ -405,22 +721,104 @@ mod tests {
     }
 
     #[test]
-    fn where_it_cannot_be_fetched_the_person_is_told_how_retroarch_does_it() {
-        let (ui, app, id, place) = with_a_game("failed", &Family::default());
-        let store = ui.global::<Store>();
-        let told = |by_hand: bool| {
-            let game = app.retro_game(&id).unwrap();
-            trouble(app.retro.lock().unwrap().program.as_ref(), &game, by_hand)
-        };
-        assert_eq!(told(false), "", "Play puts it right");
+    fn where_a_core_cannot_be_fetched_the_person_is_told_and_offered_another_program() {
+        let (ui, app, place) = with_games("failed", &Family::default(), &["Moss.nes"], &[RETROARCH_HERE]);
+        let (store, id) = (ui.global::<Store>(), id_of(&app, "Moss"));
+        open(&ui, &app, &id);
+        assert!(store.get_game_ready() && store.get_game_trouble().is_empty(), "Play puts it right");
         // (The demonstration has no such server.)
         app.play_retro(&ui, &id, "Moss");
         assert!(store.get_notice_bad() && !store.get_notice().is_empty());
-        assert!(app.retro.lock().unwrap().by_hand && told(true).contains("Load Core"));
+        assert!(!store.get_game_ready() && store.get_game_in_retroarch());
+        assert!(store.get_game_trouble().contains("Load Core"), "{}", store.get_game_trouble());
+        assert!(!store.get_game_get().is_empty() && store.get_game_get() != "RetroArch");
         assert!(!app.installs.fetching_core.load(SeqCst), "and it can be tried again");
         app.installs.fetching_core.store(true, SeqCst);
         assert!(app.stays_open(&ui), "the window is not closed over it");
         app.installs.fetching_core.store(false, SeqCst);
+        std::fs::remove_dir_all(place).unwrap();
+    }
+
+    #[test]
+    fn what_is_missing_goes_in_when_play_or_its_button_is_pressed() {
+        let games = ["gc/Harbour.rvz", "wii/Lantern.wbfs", "ps2/Cog.iso"];
+        let (ui, app, place) = with_games("missing", &Family::default(), &games, &["net.pcsx2.PCSX2"]);
+        let store = ui.global::<Store>();
+        app.show_retro(&ui);
+        // One program for two consoles is one thing to install, and one that is here is none.
+        let needs: Vec<_> = store.get_retro_needs().iter().map(|need| (need.name, need.systems)).collect();
+        assert_eq!(needs, [("Dolphin".into(), "GameCube, Wii".into())]);
+        assert_eq!(store.get_retro_players(), "PCSX2");
+        let id = id_of(&app, "Harbour");
+        open(&ui, &app, &id);
+        assert!(!store.get_game_ready() && store.get_game_get() == "Dolphin");
+        assert!(store.get_game_trouble().contains("Dolphin plays GameCube games"), "{}", store.get_game_trouble());
+        // (Pressed on a card of the library, where nothing says so before.)
+        app.play_retro(&ui, &id, "Harbour");
+        assert!(store.get_notice().contains("Dolphin") && !store.get_notice_bad(), "{}", store.get_notice());
+        assert_eq!((store.get_install_name().as_str(), store.get_game_get_coming()), ("Dolphin", true));
+        assert!(store.get_install_here() && store.get_retro_needs().row_data(0).unwrap().coming);
+        std::fs::remove_dir_all(place).unwrap();
+    }
+
+    #[test]
+    fn what_plays_a_game_is_chosen_for_it_or_for_its_console_and_every_app_knows() {
+        let games = ["gba/Moss.gba", "gba/Fern.gba"];
+        let (ui, app, place) =
+            with_games("choose", &Family::default(), &games, &["io.mgba.mGBA", "dev.ares.ares", RETROARCH_HERE]);
+        let store = ui.global::<Store>();
+        let (moss, fern) = (id_of(&app, "Moss"), id_of(&app, "Fern"));
+        let chosen = || {
+            let all: Vec<Choice> = store.get_game_players().iter().collect();
+            all.iter().find(|one| one.on).map(|one| one.name.to_string()).unwrap_or_default()
+        };
+        let at = |name: &str| store.get_game_players().iter().find(|one| one.name == name).unwrap().at;
+        open(&ui, &app, &moss);
+        assert_eq!(chosen(), "mGBA");
+        store.invoke_play_in(at("ares"));
+        assert_eq!(chosen(), "ares");
+        open(&ui, &app, &fern);
+        assert_eq!(chosen(), "mGBA", "only of the one");
+        open(&ui, &app, &moss);
+        store.invoke_play_all_in(true);
+        assert!(store.get_game_players_all());
+        open(&ui, &app, &fern);
+        assert_eq!((chosen().as_str(), store.get_game_players_all()), ("ares", true));
+        let (kept, _) = Kept::open(&Kept::file(&app.files.library));
+        assert_eq!(kept.programs, [("gba".to_string(), "ares".to_string())].into());
+        std::fs::remove_dir_all(place).unwrap();
+    }
+
+    #[test]
+    fn of_several_programs_in_a_folder_the_person_says_which_and_may_say_another() {
+        let games = ["dos/Cellar/ONE.EXE", "dos/Cellar/TWO.EXE"];
+        let (ui, app, place) = with_games("files", &Family::default(), &games, &["io.github.dosbox-staging"]);
+        let store = ui.global::<Store>();
+        open(&ui, &app, &id_of(&app, "Cellar"));
+        assert!(!store.get_game_ready() && store.get_game_files().row_count() == 2);
+        let on = || store.get_game_files().iter().find(|file| file.on).map(|file| file.name.to_string());
+        for at in [1, 0] {
+            store.invoke_start_with(at);
+            assert_eq!(on(), store.get_game_files().row_data(at as usize).map(|file| file.name.to_string()));
+            assert!(store.get_game_ready(), "{}", store.get_game_trouble());
+        }
+        std::fs::remove_dir_all(place).unwrap();
+    }
+
+    #[test]
+    fn folders_an_earlier_version_kept_are_taken_over_once_and_shared() {
+        let place = std::env::temp_dir().join(format!("crumpet-games-retro-taken-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&place);
+        std::fs::create_dir_all(&place).unwrap();
+        let (library, before) = (place.join("library.json"), [PathBuf::from("/games/old")]);
+        assert_eq!(Retro::open(&library, &before).0.kept.folders, before);
+        let (mut kept, opened) = Kept::open(&Kept::file(&library));
+        assert_eq!((opened, kept.folders.as_slice()), (Opened::Read, before.as_slice()));
+        // Another app lets it go: it does not come back.
+        let mut was = kept.clone();
+        kept.remove(&before[0]);
+        kept.save_beside(&Kept::file(&library), &mut was).unwrap();
+        assert!(Retro::open(&library, &before).0.kept.folders.is_empty());
         std::fs::remove_dir_all(place).unwrap();
     }
 }

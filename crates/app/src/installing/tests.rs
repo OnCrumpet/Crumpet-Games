@@ -329,7 +329,7 @@ fn an_add_on_waits_for_the_folder_of_its_game() {
     store.invoke_choose_into(0);
     store.invoke_choose_this();
     assert!(store.get_choosing() && !store.get_notice().is_empty());
-    assert!(app.settings.lock().unwrap().retro_folders.is_empty(), "nor for one of old games");
+    assert!(app.retro.lock().unwrap().kept().folders.is_empty(), "nor for one of old games");
     store.invoke_stop_choosing();
     assert!(!store.get_choosing() && app.installs.finding.lock().unwrap().is_none());
     // Nor is it asked any more once another page is there.

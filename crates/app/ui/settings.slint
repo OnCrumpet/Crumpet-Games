@@ -213,7 +213,7 @@ export component Folders inherits VerticalLayout {
 
 component RetroCard inherits Card {
     title: @tr("Retro games");
-    Words { text: @tr("Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."); }
+    Words { text: @tr("Choose the folders where you keep games for older consoles and computers, and they show in your library. Crumpet Games looks for what plays them on this device, and installs what is missing when you say so. It only reads these folders: it does not find or download such games."); }
     for folder[at] in Store.retro-folders : HorizontalLayout {
         spacing: 14px;
         VerticalLayout {
@@ -231,10 +231,18 @@ component RetroCard inherits Card {
     if Store.retro-folders.length > 0 : Words { text: @tr("{n} game found" | "{n} games found" % Store.retro-games); }
     if Store.retro-unknown > 0 : Words { text: @tr("{n} file was left out because nothing says which console it is for. Put it in a folder with the console's name, such as psx or saturn." | "{n} files were left out because nothing says which console they are for. Put them in folders with the console's name, such as psx or saturn." % Store.retro-unknown); }
     if Store.retro-too-many : Words { text: @tr("These folders hold more files than Crumpet Games looks through, so some games may be missing. Choose smaller folders."); color: Theme.warn; }
-    if Store.retro-folders.length > 0 && !Store.retroarch : Words { text: @tr("RetroArch is not installed, and these games need it."); color: Theme.warn; }
-    if Store.retro-folders.length > 0 && !Store.retroarch : HorizontalLayout {
-        alignment: start;
-        Button { text: @tr("Install RetroArch"); primary: true; enabled: !Store.retroarch-coming; clicked => { Store.bring-retroarch(); } }
+    if Store.retro-folders.length > 0 && Store.retro-players != "" : Words { text: @tr("On this device to play them: {}", Store.retro-players); }
+    for need in Store.retro-needs : HorizontalLayout {
+        spacing: 14px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Words { text: @tr("{0} is not on this device yet. It plays your games for: {1}", need.name, need.systems); }
+        }
+        VerticalLayout {
+            alignment: center;
+            Button { text: @tr("Install {}", need.name); primary: true; enabled: !need.coming; clicked => { Store.bring-player(need.id); } }
+        }
     }
     if !Store.choosing || Store.finding-game : HorizontalLayout {
         alignment: start;
@@ -295,7 +303,7 @@ export component SettingsPage inherits Scrolled {
         if root.all || root.only == 0 : SteamCard { narrow: root.compact; }
         if !Store.android && (root.all || root.only == 1) : GogCard { narrow: root.compact; }
         if !Store.android && (root.all || root.only == 2) : EpicCard { narrow: root.compact; }
-        if root.all && !Store.android : RetroCard { }
+        if root.all && !Store.android && !Store.retro-off : RetroCard { }
         if root.all && !Store.android : Card {
             title: @tr("Where sign-ins are kept");
             Words {

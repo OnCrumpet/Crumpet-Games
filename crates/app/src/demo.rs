@@ -6,6 +6,7 @@ use crumpet_fetch::games::Copy;
 use crumpet_fetch::index::Section;
 use crumpet_fetch::model::{AppId, AppSummary, Discount, Rating, SourceKind};
 use crumpet_fetch::ratings::Review;
+use crumpet_fetch::retro::{self, Found, Shelf};
 use crumpet_fetch::steam_titles::Players;
 use slint::Rgba8Pixel;
 
@@ -52,17 +53,28 @@ const GAMES: [Made; 30] = [
 ];
 
 /// The consoles of the made-up files: what their folders are called, and they are.
-const CONSOLES: [(&str, &str); 2] = [("snes", "Super Nintendo"), ("psx", "PlayStation")];
+const CONSOLES: [(&str, &str); 2] = [("snes", "Super Nintendo"), ("gc", "GameCube")];
 
 /// The folders of a made-up computer.
 pub(crate) fn folders(at: &std::path::Path) -> Vec<std::path::PathBuf> {
     let under: &[&str] = match at.to_str().unwrap_or_default() {
         "" => &["/home/you", "/run/media/you/Cartridge"],
         "/home/you" => &["Documents", "Games", "Pictures"],
-        "/home/you/Games" => &["psx", "snes"],
+        "/home/you/Games" => &["gc", "snes"],
         _ => &[],
     };
     under.iter().map(|name| at.join(name)).collect()
+}
+
+/// The made-up files among them, as a look at their folders finds them. Nothing here plays the
+/// second: what would is to be had (see Crumpet Fetch's own demo).
+pub(crate) fn shelf() -> Shelf {
+    let own = copies(crumpet_fetch::library::now_unix()).into_iter().filter(|copy| copy.id.source == SourceKind::Retro);
+    let found = own.filter_map(|copy| {
+        let (key, _) = CONSOLES.iter().find(|console| console.1 == copy.system)?;
+        Some(Found { path: copy.id.key.into(), system: retro::system(key)?, name: copy.name })
+    });
+    Shelf { games: found.collect(), ..Shelf::default() }
 }
 
 pub(crate) fn copies(now: u64) -> Vec<Copy> {
