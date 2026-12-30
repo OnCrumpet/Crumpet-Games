@@ -214,7 +214,7 @@ export component Folders inherits VerticalLayout {
 component RetroCard inherits Card {
     title: @tr("Retro games");
     Words { text: @tr("Choose the folders where you keep games for older consoles and computers, and they show in your library. Crumpet Games looks for what plays them on this device, and installs what is missing when you say so. It only reads these folders: it does not find or download such games."); }
-    for folder[at] in Store.retro-folders : HorizontalLayout {
+    for folder in Store.retro-folders : HorizontalLayout {
         spacing: 14px;
         VerticalLayout {
             alignment: center;
@@ -225,7 +225,7 @@ component RetroCard inherits Card {
         }
         VerticalLayout {
             alignment: center;
-            Button { text: @tr("Remove"); accessible-label: @tr("Stop showing games from {}", folder.path); clicked => { Store.drop-folder(at); } }
+            Button { text: @tr("Remove"); accessible-label: @tr("Stop showing games from {}", folder.path); clicked => { Store.drop-folder(folder.path); } }
         }
     }
     if Store.retro-folders.length > 0 : Words { text: @tr("{n} game found" | "{n} games found" % Store.retro-games); }

@@ -34,8 +34,13 @@ pub(crate) struct Retro {
     adults: Vec<AppId>,
     /// How it stands with the game whose page was open last.
     page: Option<(AppId, Stands)>,
-    /// A core could not be fetched, so the person is told how RetroArch does it.
-    by_hand: bool,
+    /// How many times it was looked at how that stands: only the last one counts.
+    looks: u64,
+    /// The folders `shelf` is of.
+    read: Vec<PathBuf>,
+    /// The cores that could not be fetched, of which the person is also told how RetroArch
+    /// does it.
+    by_hand: Vec<String>,
     /// A test's.
     #[cfg(test)]
     stand_in: Option<Here>,
@@ -54,7 +59,8 @@ pub(crate) fn is_retro(id: &AppId) -> bool {
 }
 
 fn home() -> PathBuf {
-    std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default()
+    let var = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|path| path.is_absolute());
+    var("HOME").or_else(|| var("USERPROFILE")).unwrap_or_default() // (not shown)
 }
 
 /// How it stands with one of these games on this device. Texts are in English until shown.
@@ -85,7 +91,7 @@ fn core_to_fetch(here: &Here, game: &Found) -> Option<Box<retroarch::CoreToFetch
 
 impl Stands {
     /// Reads files: not on the thread that draws.
-    fn of(here: &Here, kept: &Kept, game: &Found, by_hand: bool) -> Stands {
+    fn of(here: &Here, kept: &Kept, game: &Found, by_hand: &[String]) -> Stands {
         let key = game.path.to_string_lossy();
         let mut stands = Stands {
             choices: here.choices(kept, game),
@@ -95,8 +101,12 @@ impl Stands {
         };
         match here.start(kept, game, false) {
             Ok(start) => (stands.ready, stands.trouble) = (true, start.note),
-            Err(Missing::Core { .. }) if !by_hand && core_to_fetch(here, game).is_some() => stands.ready = true,
+            Err(Missing::Core { title, .. }) if !by_hand.contains(&title) && core_to_fetch(here, game).is_some() => {
+                stands.ready = true;
+            }
             Err(missing) => {
+                // (What could not be fetched may be, the next time: Play tries again.)
+                stands.ready = matches!(missing, Missing::Core { .. }) && core_to_fetch(here, game).is_some();
                 stands.trouble = missing.words();
                 match &missing {
                     Missing::Core { title, in_retroarch: true, .. } => stands.core = Some(title.clone()),
@@ -173,7 +183,10 @@ impl Retro {
         let file = Kept::file(library);
         let (mut kept, opened) = Kept::open(&file);
         let mut was = kept.clone();
-        if !before.is_empty() && kept.take_over(THIS_APP, before) {
+        // (Of a damaged one the person is told that it starts empty: what they had removed since
+        // does not come back either.)
+        let before = if matches!(opened, Opened::SetAside(_)) { &[] } else { before };
+        if (!before.is_empty() || matches!(opened, Opened::SetAside(_))) && kept.take_over(THIS_APP, before) {
             let _ = kept.save_beside(&file, &mut was);
         }
         (Retro { kept, was, ..Retro::default() }, opened)
@@ -227,7 +240,14 @@ impl App {
         // (Chosen anew meanwhile: whoever reads those has the later word.)
         if now.kept == *kept {
             (now.shelf, now.here, now.needs, now.adults) = (shelf, here, needs, adults);
+            now.read = kept.folders.clone();
         }
+    }
+
+    /// What these folders held when they were last read; none where that was others.
+    pub(crate) fn held(&self, kept: &Kept) -> Option<Shelf> {
+        let now = self.retro.lock().unwrap();
+        (now.read == kept.folders).then(|| now.shelf.clone())
     }
 
     fn retro_game(&self, id: &AppId) -> Option<Found> {
@@ -294,18 +314,24 @@ impl App {
     pub(crate) fn look_at_players(self: &Arc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
         let id = AppId::parse(&ui.global::<Store>().get_game().id).filter(is_retro);
+        let this = {
+            let mut now = self.retro.lock().unwrap();
+            now.looks += 1;
+            now.looks
+        };
         self.job(
             move |app| {
                 let (kept, here) = app.own_games_go_by();
-                let by_hand = app.retro.lock().unwrap().by_hand;
+                let by_hand = app.retro.lock().unwrap().by_hand.clone();
                 let page = id.and_then(|id| Some((app.retro_game(&id)?, id))).map(|(game, id)| {
                     let facts = app.catalog.facts_of(&game);
-                    (id, Stands { facts, ..Stands::of(&here, &kept, &game, by_hand) })
+                    (id, Stands { facts, ..Stands::of(&here, &kept, &game, &by_hand) })
                 });
                 let shelf = app.retro.lock().unwrap().shelf.clone();
                 let needs = needs_of(&here, &kept, &shelf);
                 let mut now = app.retro.lock().unwrap();
-                if now.kept == kept {
+                // (Another page may have been opened meanwhile, and be known already.)
+                if now.looks == this && now.kept == kept {
                     (now.here, now.needs, now.page) = (here, needs, page);
                 }
             },
@@ -385,12 +411,15 @@ impl App {
         });
     }
 
-    /// What plays it plays every game of its system, or this one alone again.
+    /// What plays it plays every game of its system from now on; or this one goes its own way,
+    /// and the others stay with what was chosen for all.
     pub(crate) fn play_all_in(self: &Arc<Self>, all: bool) {
         self.change_game(|kept, game, stands| {
             let now = stands.choices.iter().find(|choice| choice.now).map(|choice| choice.id);
             let key = game.path.to_string_lossy();
-            kept.choose(game.system.key, now.filter(|_| all));
+            if all {
+                kept.choose(game.system.key, now);
+            }
             kept.choose(&key, now.filter(|_| !all));
         });
     }
@@ -436,7 +465,7 @@ impl App {
                         if !may_fetch {
                             return Ok(Answer::Ask(title.clone()));
                         }
-                        app.fetch_core(&core, game.system.name)?;
+                        app.fetch_core(&core, title, game.system.name)?;
                         here = app.look_for_players();
                         start = here.start(&kept, &game, whole);
                     }
@@ -472,8 +501,12 @@ impl App {
                 }
                 Ok(Answer::Bring(missing)) => {
                     let Some(first) = first::for_own_game(&missing) else { return };
-                    app.say(ui, &format!("Getting {}, which plays this game…", first.name), false);
+                    let (player, name) = (first.any.first().map(AppId::to_string), first.name.clone());
                     app.bring_for(ui, first, &of);
+                    // (Not while the PIN is asked for.)
+                    if player.is_some_and(|player| app.is_coming(&player)) {
+                        app.say(ui, &format!("Getting {name}, which plays this game…"), false);
+                    }
                     app.look_at_players();
                 }
                 Err(why) => {
@@ -485,14 +518,24 @@ impl App {
     }
 
     /// Put in what plays the games of a console, away from the window.
-    fn fetch_core(self: &Arc<Self>, core: &retroarch::CoreToFetch, system: &'static str) -> Result<(), String> {
+    fn fetch_core(
+        self: &Arc<Self>,
+        core: &retroarch::CoreToFetch,
+        title: &str,
+        system: &'static str,
+    ) -> Result<(), String> {
         if self.installs.fetching_core.swap(true, SeqCst) {
             return Err(i18n::tr(&format!("Getting what plays {system} games…")));
         }
         self.show_latest(move |app, ui| app.say(ui, &format!("Getting what plays {system} games…"), false));
         let done = cores::fetch(self.catalog.http(), core, &mut |_, _| true);
         self.installs.fetching_core.store(false, SeqCst);
-        self.latest().retro.lock().unwrap().by_hand = done.is_err();
+        let latest = self.latest();
+        let by_hand = &mut latest.retro.lock().unwrap().by_hand;
+        by_hand.retain(|one| one != title);
+        if done.is_err() {
+            by_hand.push(title.to_string());
+        }
         done.map_err(|e| crate::installing::why(&e, "RetroArch"))
     }
 
@@ -509,7 +552,7 @@ impl App {
                 let app = app.clone();
                 let ended = move |_: u64, ended: bool| {
                     if ended {
-                        app.look_at_players();
+                        app.show_latest(|app, _| app.look_at_players());
                     }
                 };
                 install::launch_timed_with(&program, &args, Box::new(ended))
@@ -563,11 +606,10 @@ impl App {
         self.look();
     }
 
-    pub(crate) fn drop_folder(self: &Arc<Self>, at: i32) {
+    /// (By its path: another Crumpet app may have changed the list since it was shown.)
+    pub(crate) fn drop_folder(self: &Arc<Self>, folder: &str) {
         self.change_folders(|kept| {
-            if let Some(folder) = kept.folders.get(at as usize).cloned() {
-                kept.remove(&folder);
-            }
+            kept.remove(Path::new(folder));
         });
     }
 
@@ -722,17 +764,22 @@ mod tests {
 
     #[test]
     fn where_a_core_cannot_be_fetched_the_person_is_told_and_offered_another_program() {
-        let (ui, app, place) = with_games("failed", &Family::default(), &["Moss.nes"], &[RETROARCH_HERE]);
+        let (ui, app, place) = with_games("failed", &Family::default(), &["Moss.nes", "Fern.gba"], &[RETROARCH_HERE]);
         let (store, id) = (ui.global::<Store>(), id_of(&app, "Moss"));
         open(&ui, &app, &id);
         assert!(store.get_game_ready() && store.get_game_trouble().is_empty(), "Play puts it right");
         // (The demonstration has no such server.)
         app.play_retro(&ui, &id, "Moss");
         assert!(store.get_notice_bad() && !store.get_notice().is_empty());
-        assert!(!store.get_game_ready() && store.get_game_in_retroarch());
+        assert!(store.get_game_ready() && store.get_game_in_retroarch(), "Play tries again");
         assert!(store.get_game_trouble().contains("Load Core"), "{}", store.get_game_trouble());
         assert!(!store.get_game_get().is_empty() && store.get_game_get() != "RetroArch");
         assert!(!app.installs.fetching_core.load(SeqCst), "and it can be tried again");
+        open(&ui, &app, &id_of(&app, "Fern"));
+        assert!(
+            !store.get_game_in_retroarch() && store.get_game_trouble().is_empty(),
+            "nothing is said of another core"
+        );
         app.installs.fetching_core.store(true, SeqCst);
         assert!(app.stays_open(&ui), "the window is not closed over it");
         app.installs.fetching_core.store(false, SeqCst);
@@ -786,6 +833,13 @@ mod tests {
         assert_eq!((chosen().as_str(), store.get_game_players_all()), ("ares", true));
         let (kept, _) = Kept::open(&Kept::file(&app.files.library));
         assert_eq!(kept.programs, [("gba".to_string(), "ares".to_string())].into());
+        // One of them goes its own way, and the others stay.
+        store.invoke_play_all_in(false);
+        assert!(!store.get_game_players_all());
+        store.invoke_play_in(at("mGBA"));
+        assert_eq!(chosen(), "mGBA");
+        open(&ui, &app, &moss);
+        assert_eq!((chosen().as_str(), store.get_game_players_all()), ("ares", true));
         std::fs::remove_dir_all(place).unwrap();
     }
 
@@ -819,6 +873,27 @@ mod tests {
         kept.remove(&before[0]);
         kept.save_beside(&Kept::file(&library), &mut was).unwrap();
         assert!(Retro::open(&library, &before).0.kept.folders.is_empty());
+        // Nor with a damaged list, of which the person is told that it starts empty.
+        std::fs::write(Kept::file(&library), "{ damaged").unwrap();
+        let (retro, opened) = Retro::open(&library, &before);
+        assert!(matches!(opened, Opened::SetAside(_)) && retro.kept.folders.is_empty());
+        assert!(Retro::open(&library, &before).0.kept.folders.is_empty(), "nor the time after");
+        std::fs::remove_dir_all(place).unwrap();
+    }
+
+    #[test]
+    fn how_long_is_counted_here_for_what_does_not_count_it_and_is_there_the_next_time() {
+        let (ui, app, place) = with_games("time", &Family::default(), &["Moss.gba"], &[]);
+        let id = id_of(&app, "Moss");
+        let game = app.retro_game(&id).unwrap();
+        assert_eq!(id_to_time(&game, RETROARCH), None, "RetroArch writes it down");
+        let timed = id_to_time(&game, "mgba").unwrap();
+        app.played(&ui, &timed, 90);
+        app.played(&ui, &timed, 60);
+        let settings = app.settings.lock().unwrap().clone();
+        let mut copies = [crumpet_fetch::games::Copy::new(SourceKind::Retro, id.key.clone(), "Moss")];
+        crate::shelf::recall(&mut copies, &settings.started, &settings.timed);
+        assert_eq!(copies[0].played, 150);
         std::fs::remove_dir_all(place).unwrap();
     }
 }

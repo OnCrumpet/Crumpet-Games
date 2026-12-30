@@ -855,7 +855,7 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_choose_up, |app| app.choose_up());
     on!(on_choose_this, |app| app.choose_this());
     on!(on_stop_choosing, |app| app.stop_choosing());
-    on!(on_drop_folder, |app, at| app.drop_folder(at));
+    on!(on_drop_folder, |app, at| app.drop_folder(&at));
     on!(on_answer_family, |app, on, age| app.answer_family(on, age));
     on!(on_set_family, |app, on, age| app.set_family(on, age));
     on!(on_show_adults, |app, show| app.show_adults(show));

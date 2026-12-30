@@ -67,6 +67,16 @@ pub(crate) fn marks(stores: impl IntoIterator<Item = SourceKind>) -> ModelRc<Sto
     ModelRc::new(VecModel::from(marks))
 }
 
+/// The folders of the person's own console games, as their games are looked for.
+#[derive(Clone, Copy, PartialEq)]
+enum Folders {
+    /// Left for later.
+    Left,
+    Read,
+    /// Read a moment ago, and not again: they may be on a slow drive.
+    JustRead,
+}
+
 /// The stores a game is from, and the other programs that have it, by name.
 fn marks_of(game: &Game) -> ModelRc<StoreMark> {
     let known = game.copies.iter().map(|copy| copy.id.source).filter(|store| *store != SourceKind::Elsewhere);
@@ -223,11 +233,11 @@ impl App {
                 };
                 // (The first time without the person's own folders, which may be on a slow drive.)
                 if app.games.lock().unwrap().is_empty() && !app.retro.lock().unwrap().kept().folders.is_empty() {
-                    meanwhile(app.for_whom(app.all_copies(&|| false, false), &|| false, &|_| ()));
+                    meanwhile(app.for_whom(app.all_copies(&|| false, Folders::Left), &|| false, &|_| ()));
                 }
-                meanwhile(app.for_whom(app.all_copies(&|| false, true), &|| false, &|_| ()));
+                meanwhile(app.for_whom(app.all_copies(&|| false, Folders::Read), &|| false, &|_| ()));
                 let going = || app.goes_on(this);
-                app.for_whom(app.all_copies(&going, true), &going, &meanwhile)
+                app.for_whom(app.all_copies(&going, Folders::JustRead), &going, &meanwhile)
             },
             move |app, ui, all| {
                 if app.looked(ui, this, all) {
@@ -254,9 +264,11 @@ impl App {
     }
 
     /// Every copy of every game the person has. With a `going` that says no at once nobody is
-    /// asked, and without `own` the folders of their own console games are not read.
-    fn all_copies(&self, going: &dyn Fn() -> bool, own: bool) -> Vec<games::Copy> {
+    /// asked.
+    fn all_copies(&self, going: &dyn Fn() -> bool, folders: Folders) -> Vec<games::Copy> {
+        let own = folders != Folders::Left;
         let (kept, here) = if own { self.own_games_go_by() } else { Default::default() };
+        let held = if folders == Folders::JustRead { self.held(&kept) } else { None };
         if self.demo {
             self.have_own_games(crate::demo::shelf(), here, &kept);
             return crate::demo::copies(now_unix());
@@ -269,7 +281,7 @@ impl App {
         self.catalog.set_theirs(&library.library, &library.favourites);
         // (By what is switched on in any Crumpet app. What is for adults is this app's to find out
         // and to cover: it asks the stores, and shows them once the PIN is given.)
-        let found = my_games::found_here(&self.catalog, &self.dirs, &library, &kept, &here, going);
+        let found = my_games::found_here(&self.catalog, &self.dirs, &library, (&kept, held), &here, going);
         if own {
             self.have_own_games(found.own, here, &kept);
         }
@@ -331,7 +343,7 @@ impl App {
         }
         self.job(
             |app| {
-                let copies = app.all_copies(&|| false, true);
+                let copies = app.all_copies(&|| false, Folders::Read);
                 let now = app.for_whom(copies.clone(), &|| false, &|_| ());
                 let changed = *app.games.lock().unwrap() != now;
                 changed || app.adults_owed(&copies)
@@ -649,6 +661,7 @@ impl App {
         let steams = game.copies.iter().any(|copy| copy.id.source == SourceKind::Steam);
         let on_pc = self.platform.os == Os::Android;
         store.set_on_pc(steams && on_pc && !game.installed());
+        self.show_retro_game(ui);
         self.show_installs(ui);
     }
 

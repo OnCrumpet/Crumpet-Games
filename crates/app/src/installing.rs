@@ -11,7 +11,7 @@ use crumpet_fetch::games::Game;
 use crumpet_fetch::http::Http;
 use crumpet_fetch::library::{now_unix, InstalledApp};
 use crumpet_fetch::model::{date_from_unix, AppDetails, AppId, SourceKind};
-use crumpet_fetch::platform::{LinuxFamily, Os};
+use crumpet_fetch::platform::{LinuxFamily, Os, Platform};
 use crumpet_fetch::runrecipe;
 use crumpet_fetch::told::First;
 use crumpet_fetch_accounts::gog_keys::Working;
@@ -678,6 +678,16 @@ impl App {
     fn carry_all(self: &Arc<Self>, all: Vec<Wanted>) -> Result<Option<String>> {
         let mut note = None;
         let carrying = Carrying(self.clone());
+        // (What went in while this one waited is there by now: this device is looked at anew.)
+        let all = match self.demo {
+            true => all,
+            false => {
+                let (platform, sources) = (Platform::detect(), self.catalog.available_sources());
+                carry::still_needed(all, &|one| {
+                    first::missing(&one.app.id, &one.option, &platform, &self.dirs, &sources, false)
+                })
+            }
+        };
         let mut all = VecDeque::from(all);
         let mut had = HashSet::new();
         while let Some(wanted) = all.pop_front() {

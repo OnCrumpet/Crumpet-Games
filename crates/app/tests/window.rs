@@ -658,6 +658,22 @@ fn a_consoles_game_is_named_with_its_console_and_found_by_its_own_chip() {
     assert!(!store.get_game_retro() && !store.get_game_about().starts_with("Your file"));
 }
 
+/// Another button in its place would take the remote off the games as it goes along them.
+#[test]
+fn on_a_tvs_shelf_play_stays_whatever_is_in_the_way_of_a_game() {
+    let ui = laid_out("game:retro:/home/you/Games/gc/Rocket Allotment.zip", "tv", (1280, 720));
+    let store = ui.global::<Store>();
+    assert!(in_sight(&ui, "Install Glassbox") && !in_sight(&ui, "Play Rocket Allotment"), "on its page");
+    let id = store.get_game().id;
+    store.invoke_close();
+    store.invoke_go(Page::Play);
+    settle();
+    store.invoke_peek(id.clone());
+    settle();
+    assert_eq!((store.get_game_open(), store.get_game().id), (false, id));
+    assert!(in_sight(&ui, "Play Rocket Allotment") && !in_sight(&ui, "Install Glassbox"));
+}
+
 #[test]
 fn a_folder_of_retro_games_is_chosen_with_the_arrows_and_let_go_again() {
     let ui = window("settings");
