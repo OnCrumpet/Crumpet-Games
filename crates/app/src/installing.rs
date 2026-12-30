@@ -251,8 +251,12 @@ fn said_here(text: &str) -> String {
 /// (Crumpet Fetch's own words say that the app updates the system. This one does not.)
 const UPDATES_FIRST: &str = "Updates are waiting for your system, and they have to go in before anything new does. Update everything in Crumpet Market or the way you usually do, then try again.";
 
+/// (Nothing is down yet while what it needs goes in first, such as Flatpak on a new system.)
 fn percent(share: u8) -> String {
-    i18n::tr(&format!("Downloading: {share}%"))
+    match share {
+        0 => i18n::tr("Getting it ready…"),
+        _ => i18n::tr(&format!("Downloading: {share}%")),
+    }
 }
 
 impl App {

@@ -222,6 +222,7 @@ fn a_page_says_nothing_of_an_install_that_is_not_its_own() {
     assert!(store.get_installing() && !store.get_install_here());
     assert_eq!((store.get_page_status().as_str(), store.get_page_share()), ("Getting it ready…", 0.0));
     assert!(store.get_in_corner() && store.get_install_status() == "Downloading: 42%");
+    assert_eq!(super::percent(0), "Getting it ready…", "Flatpak may be going in first, for a minute");
 }
 
 fn is_installed_from_the_store(layout: Layout, wide: f32) {
