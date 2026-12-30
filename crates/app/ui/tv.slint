@@ -316,8 +316,9 @@ component TvGame inherits Scrolled {
     if Store.game-mine : Lists { }
     if Store.choosing && Store.finding-game : Folders { }
     if Store.add-on-of != "" : AddOnOf { }
-    if Store.game-trouble != "" : Text { text: Store.game-trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
+    // (What is said of the one chosen comes under them: they stay where they are.)
     if Store.game-files.length > 0 || Store.game-players.length > 1 : PlayedIn { }
+    if Store.game-trouble != "" : Text { text: Store.game-trouble; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; }
     if Store.game-about != "" : Text { text: Store.game-about; color: Store.game-retro ? Theme.text-dim : Theme.text; font-size: Store.game-retro ? Theme.text-body : Theme.text-label; wrap: word-wrap; }
     if Store.game-facts.length > 0 : Facts { }
     if Store.run-title != "" : CanRun { }

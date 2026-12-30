@@ -1263,7 +1263,7 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 [[package]]
 name = "crumpet-fetch"
 version = "0.13.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=b2c5074d9b64156cbe7c2254d815ea9b199a492e#b2c5074d9b64156cbe7c2254d815ea9b199a492e"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=5892df2f78ceba382394668a3767ee0e642204ac#5892df2f78ceba382394668a3767ee0e642204ac"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1283,7 +1283,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-accounts"
 version = "0.13.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=b2c5074d9b64156cbe7c2254d815ea9b199a492e#b2c5074d9b64156cbe7c2254d815ea9b199a492e"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=5892df2f78ceba382394668a3767ee0e642204ac#5892df2f78ceba382394668a3767ee0e642204ac"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1300,7 +1300,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-install"
 version = "0.13.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=b2c5074d9b64156cbe7c2254d815ea9b199a492e#b2c5074d9b64156cbe7c2254d815ea9b199a492e"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=5892df2f78ceba382394668a3767ee0e642204ac#5892df2f78ceba382394668a3767ee0e642204ac"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1321,7 +1321,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-signin"
 version = "0.13.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=b2c5074d9b64156cbe7c2254d815ea9b199a492e#b2c5074d9b64156cbe7c2254d815ea9b199a492e"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=5892df2f78ceba382394668a3767ee0e642204ac#5892df2f78ceba382394668a3767ee0e642204ac"
 dependencies = [
  "serde_json",
  "tao",
