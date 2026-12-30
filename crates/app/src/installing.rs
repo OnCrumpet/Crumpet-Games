@@ -100,6 +100,8 @@ pub(crate) struct Installs {
     turns: Mutex<Turns<Waiting>>,
     now: Mutex<Option<Now>>,
     stop: AtomicBool,
+    /// What plays the games of a console is on its way (`retro.rs`).
+    pub(crate) fetching_core: AtomicBool,
     /// Being looked up, before it has its turn.
     asked: Mutex<HashSet<String>>,
     /// Each waits for these licences to be accepted, in the order they are asked about.
@@ -342,6 +344,7 @@ impl App {
     #[cfg(any(test, not(target_os = "android")))]
     pub(crate) fn stays_open(self: &Arc<Self>, ui: &AppWindow) -> bool {
         let going = self.installs.turns.lock().unwrap().going().is_some();
+        let going = going || self.installs.fetching_core.load(SeqCst);
         let busy = going || !self.installs.leaving.lock().unwrap().is_empty();
         if busy {
             self.say(ui, "Something is still being installed. Close Crumpet Games when it has finished.", true);

@@ -2,14 +2,16 @@
 //! Settings, and starting one in RetroArch. What is in the folders, and which core plays
 //! what, is Crumpet Fetch's (`crumpet_fetch::retro`).
 
+use crate::gate::Guarded;
 use crate::marks::renewed;
 use crate::{i18n, App, AppWindow, Layout, RetroFolder, Store};
 use crumpet_fetch::games::Copy;
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::retro::{self, retroarch, Found, Shelf};
-use crumpet_fetch_install::install;
+use crumpet_fetch_install::{cores, install};
 use slint::{ComponentHandle, SharedString};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
 
 /// What the chosen folders held and which RetroArch was here when they were last read;
@@ -18,6 +20,11 @@ use std::sync::Arc;
 pub(crate) struct Retro {
     shelf: Shelf,
     program: Option<retroarch::RetroArch>,
+    /// A core could not be fetched, so the person is told how RetroArch does it.
+    by_hand: bool,
+    /// A test's.
+    #[cfg(test)]
+    stand_in: Option<retroarch::RetroArch>,
     /// Empty at the start, where there is a choice of places.
     at: PathBuf,
 }
@@ -34,12 +41,13 @@ fn home() -> PathBuf {
 }
 
 /// Why a game does not start as things are, and what to do about it; "" where nothing is
-/// known to be in the way.
-fn trouble(program: Option<&retroarch::RetroArch>, game: &Found) -> String {
+/// known to be in the way, or Play puts it right.
+fn trouble(program: Option<&retroarch::RetroArch>, game: &Found, by_hand: bool) -> String {
     let Some(program) = program else {
         return i18n::tr("RetroArch plays this game, and it is not installed.");
     };
     match program.start(game, false) {
+        Err(why) if why.fetch.is_some() && !by_hand => String::new(),
         Err(why) if why.in_retroarch => i18n::tr(&format!(
             "RetroArch has no core for {} games yet. A core is what plays the games of one console. In RetroArch, choose Load Core, then Download a Core, then “{}”.",
             why.system.name, why.get
@@ -57,8 +65,19 @@ fn trouble(program: Option<&retroarch::RetroArch>, game: &Found) -> String {
     }
 }
 
+/// What came of pressing Play.
+enum Answer {
+    Started,
+    /// A core has to go in first, and what goes in here needs the PIN. What it is called.
+    Ask(String),
+}
+
 impl App {
     fn find_retroarch(&self) -> Option<retroarch::RetroArch> {
+        #[cfg(test)]
+        if let Some(stand_in) = self.retro.lock().unwrap().stand_in.clone() {
+            return Some(stand_in);
+        }
         let home = home();
         // (`config` is Crumpet's own folder in the person's.)
         let config = self.dirs.config.parent().unwrap_or(&self.dirs.config);
@@ -108,7 +127,8 @@ impl App {
         let Some(id) = id else { return };
         store.set_game_about(i18n::tr(&format!("Your file: {}", id.key)).into());
         if let Some(game) = self.retro_game(&id) {
-            store.set_game_trouble(trouble(self.retro.lock().unwrap().program.as_ref(), &game).into());
+            let now = self.retro.lock().unwrap();
+            store.set_game_trouble(trouble(now.program.as_ref(), &game, now.by_hand).into());
         }
     }
 
@@ -126,20 +146,42 @@ impl App {
         }
     }
 
+    /// Start one. Where RetroArch has no core for it yet, that is fetched first.
     pub(crate) fn play_retro(self: &Arc<Self>, ui: &AppWindow, id: &AppId, name: &str) {
+        if self.look_at_family("") {
+            return; // (All begins anew, by what was chosen in another app.)
+        }
+        self.play_retro_with(ui, id, name, !self.asks_before_installs());
+    }
+
+    /// The PIN was given for the core this game needs.
+    pub(crate) fn play_with_core(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        let (Some(id), Some(game)) = (AppId::parse(id), self.game(id)) else { return };
+        self.play_retro_with(ui, &id, game.name(), true);
+    }
+
+    fn play_retro_with(self: &Arc<Self>, ui: &AppWindow, id: &AppId, name: &str, may_fetch: bool) {
         let Some(game) = self.retro_game(id) else { return };
         let whole = ui.global::<Store>().get_layout() == Layout::Tv;
         self.say(ui, &format!("Opening {name}…"), false);
         let of = id.to_string();
-        self.job(
+        self.lasting_job(
             move |app| {
                 if !game.path.is_file() {
                     return Err(i18n::tr("The file of this game is not there any more."));
                 }
-                let program = app.find_retroarch();
+                let mut program = app.find_retroarch();
+                let missing = program.as_ref().and_then(|program| program.start(&game, whole).err());
+                if let Some(core) = missing.as_ref().and_then(|why| why.fetch.as_deref()) {
+                    if !may_fetch {
+                        return Ok(Answer::Ask(missing.as_ref().map(|why| why.get.clone()).unwrap_or_default()));
+                    }
+                    app.fetch_core(core, game.system.name)?;
+                    program = app.find_retroarch();
+                }
                 app.retro.lock().unwrap().program = program.clone();
                 let start = program.as_ref().and_then(|program| program.start(&game, whole).ok());
-                let Some(start) = start else { return Err(trouble(program.as_ref(), &game)) };
+                let Some(start) = start else { return Err(trouble(program.as_ref(), &game, true)) };
                 let app = app.clone();
                 // (RetroArch writes down how long a game was played as it ends.)
                 let ended = move |_: u64, ended: bool| {
@@ -148,13 +190,16 @@ impl App {
                     }
                 };
                 let started = install::launch_timed_with(&start.program, &start.args, Box::new(ended));
-                started.map(|_| ()).map_err(|e| i18n::tr(&format!("Couldn't open it. {e}")))
+                started.map(|_| Answer::Started).map_err(|e| i18n::tr(&format!("Couldn't open it. {e}")))
             },
             move |app, ui, answer| match answer {
-                Ok(()) => {
+                Ok(Answer::Started) => {
                     app.played(ui, &of, 0);
                     // (What was in the way before is not any more.)
                     app.show_retro_game(ui);
+                }
+                Ok(Answer::Ask(core)) => {
+                    app.ask_pin(ui, &format!("Enter the PIN to install {core}"), Guarded::Core(of));
                 }
                 Err(why) => {
                     app.show_retro_game(ui);
@@ -162,6 +207,18 @@ impl App {
                 }
             },
         );
+    }
+
+    /// Put in what plays the games of a console, away from the window.
+    fn fetch_core(self: &Arc<Self>, core: &retroarch::CoreToFetch, system: &'static str) -> Result<(), String> {
+        if self.installs.fetching_core.swap(true, SeqCst) {
+            return Err(i18n::tr(&format!("Getting what plays {system} games…")));
+        }
+        self.show_latest(move |app, ui| app.say(ui, &format!("Getting what plays {system} games…"), false));
+        let done = cores::fetch(self.catalog.http(), core, &mut |_, _| true);
+        self.installs.fetching_core.store(false, SeqCst);
+        self.latest().retro.lock().unwrap().by_hand = done.is_err();
+        done.map_err(|e| crate::installing::why(&e, "RetroArch"))
     }
 
     /// RetroArch itself, to get a core in.
@@ -301,5 +358,69 @@ impl App {
             ui.global::<Store>().set_choosing(false);
             ui.global::<Store>().set_finding_game(false);
         }
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+    use crate::tests::{pin, type_pin, with_family};
+    use crate::GateStep;
+    use crumpet_fetch::parental::Family;
+
+    /// One of the person's own games, and a RetroArch from Flathub without a core.
+    fn with_a_game(name: &str, family: &Family) -> (AppWindow, Arc<App>, AppId, PathBuf) {
+        let (ui, app) = with_family("library", family);
+        let place = std::env::temp_dir().join(format!("crumpet-games-retro-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&place);
+        let games = place.join("games");
+        std::fs::create_dir_all(&games).unwrap();
+        std::fs::write(games.join("Moss.nes"), b"").unwrap();
+        std::fs::create_dir_all(place.join("flatpak/app/org.libretro.RetroArch")).unwrap();
+        let program = retroarch::RetroArch::find(&retroarch::Places {
+            home: &place,
+            config: &place.join("config"),
+            flatpak_roots: &[place.join("flatpak")],
+            flatpak: Path::new("/nothing/flatpak"),
+            programs: &[],
+            root: &place,
+        });
+        let shelf = retro::look(&[games]);
+        let id = AppId::new(SourceKind::Retro, shelf.games[0].path.display().to_string());
+        *app.retro.lock().unwrap() = Retro { shelf, program: program.clone(), stand_in: program, ..Retro::default() };
+        (ui, app, id, place)
+    }
+
+    #[test]
+    fn what_play_fetches_asks_for_the_pin_once() {
+        let (ui, app, id, place) = with_a_game("pin", &Family { pin_for_installs: true, ..pin(false) });
+        let store = ui.global::<Store>();
+        app.play_retro(&ui, &id, "Moss");
+        app.play_retro(&ui, &id, "Moss");
+        assert_eq!(store.get_gate(), GateStep::Pin, "{}", store.get_notice());
+        assert!(!place.join(".var").exists(), "nothing goes in before it");
+        type_pin(&store, "0420");
+        assert_eq!(store.get_gate(), GateStep::None, "pressed twice, and one question");
+        std::fs::remove_dir_all(place).unwrap();
+    }
+
+    #[test]
+    fn where_it_cannot_be_fetched_the_person_is_told_how_retroarch_does_it() {
+        let (ui, app, id, place) = with_a_game("failed", &Family::default());
+        let store = ui.global::<Store>();
+        let told = |by_hand: bool| {
+            let game = app.retro_game(&id).unwrap();
+            trouble(app.retro.lock().unwrap().program.as_ref(), &game, by_hand)
+        };
+        assert_eq!(told(false), "", "Play puts it right");
+        // (The demonstration has no such server.)
+        app.play_retro(&ui, &id, "Moss");
+        assert!(store.get_notice_bad() && !store.get_notice().is_empty());
+        assert!(app.retro.lock().unwrap().by_hand && told(true).contains("Load Core"));
+        assert!(!app.installs.fetching_core.load(SeqCst), "and it can be tried again");
+        app.installs.fetching_core.store(true, SeqCst);
+        assert!(app.stays_open(&ui), "the window is not closed over it");
+        app.installs.fetching_core.store(false, SeqCst);
+        std::fs::remove_dir_all(place).unwrap();
     }
 }
