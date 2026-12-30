@@ -32,6 +32,14 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "रेट्रो गेम का फ़ोल्डर जोड़ें"
 
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "सहमत हों और वीडियो दिखाएँ"
+
+msgctxt "AddOnOf"
+msgid "An add-on for {}. It needs that game to be of any use."
+msgstr "{} के लिए एक ऐड-ऑन। इसके काम आने के लिए वह गेम चाहिए।"
+
 msgctxt "PickButtons"
 msgid "Another one"
 msgstr "कोई और"
@@ -104,6 +112,14 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "खोज साफ़ करें"
 
+msgctxt "CompareStores"
+msgid "Close the comparison"
+msgstr "तुलना बंद करें"
+
+msgctxt "CompareStores"
+msgid "Compare the stores"
+msgstr "स्टोर की तुलना करें"
+
 msgctxt "EpicCard"
 msgid "Confirm signing out of Epic"
 msgstr "Epic से साइन आउट करने की पुष्टि करें"
@@ -139,6 +155,38 @@ msgstr "डाउनलोड की जाँच"
 msgctxt "Marks"
 msgid "Dropped"
 msgstr "छोड़ दिया"
+
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "हर वीडियो YouTube पर खुलता है।"
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "हर वीडियो YouTube पर खुलता है।"
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "हर स्ट्रीम वहीं खुलती है जहाँ वह चल रही है। Crumpet में कोई इन्हें न चुनता है, न जाँचता है।"
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "हर स्ट्रीम वहीं खुलती है जहाँ वह चल रही है। Crumpet में कोई इन्हें न चुनता है, न जाँचता है।"
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "{n} दिन बाकी"
+msgstr[1] "{n} दिन बाकी"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "{n} घंटा बाकी"
+msgstr[1] "{n} घंटे बाकी"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "एक घंटे के भीतर समाप्त"
 
 msgctxt "AppWindow"
 msgid "Everything shown works here"
@@ -188,9 +236,33 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "ये उनके अपने विवरण से खोजे गए हैं, इसलिए कुछ काफ़ी अलग हो सकते हैं।"
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "मुफ़्त"
+
+msgctxt "Said"
+msgid "Free"
+msgstr "मुफ़्त"
+
 msgctxt "PcCard"
 msgid "Free and open source, for a PC with the free program Sunshine."
 msgstr "मुफ़्त और ओपन सोर्स, ऐसे PC के लिए जिस पर मुफ़्त प्रोग्राम Sunshine हो।"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "सीमित समय के लिए मुफ़्त"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "सीमित समय के लिए मुफ़्त"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "चैनल {} से। हर वीडियो YouTube पर खुलता है।"
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "चैनल {} से। हर वीडियो YouTube पर खुलता है।"
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -280,6 +352,10 @@ msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "अगर आपका Steam ऐप इसी फ़ोन पर है, तो वहाँ साइन-इन को मंज़ूरी दें।"
 
+msgctxt "InstallWith"
+msgid "Install"
+msgstr "इंस्टॉल करें"
+
 msgctxt "GamePage"
 msgid "Install RetroArch"
 msgstr "RetroArch इंस्टॉल करें"
@@ -363,6 +439,22 @@ msgstr "लाइब्रेरी"
 msgctxt "SettingsPage"
 msgid "Light"
 msgstr "हल्का"
+
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "अभी {} पर लाइव"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "अभी {} पर लाइव"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "अभी {} और {} पर लाइव"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "अभी {} और {} पर लाइव"
 
 msgctxt "ProblemLine"
 msgid "More info"
@@ -511,6 +603,10 @@ msgstr "लाइब्रेरी खोलें"
 msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "लाइब्रेरी खोलें"
+
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "{} खोलें"
 
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
@@ -676,6 +772,10 @@ msgctxt "RetroCard"
 msgid "Remove"
 msgstr "हटाएँ"
 
+msgctxt "GatePage"
+msgid "Replace it"
+msgstr "बदलें"
+
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "रेट्रो गेम"
@@ -720,6 +820,14 @@ msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "स्कैन हो गया। Steam ऐप में इसे मंज़ूर करें।"
 
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "बाईं ओर स्क्रॉल करें"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "दाईं ओर स्क्रॉल करें"
+
 msgctxt "Keys"
 msgid "Search"
 msgstr "खोजें"
@@ -756,6 +864,10 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "अपने गेम में खोजें"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "सभी {} देखें"
+
 msgctxt "Shelves"
 msgid "See all {}"
 msgstr "सभी {} देखें"
@@ -779,6 +891,10 @@ msgstr "{} का पेज देखें"
 msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "{} का पेज देखें"
+
+msgctxt "CanRun"
+msgid "Select to compare it with this computer"
+msgstr "इस कंप्यूटर से तुलना करने के लिए चुनें"
 
 msgctxt "AppWindow"
 msgid "Settings"
@@ -1008,9 +1124,21 @@ msgctxt "Lists"
 msgid "The new list’s name"
 msgstr "नई सूची का नाम"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "इसे बनाने वालों के नए वीडियो यहाँ दिखाए जा सकते हैं। Crumpet का सर्वर इन्हें YouTube से माँगता है, और इनकी तस्वीरें YouTube से आती हैं, जिससे उसे इस डिवाइस का नेटवर्क पता मिल जाता है। आगे बढ़ने पर आप YouTube की सेवा की शर्तों से सहमत होते हैं। वीडियो के नीचे आप यह सहमति वापस ले सकते हैं।"
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "इसे बनाने वालों के नए वीडियो यहाँ दिखाए जा सकते हैं। Crumpet का सर्वर इन्हें YouTube से माँगता है, और इनकी तस्वीरें YouTube से आती हैं, जिससे उसे इस डिवाइस का नेटवर्क पता मिल जाता है। आगे बढ़ने पर आप YouTube की सेवा की शर्तों से सहमत होते हैं। वीडियो के नीचे आप यह सहमति वापस ले सकते हैं।"
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "अगली पसंद"
+
+msgctxt "CompareStores"
+msgid "The same at each store: {}"
+msgstr "हर स्टोर पर एक जैसा: {}"
 
 msgctxt "StoreCard"
 msgid "The sign-in page is opening in Crumpet Browser."
@@ -1076,13 +1204,41 @@ msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "अपडेट"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "आम तौर पर सशुल्क, और एक बार लेने पर आपके"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "आम तौर पर सशुल्क, और एक बार लेने पर आपके"
+
 msgctxt "Cost"
+msgid "Usually {}"
+msgstr "सामान्य कीमत {}"
+
+msgctxt "Said"
+msgid "Usually {}"
+msgstr "सामान्य कीमत {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "सामान्य कीमत {}"
 
 msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Valve का अपना ऐप, ऐसे PC के लिए जिस पर Steam चल रहा हो।"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube पर वीडियो"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube पर वीडियो"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube पर वीडियो"
 
 msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
@@ -1095,6 +1251,14 @@ msgstr "आपका इंतज़ार है। यह पेज अपन�
 msgctxt "Marks"
 msgid "Want to play"
 msgstr "खेलना है"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "{} को {} पर देखें"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "{} को {} पर देखें"
 
 msgctxt "Notice"
 msgid "Welcome to Crumpet Games"
@@ -1123,6 +1287,10 @@ msgstr "आपका फ़ोन जो भेजता है वह इस �
 msgctxt "Folders"
 msgid "Where are they?"
 msgstr "वे कहाँ हैं?"
+
+msgctxt "Folders"
+msgid "Where is the game?"
+msgstr "गेम कहाँ है?"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"

@@ -12,6 +12,7 @@ use crumpet_fetch::library::{Files, Library, Opened};
 use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::parental::Family;
 use crumpet_fetch::platform::{Os, Platform};
+use crumpet_fetch::switches::Switches;
 use crumpet_fetch_accounts::secrets::Keeper;
 use crumpet_fetch_install::sign_in::Shop;
 use settings::Settings;
@@ -22,17 +23,20 @@ use std::sync::{Arc, Mutex};
 slint::include_modules!();
 
 mod accounts;
+mod add_ons;
 mod adults;
 mod alike;
 #[cfg(target_os = "android")]
 mod android;
 mod choose;
+mod compare;
 mod demo;
 mod family;
 mod find;
 mod fonts;
 mod front;
 mod gate;
+mod gifts;
 mod i18n;
 mod installing;
 mod marks;
@@ -44,26 +48,30 @@ mod settings;
 mod shelf;
 mod sofa;
 mod sounds;
+mod strength;
 mod welcome;
 
 /// The stores games are looked for in: those with games for this device.
 pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
     match os {
-        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::XboxCloud],
+        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid],
         _ => &[
             SourceKind::Steam,
             SourceKind::Gog,
             SourceKind::Epic,
-            SourceKind::Amazon,
             SourceKind::Launchers,
-            SourceKind::XboxCloud,
             SourceKind::Flathub,
+            SourceKind::FreeToGame,
         ],
     }
 }
 
-/// What the library is made of: those, and the person's own files. (On Android,
-/// also the games that came from neither store, and those the person has at Steam.)
+/// Where what other players made for a game is from. Neither is looked for games in.
+const ADD_ONS: [SourceKind; 2] = [SourceKind::AddOns, SourceKind::GitHub];
+
+/// What the library is made of: those, the person's own files, and what other programs or
+/// stores put on the device. (On Android, also the games that came from neither store, and
+/// those the person has at Steam.)
 pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
     match os {
         Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::Own, SourceKind::Steam],
@@ -71,16 +79,24 @@ pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
             SourceKind::Steam,
             SourceKind::Gog,
             SourceKind::Epic,
-            SourceKind::Amazon,
             SourceKind::Flathub,
+            SourceKind::Itch,
+            SourceKind::Amazon,
+            SourceKind::Elsewhere,
             SourceKind::Retro,
         ],
     }
 }
 
+/// Is this one offered as a choice only while there is a game of it?
+pub(crate) fn only_with_games(os: Os, shelf: SourceKind) -> bool {
+    use SourceKind::{Amazon, Elsewhere, Itch, Retro, Steam};
+    matches!(shelf, Retro | Elsewhere | Amazon | Itch) || (os == Os::Android && shelf == Steam)
+}
+
 /// Is all this store has free, though it names no price?
 pub(crate) fn always_free(store: SourceKind) -> bool {
-    matches!(store, SourceKind::Flathub | SourceKind::FDroid)
+    matches!(store, SourceKind::Flathub | SourceKind::FDroid | SourceKind::FreeToGame | SourceKind::AddOns)
 }
 
 /// How it was started.
@@ -185,13 +201,15 @@ pub(crate) struct App {
     /// Counts games gone past in the TV layout, so that only one rested on is shown whole.
     peeks: std::sync::atomic::AtomicUsize,
     typing: Mutex<sofa::Typing>,
-    keeper: Keeper,
+    keeper: Arc<Keeper>,
     gog_play: crumpet_fetch_install::gog_play::GogPlay,
     /// Every game the person has, by name.
     games: Mutex<Vec<Game>>,
     wanted: Mutex<(Wanted, Order)>,
     /// Which of the library's chips for marks and lists is on.
     marked: Mutex<Option<marks::Chip>>,
+    /// The stores its games can be narrowed to.
+    shelves: Mutex<Vec<SourceKind>>,
     /// What a game to play is picked by.
     picking: Mutex<marks::Picking>,
     retro: Mutex<retro::Retro>,
@@ -200,6 +218,8 @@ pub(crate) struct App {
     found: Mutex<Vec<crumpet_fetch::model::AppSummary>>,
     /// Games like the one whose page is open, and the pages it was opened from.
     alike: Mutex<alike::Alike>,
+    /// What there is to add to it.
+    add_ons: Mutex<add_ons::AddOns>,
     trail: Mutex<Vec<alike::Page>>,
     /// The words it was found with.
     looked_for: Mutex<String>,
@@ -207,6 +227,11 @@ pub(crate) struct App {
     front: Mutex<front::Front>,
     /// What was learnt of the games on it, one by one.
     extras: Mutex<std::collections::HashMap<crumpet_fetch::model::AppId, front::Extra>>,
+    /// What the stores give away just now, and which time it was asked.
+    gifts: Mutex<Vec<crumpet_fetch::giveaways::Giveaway>>,
+    gift_turn: std::sync::atomic::AtomicUsize,
+    /// What was found out of the game whose page is open, beside what its store says.
+    looked: Mutex<strength::Looked>,
     /// What is known of the game whose page is open.
     told: Mutex<choose::Told>,
     /// Keys pressed while an arrow is being followed.
@@ -286,13 +311,10 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     crumpet_kit::gamepad::listen(&ui, |ui: &AppWindow| ui.global::<Store>().get_gamepad().then_some(true));
     let timer = options.screenshot.clone().map(|path| take_picture(&ui, path));
     let ran = ui.run();
-    // (Nobody could tell Amazon later. Opened again meanwhile, it is a new start.)
     #[cfg(not(target_os = "android"))]
-    crumpet_fetch_install::nile::closing(|| {
-        if let Some(note) = note {
-            let _ = std::fs::remove_file(note);
-        }
-    });
+    if let Some(note) = note {
+        let _ = std::fs::remove_file(note);
+    }
     ran?;
     drop(timer);
     Ok(())
@@ -388,6 +410,7 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     }
     let app = begin(&ui, options, None);
     app.finish_signing_out(&ui);
+    app.forget_amazon();
     app.ask_what_is_owned();
     // (Where that is still to be asked, looking begins with the answer.)
     if !app.asks_about_family() {
@@ -480,7 +503,7 @@ impl App {
         } else {
             secrets::open(&dirs.config, &library.sign_ins.keys_id)
         };
-        let keeper = Keeper::new(vault);
+        let keeper = Arc::new(Keeper::new(vault));
         // Into a copy, which is let go: what the keyring holds must never reach the library
         // file, and all that is wanted of it here is GOG's key, asked for when a game starts.
         keeper.fill(&mut library.sign_ins.clone(), secrets::AT_START);
@@ -491,8 +514,11 @@ impl App {
                 Catalog::live_for(platform.clone(), None, &dirs, &country)
             }
         };
-        catalog.disabled =
-            catalog.available_sources().into_iter().filter(|kind| !stores(platform.os).contains(kind)).collect();
+        // (What the person switched off, in whichever Crumpet app, is off here too.)
+        let off = if options.demo { Vec::new() } else { Switches::look(&files.library).disabled() };
+        let not_here = |kind: &SourceKind| !stores(platform.os).contains(kind) && !ADD_ONS.contains(kind);
+        catalog.only_add_ons = ADD_ONS.to_vec();
+        catalog.disabled = catalog.available_sources().into_iter().filter(not_here).chain(off).collect();
         catalog.set_parental(family.policy());
         catalog.set_language(i18n::language());
         catalog.use_flatpak(dirs.flatpak_roots.clone(), i18n::language());
@@ -534,15 +560,20 @@ impl App {
             games: Mutex::default(),
             wanted: Mutex::default(),
             marked: Mutex::default(),
+            shelves: Mutex::default(),
             picking: Mutex::default(),
             retro: Mutex::default(),
             pictures: Default::default(),
             found: Mutex::default(),
             alike: Mutex::default(),
+            add_ons: Mutex::default(),
             trail: Mutex::default(),
             looked_for: Mutex::default(),
             front: Mutex::default(),
             extras: Mutex::default(),
+            gifts: Mutex::default(),
+            gift_turn: Default::default(),
+            looked: Mutex::default(),
             told: Mutex::default(),
             waiting: Mutex::default(),
             asked: Default::default(),
@@ -554,6 +585,22 @@ impl App {
             next: Mutex::default(),
             notices: Default::default(),
         })
+    }
+
+    /// Crumpet's apps have nothing to do with Amazon's games any more: a sign-in made in an
+    /// earlier Crumpet Market is taken back, once.
+    fn forget_amazon(&self) {
+        #[cfg(not(target_os = "android"))]
+        if !self.demo && self.unreadable.is_none() {
+            let library = self.library.lock().unwrap().0.clone();
+            crumpet_fetch_install::nile::forget_amazon(&self.dirs, &self.files.library, &library, &self.keeper, |_| ());
+        }
+    }
+
+    /// May this place be asked about games? (What the person said in any Crumpet app counts,
+    /// also while this one is open.)
+    pub(crate) fn asks(&self, place: &str) -> bool {
+        self.demo || Switches::look(&self.files.library).asks(place)
     }
 
     /// What another Crumpet app wrote to the library since it was last read: a game
@@ -752,6 +799,7 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_search, |app, words| app.find(&words));
     on!(on_set_kind, |app, kind| app.set_kind(kind));
     on!(on_open_shelf, |app, at| app.open_shelf(at));
+    on!(on_compare, |app| app.compare());
     on!(on_set_sounds, |app, on| app.set_sounds(on));
     on!(on_welcome_done, |app| app.welcome_done());
     ui.global::<Sounds>().on_play({
@@ -780,7 +828,7 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_set_who, |app, who| app.narrow(|wanted, _| wanted.players = shelf::who(who)));
     on!(on_set_order, |app, order| app.narrow(|_, now| *now = shelf::order(order)));
     on!(on_set_store, |app, at| app
-        .narrow(|wanted, _| wanted.source = shelves(app.platform.os).get(at as usize).copied()));
+        .narrow(|wanted, _| wanted.source = app.shelves.lock().unwrap().get(at as usize).copied()));
     on!(on_choose_folder, |app| app.choose_folder());
     on!(on_choose_into, |app, row| app.choose_into(row));
     on!(on_choose_up, |app| app.choose_up());

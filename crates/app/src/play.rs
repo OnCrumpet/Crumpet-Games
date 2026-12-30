@@ -98,6 +98,9 @@ impl App {
         }
         self.catch_up();
         let copy = game.first().clone();
+        if let Some(through) = copy.through.clone() {
+            return self.play_through(&ui, &copy.id.to_string(), &name, through);
+        }
         if copy.id.source == SourceKind::Retro {
             return self.play_retro(&ui, &copy.id, &name);
         }
@@ -129,6 +132,33 @@ impl App {
             }
             Err(e) => self.say(&ui, &format!("Couldn't open it: {e}"), true),
         }
+    }
+
+    /// A game another program has: started as that program starts it.
+    fn play_through(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        id: &str,
+        name: &str,
+        through: crumpet_fetch::elsewhere::Through,
+    ) {
+        self.say(ui, &format!("Opening {name}…"), false);
+        let (id, name) = (id.to_string(), name.to_string());
+        self.job(
+            move |app| {
+                let library = app.library.lock().unwrap().0.clone();
+                let start = crumpet_fetch::elsewhere::start(&app.other_programs(&library), &through)?;
+                install::launch_through(&start)
+            },
+            move |app, ui, answer: Result<()>| match answer {
+                Ok(()) => app.played(ui, &id, 0),
+                Err(e) => {
+                    let told = e.told(&name);
+                    app.say(ui, &format!("{} {}", i18n::tr(&told.summary), i18n::tr(&told.detail)), true)
+                    // (not shown)
+                }
+            },
+        );
     }
 
     fn play_gog(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
@@ -208,7 +238,7 @@ impl App {
         self.job(
             move |app| {
                 let words = match of_epic {
-                    true => install::epic::words_for(&app.dirs, &app.keeper, &program),
+                    true => install::epic::words_for(&app.dirs, app.keeper.as_ref(), &program),
                     false => Vec::new(),
                 };
                 let (app, timed) = (app.clone(), id);

@@ -32,6 +32,14 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "Добавить папку с ретроиграми"
 
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "Принять и показать видео"
+
+msgctxt "AddOnOf"
+msgid "An add-on for {}. It needs that game to be of any use."
+msgstr "Дополнение для {}. Без этой игры оно бесполезно."
+
 msgctxt "PickButtons"
 msgid "Another one"
 msgstr "Другую"
@@ -104,6 +112,14 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "Очистить поиск"
 
+msgctxt "CompareStores"
+msgid "Close the comparison"
+msgstr "Закрыть сравнение"
+
+msgctxt "CompareStores"
+msgid "Compare the stores"
+msgstr "Сравнить магазины"
+
 msgctxt "EpicCard"
 msgid "Confirm signing out of Epic"
 msgstr "Подтвердить выход из Epic"
@@ -139,6 +155,40 @@ msgstr "Проверка загрузки"
 msgctxt "Marks"
 msgid "Dropped"
 msgstr "Брошено"
+
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "Каждое открывается на YouTube."
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "Каждое открывается на YouTube."
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "Каждая трансляция открывается там, где идёт. Никто в Crumpet их не выбирает и не проверяет."
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "Каждая трансляция открывается там, где идёт. Никто в Crumpet их не выбирает и не проверяет."
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "Ещё {n} день"
+msgstr[1] "Ещё {n} дня"
+msgstr[2] "Ещё {n} дней"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "Ещё {n} час"
+msgstr[1] "Ещё {n} часа"
+msgstr[2] "Ещё {n} часов"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "Меньше часа"
 
 msgctxt "AppWindow"
 msgid "Everything shown works here"
@@ -188,9 +238,33 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "Найдены по их собственным описаниям, поэтому некоторые могут сильно отличаться."
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "Бесплатно"
+
+msgctxt "Said"
+msgid "Free"
+msgstr "Бесплатно"
+
 msgctxt "PcCard"
 msgid "Free and open source, for a PC with the free program Sunshine."
 msgstr "Бесплатно и с открытым кодом, для ПК с бесплатной программой Sunshine."
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "Бесплатно ограниченное время"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "Бесплатно ограниченное время"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "С канала {}. Каждое открывается на YouTube."
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "С канала {}. Каждое открывается на YouTube."
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -280,6 +354,10 @@ msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "Если приложение Steam установлено на этом телефоне, подтвердите вход в нём."
 
+msgctxt "InstallWith"
+msgid "Install"
+msgstr "Установить"
+
 msgctxt "GamePage"
 msgid "Install RetroArch"
 msgstr "Установить RetroArch"
@@ -363,6 +441,22 @@ msgstr "Библиотека"
 msgctxt "SettingsPage"
 msgid "Light"
 msgstr "Светлая"
+
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "Сейчас в эфире: {}"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "Сейчас в эфире: {}"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "Сейчас в эфире: {} и {}"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "Сейчас в эфире: {} и {}"
 
 msgctxt "ProblemLine"
 msgid "More info"
@@ -511,6 +605,10 @@ msgstr "Открыть библиотеку"
 msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "Открыть библиотеку"
+
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "Открыть {}"
 
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
@@ -676,6 +774,10 @@ msgctxt "RetroCard"
 msgid "Remove"
 msgstr "Убрать"
 
+msgctxt "GatePage"
+msgid "Replace it"
+msgstr "Заменить"
+
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "Ретроигры"
@@ -720,6 +822,14 @@ msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "Отсканировано. Подтвердите вход в приложении Steam."
 
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "Прокрутить влево"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "Прокрутить вправо"
+
 msgctxt "Keys"
 msgid "Search"
 msgstr "Поиск"
@@ -756,6 +866,10 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "Поиск по вашим играм"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "Все {}"
+
 msgctxt "Shelves"
 msgid "See all {}"
 msgstr "Все {}"
@@ -779,6 +893,10 @@ msgstr "Открыть страницу {}"
 msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "Открыть страницу {}"
+
+msgctxt "CanRun"
+msgid "Select to compare it with this computer"
+msgstr "Выберите, чтобы сравнить с этим компьютером"
 
 msgctxt "AppWindow"
 msgid "Settings"
@@ -1008,9 +1126,21 @@ msgctxt "Lists"
 msgid "The new list’s name"
 msgstr "Название нового списка"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "Здесь можно показывать новые видео создателей. Сервер Crumpet запрашивает их у YouTube, а изображения приходят с YouTube, который при этом узнаёт сетевой адрес этого устройства. Продолжая, вы принимаете условия использования YouTube. Отозвать согласие можно под видео."
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "Здесь можно показывать новые видео создателей. Сервер Crumpet запрашивает их у YouTube, а изображения приходят с YouTube, который при этом узнаёт сетевой адрес этого устройства. Продолжая, вы принимаете условия использования YouTube. Отозвать согласие можно под видео."
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "Следующая рекомендация"
+
+msgctxt "CompareStores"
+msgid "The same at each store: {}"
+msgstr "Одинаково во всех магазинах: {}"
 
 msgctxt "StoreCard"
 msgid "The sign-in page is opening in Crumpet Browser."
@@ -1076,13 +1206,41 @@ msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Обновления"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "Обычно платно, а полученное остаётся у вас"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "Обычно платно, а полученное остаётся у вас"
+
 msgctxt "Cost"
+msgid "Usually {}"
+msgstr "Обычная цена: {}"
+
+msgctxt "Said"
+msgid "Usually {}"
+msgstr "Обычная цена: {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "Обычная цена: {}"
 
 msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Приложение самой Valve, для ПК с запущенным Steam."
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "Видео на YouTube"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "Видео на YouTube"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "Видео на YouTube"
 
 msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
@@ -1095,6 +1253,14 @@ msgstr "Ждём вас. Эта страница обновится сама."
 msgctxt "Marks"
 msgid "Want to play"
 msgstr "Хочу сыграть"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "Смотреть {} на {}"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "Смотреть {} на {}"
 
 msgctxt "Notice"
 msgid "Welcome to Crumpet Games"
@@ -1123,6 +1289,10 @@ msgstr "То, что отправляет телефон, запечатано �
 msgctxt "Folders"
 msgid "Where are they?"
 msgstr "Где они?"
+
+msgctxt "Folders"
+msgid "Where is the game?"
+msgstr "Где игра?"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"

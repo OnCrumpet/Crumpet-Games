@@ -84,9 +84,6 @@ pub(crate) fn facts(told: &Told, installed: bool, now: u64) -> Vec<Fact> {
     if told.standing.inside.purchases {
         say(i18n::tr("Purchases"), i18n::tr("offered in the game"), Tone::Plain);
     }
-    if told.standing.inside.ads {
-        say(i18n::tr("Ads"), i18n::tr("shown in the game"), Tone::Plain);
-    }
     // (A store's "Everyone" is kept as an age of six or less: nothing to say of it.)
     if let Some(age) = game.min_age.filter(|age| *age > 6) {
         say(format!("{age}+"), i18n::tr("age rating"), Tone::Plain);
@@ -171,7 +168,7 @@ pub(crate) fn ends(when: Option<u64>, now: u64) -> String {
 }
 
 /// What the place that has it is called: a maker's launcher by its own name, a store by its.
-fn at(copy: &AppSummary) -> String {
+pub(crate) fn at(copy: &AppSummary) -> String {
     match copy.id.source {
         SourceKind::Launchers => copy.origin.clone(),
         _ => None,
@@ -268,7 +265,10 @@ impl App {
         ui.global::<Store>().set_game_shot(0);
         ui.global::<Store>().set_game_asking(true);
         self.show_alike(ui, Default::default());
+        self.show_add_ons(ui, Default::default());
+        self.show_looked(ui, Default::default());
         self.tell(ui, known);
+        self.offer_to_compare(ui);
         self.job(
             move |app| app.learn(&ids),
             move |app, ui, told| {
@@ -297,9 +297,15 @@ impl App {
                 }
             }
             Some(game) => {
-                let others = told.elsewhere.iter().map(|copy| copy.id.clone()).collect();
-                self.look_for_alike(game.clone(), others);
+                let others: Vec<AppId> = told.elsewhere.iter().map(|copy| copy.id.clone()).collect();
+                self.look_into(game.clone(), &others);
+                self.look_for_add_ons(game.id.clone(), &others);
+                // (Nobody looks for add-ons like another.)
+                if !crumpet_fetch_install::community::is_one(&game.id) {
+                    self.look_for_alike(game.clone(), others);
+                }
                 self.tell(ui, told);
+                self.offer_to_compare(ui);
             }
             None if self.demo => {}
             None => self.say(ui, "The store did not answer, so what it says of this game is missing.", true),
@@ -311,7 +317,10 @@ impl App {
         self.asked.fetch_add(1, SeqCst);
         ui.global::<Store>().set_game_asking(false);
         self.show_alike(ui, Default::default());
+        self.show_add_ons(ui, Default::default());
+        self.show_looked(ui, Default::default());
         self.tell(ui, Told::default());
+        self.offer_to_compare(ui);
     }
 
     fn learn(self: &Arc<Self>, ids: &[AppId]) -> Told {
@@ -321,13 +330,11 @@ impl App {
         }
         let language = i18n::language();
         let catalog = &self.catalog;
-        // Of a game GOG, Epic or Amazon has, Steam says more, where it has it too.
-        let there = Some(id)
-            .filter(|id| matches!(id.source, SourceKind::Gog | SourceKind::Epic | SourceKind::Amazon))
-            .and_then(|id| {
-                let game = catalog.source_summary(id).ok()?;
-                self.other_copies(&game).into_iter().map(|copy| copy.id).find(|id| id.source == SourceKind::Steam)
-            });
+        // Of a game GOG or Epic has, Steam says more, where it has it too.
+        let there = Some(id).filter(|id| matches!(id.source, SourceKind::Gog | SourceKind::Epic)).and_then(|id| {
+            let game = catalog.source_summary(id).ok()?;
+            self.other_copies(&game).into_iter().map(|copy| copy.id).find(|id| id.source == SourceKind::Steam)
+        });
         let id = there.as_ref().unwrap_or(id);
         self.load_ratings();
         std::thread::scope(|scope| {
@@ -340,6 +347,7 @@ impl App {
                 game
             });
             let proton = game.as_ref().filter(|game| game.through_proton && id.source == SourceKind::Steam);
+            let proton = proton.filter(|_| self.asks(crumpet_fetch::switches::PROTONDB));
             let proton = proton.and_then(|_| {
                 let found = crumpet_fetch::meta::protondb::of_steam_game(catalog.http().as_ref(), &id.key);
                 found.ok().flatten().map(|found| crumpet_fetch::meta::protondb::tier_label(&found.tier).to_string())
@@ -386,6 +394,7 @@ impl App {
     pub(crate) fn tell_again(self: &Arc<Self>, ui: &AppWindow) {
         let told = self.told.lock().unwrap().clone();
         self.show_told(ui, &told);
+        self.show_looked_again(ui);
     }
 
     fn show_told(self: &Arc<Self>, ui: &AppWindow, told: &Told) {

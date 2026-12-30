@@ -68,14 +68,13 @@ fn a_games_facts_say_what_is_known_and_colour_what_speaks_for_or_against_it() {
     game.id = crumpet_fetch::model::AppId::new(SourceKind::GooglePlay, "org.example.moss");
     (game.downloads, game.min_age) = (Some(500_000_000), Some(12));
     let mut phone = choose::Told { game: Some(game), ..Default::default() };
-    phone.standing.inside = crumpet_fetch::standing::Inside { ads: true, purchases: false };
+    phone.standing.inside = crumpet_fetch::standing::Inside { purchases: true };
     let facts = said(&phone, false);
     assert!(
         facts.contains(&fact("500M+", "installs", Tone::Plain))
             && facts.contains(&fact("12+", "age rating", Tone::Plain))
     );
-    assert!(facts.contains(&fact("Ads", "shown in the game", Tone::Plain)));
-    assert!(!facts.iter().any(|(value, ..)| value == "Purchases"));
+    assert!(facts.contains(&fact("Purchases", "offered in the game", Tone::Plain)));
     phone.game.as_mut().unwrap().min_age = Some(6);
     assert!(!said(&phone, false).iter().any(|(_, about, _)| about == "age rating"), "for everyone");
 }

@@ -23,6 +23,8 @@ pub(crate) enum Guarded {
     /// Something a game needs, which waits in `installing.rs`; and the licences of an install.
     Bring,
     Accept,
+    /// Something is where an add-on goes, and is moved away for it (`add_ons.rs`).
+    Replace,
     /// Show the person's own games for adults in family mode.
     ShowAdults,
 }
@@ -124,6 +126,11 @@ impl App {
         self.ask(ui, GateStep::Agree, &title, licences, Guarded::Accept);
     }
 
+    /// An add-on would take the place of something that no Crumpet app put there.
+    pub(crate) fn ask_to_replace(self: &Arc<Self>, ui: &AppWindow, there: &str, why: &str) {
+        self.ask(ui, GateStep::Replace, &i18n::tr(&format!("Replace {there}?")), why, Guarded::Replace);
+    }
+
     fn ask(&self, ui: &AppWindow, step: GateStep, title: &str, text: &str, waiting: Guarded) {
         if self.gates.waiting.lock().unwrap().is_some() {
             let later = (step, title.to_string(), text.to_string(), waiting);
@@ -163,6 +170,7 @@ impl App {
             match self.close_gate(&ui) {
                 Some(Guarded::Accept) => self.not_accepted(&ui),
                 Some(Guarded::Bring) => self.not_brought(),
+                Some(Guarded::Replace) => self.not_replaced(),
                 _ => {}
             }
             self.ask_next(&ui);
@@ -177,6 +185,13 @@ impl App {
             match yes {
                 true => self.accepted(&ui),
                 false => self.not_accepted(&ui),
+            }
+            return self.ask_next(&ui);
+        }
+        if waiting == Some(Guarded::Replace) {
+            match yes {
+                true => self.replace(&ui),
+                false => self.not_replaced(),
             }
             return self.ask_next(&ui);
         }
@@ -247,6 +262,7 @@ impl App {
             Some(Guarded::Uninstall(id)) => self.uninstall_now(&id),
             Some(Guarded::Bring) => self.bring_now(ui),
             Some(Guarded::Accept) => self.accepted(ui),
+            Some(Guarded::Replace) => self.replace(ui),
             Some(Guarded::ShowAdults) => {
                 self.gates.shown.store(true, SeqCst);
                 self.show_family(ui);

@@ -253,6 +253,7 @@ impl App {
         self.retro.lock().unwrap().at = at;
         if let Some(ui) = self.ui.upgrade() {
             self.show_choosing(&ui);
+            ui.global::<Store>().set_finding_game(self.installs.finding.lock().unwrap().is_some());
             ui.global::<Store>().set_choosing(true);
         }
     }
@@ -283,6 +284,9 @@ impl App {
         if at.as_os_str().is_empty() {
             return;
         }
+        if self.installs.finding.lock().unwrap().is_some() {
+            return self.found_the_game(at);
+        }
         self.stop_choosing();
         self.change_retro(|folders| {
             if !folders.contains(&at) {
@@ -292,6 +296,7 @@ impl App {
     }
 
     pub(crate) fn stop_choosing(&self) {
+        *self.installs.finding.lock().unwrap() = None;
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_choosing(false);
         }

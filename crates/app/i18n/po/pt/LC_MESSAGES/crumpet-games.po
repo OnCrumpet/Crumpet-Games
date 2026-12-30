@@ -32,6 +32,14 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "Adicionar uma pasta de jogos retrô"
 
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "Concordar e mostrar vídeos"
+
+msgctxt "AddOnOf"
+msgid "An add-on for {}. It needs that game to be of any use."
+msgstr "Um complemento para {}. Precisa desse jogo para ter utilidade."
+
 msgctxt "PickButtons"
 msgid "Another one"
 msgstr "Outro"
@@ -104,6 +112,14 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "Limpar busca"
 
+msgctxt "CompareStores"
+msgid "Close the comparison"
+msgstr "Fechar a comparação"
+
+msgctxt "CompareStores"
+msgid "Compare the stores"
+msgstr "Comparar as lojas"
+
 msgctxt "EpicCard"
 msgid "Confirm signing out of Epic"
 msgstr "Confirmar a saída da Epic"
@@ -139,6 +155,38 @@ msgstr "Verificação do download"
 msgctxt "Marks"
 msgid "Dropped"
 msgstr "Abandonado"
+
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "Cada um abre no YouTube."
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "Cada um abre no YouTube."
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "Cada uma abre onde é transmitida. Ninguém no Crumpet as escolhe nem as verifica."
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "Cada uma abre onde é transmitida. Ninguém no Crumpet as escolhe nem as verifica."
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "Termina em {n} dia"
+msgstr[1] "Termina em {n} dias"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "Termina em {n} hora"
+msgstr[1] "Termina em {n} horas"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "Menos de uma hora"
 
 msgctxt "AppWindow"
 msgid "Everything shown works here"
@@ -188,9 +236,33 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "Encontrados pelo que dizem de si mesmos, então alguns podem ser bem diferentes."
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "Grátis"
+
+msgctxt "Said"
+msgid "Free"
+msgstr "Grátis"
+
 msgctxt "PcCard"
 msgid "Free and open source, for a PC with the free program Sunshine."
 msgstr "Gratuito e de código aberto, para um PC com o programa gratuito Sunshine."
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "Grátis por tempo limitado"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "Grátis por tempo limitado"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "Do canal {}. Cada um abre no YouTube."
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "Do canal {}. Cada um abre no YouTube."
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -280,6 +352,10 @@ msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "Se este é o celular com o seu app da Steam, aprove o login nele."
 
+msgctxt "InstallWith"
+msgid "Install"
+msgstr "Instalar"
+
 msgctxt "GamePage"
 msgid "Install RetroArch"
 msgstr "Instalar o RetroArch"
@@ -363,6 +439,22 @@ msgstr "Biblioteca"
 msgctxt "SettingsPage"
 msgid "Light"
 msgstr "Claro"
+
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "Ao vivo agora na {}"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "Ao vivo agora na {}"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "Ao vivo agora na {} e na {}"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "Ao vivo agora na {} e na {}"
 
 msgctxt "ProblemLine"
 msgid "More info"
@@ -511,6 +603,10 @@ msgstr "Abrir a biblioteca"
 msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "Abrir a biblioteca"
+
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "Abrir {}"
 
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
@@ -676,6 +772,10 @@ msgctxt "RetroCard"
 msgid "Remove"
 msgstr "Remover"
 
+msgctxt "GatePage"
+msgid "Replace it"
+msgstr "Substituir"
+
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "Jogos retrô"
@@ -720,6 +820,14 @@ msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "Escaneado. Aprove no app Steam."
 
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "Rolar para a esquerda"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "Rolar para a direita"
+
 msgctxt "Keys"
 msgid "Search"
 msgstr "Buscar"
@@ -756,6 +864,10 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "Buscar nos seus jogos"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "Ver todos os {}"
+
 msgctxt "Shelves"
 msgid "See all {}"
 msgstr "Ver todos os {}"
@@ -779,6 +891,10 @@ msgstr "Ver a página de {}"
 msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "Ver a página de {}"
+
+msgctxt "CanRun"
+msgid "Select to compare it with this computer"
+msgstr "Selecione para comparar com este computador"
 
 msgctxt "AppWindow"
 msgid "Settings"
@@ -1008,9 +1124,21 @@ msgctxt "Lists"
 msgid "The new list’s name"
 msgstr "Nome da nova lista"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "Os vídeos mais recentes dos criadores podem ser mostrados aqui. O servidor do Crumpet os pede ao YouTube, e as imagens vêm do YouTube, que assim fica sabendo o endereço de rede deste dispositivo. Ao continuar, você concorda com os termos de serviço do YouTube. Você pode voltar atrás abaixo dos vídeos."
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "Os vídeos mais recentes dos criadores podem ser mostrados aqui. O servidor do Crumpet os pede ao YouTube, e as imagens vêm do YouTube, que assim fica sabendo o endereço de rede deste dispositivo. Ao continuar, você concorda com os termos de serviço do YouTube. Você pode voltar atrás abaixo dos vídeos."
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "A próxima sugestão"
+
+msgctxt "CompareStores"
+msgid "The same at each store: {}"
+msgstr "Igual em todas as lojas: {}"
 
 msgctxt "StoreCard"
 msgid "The sign-in page is opening in Crumpet Browser."
@@ -1076,13 +1204,41 @@ msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Atualizações"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "Normalmente pagos, e seus depois de pegar"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "Normalmente pagos, e seus depois de pegar"
+
 msgctxt "Cost"
+msgid "Usually {}"
+msgstr "Preço normal: {}"
+
+msgctxt "Said"
+msgid "Usually {}"
+msgstr "Preço normal: {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "Preço normal: {}"
 
 msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "O aplicativo da própria Valve, para um PC com o Steam aberto."
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "Vídeos no YouTube"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "Vídeos no YouTube"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "Vídeos no YouTube"
 
 msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
@@ -1095,6 +1251,14 @@ msgstr "Esperando você. Esta página se atualiza sozinha."
 msgctxt "Marks"
 msgid "Want to play"
 msgstr "Quero jogar"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "Assistir a {} em {}"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "Assistir a {} em {}"
 
 msgctxt "Notice"
 msgid "Welcome to Crumpet Games"
@@ -1123,6 +1287,10 @@ msgstr "O que o celular envia é lacrado com uma chave feita a partir deste cód
 msgctxt "Folders"
 msgid "Where are they?"
 msgstr "Onde eles estão?"
+
+msgctxt "Folders"
+msgid "Where is the game?"
+msgstr "Onde está o jogo?"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"

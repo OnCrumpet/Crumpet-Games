@@ -1,4 +1,4 @@
-import { Theme, SearchField, EmptyState, Busy, Button, ChoiceChip, ChipRow, Press, Chip } from "@CrumpetKit";
+import { Theme, SearchField, EmptyState, Busy, Button, ChoiceChip, ChipRow, Press, Chip, GiveawayBanner } from "@CrumpetKit";
 import { Store, StoreRow, StoreShelf, DayPick, Layout, Tone } from "types.slint";
 import { Head, Scrolled, Heading, StoreMarks, Cost, Pill } from "pieces.slint";
 
@@ -33,6 +33,19 @@ component Shot inherits Rectangle {
         image-fit: contain;
         image-rendering: smooth;
         opacity: root.game.installed || root.game.owned ? 0.6 : 1;
+        accessible-role: none;
+    }
+    // (An add-on has a picture rarely: what it does is said there, where that can be read.)
+    if !root.game.has-picture && root.width > 180px : Text {
+        x: 12px;
+        width: parent.width - 24px;
+        height: parent.height;
+        text: root.game.summary;
+        color: Theme.text-dim;
+        font-size: Theme.text-body;
+        wrap: word-wrap;
+        overflow: elide;
+        vertical-alignment: center;
         accessible-role: none;
     }
 }
@@ -228,6 +241,20 @@ component Shelves inherits Rectangle {
     }
 }
 
+// What there is to add to the game whose page this is on: from its makers, and from other
+// players.
+export component AddOnRows inherits VerticalLayout {
+    in property <bool> compact;
+    in property <length> least: 214px;
+    spacing: 24px;
+    if Store.makers-add-ons.games.length > 0 : Shelves { shelf: Store.makers-add-ons; at: -4; compact: root.compact; least: root.least; }
+    if Store.made-add-ons.games.length > 0 : VerticalLayout {
+        spacing: 8px;
+        Shelves { shelf: Store.made-add-ons; at: -5; compact: root.compact; least: root.least; }
+        if Store.add-ons-note != "" : Text { text: Store.add-ons-note; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+    }
+}
+
 // Games like the one whose page this is on.
 export component Alike inherits VerticalLayout {
     in property <bool> compact;
@@ -386,6 +413,28 @@ export component Picks inherits Rectangle {
     }
 }
 
+// What usually costs money and is free just now; and all of it, once that is asked for.
+export component Gifts inherits VerticalLayout {
+    in property <bool> compact;
+    in property <length> least: 214px;
+    spacing: 18px;
+    GiveawayBanner {
+        games: Store.gifts;
+        compact: root.compact;
+        beside-from: Store.layout == Layout.tv ? 780px : 860px;
+        keyboard-at: Store.by-keys && Store.back-on-shelf && Store.store-at == -3 && !Store.game-open ? Store.gift-at : "";
+        chosen(id) => {
+            Store.by-keys = Store.layout == Layout.tv;
+            Store.store-at = -3;
+            Store.gift-at = id;
+            Store.back-on-shelf = true;
+            Store.open(id);
+        }
+        all => { Store.gifts-open = !Store.gifts-open; }
+    }
+    if Store.gifts-open : Shelves { shelf: Store.gift-row; at: -3; compact: root.compact; least: root.least; }
+}
+
 component Kind inherits ChoiceChip {
     in property <int> at;
     selected: Store.kind == self.at && Store.front;
@@ -468,6 +517,7 @@ export component StorePage inherits Scrolled {
             edited(words) => { if (words == "") { Store.search(""); } }
         } }
         Kinds { compact: root.compact; }
+        if Store.front && Store.kind == 0 && Store.gifts.length > 0 : Gifts { compact: root.compact; }
         if Store.front && Store.day-picks.length > 0 : Picks { compact: root.compact; }
         Found { compact: root.compact; small: root.width < 720px; }
     }

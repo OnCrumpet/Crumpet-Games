@@ -39,6 +39,12 @@ export component GatePage inherits Scrolled {
                     Button { text: @tr("Cancel"); init => { self.focus(); } clicked => { Store.gate-cancel(); } }
                     Button { text: @tr("I have read and accept them"); primary: true; clicked => { Store.gate-answer(true); } }
                 }
+                if Store.gate == GateStep.replace : FlexboxLayout {
+                    padding-top: 8px;
+                    spacing: 12px;
+                    Button { text: @tr("Cancel"); init => { self.focus(); } clicked => { Store.gate-cancel(); } }
+                    Button { text: @tr("Replace it"); primary: true; clicked => { Store.gate-answer(true); } }
+                }
                 if Store.gate == GateStep.pin : VerticalLayout {
                     padding-top: 8px;
                     spacing: 10px;

@@ -1,6 +1,8 @@
 // What the Rust side and the pages share. Pages read the global `Store` and call its
 // callbacks; they decide nothing.
 
+import { Giveaway } from "@CrumpetKit";
+
 export enum Page { play, library, store, settings }
 
 export enum Layout { desk, tv }
@@ -18,7 +20,7 @@ export enum WelcomeStep { none, notice, family }
 
 // A question that stands before what was pressed (see gate.slint): whether the person is an
 // adult, or the PIN.
-export enum GateStep { none, adult, pin, agree }
+export enum GateStep { none, adult, pin, agree, replace }
 
 // A key of the on-screen keyboard, as wide as `span` halves of a letter's; one row of them.
 export struct KeyCap {
@@ -96,6 +98,21 @@ export struct DayPick {
     // How long the lower price lasts.
     ends: string,
 }
+
+// What is said of a game under a name: "Sound", and what of it.
+export struct Note { name: string, said: string }
+
+// What one store says in a row of the comparison; and such a row, a cell for each store.
+export struct CompareCell {
+    text: string,
+    note: string,
+    was: string,
+    off: string,
+    tone: Tone,
+    // The store has not answered yet.
+    asking: bool,
+}
+export struct CompareRow { name: string, price: bool, cells: [CompareCell] }
 
 // A row of the store page; all of it is shown where it is open, its beginning otherwise.
 export struct StoreShelf {
@@ -280,6 +297,12 @@ export global Store {
     in property <int> game-mark;
     in property <bool> game-hidden;
     // Games like it, and whether that is a guess from what they say of themselves.
+    // What its makers have to add to it, and what other players made for it; what is said
+    // below those; and of an add-on itself, the game it is for.
+    in property <StoreShelf> makers-add-ons;
+    in property <StoreShelf> made-add-ons;
+    in property <string> add-ons-note;
+    in property <string> add-on-of;
     in property <StoreShelf> alike;
     in property <bool> alike-guessed;
     // Turned each time a game's page is opened from another's, for that to begin anew.
@@ -308,6 +331,20 @@ export global Store {
     in property <[Words]> game-more;
     in-out property <bool> game-more-open;
     in property <[Offer]> game-offers;
+    // Whether this computer is strong enough for it, why, whether that is good, and each
+    // part compared; "" where nothing is known of it.
+    in property <string> run-title;
+    in property <string> run-note;
+    in property <Tone> run-tone;
+    in property <[string]> run-lines;
+    // What its store ticks off, and what it is made with.
+    in property <[Note]> game-notes;
+    // The stores that have it, side by side.
+    in-out property <bool> compare-open;
+    in property <[string]> compare-stores;
+    in property <[CompareRow]> compare-rows;
+    in property <string> compare-same;
+    callback compare();
     // It is one of the person's own files, for an older console; and what is in the way of
     // starting it, with what to do about that.
     in property <bool> game-retro;
@@ -331,11 +368,18 @@ export global Store {
     // Counted up to go back to its top.
     in-out property <int> store-top;
     in-out property <int> store-at: -1;
+    // Of what is given away, the one it was opened from (`store-at` is -3 then).
+    in-out property <string> gift-at;
     in property <[StoreRow]> results;
     in property <bool> searching;
     in property <bool> searched;
     // Nothing was searched for: today's picks and the rows are shown, not the results.
     in property <bool> front: true;
+    // What the stores give away just now, as a banner, and as a row of all of it once that
+    // is asked for.
+    in property <[Giveaway]> gifts;
+    in property <StoreShelf> gift-row;
+    in-out property <bool> gifts-open;
     in property <[DayPick]> day-picks;
     in-out property <int> day-at;
     in property <[StoreShelf]> shelves;
@@ -415,6 +459,8 @@ export global Store {
     callback drop-folder(int);
     // Choosing another: where it has come to ("" at the start), and the folders there.
     in property <bool> choosing;
+    // Not where retro games are, but where the game is whose add-on's page is open.
+    in property <bool> finding-game;
     in property <string> choosing-at;
     in property <[string]> choosing-from;
     callback choose-folder();

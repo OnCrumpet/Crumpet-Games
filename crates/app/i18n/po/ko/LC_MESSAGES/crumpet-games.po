@@ -32,6 +32,14 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "레트로 게임 폴더 추가"
 
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "동의하고 동영상 보기"
+
+msgctxt "AddOnOf"
+msgid "An add-on for {}. It needs that game to be of any use."
+msgstr "{}의 추가 콘텐츠입니다. 해당 게임이 있어야 쓸 수 있습니다."
+
 msgctxt "PickButtons"
 msgid "Another one"
 msgstr "다른 게임"
@@ -104,6 +112,14 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "검색어 지우기"
 
+msgctxt "CompareStores"
+msgid "Close the comparison"
+msgstr "비교 닫기"
+
+msgctxt "CompareStores"
+msgid "Compare the stores"
+msgstr "스토어 비교"
+
 msgctxt "EpicCard"
 msgid "Confirm signing out of Epic"
 msgstr "Epic 로그아웃 확인"
@@ -139,6 +155,36 @@ msgstr "다운로드 확인"
 msgctxt "Marks"
 msgid "Dropped"
 msgstr "그만둠"
+
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "각 동영상은 YouTube에서 열립니다."
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "각 동영상은 YouTube에서 열립니다."
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "각 방송은 방송 중인 곳에서 열립니다. Crumpet에서 고르거나 확인한 것이 아닙니다."
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "각 방송은 방송 중인 곳에서 열립니다. Crumpet에서 고르거나 확인한 것이 아닙니다."
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "{n}일 남음"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "{n}시간 남음"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "한 시간 안에 종료"
 
 msgctxt "AppWindow"
 msgid "Everything shown works here"
@@ -188,9 +234,33 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "게임의 자체 설명을 바탕으로 찾았으므로 꽤 다른 게임도 있을 수 있습니다."
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "무료"
+
+msgctxt "Said"
+msgid "Free"
+msgstr "무료"
+
 msgctxt "PcCard"
 msgid "Free and open source, for a PC with the free program Sunshine."
 msgstr "무료 오픈 소스 앱입니다. 무료 프로그램 Sunshine이 있는 PC에서 사용할 수 있습니다."
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "기간 한정 무료"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "기간 한정 무료"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "채널: {}. 각 동영상은 YouTube에서 열립니다."
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "채널: {}. 각 동영상은 YouTube에서 열립니다."
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -280,6 +350,10 @@ msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "이 휴대전화에 Steam 앱이 있다면 그 앱에서 로그인을 승인하세요."
 
+msgctxt "InstallWith"
+msgid "Install"
+msgstr "설치"
+
 msgctxt "GamePage"
 msgid "Install RetroArch"
 msgstr "RetroArch 설치"
@@ -363,6 +437,22 @@ msgstr "라이브러리"
 msgctxt "SettingsPage"
 msgid "Light"
 msgstr "밝게"
+
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "지금 {}에서 방송 중"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "지금 {}에서 방송 중"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "지금 {} 및 {}에서 방송 중"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "지금 {} 및 {}에서 방송 중"
 
 msgctxt "ProblemLine"
 msgid "More info"
@@ -511,6 +601,10 @@ msgstr "라이브러리 열기"
 msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "라이브러리 열기"
+
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "{} 열기"
 
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
@@ -676,6 +770,10 @@ msgctxt "RetroCard"
 msgid "Remove"
 msgstr "제거"
 
+msgctxt "GatePage"
+msgid "Replace it"
+msgstr "바꾸기"
+
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "레트로 게임"
@@ -720,6 +818,14 @@ msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "스캔했습니다. Steam 앱에서 승인하세요."
 
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "왼쪽으로 스크롤"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "오른쪽으로 스크롤"
+
 msgctxt "Keys"
 msgid "Search"
 msgstr "검색"
@@ -756,6 +862,10 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "내 게임 검색"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "{}개 모두 보기"
+
 msgctxt "Shelves"
 msgid "See all {}"
 msgstr "{}개 모두 보기"
@@ -779,6 +889,10 @@ msgstr "{} 페이지 보기"
 msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "{} 페이지 보기"
+
+msgctxt "CanRun"
+msgid "Select to compare it with this computer"
+msgstr "선택하면 이 컴퓨터와 비교합니다"
 
 msgctxt "AppWindow"
 msgid "Settings"
@@ -1008,9 +1122,21 @@ msgctxt "Lists"
 msgid "The new list’s name"
 msgstr "새 목록의 이름"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "제작자의 최신 동영상을 여기에 표시할 수 있습니다. Crumpet 서버가 YouTube에 요청하고, 이미지는 YouTube에서 가져오므로 YouTube가 이 기기의 네트워크 주소를 알게 됩니다. 계속하면 YouTube 서비스 약관에 동의하게 됩니다. 동의는 동영상 아래에서 철회할 수 있습니다."
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "제작자의 최신 동영상을 여기에 표시할 수 있습니다. Crumpet 서버가 YouTube에 요청하고, 이미지는 YouTube에서 가져오므로 YouTube가 이 기기의 네트워크 주소를 알게 됩니다. 계속하면 YouTube 서비스 약관에 동의하게 됩니다. 동의는 동영상 아래에서 철회할 수 있습니다."
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "다음 추천"
+
+msgctxt "CompareStores"
+msgid "The same at each store: {}"
+msgstr "모든 스토어에서 동일: {}"
 
 msgctxt "StoreCard"
 msgid "The sign-in page is opening in Crumpet Browser."
@@ -1076,13 +1202,41 @@ msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "업데이트"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "평소에는 유료이며, 받아 두면 내 것"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "평소에는 유료이며, 받아 두면 내 것"
+
 msgctxt "Cost"
+msgid "Usually {}"
+msgstr "정가 {}"
+
+msgctxt "Said"
+msgid "Usually {}"
+msgstr "정가 {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "정가 {}"
 
 msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Valve의 자체 앱입니다. Steam이 실행 중인 PC에서 사용할 수 있습니다."
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
 
 msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
@@ -1095,6 +1249,14 @@ msgstr "기다리고 있습니다. 이 페이지는 자동으로 업데이트됩
 msgctxt "Marks"
 msgid "Want to play"
 msgstr "하고 싶음"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "{1}에서 {0} 보기"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "{1}에서 {0} 보기"
 
 msgctxt "Notice"
 msgid "Welcome to Crumpet Games"
@@ -1123,6 +1285,10 @@ msgstr "휴대폰이 보내는 내용은 이 코드로 만든 키로 봉인되�
 msgctxt "Folders"
 msgid "Where are they?"
 msgstr "어디에 있나요?"
+
+msgctxt "Folders"
+msgid "Where is the game?"
+msgstr "게임이 어디에 있나요?"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"

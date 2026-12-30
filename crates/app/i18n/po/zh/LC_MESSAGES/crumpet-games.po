@@ -32,6 +32,14 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "添加复古游戏文件夹"
 
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "同意并显示视频"
+
+msgctxt "AddOnOf"
+msgid "An add-on for {}. It needs that game to be of any use."
+msgstr "{} 的附加内容。需要先有该游戏才能使用。"
+
 msgctxt "PickButtons"
 msgid "Another one"
 msgstr "换一个"
@@ -104,6 +112,14 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "清除搜索"
 
+msgctxt "CompareStores"
+msgid "Close the comparison"
+msgstr "关闭比较"
+
+msgctxt "CompareStores"
+msgid "Compare the stores"
+msgstr "比较各商店"
+
 msgctxt "EpicCard"
 msgid "Confirm signing out of Epic"
 msgstr "确认退出 Epic"
@@ -139,6 +155,36 @@ msgstr "下载检查"
 msgctxt "Marks"
 msgid "Dropped"
 msgstr "已弃坑"
+
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "每个视频都在 YouTube 上打开。"
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "每个视频都在 YouTube 上打开。"
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "每个直播都在其直播平台上打开。Crumpet 不会挑选或审查它们。"
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "每个直播都在其直播平台上打开。Crumpet 不会挑选或审查它们。"
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "还剩 {n} 天"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "还剩 {n} 小时"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "一小时内结束"
 
 msgctxt "AppWindow"
 msgid "Everything shown works here"
@@ -188,9 +234,33 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "根据游戏自己的介绍找到，有些可能差别很大。"
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "免费"
+
+msgctxt "Said"
+msgid "Free"
+msgstr "免费"
+
 msgctxt "PcCard"
 msgid "Free and open source, for a PC with the free program Sunshine."
 msgstr "免费开源，用于装有免费程序 Sunshine 的电脑。"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "限时免费"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "限时免费"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "来自频道 {}。每个视频都在 YouTube 上打开。"
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "来自频道 {}。每个视频都在 YouTube 上打开。"
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -280,6 +350,10 @@ msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "如果你的 Steam 应用就在这部手机上，请在其中批准登录。"
 
+msgctxt "InstallWith"
+msgid "Install"
+msgstr "安装"
+
 msgctxt "GamePage"
 msgid "Install RetroArch"
 msgstr "安装 RetroArch"
@@ -363,6 +437,22 @@ msgstr "应用库"
 msgctxt "SettingsPage"
 msgid "Light"
 msgstr "浅色"
+
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "正在 {} 上直播"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "正在 {} 上直播"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "正在 {} 和 {} 上直播"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "正在 {} 和 {} 上直播"
 
 msgctxt "ProblemLine"
 msgid "More info"
@@ -511,6 +601,10 @@ msgstr "打开游戏库"
 msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "打开游戏库"
+
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "打开{}"
 
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
@@ -676,6 +770,10 @@ msgctxt "RetroCard"
 msgid "Remove"
 msgstr "移除"
 
+msgctxt "GatePage"
+msgid "Replace it"
+msgstr "替换"
+
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "复古游戏"
@@ -720,6 +818,14 @@ msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "已扫描。请在 Steam 应用中批准。"
 
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "向左滚动"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "向右滚动"
+
 msgctxt "Keys"
 msgid "Search"
 msgstr "搜索"
@@ -756,6 +862,10 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "搜索你的游戏"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "查看全部 {} 个"
+
 msgctxt "Shelves"
 msgid "See all {}"
 msgstr "查看全部 {} 个"
@@ -779,6 +889,10 @@ msgstr "查看 {} 的页面"
 msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "查看 {} 的页面"
+
+msgctxt "CanRun"
+msgid "Select to compare it with this computer"
+msgstr "选择以与这台电脑比较"
 
 msgctxt "AppWindow"
 msgid "Settings"
@@ -1008,9 +1122,21 @@ msgctxt "Lists"
 msgid "The new list’s name"
 msgstr "新列表的名称"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "这里可以显示制作者的最新视频。Crumpet 的服务器向 YouTube 查询，图片来自 YouTube，因此 YouTube 会得知此设备的网络地址。继续即表示你同意 YouTube 的服务条款。你可以在视频下方撤回同意。"
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "这里可以显示制作者的最新视频。Crumpet 的服务器向 YouTube 查询，图片来自 YouTube，因此 YouTube 会得知此设备的网络地址。继续即表示你同意 YouTube 的服务条款。你可以在视频下方撤回同意。"
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "下一个推荐"
+
+msgctxt "CompareStores"
+msgid "The same at each store: {}"
+msgstr "各商店相同：{}"
 
 msgctxt "StoreCard"
 msgid "The sign-in page is opening in Crumpet Browser."
@@ -1076,13 +1202,41 @@ msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "更新"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "平时需付费，领取后归你所有"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "平时需付费，领取后归你所有"
+
 msgctxt "Cost"
+msgid "Usually {}"
+msgstr "原价 {}"
+
+msgctxt "Said"
+msgid "Usually {}"
+msgstr "原价 {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "原价 {}"
 
 msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Valve 自家的应用，用于正在运行 Steam 的电脑。"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 上的视频"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube 上的视频"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 上的视频"
 
 msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
@@ -1095,6 +1249,14 @@ msgstr "正在等待你。此页面会自动更新。"
 msgctxt "Marks"
 msgid "Want to play"
 msgstr "想玩"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "在 {1} 上观看 {0}"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "在 {1} 上观看 {0}"
 
 msgctxt "Notice"
 msgid "Welcome to Crumpet Games"
@@ -1123,6 +1285,10 @@ msgstr "手机发送的内容会用由此代码生成的密钥加密，只有这
 msgctxt "Folders"
 msgid "Where are they?"
 msgstr "它们在哪里？"
+
+msgctxt "Folders"
+msgid "Where is the game?"
+msgstr "游戏在哪里？"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"

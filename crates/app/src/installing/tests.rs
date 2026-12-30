@@ -258,3 +258,76 @@ fn and_so_it_is_on_a_phone() {
 fn and_so_it_is_on_a_tv() {
     is_installed_from_the_store(Layout::Tv, 1200.0);
 }
+
+const MAP: (&str, &str) = ("addon:github/world-of-warcraft/lamplighters/Bigger-Map", "Bigger Map");
+
+/// Something no Crumpet app put there is where an add-on goes.
+fn in_the_way(app: &Arc<App>) -> Arc<Mutex<Vec<String>>> {
+    let times = Arc::new(Mutex::new(0));
+    instead(app, move |_, id| {
+        let mut times = times.lock().unwrap();
+        *times += 1;
+        match id == MAP.0 && *times == 1 {
+            true => Err(crumpet_fetch::told::Told::new("Map is already in the game, and something else put it there.")
+                .detail("It can be replaced.")
+                .action(crumpet_fetch::told::Action::TakeOver("Map".into()))
+                .into()),
+            false => Ok(()),
+        }
+    })
+}
+
+fn something_is_in_its_place(yes: bool) {
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    let tried = in_the_way(&app);
+    app.has_its_turn(&ui, lined_up(MAP));
+    assert_eq!((store.get_gate(), store.get_gate_title().as_str()), (GateStep::Replace, "Replace Map?"));
+    assert!(store.get_gate_text().contains("something else put it there"));
+    assert!(!store.get_install_failed() && !is_in_the_library(&app, MAP.0));
+    assert_eq!(app.installs.replacing.lock().unwrap()[0].1, "Map");
+    match yes {
+        true => store.invoke_gate_answer(true),
+        false => store.invoke_gate_cancel(),
+    }
+    assert_eq!((store.get_gate(), tried.lock().unwrap().len()), (GateStep::None, 1 + usize::from(yes)));
+    assert_eq!(is_in_the_library(&app, MAP.0), yes);
+    assert!(app.installs.replacing.lock().unwrap().is_empty());
+    // (It is no word on their age.)
+    assert!(!app.family().adult_confirmed);
+}
+
+#[test]
+fn what_is_in_an_add_ons_place_is_replaced_with_a_yes() {
+    something_is_in_its_place(true);
+    // The yes goes along with it, for that one alone.
+    assert_eq!(lined_up(MAP).accepting("Map".into()).accepted(), ["Map"]);
+}
+
+#[test]
+fn what_is_in_an_add_ons_place_stays_without_one() {
+    something_is_in_its_place(false);
+}
+
+#[test]
+fn an_add_on_waits_for_the_folder_of_its_game() {
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    instead(&app, |_, _| {
+        Err(crumpet_fetch::told::Told::new("World of Warcraft wasn't found on this device.")
+            .action(crumpet_fetch::told::Action::FindGame)
+            .into())
+    });
+    app.has_its_turn(&ui, lined_up(MAP));
+    assert!(store.get_choosing() && store.get_finding_game() && !store.get_install_failed());
+    // A folder that is not the game's is not taken for it: another can be chosen.
+    store.invoke_choose_into(0);
+    store.invoke_choose_this();
+    assert!(store.get_choosing() && !store.get_notice().is_empty());
+    assert!(app.settings.lock().unwrap().retro_folders.is_empty(), "nor for one of old games");
+    store.invoke_stop_choosing();
+    assert!(!store.get_choosing() && app.installs.finding.lock().unwrap().is_none());
+    // And folders of old games are chosen as before.
+    store.invoke_choose_folder();
+    assert!(store.get_choosing() && !store.get_finding_game());
+}

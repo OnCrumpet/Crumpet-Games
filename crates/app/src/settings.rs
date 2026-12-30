@@ -144,5 +144,6 @@ impl App {
         self.show_found_again(&ui);
         self.tell_again(&ui);
         self.show_alike_again(&ui);
+        self.show_add_ons_again(&ui);
     }
 }

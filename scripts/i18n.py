@@ -28,7 +28,7 @@ TIERS = ["Platinum", "Gold", "Silver", "Bronze", "Borked"]
 FACTS = [
     "in your language", "into your language", "is needed as well", "of space needed", "reviews, last 30 days",
     "runs this Windows game here", "since it came out", "with a controller", "ends within a day",
-    "{} in the last 30 days", "installs", "Purchases", "offered in the game", "Ads", "shown in the game",
+    "{} in the last 30 days", "installs", "Purchases", "offered in the game",
     "age rating",
 ]
 # And of a review at Steam, by someone who has played for so long.
@@ -43,9 +43,11 @@ DEVICES = [
     "This Android device", "This iPhone or iPad",
 ]
 # The rows of the store page.
-ROWS = ["Popular now", "On sale", "New on Steam", "New on Epic", "Free on Epic right now", "Free of charge", "To play together", "Similar games"]
-# What a game costs, where that is a membership.
-PRICES = ["Included with Xbox Game Pass"]
+ROWS = ["Popular now", "On sale", "New on Steam", "New on Epic", "Free for a limited time", "Free of charge", "To play together", "Similar games", "From its makers", "Made by other players"]
+# What the comparison says this app does itself.
+COMPARED = ["By Crumpet Games"]
+# What the parts of a computer and the groups of what a store ticks off are called.
+PARTS = ["Processor", "Memory", "Accessibility", "Sound", "Sharing", "Controllers", "Picture"]
 # What the person says of a game, and what one is picked by.
 MARKS = ["Want to play", "Playing", "Finished", "Dropped", "Hidden", "Installed", "Not played yet"]
 # What of a found game the words are in.
@@ -55,11 +57,12 @@ FOUND = ["Developer", "Tag", "Description", "Games"]
 # Crumpet Market does.)
 FETCH = {
     "crumpet-fetch": [
-        "catalog.rs", "error.rs", "http.rs", "library.rs", "told.rs", "source/fdroid.rs", "source/flathub.rs",
-        "source/gog.rs", "source/play.rs", "source/steam.rs", "source/epic.rs", "source/amazon.rs", "source/launchers.rs",
+        "addons.rs", "source/addons.rs", "source/addons/balatro.rs", "source/addons/hollow_knight.rs", "source/addons/kerbal.rs", "source/addons/luanti.rs",
+        "catalog.rs", "compare.rs", "elsewhere.rs", "error.rs", "http.rs", "library.rs", "made.rs", "marks.rs", "needs.rs", "told.rs", "source/fdroid.rs", "source/flathub.rs",
+        "source/gog.rs", "source/play.rs", "source/steam.rs", "source/epic.rs", "source/launchers.rs",
     ],
     "crumpet-fetch-accounts": [
-        "amazon_account.rs", "epic_account.rs", "gog_account.rs", "gog_keys.rs", "gog_played.rs", "phone.rs", "sealed.rs", "secrets.rs", "steam_account.rs", "steam_qr.rs", "window.rs",
+        "epic_account.rs", "gog_account.rs", "gog_keys.rs", "gog_played.rs", "phone.rs", "sealed.rs", "secrets.rs", "steam_account.rs", "steam_qr.rs", "window.rs",
     ],
 }
 
@@ -82,6 +85,6 @@ if __name__ == "__main__":
     # (The made-up games keep their names in every language.)
     rust = [path for path in sorted(glob.glob(os.path.join(APP, "src", "*.rs"))) if not path.endswith(("demo.rs", "tests.rs"))]
     fetch = [os.path.join(folder(crate), "src", path) for crate, paths in FETCH.items() for path in paths] + of_installing()
-    messages = words.rust_strings(rust) + ONE_WORD + FOUND + REVIEWS + FACTS + KINDS + DEVICES + ROWS + PRICES + MARKS + TIERS + words.rust_strings(fetch)
+    messages = words.rust_strings(rust) + ONE_WORD + FOUND + REVIEWS + FACTS + KINDS + DEVICES + ROWS + COMPARED + PARTS + MARKS + TIERS + words.rust_strings(fetch)
     messages = [text for text in messages if text not in NOT_FOR_PEOPLE]
     words.gather(ROOT, os.path.join(APP, "i18n"), slint, messages, words.rust_counted(rust + fetch), "crumpet-games", words.shared())

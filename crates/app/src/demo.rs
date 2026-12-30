@@ -12,7 +12,7 @@ use slint::Rgba8Pixel;
 const DAY: u64 = 86_400;
 const HOUR: u64 = 3_600;
 
-/// Name, stores (S, G, E for Epic, A for Amazon, F, R for a file: a capital where it is installed; all after a dash: not owned), hours played, days since,
+/// Name, stores (S, G, E for Epic, F, R for a file: a capital where it is installed; all after a dash: not owned), hours played, days since,
 /// who can play (1 alone, 2 together, 3 on one screen as well), sky, ground, sun.
 type Made = (&'static str, &'static str, u64, u64, u8, u32, u32, u32);
 const GAMES: [Made; 30] = [
@@ -29,7 +29,7 @@ const GAMES: [Made; 30] = [
     ("Glass Orchard", "g", 19, 400, 1, 0xe4d3ee, 0x7a5aa8, 0xfff4d6),
     ("Snow Signal", "s", 0, 0, 2, 0x3f6f94, 0xb9d0dd, 0xff5d4a),
     ("Copper Reef", "f", 0, 0, 1, 0x0c5c74, 0xe07a4a, 0xf2b056),
-    ("Velvet Cipher", "sa", 27, 45, 2, 0x5b1f45, 0xa5587f, 0xe9b9c9),
+    ("Velvet Cipher", "s", 27, 45, 2, 0x5b1f45, 0xa5587f, 0xe9b9c9),
     ("Tin Meridian", "e", 0, 0, 0, 0xcf4d35, 0x22384a, 0xf3dcb8),
     // Not the person's: these are only sold.
     ("Lighthouse Relay", "-s", 0, 0, 2, 0x274b6d, 0x16384a, 0xffe08a),
@@ -75,7 +75,6 @@ pub(crate) fn copies(now: u64) -> Vec<Copy> {
                 's' => (SourceKind::Steam, (9_000_000 + at).to_string()),
                 'g' => (SourceKind::Gog, (8_000_000 + at).to_string()),
                 'e' => (SourceKind::Epic, format!("game{at}")), // (not shown)
-                'a' => (SourceKind::Amazon, format!("game{at}")), // (not shown)
                 'r' => (SourceKind::Retro, format!("/home/you/Games/{}/{name}.zip", CONSOLES[at % 2].0)),
                 _ => (SourceKind::Flathub, format!("org.example.Game{at}")), // (not shown)
             };
@@ -169,13 +168,13 @@ pub(crate) fn store(words: &str) -> Vec<AppSummary> {
             ..AppSummary::new(AppId::new(SourceKind::Launchers, "battle-net/copper-tides"), name)
         });
     }
-    // One that is only played in a browser, with a membership.
+    // One that costs nothing to play, from the list of such games.
     let name = "Paper Comets"; // (not shown)
     if !words.is_empty() && words.split_whitespace().all(|word| name.to_lowercase().contains(word)) {
         found.push(AppSummary {
             categories: vec!["games"],
-            price: Some("Included with Xbox Game Pass".into()),
-            ..AppSummary::new(AppId::new(SourceKind::XboxCloud, "9NBLGGH00001"), name)
+            price: Some("Free".into()),
+            ..AppSummary::new(AppId::new(SourceKind::FreeToGame, "452"), name)
         });
     }
     found
@@ -205,10 +204,6 @@ pub(crate) fn lists(kind: Option<&str>) -> (Vec<Section>, Vec<Section>) {
         None => vec![
             section("On sale", steam(0).filter(|game| game.discount.is_some()).cloned().collect()),
             section("New on Steam", steam(7).cloned().collect()),
-            section(
-                "Free on Epic right now",
-                all.iter().filter(|game| game.id.source == SourceKind::Epic).cloned().map(given_away).collect(),
-            ),
         ],
     };
     (popular.into(), others)
@@ -231,6 +226,88 @@ fn given_away(game: AppSummary) -> AppSummary {
     AppSummary { price: Some("Free".into()), discount: Some(Discount { percent: 100, was }), ..game }
 }
 
+/// What the made-up stores give away, and until when.
+pub(crate) fn gifts(now: u64) -> Vec<crumpet_fetch::giveaways::Giveaway> {
+    let ends = [("Quiet Ballast", Some(5 * DAY + HOUR)), ("Wren & Cog", Some(20 * HOUR)), ("Barnacle Parade", None)];
+    let all = store("");
+    let given = ends.iter().filter_map(|(name, left)| {
+        let app = all.iter().find(|game| game.name == *name)?;
+        Some(crumpet_fetch::giveaways::Giveaway { app: given_away(app.clone()), until: left.map(|left| now + left) })
+    });
+    given.collect()
+}
+
+/// What this made-up computer is beside what one of them asks for, and what its store
+/// ticks off.
+pub(crate) fn looked(id: &AppId) -> crate::strength::Looked {
+    use crumpet_fetch::marks::Mark;
+    use crumpet_fetch::needs::{Answer, Line, Overall, Part, Verdict};
+    if id.source != SourceKind::Steam {
+        return Default::default();
+    }
+    let weak = id.key.ends_with('4');
+    let line = |part, asked: &str, here: &str, enough: bool| Line {
+        part,
+        asked: asked.into(),
+        here: here.into(),
+        verdict: if enough { Verdict::Enough } else { Verdict::NotEnough },
+        matters: true,
+    };
+    let lines = vec![
+        line(Part::Processor, "Core i5-6600 or Ryzen 3 1200", "Ryzen 7 5800X", true),
+        line(Part::Memory, if weak { "24 GB" } else { "8 GB" }, "16 GB", !weak),
+        line(Part::Graphics, "GeForce GTX 1060 or Radeon RX 580", "Radeon RX 6700 XT", true),
+        line(Part::Space, "3.4 GB", "212 GB", true),
+    ];
+    let overall = if weak { Overall::TooWeak(vec![Part::Memory]) } else { Overall::RunsWell };
+    let marks = [Mark::Subtitles, Mark::Colors, Mark::VolumeControls, Mark::Stereo, Mark::FamilySharing];
+    let mut notes: Vec<(&'static str, Vec<&'static str>)> = Vec::new();
+    for mark in marks {
+        match notes.iter_mut().find(|(group, _)| *group == mark.group().label()) {
+            Some((_, names)) => names.push(mark.label()),
+            None => notes.push((mark.group().label(), vec![mark.label()])),
+        }
+    }
+    if id.key == "9000000" {
+        notes.push((crumpet_fetch::made::Kind::Engine.label(), vec!["Godot"]));
+    }
+    let strength = Some(Answer { overall, minimum: lines.clone(), recommended: lines });
+    crate::strength::Looked { strength, notes }
+}
+
+/// What a made-up store's page says of its copy.
+pub(crate) fn details(copy: &AppSummary) -> crumpet_fetch::model::AppDetails {
+    let (epic, gog) = (copy.id.source == SourceKind::Epic, copy.id.source == SourceKind::Gog);
+    let summary =
+        AppSummary { cloud_saves: !epic, space: Some(if gog { 3_100_000_000 } else { 3_400_000_000 }), ..copy.clone() };
+    crumpet_fetch::model::AppDetails {
+        summary,
+        release: None,
+        unavailable_reason: None,
+        versions: Vec::new(),
+        history: Vec::new(),
+        marks: Vec::new(),
+    }
+}
+
+/// The other made-up stores that have one of them.
+fn also_sold(game: &AppSummary) -> Vec<AppSummary> {
+    if game.name != "Umbrella Weather" {
+        return Vec::new();
+    }
+    let at = |source, key: &str, price: &str| AppSummary {
+        id: AppId::new(source, key),
+        price: Some(price.into()),
+        discount: None,
+        ..game.clone()
+    };
+    let cheaper = AppSummary {
+        discount: Some(Discount { percent: 25, was: "$17.99".into() }),
+        ..at(SourceKind::Gog, "8000027", "$13.49")
+    };
+    vec![cheaper, at(SourceKind::Epic, "game27", "$17.99")]
+}
+
 fn made(name: &str) -> Option<&'static Made> {
     GAMES.iter().find(|made| made.0 == name)
 }
@@ -246,6 +323,10 @@ const TAGS: [&str; 6] = ["Relaxing", "Story Rich", "Hand-drawn", "Exploration", 
 pub(crate) fn told(id: &AppId, now: u64) -> crate::choose::Told {
     use crumpet_fetch::model::date_from_unix;
     use crumpet_fetch::standing::{Standing, Translated};
+    let (makers, added) = to_add();
+    if let Some(one) = makers.into_iter().chain(added).find(|one| one.id == *id) {
+        return crate::choose::Told { game: Some(AppSummary { icon_url: None, ..one }), ..Default::default() };
+    }
     let Some(mut game) = store("").into_iter().find(|game| game.id == *id) else {
         return crate::choose::Told::default();
     };
@@ -306,7 +387,7 @@ pub(crate) fn told(id: &AppId, now: u64) -> crate::choose::Told {
             }
             None => Vec::new(),
         },
-        elsewhere: Vec::new(),
+        elsewhere: also_sold(&game),
         game: Some(game),
     }
 }
@@ -317,6 +398,54 @@ pub(crate) fn alike(id: &AppId) -> crate::alike::Alike {
     let at = all.iter().position(|game| game.id == *id).map_or(0, |at| at + 1);
     let games = all.iter().cycle().skip(at).take(6).cloned().collect();
     crate::alike::Alike { games, guessed: id.source == SourceKind::Flathub }
+}
+
+/// The one of them that is in its game.
+pub(crate) const ADD_ON_HERE: &str = "github/world-of-warcraft/lamplighters/Warmer-Light"; // (not shown)
+
+/// What there is to add to the made-up games of Steam's: two from the makers, some from
+/// players. Those are at places that are nobody's.
+fn to_add() -> (Vec<AppSummary>, Vec<AppSummary>) {
+    const MAKERS: [(&str, &str, &str, usize); 2] = [
+        ("The Long Winter", "Three more islands, and the ice between them.", "$6.99", 3),
+        ("Soundtrack", "All the music, in one album.", "$4.99", 9),
+    ];
+    const MADE: [(&str, &str, &str, f32, u32, usize); 5] = [
+        ("Warmer-Light", "Warmer Light", "Lamps that glow like lamps.", 96.0, 3200, 5),
+        ("Bigger-Map", "Bigger Map", "The whole coast on one page.", 91.0, 1870, 1),
+        ("Quick-Mooring", "Quick Mooring", "Tie up with one key.", 88.0, 940, 7),
+        ("Gull-Names", "Gull Names", "Each gull has a name now.", 99.0, 610, 11),
+        ("Fair-Weather", "Fair Weather", "Storms are half as long.", 74.0, 233, 13),
+    ];
+    let makers = MAKERS.iter().enumerate().map(|(n, (name, about, price, art))| AppSummary {
+        summary: (*about).into(),
+        price: Some((*price).into()),
+        icon_url: Some(format!("shop:{art}")),
+        ..AppSummary::new(AppId::new(SourceKind::Steam, (9_000_900 + n).to_string()), *name)
+    });
+    let made = MADE.iter().map(|(key, name, about, liked, said, art)| AppSummary {
+        summary: (*about).into(),
+        author: "lamplighters".into(),
+        rating: Some(Rating { stars: liked / 20.0, count: *said, spread: [0; 5] }),
+        icon_url: Some(format!("shop:{art}")),
+        ..AppSummary::new(AppId::new(SourceKind::AddOns, format!("github/world-of-warcraft/lamplighters/{key}")), *name)
+    });
+    (makers.collect(), made.collect())
+}
+
+pub(crate) fn add_ons(id: &AppId) -> crate::add_ons::AddOns {
+    use crate::add_ons::AddOns;
+    let of = "Tidal Clock".to_string();
+    match id.source {
+        SourceKind::AddOns => AddOns { of, ..AddOns::default() },
+        SourceKind::Steam if id.key.starts_with("90009") => AddOns { of, ..AddOns::default() },
+        SourceKind::Steam => {
+            let (makers, made) = to_add();
+            let note = "There are more than these.";
+            AddOns { makers, made, note, of: String::new() }
+        }
+        _ => AddOns::default(),
+    }
 }
 
 /// Where the made-up store has a wide picture of it: Steam and GOG do.

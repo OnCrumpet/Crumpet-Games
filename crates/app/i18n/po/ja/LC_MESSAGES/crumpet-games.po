@@ -32,6 +32,14 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "レトロゲームのフォルダーを追加"
 
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "同意して動画を表示"
+
+msgctxt "AddOnOf"
+msgid "An add-on for {}. It needs that game to be of any use."
+msgstr "{} の追加コンテンツです。利用にはそのゲームが必要です。"
+
 msgctxt "PickButtons"
 msgid "Another one"
 msgstr "別のゲーム"
@@ -104,6 +112,14 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "検索を消去"
 
+msgctxt "CompareStores"
+msgid "Close the comparison"
+msgstr "比較を閉じる"
+
+msgctxt "CompareStores"
+msgid "Compare the stores"
+msgstr "ストアを比較"
+
 msgctxt "EpicCard"
 msgid "Confirm signing out of Epic"
 msgstr "Epic からのサインアウトを確認"
@@ -139,6 +155,36 @@ msgstr "ダウンロードの確認"
 msgctxt "Marks"
 msgid "Dropped"
 msgstr "途中でやめた"
+
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "それぞれ YouTube で開きます。"
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "それぞれ YouTube で開きます。"
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "それぞれ配信元で開きます。Crumpet が選んだり確認したりしたものではありません。"
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "それぞれ配信元で開きます。Crumpet が選んだり確認したりしたものではありません。"
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "あと {n} 日"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "あと {n} 時間"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "1 時間以内に終了"
 
 msgctxt "AppWindow"
 msgid "Everything shown works here"
@@ -188,9 +234,33 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "ゲーム自身の説明をもとに探したため、かなり違うものもあるかもしれません。"
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "無料"
+
+msgctxt "Said"
+msgid "Free"
+msgstr "無料"
+
 msgctxt "PcCard"
 msgid "Free and open source, for a PC with the free program Sunshine."
 msgstr "無料のオープンソースアプリです。無料のプログラム Sunshine を入れた PC で使えます。"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "期間限定で無料"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "期間限定で無料"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "チャンネル：{}。それぞれ YouTube で開きます。"
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "チャンネル：{}。それぞれ YouTube で開きます。"
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -280,6 +350,10 @@ msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "Steam アプリがこのスマートフォンに入っている場合は、そのアプリでサインインを承認してください。"
 
+msgctxt "InstallWith"
+msgid "Install"
+msgstr "インストール"
+
 msgctxt "GamePage"
 msgid "Install RetroArch"
 msgstr "RetroArch をインストール"
@@ -363,6 +437,22 @@ msgstr "ライブラリ"
 msgctxt "SettingsPage"
 msgid "Light"
 msgstr "ライト"
+
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "{} で配信中"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "{} で配信中"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "{} と {} で配信中"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "{} と {} で配信中"
 
 msgctxt "ProblemLine"
 msgid "More info"
@@ -511,6 +601,10 @@ msgstr "ライブラリを開く"
 msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "ライブラリを開く"
+
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "{}を開く"
 
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
@@ -676,6 +770,10 @@ msgctxt "RetroCard"
 msgid "Remove"
 msgstr "取り除く"
 
+msgctxt "GatePage"
+msgid "Replace it"
+msgstr "置き換える"
+
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "レトロゲーム"
@@ -720,6 +818,14 @@ msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "読み取りました。Steam アプリで承認してください。"
 
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "左へスクロール"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "右へスクロール"
+
 msgctxt "Keys"
 msgid "Search"
 msgstr "検索"
@@ -756,6 +862,10 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "自分のゲームを検索"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "{} 件をすべて見る"
+
 msgctxt "Shelves"
 msgid "See all {}"
 msgstr "{} 件をすべて見る"
@@ -779,6 +889,10 @@ msgstr "{} のページを見る"
 msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "{} のページを見る"
+
+msgctxt "CanRun"
+msgid "Select to compare it with this computer"
+msgstr "選ぶと、このコンピューターと比べられます"
 
 msgctxt "AppWindow"
 msgid "Settings"
@@ -1008,9 +1122,21 @@ msgctxt "Lists"
 msgid "The new list’s name"
 msgstr "新しいリストの名前"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "制作者の新しい動画をここに表示できます。Crumpet のサーバーが YouTube に問い合わせ、画像は YouTube から届くため、このデバイスのネットワークアドレスが YouTube に伝わります。続けると、YouTube の利用規約に同意したことになります。同意は動画の下で取り消せます。"
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "制作者の新しい動画をここに表示できます。Crumpet のサーバーが YouTube に問い合わせ、画像は YouTube から届くため、このデバイスのネットワークアドレスが YouTube に伝わります。続けると、YouTube の利用規約に同意したことになります。同意は動画の下で取り消せます。"
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "次のおすすめ"
+
+msgctxt "CompareStores"
+msgid "The same at each store: {}"
+msgstr "どのストアでも同じ: {}"
 
 msgctxt "StoreCard"
 msgid "The sign-in page is opening in Crumpet Browser."
@@ -1076,13 +1202,41 @@ msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "アップデート"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "通常は有料。入手すればあなたのもの"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "通常は有料。入手すればあなたのもの"
+
 msgctxt "Cost"
+msgid "Usually {}"
+msgstr "通常価格 {}"
+
+msgctxt "Said"
+msgid "Usually {}"
+msgstr "通常価格 {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "通常価格 {}"
 
 msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Valve 自身のアプリです。Steam を起動している PC で使えます。"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube の動画"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube の動画"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube の動画"
 
 msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
@@ -1095,6 +1249,14 @@ msgstr "お待ちしています。このページは自動的に更新されま
 msgctxt "Marks"
 msgid "Want to play"
 msgstr "プレイしたい"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "{} を {} で見る"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "{} を {} で見る"
 
 msgctxt "Notice"
 msgid "Welcome to Crumpet Games"
@@ -1123,6 +1285,10 @@ msgstr "スマートフォンが送る内容は、このコードから作られ
 msgctxt "Folders"
 msgid "Where are they?"
 msgstr "どこにありますか?"
+
+msgctxt "Folders"
+msgid "Where is the game?"
+msgstr "ゲームはどこにありますか?"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"

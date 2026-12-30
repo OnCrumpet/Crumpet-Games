@@ -270,10 +270,7 @@ fn the_store_opens_on_rows_that_say_what_is_owned_and_on_sale() {
     assert_eq!(store.get_day_picks().row_count(), 5);
     assert!(store.get_day_picks().iter().all(|pick| !pick.game.owned && pick.tags.row_count() > 0));
     let titles: Vec<_> = store.get_shelves().iter().map(|shelf| shelf.title.to_string()).collect();
-    assert_eq!(
-        titles,
-        ["Popular now", "Free on Epic right now", "On sale", "New on Steam", "Free of charge", "To play together"]
-    );
+    assert_eq!(titles, ["Popular now", "On sale", "New on Steam", "Free of charge", "To play together"]);
     let popular = store.get_shelves().row_data(0).unwrap();
     let row = |name: &str| popular.games.iter().find(|row| row.name == name).unwrap();
     assert!(!row("Tidal Clock").owned);
@@ -416,8 +413,9 @@ fn a_remote_opens_a_game_of_the_store_reads_a_review_and_comes_back_to_it() {
 #[test]
 fn keys_pressed_faster_than_an_arrow_is_followed_wait_for_it() {
     let ui = laid_out("store", "tv", (960, 540));
-    // Down to the picks, right to the third, and OK, before any of it was seen to.
-    let keys = [Key::DownArrow, Key::RightArrow, Key::RightArrow, Key::Return];
+    // Down past what is given away to the picks, right to the third, and OK, before any of it
+    // was seen to.
+    let keys = [Key::DownArrow, Key::DownArrow, Key::RightArrow, Key::RightArrow, Key::Return];
     for text in keys.map(slint::SharedString::from) {
         ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
         ui.window().dispatch_event(WindowEvent::KeyReleased { text });
@@ -683,16 +681,39 @@ fn a_folder_of_retro_games_is_chosen_with_the_arrows_and_let_go_again() {
 
 /// Go round with Tab until the keyboard is on what a screen reader calls this.
 fn come_to(ui: &AppWindow, name: &str) {
-    let place = ElementHandle::find_by_accessible_label(ui, name).next().expect(name).absolute_position();
     let reach = ui.global::<Reach>();
     for _ in 0..200 {
         key(ui, Key::Tab);
-        let now = ElementHandle::find_by_accessible_label(ui, name).next().map_or(place, |it| it.absolute_position());
+        // (Far down a page it is not there before the page has come to it.)
+        let Some(now) = ElementHandle::find_by_accessible_label(ui, name).next() else { continue };
+        let now = now.absolute_position();
         if (reach.get_x() - now.x).abs() < 1.0 && (reach.get_y() - now.y).abs() < 1.0 {
             return;
         }
     }
     panic!("Tab never came to {name}");
+}
+
+/// Press it once it is in the window.
+fn choose(ui: &AppWindow, name: &str) {
+    assert!(comes_into_sight(ui, name), "nothing here is called {name}");
+    press(ui, name);
+    settle();
+}
+
+/// Is it on the page? What is not in the window is found on the arrows' way down the page, or
+/// back up.
+fn comes_into_sight(ui: &AppWindow, name: &str) -> bool {
+    let there = || ElementHandle::find_by_accessible_label(ui, name).next().is_some();
+    for way in [Key::DownArrow, Key::UpArrow] {
+        for _ in 0..60 {
+            if there() {
+                return true;
+            }
+            key(ui, way);
+        }
+    }
+    there()
 }
 
 #[test]
@@ -992,19 +1013,110 @@ fn a_game_only_its_makers_launcher_has_is_found_and_leads_to_that_launcher() {
 }
 
 #[test]
-fn a_game_played_in_a_browser_says_what_it_takes_and_leads_to_its_page() {
+fn a_game_from_the_list_of_free_ones_says_so_and_leads_to_its_page() {
     for (layout, size) in [("desk", (1280, 2400)), ("desk", (390, 1600)), ("tv", (1920, 1080))] {
         let ui = laid_out("store", layout, size);
         let store = ui.global::<Store>();
         store.invoke_search("paper comets".into());
         settle();
-        let found = store.get_results().row_data(0).expect("the games in the cloud are searched");
-        assert_eq!(found.price, "Included with Xbox Game Pass");
+        let found = store.get_results().row_data(0).expect("the free games are searched");
+        assert_eq!(found.price, "Free");
         store.invoke_open(found.id);
         settle();
         assert_eq!(store.get_game().name, "Paper Comets");
-        let button = ElementHandle::find_by_accessible_label(&ui, "See it at Xbox Cloud Gaming").next();
+        let button = ElementHandle::find_by_accessible_label(&ui, "See it at FreeToGame").next();
         assert!(button.is_some(), "{layout} {size:?}: it can be opened");
+    }
+}
+
+/// Every layout: a desk, a phone, a TV, and a handheld, which is laid out as a desk.
+const LAYOUTS: [(&str, (u32, u32)); 4] =
+    [("desk", (1280, 2400)), ("desk", (390, 2400)), ("tv", (1920, 1080)), ("desk", (1280, 800))];
+
+#[test]
+fn what_is_given_away_is_a_banner_on_the_store_page_that_leads_to_each() {
+    for (layout, size) in LAYOUTS {
+        let ui = laid_out("play", layout, size);
+        let store = ui.global::<Store>();
+        press(&ui, "Store");
+        settle();
+        let given: Vec<_> = store.get_gifts().iter().map(|one| (one.name.to_string(), one.left_in, one.left)).collect();
+        let named = |name: &str, unit, left| (name.to_string(), unit, left);
+        assert_eq!(given, [named("Quiet Ballast", 1, 5), named("Wren & Cog", 2, 20), named("Barnacle Parade", 0, 0)]);
+        let all: Vec<_> = store.get_gift_row().games.iter().map(|game| (game.price, game.was)).collect();
+        assert_eq!(all[0], ("Free".into(), "$16.99".into()), "and what it usually costs");
+        press(&ui, "Quiet Ballast");
+        settle();
+        assert!(store.get_game_open(), "{layout} {size:?}");
+        assert_eq!(store.get_game().name, "Quiet Ballast");
+        store.invoke_close();
+        settle();
+        if layout == "tv" {
+            // The remote goes to each, and comes back to the one that was opened.
+            key(&ui, Key::Return);
+            assert!(store.get_game_open());
+            assert_eq!(store.get_game().name, "Quiet Ballast");
+            key(&ui, Key::Escape);
+            key(&ui, Key::RightArrow);
+            key(&ui, Key::Return);
+            assert_eq!(store.get_game().name, "Wren & Cog");
+            key(&ui, Key::Escape);
+            key(&ui, Key::Return);
+            assert!(store.get_game_open());
+            assert_eq!(store.get_game().name, "Wren & Cog");
+            key(&ui, Key::Escape);
+        }
+        // One kind of game shows only that kind.
+        store.invoke_set_kind(2);
+        settle();
+        assert!(ElementHandle::find_by_accessible_label(&ui, "Quiet Ballast").next().is_none(), "{layout} {size:?}");
+    }
+}
+
+#[test]
+fn a_games_page_says_whether_this_computer_can_run_it_and_compares_each_part_once_asked() {
+    for (layout, size) in LAYOUTS {
+        let ui = laid_out("game:steam:9000015", layout, size);
+        let store = ui.global::<Store>();
+        assert_eq!(store.get_run_title(), "Strong enough to run it well");
+        let line = "Memory: asks for 8 GB. Here: 16 GB, enough";
+        let shown = |ui: &AppWindow, words: &str| ElementHandle::find_by_accessible_label(ui, words).next().is_some();
+        assert!(!shown(&ui, line), "{layout} {size:?}: not until it is asked for");
+        choose(&ui, "Strong enough to run it well");
+        let lines: Vec<_> = store.get_run_lines().iter().collect();
+        assert!(comes_into_sight(&ui, line), "{layout} {size:?}: {lines:?}");
+        let marks = "Accessibility: Subtitles can be adjusted · Does not rely on color alone";
+        assert!(comes_into_sight(&ui, marks), "{layout}");
+        // Of a game its store says nothing of, nothing is said, and nothing of the last one.
+        store.invoke_open("gog:8000016".into());
+        settle();
+        assert_eq!((store.get_run_title(), store.get_game_notes().row_count()), ("".into(), 0));
+    }
+}
+
+#[test]
+fn a_game_at_several_stores_can_be_compared_there() {
+    for (layout, size) in LAYOUTS {
+        let ui = laid_out("game:steam:9000027", layout, size);
+        let store = ui.global::<Store>();
+        let stores: Vec<String> = store.get_compare_stores().iter().map(Into::into).collect();
+        assert_eq!(stores, ["Steam", "GOG", "Epic Games"], "{layout} {size:?}");
+        assert_eq!(store.get_compare_rows().row_count(), 0, "nobody is asked before that is wanted");
+        choose(&ui, "Compare the stores");
+        let rows: Vec<_> = store.get_compare_rows().iter().collect();
+        assert_eq!((rows[0].name.as_str(), rows[0].price, rows[0].cells.row_count()), ("Price", true, 3));
+        let gog = rows[0].cells.row_data(1).unwrap();
+        assert_eq!((gog.text.as_str(), gog.was.as_str(), gog.off.as_str()), ("$13.49", "$17.99", "−25%"));
+        let saves = rows.iter().find(|row| row.name == "Cloud saves").expect("Epic's copy has none");
+        let said: Vec<String> = saves.cells.iter().map(|cell| cell.text.into()).collect();
+        assert_eq!(said, ["Yes", "Yes", ""]);
+        assert!(comes_into_sight(&ui, "Cloud saves"), "{layout} {size:?}");
+        choose(&ui, "Close the comparison");
+        assert!(ElementHandle::find_by_accessible_label(&ui, "Cloud saves").next().is_none());
+        // One that a single store has is compared with nothing.
+        store.invoke_open("steam:9000015".into());
+        settle();
+        assert!(ElementHandle::find_by_accessible_label(&ui, "Compare the stores").next().is_none(), "{layout}");
     }
 }
 
@@ -1101,4 +1213,43 @@ fn steam_is_signed_in_to_by_its_code_alone_on_android_and_the_app_on_the_same_ph
     store.set_layout(crumpet_games::Layout::Tv);
     settle();
     assert!(!here("Open the Steam app"), "a TV has none");
+}
+
+#[test]
+fn what_can_be_added_to_a_game_is_on_its_page_and_goes_in_from_its_own() {
+    for (layout, size) in LAYOUTS {
+        let ui = laid_out("game:steam:9000015", layout, size);
+        let store = ui.global::<Store>();
+        let rows = || {
+            [store.get_makers_add_ons(), store.get_made_add_ons()]
+                .map(|shelf| shelf.games.iter().map(|one| (one.name, one.price, one.installed)).collect::<Vec<_>>())
+        };
+        let [makers, made] = rows();
+        assert_eq!(makers[0], ("The Long Winter".into(), "$6.99".into(), false));
+        assert_eq!(made[0], ("Warmer Light".into(), "Free".into(), true), "it is in the game already");
+        assert_eq!((made.len(), store.get_add_ons_note().as_str()), (5, "There are more than these."));
+        choose(&ui, "See the page of Bigger Map");
+        assert_eq!(store.get_game().name, "Bigger Map", "{layout} {size:?}");
+        let told = "An add-on for Tidal Clock. It needs that game to be of any use.";
+        assert!(comes_into_sight(&ui, told), "{layout} {size:?}");
+        assert_eq!(rows(), [Vec::new(), Vec::new()], "nothing is added to an add-on");
+        assert_eq!(store.get_alike().games.row_count(), 0);
+        choose(&ui, "Install");
+        assert!(store.get_installing() && store.get_install_name() == "Bigger Map", "{layout} {size:?}");
+        store.invoke_close();
+        settle();
+        // One that is there can be taken out, and not installed again.
+        choose(&ui, "See the page of Warmer Light");
+        assert_eq!((store.get_installs().row_count(), store.get_removals().row_count()), (0, 1));
+        choose(&ui, "Uninstall Warmer Light");
+        // (Not the second press of a double click.)
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(450));
+        choose(&ui, "Press again to uninstall");
+        assert_eq!(store.get_notice(), "Warmer Light uninstalled", "{layout} {size:?}");
+        // Back leads to the game.
+        store.invoke_close();
+        settle();
+        assert_eq!(store.get_game().id, "steam:9000015");
+        assert_eq!(rows()[1].len(), 5);
+    }
 }

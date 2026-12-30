@@ -382,8 +382,8 @@ component InstallWith inherits Button {
     in property <InstallWay> way;
     in property <int> at;
     in property <bool> first;
-    // (Steam does it itself, and asks where to.)
-    text: root.way.store == "Steam" ? @tr("Install with Steam") : @tr("Install from {}", root.way.store);
+    // (Steam does it itself, and asks where to. An add-on is at no store.)
+    text: root.way.store == "" ? @tr("Install") : root.way.store == "Steam" ? @tr("Install with Steam") : @tr("Install from {}", root.way.store);
     primary: root.at == 0 && !Store.game.installed;
     init => { if (root.first && root.at == 0 && !Store.game.installed) { self.focus(); } }
     clicked => { Store.install(root.way.id); }

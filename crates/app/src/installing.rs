@@ -21,7 +21,7 @@ use crumpet_fetch_install::install::{self, Action, Dirs};
 use crumpet_fetch_install::os::{Host, RealHost};
 use crumpet_fetch_install::take_away::{self, By, Gone};
 use crumpet_fetch_install::turns::{Turn, Turns};
-use crumpet_fetch_install::{first, said};
+use crumpet_fetch_install::{community, first, said};
 use slint::{ComponentHandle, ModelRc, VecModel};
 use std::collections::{HashSet, VecDeque};
 use std::path::Path;
@@ -58,6 +58,19 @@ impl Waiting {
     pub(crate) fn of(id: &str, name: &str) -> Waiting {
         Waiting { id: id.to_string(), name: name.to_string(), all: Vec::new() }
     }
+
+    #[cfg(test)]
+    pub(crate) fn accepted(&self) -> Vec<String> {
+        self.all.last().map(|wanted| wanted.accepted.clone()).unwrap_or_default()
+    }
+
+    /// The same, with a yes to replace what is in its place.
+    pub(crate) fn accepting(mut self, there: String) -> Waiting {
+        if let Some(wanted) = self.all.last_mut() {
+            wanted.accepted = vec![there];
+        }
+        self
+    }
 }
 
 /// How it stands with the one that is going, or that went wrong.
@@ -82,6 +95,10 @@ pub(crate) struct Installs {
     asked: Mutex<HashSet<String>>,
     /// Each waits for these licences to be accepted, in the order they are asked about.
     agreeing: Mutex<VecDeque<(Waiting, Vec<Agreement>)>>,
+    /// An add-on that waits for a yes to replace what is in its place, with what that is.
+    pub(crate) replacing: Mutex<VecDeque<(Waiting, String)>>,
+    /// One that waits for the folder of its game to be chosen.
+    pub(crate) finding: Mutex<Option<Waiting>>,
     /// Waits for the PIN, though it is no game (see [`App::bring`]), and for which page.
     bringing: Mutex<VecDeque<(First, String)>>,
     /// What is brought for a page that is not its own, by the ids of both. That page shows how
@@ -103,6 +120,7 @@ impl Installs {
         let mut gone: Vec<String> = Vec::new();
         gone.extend(self.agreeing.lock().unwrap().drain(..).map(|(waiting, _)| waiting.id));
         self.bringing.lock().unwrap().clear();
+        self.replacing.lock().unwrap().clear();
         let mut now = self.now.lock().unwrap();
         if now.as_ref().is_some_and(|now| gone.contains(&now.id)) {
             *now = None;
@@ -153,11 +171,19 @@ impl Carrier for Carrying {
     fn going(&self) -> bool {
         !self.0.installs.stop.load(SeqCst)
     }
-    #[cfg(test)]
     fn instead(&self, wanted: &Wanted, progress: &mut carry::Progress) -> Option<Result<install::Outcome>> {
+        // (Not held while it is at work, which may look here again.)
+        #[cfg(test)]
         let stand_in = self.0.installs.stand_in.lock().unwrap().clone();
-        let done = stand_in?(&wanted.id());
-        Some(if progress(1, Some(2)) { done } else { Err(Error::Cancelled) })
+        #[cfg(test)]
+        if let Some(stand_in) = stand_in {
+            let done = stand_in(&wanted.id());
+            return Some(if progress(1, Some(2)) { done } else { Err(Error::Cancelled) });
+        }
+        // (An add-on goes among the files of its game.)
+        community::instead(&self.0.catalog, &self.0.dirs, &self.0.platform, wanted, &mut |done, total| {
+            progress(done, total)
+        })
     }
 }
 
@@ -167,7 +193,7 @@ impl epic_account::Kept for EpicKept {
         self.0.keeper.session()
     }
     fn sign_outs(&self) -> u32 {
-        epic_account::Kept::sign_outs(&self.0.keeper)
+        epic_account::Kept::sign_outs(self.0.keeper.as_ref())
     }
     fn keep(&self, session: &str, sign_outs: u32) -> Result<()> {
         self.0.keeper.keep(session, sign_outs)
@@ -186,12 +212,13 @@ fn way(id: &AppId) -> InstallWay {
 /// The copies of a game that can be installed (`here` false) or taken off (`here` true).
 fn copies(game: &Game, here: bool, os: Os) -> Vec<InstallWay> {
     let copies = game.copies.iter().filter(|copy| os != Os::Android && copy.installed == here);
-    let copies = copies.filter(|copy| installs_from(copy.id.source));
+    // (What another program put there is that program's to take off.)
+    let copies = copies.filter(|copy| installs_from(copy.id.source) && copy.through.is_none());
     copies.map(|copy| way(&copy.id)).collect()
 }
 
 /// What to call going wrong, in a sentence or two.
-fn why(e: &Error, name: &str) -> String {
+pub(crate) fn why(e: &Error, name: &str) -> String {
     let told = e.told(name);
     if told.action == crumpet_fetch::told::Action::UpdateSystem {
         return i18n::tr(UPDATES_FIRST);
@@ -221,6 +248,10 @@ impl App {
         let store = ui.global::<Store>();
         let open = store.get_game().id.to_string();
         let game = self.game(&open);
+        // (An add-on is put into its game from its own page, and nobody owns one first.)
+        let add_on = AppId::parse(&open).filter(|id| community::is_one(id) && self.platform.os != Os::Android);
+        let add_on =
+            add_on.map(|id| (self.has_add_on(&id), InstallWay { id: open.as_str().into(), ..Default::default() }));
         let of_page = self.of_page(ui);
         let of_page = |id: &str| of_page.iter().any(|one| one.eq_ignore_ascii_case(id));
         let turns = self.installs.turns.lock().unwrap();
@@ -229,6 +260,7 @@ impl App {
         let queued = turns.waiting().any(|(id, _)| of_page(id));
         let leaving = self.installs.leaving.lock().unwrap().iter().any(|id| of_page(id));
         let ways = |here| match &game {
+            _ if add_on.is_some() => add_on.iter().filter(|(is, _)| *is == here).map(|(_, way)| way.clone()).collect(),
             Some(game) => copies(game, here, self.platform.os),
             // Flathub's are free to have: nobody owns them first.
             None if here || self.platform.os != Os::Linux => Vec::new(),
@@ -535,7 +567,7 @@ impl App {
     }
 
     /// Begun, or behind the one that is going.
-    fn has_its_turn(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting) {
+    pub(crate) fn has_its_turn(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting) {
         let (id, name) = (waiting.id.clone(), waiting.name.clone());
         let turn = self.installs.turns.lock().unwrap().ask(&id, waiting);
         match turn {
@@ -551,6 +583,7 @@ impl App {
 
     fn begin(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting) {
         self.installs.stop.store(false, SeqCst);
+        let again = waiting.clone();
         let Waiting { id, name, all } = waiting;
         *self.installs.now.lock().unwrap() =
             Some(Now { id: id.clone(), name: name.clone(), status: percent(0), ..Now::default() });
@@ -573,6 +606,7 @@ impl App {
                     app.go_on_after(ui, &id);
                     // (RetroArch is no game: what waits for it is told.)
                     app.look_at_retroarch();
+                    app.show_add_ons_again(ui);
                     app.look();
                 }
                 Err(Error::Cancelled) => {
@@ -580,8 +614,10 @@ impl App {
                     app.next_one(ui, None);
                 }
                 Err(e) => {
-                    let failed = Now { id, name: name.clone(), status: why(&e, &name), failed: true, ..Now::default() };
-                    app.next_one(ui, Some(failed));
+                    let why = why(&e, &name);
+                    let settles = app.settles(ui, &e.told(&name).action, again, &why);
+                    let failed = Now { id, name: name.clone(), status: why, failed: true, ..Now::default() };
+                    app.next_one(ui, (!settles).then_some(failed));
                 }
             },
         );
@@ -741,7 +777,8 @@ impl App {
         let brought = self.installs.brought_for.lock().unwrap();
         let page = brought.iter().find(|(id, _)| *id == now.id).map(|(_, page)| page.clone());
         drop(brought);
-        let games = AppId::parse(&now.id).is_some_and(|id| self.game(&now.id).is_some() || self.listed(&id).is_some());
+        let games = AppId::parse(&now.id)
+            .is_some_and(|id| community::is_one(&id) || self.game(&now.id).is_some() || self.listed(&id).is_some());
         match page.or(games.then(|| now.id.clone())) {
             Some(page) => self.open(&page),
             None if now.failed => {
@@ -793,25 +830,33 @@ impl App {
         self.lasting_job(
             move |app| {
                 let save: carry::Save = &|change| app.save(|library| change(library));
-                match &by {
+                // (What is left of an add-on, where the person changed something in it, is said.)
+                if let By::AddOn(id) = &by {
+                    let left = take_away::add_on(id, &app.dirs, &app.platform, save)?;
+                    return Ok((Gone::Uninstalled, left));
+                }
+                let gone = match &by {
                     By::Flatpak { key, store, from_file } => {
                         take_away::flatpak(&id, (key, store.as_deref(), *from_file), &app.dirs, &[], save)
                     }
                     By::Files => take_away::files(&id, &app.dirs, save),
                     // (No game here came as a package of the system's.)
-                    By::Steam(_) | By::Package { .. } => Ok(Gone::OutOfTheLibrary),
-                }
+                    By::Steam(_) | By::Package { .. } | By::AddOn(_) => Ok(Gone::OutOfTheLibrary),
+                };
+                gone.map(|gone| (gone, None))
             },
             move |app, ui, answer| {
                 app.installs.leaving.lock().unwrap().remove(&gone);
                 match answer {
-                    Ok(Gone::Uninstalled) => app.say(ui, &format!("{name} uninstalled"), false),
-                    Ok(Gone::StaysInTheGame | Gone::OutOfTheLibrary) => {
+                    Ok((_, Some(left))) => app.say(ui, &left, true),
+                    Ok((Gone::Uninstalled, None)) => app.say(ui, &format!("{name} uninstalled"), false),
+                    Ok((Gone::StaysInTheGame | Gone::OutOfTheLibrary, None)) => {
                         app.say(ui, &format!("{name} removed from your library"), false)
                     }
                     Err(e) => app.say(ui, &why(&e, &name), true),
                 }
                 app.show_installs(ui);
+                app.show_add_ons_again(ui);
                 app.look();
             },
         );

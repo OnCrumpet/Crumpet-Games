@@ -189,9 +189,9 @@ component EpicCard inherits StoreCard {
 }
 
 // The folders in the one that is shown while choosing: a press goes into one.
-component Folders inherits VerticalLayout {
+export component Folders inherits VerticalLayout {
     spacing: 8px;
-    Text { text: Store.choosing-at == "" ? @tr("Where are they?") : Store.choosing-at; color: Theme.text; font-size: Theme.text-label; font-weight: 600; wrap: char-wrap; }
+    Text { text: Store.choosing-at == "" ? (Store.finding-game ? @tr("Where is the game?") : @tr("Where are they?")) : Store.choosing-at; color: Theme.text; font-size: Theme.text-label; font-weight: 600; wrap: char-wrap; }
     // (In more lines where a phone, or a language with longer words, needs them.)
     FlexboxLayout {
         spacing: 10px;
@@ -236,11 +236,11 @@ component RetroCard inherits Card {
         alignment: start;
         Button { text: @tr("Install RetroArch"); primary: true; enabled: !Store.retroarch-coming; clicked => { Store.bring-retroarch(); } }
     }
-    if !Store.choosing : HorizontalLayout {
+    if !Store.choosing || Store.finding-game : HorizontalLayout {
         alignment: start;
         Button { text: @tr("Add a folder"); accessible-label: @tr("Add a folder of retro games"); clicked => { Store.choose-folder(); } }
     }
-    if Store.choosing : Folders { }
+    if Store.choosing && !Store.finding-game : Folders { }
 }
 
 // The apps that show a PC's games here. The PC's own part of it is said, since without it

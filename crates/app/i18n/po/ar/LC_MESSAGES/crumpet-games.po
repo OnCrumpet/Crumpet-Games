@@ -32,6 +32,14 @@ msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "إضافة مجلد ألعاب قديمة"
 
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "الموافقة وعرض مقاطع الفيديو"
+
+msgctxt "AddOnOf"
+msgid "An add-on for {}. It needs that game to be of any use."
+msgstr "إضافة للعبة {}. لا فائدة منها دون تلك اللعبة."
+
 msgctxt "PickButtons"
 msgid "Another one"
 msgstr "لعبة أخرى"
@@ -104,6 +112,14 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "مسح البحث"
 
+msgctxt "CompareStores"
+msgid "Close the comparison"
+msgstr "إغلاق المقارنة"
+
+msgctxt "CompareStores"
+msgid "Compare the stores"
+msgstr "قارن بين المتاجر"
+
 msgctxt "EpicCard"
 msgid "Confirm signing out of Epic"
 msgstr "تأكيد تسجيل الخروج من Epic"
@@ -139,6 +155,46 @@ msgstr "فحص التنزيل"
 msgctxt "Marks"
 msgid "Dropped"
 msgstr "توقفت عنها"
+
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "يُفتح كل منها على YouTube."
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "يُفتح كل منها على YouTube."
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "يُفتح كل بث حيث يُعرض. لا أحد في Crumpet يختارها أو يتحقق منها."
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "يُفتح كل بث حيث يُعرض. لا أحد في Crumpet يختارها أو يتحقق منها."
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "باقٍ {n} يوم"
+msgstr[1] "باقٍ {n} يوم"
+msgstr[2] "باقٍ يومان ({n})"
+msgstr[3] "باقٍ {n} أيام"
+msgstr[4] "باقٍ {n} يومًا"
+msgstr[5] "باقٍ {n} يوم"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "باقٍ {n} ساعة"
+msgstr[1] "باقٍ {n} ساعة"
+msgstr[2] "باقٍ ساعتان ({n})"
+msgstr[3] "باقٍ {n} ساعات"
+msgstr[4] "باقٍ {n} ساعة"
+msgstr[5] "باقٍ {n} ساعة"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "ينتهي خلال ساعة"
 
 msgctxt "AppWindow"
 msgid "Everything shown works here"
@@ -188,9 +244,33 @@ msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "عُثر عليها من وصفها لنفسها، لذا قد يكون بعضها مختلفًا تمامًا."
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "مجاني"
+
+msgctxt "Said"
+msgid "Free"
+msgstr "مجاني"
+
 msgctxt "PcCard"
 msgid "Free and open source, for a PC with the free program Sunshine."
 msgstr "مجاني ومفتوح المصدر، لحاسوب عليه البرنامج المجاني Sunshine."
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "مجاني لفترة محدودة"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "مجاني لفترة محدودة"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "من قناة {}. يُفتح كل منها على YouTube."
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "من قناة {}. يُفتح كل منها على YouTube."
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -280,6 +360,10 @@ msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "إذا كان تطبيق Steam على هذا الهاتف، فوافق على تسجيل الدخول فيه."
 
+msgctxt "InstallWith"
+msgid "Install"
+msgstr "تثبيت"
+
 msgctxt "GamePage"
 msgid "Install RetroArch"
 msgstr "تثبيت RetroArch"
@@ -363,6 +447,22 @@ msgstr "المكتبة"
 msgctxt "SettingsPage"
 msgid "Light"
 msgstr "فاتح"
+
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "مباشر الآن على {}"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "مباشر الآن على {}"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "مباشر الآن على {} و{}"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "مباشر الآن على {} و{}"
 
 msgctxt "ProblemLine"
 msgid "More info"
@@ -511,6 +611,10 @@ msgstr "افتح المكتبة"
 msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "افتح المكتبة"
+
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "افتح {}"
 
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
@@ -676,6 +780,10 @@ msgctxt "RetroCard"
 msgid "Remove"
 msgstr "إزالة"
 
+msgctxt "GatePage"
+msgid "Replace it"
+msgstr "استبدال"
+
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "ألعاب قديمة"
@@ -720,6 +828,14 @@ msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "تم المسح. وافق عليه في تطبيق Steam."
 
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "التمرير إلى اليسار"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "التمرير إلى اليمين"
+
 msgctxt "Keys"
 msgid "Search"
 msgstr "بحث"
@@ -756,6 +872,10 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "ابحث في ألعابك"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "عرض الكل ({})"
+
 msgctxt "Shelves"
 msgid "See all {}"
 msgstr "عرض الكل ({})"
@@ -779,6 +899,10 @@ msgstr "اعرض صفحة {}"
 msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "اعرض صفحة {}"
+
+msgctxt "CanRun"
+msgid "Select to compare it with this computer"
+msgstr "اختر لمقارنتها بهذا الكمبيوتر"
 
 msgctxt "AppWindow"
 msgid "Settings"
@@ -1008,9 +1132,21 @@ msgctxt "Lists"
 msgid "The new list’s name"
 msgstr "اسم القائمة الجديدة"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "يمكن عرض أحدث مقاطع الفيديو من صانعيه هنا. يطلبها خادم Crumpet من YouTube، وتأتي صورها من YouTube الذي يعرف عندئذٍ عنوان الشبكة لهذا الجهاز. بالمتابعة فإنك توافق على شروط خدمة YouTube. يمكنك التراجع عن ذلك أسفل مقاطع الفيديو."
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "يمكن عرض أحدث مقاطع الفيديو من صانعيه هنا. يطلبها خادم Crumpet من YouTube، وتأتي صورها من YouTube الذي يعرف عندئذٍ عنوان الشبكة لهذا الجهاز. بالمتابعة فإنك توافق على شروط خدمة YouTube. يمكنك التراجع عن ذلك أسفل مقاطع الفيديو."
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "الاختيار التالي"
+
+msgctxt "CompareStores"
+msgid "The same at each store: {}"
+msgstr "الشيء نفسه في كل متجر: {}"
 
 msgctxt "StoreCard"
 msgid "The sign-in page is opening in Crumpet Browser."
@@ -1076,13 +1212,41 @@ msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "التحديثات"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "مدفوعة عادةً، وتبقى لك بعد الحصول عليها"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "مدفوعة عادةً، وتبقى لك بعد الحصول عليها"
+
 msgctxt "Cost"
+msgid "Usually {}"
+msgstr "السعر المعتاد {}"
+
+msgctxt "Said"
+msgid "Usually {}"
+msgstr "السعر المعتاد {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "السعر المعتاد {}"
 
 msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "تطبيق Valve نفسها، لحاسوب يعمل عليه Steam."
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "مقاطع الفيديو على YouTube"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "مقاطع الفيديو على YouTube"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "مقاطع الفيديو على YouTube"
 
 msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
@@ -1095,6 +1259,14 @@ msgstr "في انتظارك. تتحدث هذه الصفحة تلقائيًا."
 msgctxt "Marks"
 msgid "Want to play"
 msgstr "أريد لعبها"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "شاهد {} على {}"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "شاهد {} على {}"
 
 msgctxt "Notice"
 msgid "Welcome to Crumpet Games"
@@ -1123,6 +1295,10 @@ msgstr "ما يرسله هاتفك مختوم بمفتاح مصنوع من هذ�
 msgctxt "Folders"
 msgid "Where are they?"
 msgstr "أين هي؟"
+
+msgctxt "Folders"
+msgid "Where is the game?"
+msgstr "أين اللعبة؟"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
