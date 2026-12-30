@@ -23,11 +23,11 @@ publish = false
 #     [patch."https://github.com/OnCrumpet/Crumpet-Kit"]
 #     crumpet-kit = { path = "../Crumpet-Kit" }
 [workspace.dependencies]
-crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "3738964e43d0dce3c3be965795f459c9b0780c61" }
-crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "3738964e43d0dce3c3be965795f459c9b0780c61" }
-crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "3738964e43d0dce3c3be965795f459c9b0780c61" }
-crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "3738964e43d0dce3c3be965795f459c9b0780c61" }
-crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", rev = "fff305f7d3cd627fb21e6a3fd0c0f628d78d271b" }
+crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "b2c5074d9b64156cbe7c2254d815ea9b199a492e" }
+crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "b2c5074d9b64156cbe7c2254d815ea9b199a492e" }
+crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "b2c5074d9b64156cbe7c2254d815ea9b199a492e" }
+crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "b2c5074d9b64156cbe7c2254d815ea9b199a492e" }
+crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", rev = "e14207b0eb816337f24e769028c3670d00ccb89d" }
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "warn"
