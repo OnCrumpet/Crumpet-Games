@@ -8,9 +8,9 @@ use crumpet_fetch::computer::Computer;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::needs::{Answer, Verdict};
 use crumpet_fetch::platform::Os;
-use crumpet_fetch::{made, source::steam};
+use crumpet_fetch::{made, marks, source::steam};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
 
@@ -44,14 +44,7 @@ impl App {
         let here = ids.iter().find_map(|id| self.game(&id.to_string()));
         // (Only Steam says what a game asks for, and ticks these off.)
         let at_steam = ids.iter().find(|id| id.source == SourceKind::Steam);
-        let mut notes: Vec<(&'static str, Vec<&'static str>)> = Vec::new();
-        for mark in at_steam.map(|id| self.catalog.marks(id)).unwrap_or_default() {
-            let group = mark.group().label();
-            match notes.iter_mut().find(|(name, _)| *name == group) {
-                Some((_, marks)) => marks.push(mark.label()),
-                None => notes.push((group, vec![mark.label()])),
-            }
-        }
+        let mut notes = marks::grouped(&at_steam.map(|id| self.catalog.marks(id)).unwrap_or_default());
         let installed = here.as_ref().and_then(|game| game.copies.iter().find(|copy| copy.installed));
         let folder = installed.filter(|copy| copy.through.is_none()).and_then(|copy| self.folder_of(&copy.id));
         if let Some(folder) = folder {
@@ -86,8 +79,8 @@ impl App {
         if folders.is_empty() {
             folders.push(self.dirs.applications.clone());
         }
-        let each = folders.iter().filter_map(|folder| Computer::here(&self.platform, folder));
-        each.max_by_key(|computer| computer.free)
+        let folders: Vec<&Path> = folders.iter().map(PathBuf::as_path).collect();
+        Computer::with_most_room(&self.platform, &folders)
     }
 
     pub(crate) fn show_looked(&self, ui: &AppWindow, looked: Looked) {

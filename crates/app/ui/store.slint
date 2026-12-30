@@ -36,7 +36,7 @@ component Shot inherits Rectangle {
         accessible-role: none;
     }
     // (An add-on has a picture rarely: what it does is said there, where that can be read.)
-    if !root.game.has-picture && root.width > 180px : Text {
+    if root.game.bare && root.width > 180px : Text {
         x: 12px;
         width: parent.width - 24px;
         height: parent.height;
@@ -424,7 +424,7 @@ export component Gifts inherits VerticalLayout {
         beside-from: Store.layout == Layout.tv ? 780px : 860px;
         keyboard-at: Store.by-keys && Store.back-on-shelf && Store.store-at == -3 && !Store.game-open ? Store.gift-at : "";
         chosen(id) => {
-            Store.by-keys = Store.layout == Layout.tv;
+            Store.by-keys = Store.layout == Layout.tv || self.by-keyboard;
             Store.store-at = -3;
             Store.gift-at = id;
             Store.back-on-shelf = true;

@@ -1263,7 +1263,7 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 [[package]]
 name = "crumpet-fetch"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=7312c9ffc68c7b7eeb51d80dc02a3508d152025a#7312c9ffc68c7b7eeb51d80dc02a3508d152025a"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=f3e8a71be7e53cd287bf2e9d281f99861776836d#f3e8a71be7e53cd287bf2e9d281f99861776836d"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1283,7 +1283,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-accounts"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=7312c9ffc68c7b7eeb51d80dc02a3508d152025a#7312c9ffc68c7b7eeb51d80dc02a3508d152025a"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=f3e8a71be7e53cd287bf2e9d281f99861776836d#f3e8a71be7e53cd287bf2e9d281f99861776836d"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1300,7 +1300,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-install"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=7312c9ffc68c7b7eeb51d80dc02a3508d152025a#7312c9ffc68c7b7eeb51d80dc02a3508d152025a"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=f3e8a71be7e53cd287bf2e9d281f99861776836d#f3e8a71be7e53cd287bf2e9d281f99861776836d"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1321,7 +1321,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-signin"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=7312c9ffc68c7b7eeb51d80dc02a3508d152025a#7312c9ffc68c7b7eeb51d80dc02a3508d152025a"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=f3e8a71be7e53cd287bf2e9d281f99861776836d#f3e8a71be7e53cd287bf2e9d281f99861776836d"
 dependencies = [
  "serde_json",
  "tao",
@@ -1359,7 +1359,7 @@ dependencies = [
 [[package]]
 name = "crumpet-kit"
 version = "0.5.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=bbbf50b58903aa4c4f29f78cad1e996a06540df4#bbbf50b58903aa4c4f29f78cad1e996a06540df4"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=fff305f7d3cd627fb21e6a3fd0c0f628d78d271b#fff305f7d3cd627fb21e6a3fd0c0f628d78d271b"
 dependencies = [
  "gilrs",
  "jni 0.22.4",

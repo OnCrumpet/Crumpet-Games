@@ -686,12 +686,19 @@ fn come_to(ui: &AppWindow, name: &str) {
         key(ui, Key::Tab);
         // (Far down a page it is not there before the page has come to it.)
         let Some(now) = ElementHandle::find_by_accessible_label(ui, name).next() else { continue };
-        let now = now.absolute_position();
-        if (reach.get_x() - now.x).abs() < 1.0 && (reach.get_y() - now.y).abs() < 1.0 {
+        // (Where the page has scrolled to it, it is not at the height any more at which it was
+        // reached: it is as large still.)
+        let (now, size) = (now.absolute_position(), now.size());
+        let same_size = (reach.get_height() - size.height).abs() < 1.0 && (reach.get_width() - size.width).abs() < 1.0;
+        if (reach.get_x() - now.x).abs() < 1.0 && ((reach.get_y() - now.y).abs() < 1.0 || same_size) {
             return;
         }
     }
     panic!("Tab never came to {name}");
+}
+
+fn in_sight(ui: &AppWindow, name: &str) -> bool {
+    ElementHandle::find_by_accessible_label(ui, name).next().is_some()
 }
 
 /// Press it once it is in the window.
@@ -1066,6 +1073,16 @@ fn what_is_given_away_is_a_banner_on_the_store_page_that_leads_to_each() {
             assert_eq!(store.get_game().name, "Wren & Cog");
             key(&ui, Key::Escape);
         }
+        if layout == "desk" {
+            // With the keyboard too: what was opened with it can be gone through with it.
+            store.set_by_keys(false);
+            come_to(&ui, "Wren & Cog");
+            key(&ui, Key::Return);
+            assert!(store.get_game_open() && store.get_by_keys(), "{layout} {size:?}");
+            assert_eq!(store.get_game().name, "Wren & Cog");
+            store.invoke_close();
+            settle();
+        }
         // One kind of game shows only that kind.
         store.invoke_set_kind(2);
         settle();
@@ -1091,6 +1108,23 @@ fn a_games_page_says_whether_this_computer_can_run_it_and_compares_each_part_onc
         store.invoke_open("gog:8000016".into());
         settle();
         assert_eq!((store.get_run_title(), store.get_game_notes().row_count()), ("".into(), 0));
+    }
+}
+
+/// What was opened from the sofa is on the screen at once, not below it.
+#[test]
+fn what_a_remote_opens_on_a_games_page_comes_into_sight_by_itself() {
+    for size in [(960, 540), (1920, 1080)] {
+        for (id, press, line) in [
+            ("steam:9000015", "Strong enough to run it well", "Memory: asks for 8 GB. Here: 16 GB, enough"),
+            ("steam:9000027", "Compare the stores", "Price"),
+        ] {
+            let ui = laid_out(&format!("game:{id}"), "tv", size);
+            come_to(&ui, press);
+            key(&ui, Key::Return);
+            settle();
+            assert!(in_sight(&ui, line), "{line} at {size:?}");
+        }
     }
 }
 

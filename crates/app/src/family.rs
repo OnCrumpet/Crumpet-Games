@@ -80,11 +80,15 @@ impl App {
     pub(crate) fn look_at_family(self: &Arc<Self>, page: &str) -> bool {
         let now = Family::open(&self.files.library);
         let was = std::mem::replace(&mut *self.family.lock().unwrap(), now.clone());
-        if was == now {
+        // (What may be contacted is decided as this one starts, too.)
+        let switched = self.other_switches();
+        if was == now && !switched {
             return false;
         }
-        self.lock_again();
-        if was.policy() != now.policy() {
+        if was != now {
+            self.lock_again();
+        }
+        if switched || was.policy() != now.policy() {
             self.begin_again(false, page.to_string());
             return true;
         }
@@ -116,6 +120,11 @@ impl App {
             store.set_shelves(Default::default());
             store.set_day_picks(Default::default());
             store.set_results(Default::default());
+            store.set_gifts(Default::default());
+            store.set_gift_row(Default::default());
+            store.set_gifts_open(false);
+            store.set_choosing(false);
+            store.set_finding_game(false);
             store.set_game(Default::default());
             store.set_game_open(false);
             store.set_gate(crate::GateStep::None);

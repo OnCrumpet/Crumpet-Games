@@ -318,6 +318,10 @@ fn an_add_on_waits_for_the_folder_of_its_game() {
             .action(crumpet_fetch::told::Action::FindGame)
             .into())
     });
+    // Its page is not open: it failed, and nothing covers what the person is looking at.
+    app.has_its_turn(&ui, lined_up(MAP));
+    assert!(store.get_install_failed() && !store.get_choosing() && app.installs.finding.lock().unwrap().is_none());
+    store.invoke_open(MAP.0.into());
     app.has_its_turn(&ui, lined_up(MAP));
     assert!(store.get_choosing() && store.get_finding_game() && !store.get_install_failed());
     // A folder that is not the game's is not taken for it: another can be chosen.
@@ -326,6 +330,11 @@ fn an_add_on_waits_for_the_folder_of_its_game() {
     assert!(store.get_choosing() && !store.get_notice().is_empty());
     assert!(app.settings.lock().unwrap().retro_folders.is_empty(), "nor for one of old games");
     store.invoke_stop_choosing();
+    assert!(!store.get_choosing() && app.installs.finding.lock().unwrap().is_none());
+    // Nor is it asked any more once another page is there.
+    app.has_its_turn(&ui, lined_up(MAP));
+    assert!(store.get_choosing());
+    store.invoke_open("steam:9000015".into());
     assert!(!store.get_choosing() && app.installs.finding.lock().unwrap().is_none());
     // And folders of old games are chosen as before.
     store.invoke_choose_folder();

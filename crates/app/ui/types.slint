@@ -78,6 +78,8 @@ export struct StoreRow {
     why: string,
     picture: image,
     has-picture: bool,
+    // Its store has no picture of it.
+    bare: bool,
     stores: [StoreMark],
 }
 
@@ -341,6 +343,13 @@ export global Store {
     in property <[Note]> game-notes;
     // The stores that have it, side by side.
     in-out property <bool> compare-open;
+    // A store did not answer: they are asked again as it is opened the next time.
+    in-out property <bool> compare-silent;
+    // Something on the page was opened with the keyboard: where it is now, for the page to
+    // come to all of it; and counted up.
+    in-out property <length> unfolded-y;
+    in-out property <length> unfolded-height;
+    in-out property <int> unfolded;
     in property <[string]> compare-stores;
     in property <[CompareRow]> compare-rows;
     in property <string> compare-same;

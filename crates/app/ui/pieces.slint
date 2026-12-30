@@ -206,6 +206,13 @@ export component Scrolled inherits Rectangle {
     property <bool> leaving: root.of-game != Store.game-open;
     changed content-y => { if (!Store.going-round && !root.leaving) { root.kept = root.content-y; Store.scrolled = -root.content-y; } }
     changed top => { root.content-y = 0px; }
+    // (What was opened begins on the page at least, where it is higher than that.)
+    property <int> unfolded: Store.unfolded;
+    changed unfolded => {
+        if (!root.leaving) {
+            root.show(Store.unfolded-y - root.absolute-position.y, Store.unfolded-y - root.absolute-position.y + min(Store.unfolded-height, root.height * 0.9));
+        }
+    }
     // (While an arrow goes round the page to see where everything is, Slint begins to scroll
     // to each control it passes. That is stopped where it began, and the page goes only to
     // the one the arrow came to.)

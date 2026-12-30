@@ -530,6 +530,7 @@ impl App {
         if let Some(ui) = self.ui.upgrade() {
             // (Changed in another Crumpet app, it is gone by here as well.)
             let _ = self.look_at_family("");
+            self.no_folder_for_it(&ui);
             ui.global::<Store>().set_game_open(false);
             self.trail.lock().unwrap().clear();
             self.let_empty_lists_go(&ui);
@@ -588,6 +589,7 @@ impl App {
             Some(game) => ids(game),
             None => std::iter::once(at.clone()).chain(self.also_at(&at)).collect(),
         };
+        self.no_folder_for_it(&ui);
         // (Shown already in the TV layout, where the page was opened from.)
         store.set_game_has_wide(store.get_game().id == id && store.get_game_has_wide());
         match (&mine, &listed) {
@@ -619,6 +621,13 @@ impl App {
                 store.set_game_wide(picture.unwrap_or_default());
             }
         });
+    }
+
+    /// The page that asked where an add-on's game is has been left.
+    fn no_folder_for_it(&self, ui: &AppWindow) {
+        if ui.global::<Store>().get_finding_game() {
+            self.stop_choosing();
+        }
     }
 
     /// A game that is not the person's.
@@ -654,9 +663,7 @@ impl App {
                 self.let_failed_go(&ui);
             }
             self.let_empty_lists_go(&ui);
-            if ui.global::<Store>().get_finding_game() {
-                self.stop_choosing();
-            }
+            self.no_folder_for_it(&ui);
             match self.page_before() {
                 Some((id, known)) => self.open_known(&id, known),
                 None => ui.global::<Store>().set_game_open(false),

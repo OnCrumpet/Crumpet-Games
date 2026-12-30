@@ -17,6 +17,13 @@ export component CanRun inherits Rectangle {
     accessible-expanded: root.open;
     accessible-action-default => { press.clicked(); }
     accessible-action-expand => { press.clicked(); }
+    changed height => {
+        if (root.open && press.has-focus) {
+            Store.unfolded-y = self.absolute-position.y;
+            Store.unfolded-height = self.height;
+            Store.unfolded += 1;
+        }
+    }
     press := Press { ring-radius: Theme.corner-large; clicked => { root.open = !root.open; } }
     VerticalLayout {
         padding: 16px;
@@ -75,11 +82,18 @@ component Compared inherits VerticalLayout {
 export component CompareStores inherits VerticalLayout {
     in property <bool> compact;
     property <length> names: min(180px, root.width * 0.24);
+    changed height => {
+        if (Store.compare-open && opener.has-focus) {
+            Store.unfolded-y = self.absolute-position.y;
+            Store.unfolded-height = self.height;
+            Store.unfolded += 1;
+        }
+    }
     property <length> wide: max(0px, root.width - root.names - 32px) / max(1, Store.compare-stores.length) - 12px;
     spacing: 12px;
     HorizontalLayout {
         alignment: start;
-        Button { text: Store.compare-open ? @tr("Close the comparison") : @tr("Compare the stores"); clicked => { Store.compare(); } }
+        opener := Button { text: Store.compare-open ? @tr("Close the comparison") : @tr("Compare the stores"); clicked => { Store.compare(); } }
     }
     if Store.compare-open && !root.compact : Rectangle {
         border-radius: Theme.corner-large;

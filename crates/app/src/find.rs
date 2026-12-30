@@ -113,6 +113,7 @@ impl App {
                 false => app.summary.as_str().into(),
             },
             rating: rating(app).into(),
+            bare: app.icon_url.is_none(),
             price: price(app).into(),
             was: app.discount.as_ref().map(|discount| discount.was.as_str()).unwrap_or_default().into(),
             off: app.discount.as_ref().map(off).unwrap_or_default().into(),

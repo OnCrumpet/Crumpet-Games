@@ -46,10 +46,19 @@ fn settings_change_the_look_and_the_language_at_once() {
     let before: Vec<String> = crumpet_kit::i18n::missed();
     let look = |id: &str| store.invoke_open(id.into());
     ["steam:9000015", "gog:8000016", "flathub:org.example.Game19"].into_iter().for_each(look);
+    // So are two stores beside each other.
+    look("steam:9000027");
+    press(&ui, "Shops vergleichen");
+    assert!(store.get_compare_rows().iter().any(|row| row.name == "Preis"));
+    look("steam:9000015");
     let facts: Vec<String> = store.get_game_facts().iter().map(|fact| fact.about.to_string()).collect();
     assert!(facts.iter().any(|about| about == "seit dem Erscheinen"), "{facts:?}");
-    // (What this computer is made of has a name, not words: "Ryzen 7 5800X", "16 GB".)
-    let made_of = |text: &String| text.contains(|letter: char| letter.is_ascii_digit()) && !text.contains("{}");
+    // (What this computer is made of has a name, not words, and a size is a number. What the
+    // reviews say was put into German already.)
+    let size = |text: &String| text.strip_suffix(" GB").is_some_and(|size| size.parse::<f64>().is_ok());
+    let made_of = |text: &String| {
+        ["Ryzen 7 5800X", "Radeon RX 6700 XT"].contains(&text.as_str()) || size(text) || text.ends_with(" Rezensionen")
+    };
     let missed = crumpet_kit::i18n::missed().into_iter().filter(|text| !before.contains(text) && !made_of(text));
     let missed: Vec<String> = missed.collect();
     assert!(missed.is_empty(), "left in English: {missed:?}");

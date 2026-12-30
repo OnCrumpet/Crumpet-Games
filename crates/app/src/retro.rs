@@ -299,6 +299,7 @@ impl App {
         *self.installs.finding.lock().unwrap() = None;
         if let Some(ui) = self.ui.upgrade() {
             ui.global::<Store>().set_choosing(false);
+            ui.global::<Store>().set_finding_game(false);
         }
     }
 }

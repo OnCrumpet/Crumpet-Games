@@ -65,7 +65,8 @@ impl App {
         let store = ui.global::<Store>();
         let open = !store.get_compare_open();
         store.set_compare_open(open);
-        if !open || slint::Model::row_count(&store.get_compare_rows()) > 0 {
+        // (One that did not answer is asked again.)
+        if !open || (slint::Model::row_count(&store.get_compare_rows()) > 0 && !store.get_compare_silent()) {
             return;
         }
         let sold = self.sold_at();
@@ -118,7 +119,13 @@ impl App {
                 side
             })
             .collect();
-        let rows = compare::rows(&sides, "By Crumpet Games", &system, now_unix());
+        let mut rows = compare::rows(&sides, "By Crumpet Market", &system, now_unix());
+        // (Else the dashes under a store that did not answer would say that it lacks the thing.)
+        for price in rows.iter_mut().filter(|row| row.price) {
+            for (cell, _) in price.cells.iter_mut().zip(asked).filter(|(_, (_, said))| matches!(said, Some(None))) {
+                cell.note = "It did not answer.".to_string();
+            }
+        }
         let (rows, same) = compare::worth_showing(rows, asked.iter().any(|(_, said)| said.is_none()));
         let rows: Vec<CompareRow> = rows
             .into_iter()
@@ -131,7 +138,30 @@ impl App {
         let same: Vec<String> =
             same.into_iter().map(|(name, cell)| format!("{}: {}", i18n::tr(name), shown(cell).text)).collect(); // (not shown)
         let store = ui.global::<Store>();
+        store.set_compare_silent(asked.iter().any(|(_, said)| matches!(said, Some(None))));
         store.set_compare_rows(ModelRc::new(VecModel::from(rows)));
         store.set_compare_same(same.join("  ·  ").into());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crumpet_fetch::parental::Family;
+    use slint::Model;
+
+    /// A store that did not answer is said not to have, and is asked again the next time.
+    #[test]
+    fn a_store_that_did_not_answer_is_said_not_to_have() {
+        let (ui, app) = crate::tests::with_family("store", &Family::default());
+        let store = ui.global::<Store>();
+        let copy = |id: &str| AppSummary::new(crumpet_fetch::model::AppId::parse(id).unwrap(), "Moss");
+        app.show_compared(&ui, &[(copy("steam:9000027"), Some(None)), (copy("gog:8000027"), None)]);
+        let price = store.get_compare_rows().iter().find(|row| row.price).unwrap();
+        let notes: Vec<String> = price.cells.iter().map(|cell| cell.note.into()).collect();
+        assert_eq!(notes, ["It did not answer.", ""]);
+        assert!(store.get_compare_silent());
+        app.show_compared(&ui, &[(copy("steam:9000027"), None), (copy("gog:8000027"), None)]);
+        assert!(!store.get_compare_silent());
     }
 }

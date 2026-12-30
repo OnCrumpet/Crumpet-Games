@@ -44,10 +44,14 @@ DEVICES = [
 ]
 # The rows of the store page.
 ROWS = ["Popular now", "On sale", "New on Steam", "New on Epic", "Free for a limited time", "Free of charge", "To play together", "Similar games", "From its makers", "Made by other players"]
-# What the comparison says this app does itself.
-COMPARED = ["By Crumpet Games"]
+# The one-word texts of the comparison, and who updates what this app installed.
+COMPARED = [
+    "By Crumpet Market", "Price", "Version", "Checked", "Sandbox", "Rating", "Licence", "Yes", "None", "Older", "Confirmed",
+    "It can run programs outside its sandbox, which can do whatever you can.", "It can read all your files.",
+    "It can read and change all your files.", "It can reach the settings and data of your other apps.",
+]
 # What the parts of a computer and the groups of what a store ticks off are called.
-PARTS = ["Processor", "Memory", "Accessibility", "Sound", "Sharing", "Controllers", "Picture"]
+PARTS = ["Processor", "Memory", "Accessibility", "Sound", "Sharing", "Controllers", "Picture", "Anti-cheat"]
 # What the person says of a game, and what one is picked by.
 MARKS = ["Want to play", "Playing", "Finished", "Dropped", "Hidden", "Installed", "Not played yet"]
 # What of a found game the words are in.
@@ -58,7 +62,7 @@ FOUND = ["Developer", "Tag", "Description", "Games"]
 FETCH = {
     "crumpet-fetch": [
         "addons.rs", "source/addons.rs", "source/addons/balatro.rs", "source/addons/hollow_knight.rs", "source/addons/kerbal.rs", "source/addons/luanti.rs",
-        "catalog.rs", "compare.rs", "elsewhere.rs", "error.rs", "http.rs", "library.rs", "made.rs", "marks.rs", "needs.rs", "told.rs", "source/fdroid.rs", "source/flathub.rs",
+        "advice.rs", "catalog.rs", "compare.rs", "elsewhere.rs", "error.rs", "http.rs", "library.rs", "made.rs", "marks.rs", "needs.rs", "told.rs", "source/fdroid.rs", "source/flathub.rs",
         "source/gog.rs", "source/play.rs", "source/steam.rs", "source/epic.rs", "source/launchers.rs",
     ],
     "crumpet-fetch-accounts": [

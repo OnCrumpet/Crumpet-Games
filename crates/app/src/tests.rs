@@ -682,3 +682,36 @@ fn androids_fonts_are_asked_for_the_scripts_they_are_for() {
     assert_eq!(system.family_name(chinese[0]), Some("Noto Sans CJK SC"));
     assert!(arabic.is_empty(), "a font that is not there is not named");
 }
+
+/// Another Crumpet app switches a store off: this one asks it nothing more, and what came
+/// from it is gone.
+#[test]
+fn a_store_switched_off_in_another_app_is_off_here_too() {
+    let (ui, app) = with_family("store", &Family::default());
+    let store = ui.global::<Store>();
+    assert!(store.get_gifts().iter().count() > 0);
+    assert!(!app.other_switches() && !app.look_at_family(""));
+    let mut switches = crumpet_fetch::switches::Switches::look(&app.files.library);
+    let mut was = switches.clone();
+    switches.sources_off.insert("gog".into());
+    switches.save_beside(&crumpet_fetch::switches::Switches::file(&app.files.library), &mut was).unwrap();
+    assert!(app.other_switches() && app.look_at_family(""));
+    some_time();
+    assert!(app.over.load(std::sync::atomic::Ordering::SeqCst), "another begins, without that store");
+}
+
+/// Offline for a while: what is still given away stays in the banner.
+#[test]
+fn a_banner_is_kept_where_nobody_answered_the_next_time() {
+    let (ui, app) = with_family("store", &Family::default());
+    let gifts = || ui.global::<Store>().get_gifts().iter().count();
+    let were = gifts();
+    app.given_are(&ui, Vec::new());
+    assert!(were > 0 && gifts() == were);
+    assert!(app.gifts_missed.load(std::sync::atomic::Ordering::SeqCst), "and it is asked again soon");
+    // One that has ended is not.
+    let mut left = app.gifts.lock().unwrap().clone();
+    left[0].until = Some(1);
+    app.given_are(&ui, left);
+    assert_eq!(gifts(), were - 1);
+}

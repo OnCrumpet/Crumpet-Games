@@ -158,6 +158,8 @@ pub(crate) struct App {
     options: Options,
     over: std::sync::atomic::AtomicBool,
     demo: bool,
+    /// What was switched off as this one started.
+    switches: Switches,
     inline: bool,
     catalog: Catalog,
     dirs: Dirs,
@@ -230,6 +232,8 @@ pub(crate) struct App {
     /// What the stores give away just now, and which time it was asked.
     gifts: Mutex<Vec<crumpet_fetch::giveaways::Giveaway>>,
     gift_turn: std::sync::atomic::AtomicUsize,
+    /// Whether nothing at all came the last time: it is asked again sooner.
+    gifts_missed: std::sync::atomic::AtomicBool,
     /// What was found out of the game whose page is open, beside what its store says.
     looked: Mutex<strength::Looked>,
     /// What is known of the game whose page is open.
@@ -515,7 +519,9 @@ impl App {
             }
         };
         // (What the person switched off, in whichever Crumpet app, is off here too.)
-        let off = if options.demo { Vec::new() } else { Switches::look(&files.library).disabled() };
+        let switches = Switches::look(&files.library);
+        let off = if options.demo { Vec::new() } else { switches.disabled() };
+        catalog.ask_protondb(options.demo || switches.asks(crumpet_fetch::switches::PROTONDB));
         let not_here = |kind: &SourceKind| !stores(platform.os).contains(kind) && !ADD_ONS.contains(kind);
         catalog.only_add_ons = ADD_ONS.to_vec();
         catalog.disabled = catalog.available_sources().into_iter().filter(not_here).chain(off).collect();
@@ -528,6 +534,7 @@ impl App {
             options: options.clone(),
             over: Default::default(),
             demo: options.demo,
+            switches,
             inline: options.inline,
             gog_play: crumpet_fetch_install::gog_play::GogPlay::new(&dirs),
             library: Mutex::new((library, on_disk)),
@@ -573,6 +580,7 @@ impl App {
             extras: Mutex::default(),
             gifts: Mutex::default(),
             gift_turn: Default::default(),
+            gifts_missed: Default::default(),
             looked: Mutex::default(),
             told: Mutex::default(),
             waiting: Mutex::default(),
@@ -601,6 +609,12 @@ impl App {
     /// also while this one is open.)
     pub(crate) fn asks(&self, place: &str) -> bool {
         self.demo || Switches::look(&self.files.library).asks(place)
+    }
+
+    /// Was a store, or a place that is asked, switched on or off since, in another Crumpet app?
+    pub(crate) fn other_switches(&self) -> bool {
+        let now = Switches::look(&self.files.library);
+        (&now.sources_off, &now.not_asked) != (&self.switches.sources_off, &self.switches.not_asked)
     }
 
     /// What another Crumpet app wrote to the library since it was last read: a game

@@ -104,7 +104,13 @@ impl App {
                 self.ask_to_replace(ui, there, why);
                 true
             }
+            // (Asked on its own page. Where another is open by now it failed, and the corner says
+            // so and leads there.)
             Action::FindGame => {
+                let store = ui.global::<Store>();
+                if !store.get_game_open() || !store.get_game().id.eq_ignore_ascii_case(&waiting.id) {
+                    return false;
+                }
                 *self.installs.finding.lock().unwrap() = Some(waiting);
                 self.choose_folder();
                 self.say(ui, why, true);
@@ -128,21 +134,23 @@ impl App {
 
     /// The folder of the game was chosen: it is remembered, and the add-on goes in.
     pub(crate) fn found_the_game(self: &Arc<Self>, folder: PathBuf) {
-        let Some(ui) = self.ui.upgrade() else { return };
-        let remembered = match self.demo {
-            true => Ok(()),
-            false => addons::remember_folder(&self.dirs, &self.platform, &folder).map(|_| ()),
-        };
-        match remembered {
-            Ok(()) => {
-                let waiting = self.installs.finding.lock().unwrap().take();
-                self.stop_choosing();
-                if let Some(waiting) = waiting {
-                    self.has_its_turn(&ui, waiting);
+        self.job(
+            // (It waits for its turn where another add-on is just being put in.)
+            move |app| match app.demo {
+                true => Ok(()),
+                false => addons::remember_folder(&app.dirs, &app.platform, &folder).map(|_| ()),
+            },
+            |app, ui, remembered| match remembered {
+                Ok(()) => {
+                    let waiting = app.installs.finding.lock().unwrap().take();
+                    app.stop_choosing();
+                    if let Some(waiting) = waiting {
+                        app.has_its_turn(ui, waiting);
+                    }
                 }
-            }
-            // (Another can be chosen.)
-            Err(e) => self.say(&ui, &crate::installing::why(&e, ""), true),
-        }
+                // (Another can be chosen.)
+                Err(e) => app.say(ui, &crate::installing::why(&e, ""), true),
+            },
+        );
     }
 }

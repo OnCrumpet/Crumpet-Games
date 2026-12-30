@@ -48,7 +48,7 @@ const RETROARCH: [&str; 6] = [
 #[derive(Clone)]
 pub(crate) struct Waiting {
     /// The copy the person chose, by its id at its store.
-    id: String,
+    pub(crate) id: String,
     name: String,
     all: Vec<Wanted>,
 }
@@ -121,6 +121,7 @@ impl Installs {
         gone.extend(self.agreeing.lock().unwrap().drain(..).map(|(waiting, _)| waiting.id));
         self.bringing.lock().unwrap().clear();
         self.replacing.lock().unwrap().clear();
+        *self.finding.lock().unwrap() = None;
         let mut now = self.now.lock().unwrap();
         if now.as_ref().is_some_and(|now| gone.contains(&now.id)) {
             *now = None;

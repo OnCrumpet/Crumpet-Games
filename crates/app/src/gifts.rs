@@ -28,12 +28,20 @@ impl App {
             },
             move |app, ui, given| {
                 if app.gift_turn.load(SeqCst) == turn {
-                    *app.gifts.lock().unwrap() = given;
-                    app.show_gifts(ui);
+                    app.given_are(ui, given);
                     app.gifts_again(turn);
                 }
             },
         );
+    }
+
+    /// (Nothing at all is what comes offline: those that last still are kept then.)
+    pub(crate) fn given_are(self: &Arc<Self>, ui: &AppWindow, given: Vec<Given>) {
+        self.gifts_missed.store(given.is_empty(), SeqCst);
+        if !given.is_empty() {
+            *self.gifts.lock().unwrap() = given;
+        }
+        self.show_gifts(ui);
     }
 
     /// And again before what the banner says is no longer so.
@@ -42,7 +50,7 @@ impl App {
             return;
         }
         let given = self.gifts.lock().unwrap();
-        let wait = match given.is_empty() {
+        let wait = match self.gifts_missed.load(SeqCst) {
             true => SOONER,
             false => next_look(now_unix(), given.iter().filter_map(|one| one.until)),
         };
@@ -51,7 +59,10 @@ impl App {
         slint::Timer::single_shot(Duration::from_secs(wait), move || {
             let app = app.upgrade().filter(|app| !app.over.load(SeqCst));
             if let Some(app) = app.filter(|app| app.gift_turn.load(SeqCst) == turn) {
-                app.load_gifts();
+                // (A store may have been switched off meanwhile: then all of it begins anew.)
+                if !app.look_at_family("") {
+                    app.load_gifts();
+                }
             }
         });
     }
