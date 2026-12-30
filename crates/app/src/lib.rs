@@ -614,7 +614,10 @@ impl App {
     /// Was a store, or a place that is asked, switched on or off since, in another Crumpet app?
     pub(crate) fn other_switches(&self) -> bool {
         let now = Switches::look(&self.files.library);
-        (&now.sources_off, &now.not_asked) != (&self.switches.sources_off, &self.switches.not_asked)
+        // (Those this app has a use for. The others it asks about are read as they are asked.)
+        let used = stores(self.platform.os).iter().chain(&ADD_ONS);
+        used.into_iter().any(|kind| now.source_on(*kind) != self.switches.source_on(*kind))
+            || now.asks(crumpet_fetch::switches::PROTONDB) != self.switches.asks(crumpet_fetch::switches::PROTONDB)
     }
 
     /// What another Crumpet app wrote to the library since it was last read: a game

@@ -147,7 +147,6 @@
  "Could not sign in to GOG: {}": "Die Anmeldung bei GOG ist fehlgeschlagen: {}",
  "Could not sign in to Steam: {}": "Die Anmeldung bei Steam ist fehlgeschlagen: {}",
  "Could not sign out: {}": "Die Abmeldung ist fehlgeschlagen: {}",
- "Could not start signing in to Steam: {}": "Anmeldung bei Steam konnte nicht gestartet werden: {}",
  "Couldn't open it. {}": "Öffnen fehlgeschlagen. {}",
  "Couldn't open it: {}": "Öffnen fehlgeschlagen: {}",
  "Crumpet Browser": "Crumpet Browser",

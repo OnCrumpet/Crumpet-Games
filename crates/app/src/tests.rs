@@ -691,13 +691,20 @@ fn a_store_switched_off_in_another_app_is_off_here_too() {
     let store = ui.global::<Store>();
     assert!(store.get_gifts().iter().count() > 0);
     assert!(!app.other_switches() && !app.look_at_family(""));
+    store.invoke_open("steam:9000015".into());
     let mut switches = crumpet_fetch::switches::Switches::look(&app.files.library);
     let mut was = switches.clone();
-    switches.sources_off.insert("gog".into());
-    switches.save_beside(&crumpet_fetch::switches::Switches::file(&app.files.library), &mut was).unwrap();
+    let file = crumpet_fetch::switches::Switches::file(&app.files.library);
+    // (What this app has nothing from is nothing to it.)
+    switches.set_source(crumpet_fetch::model::SourceKind::Winget, false);
+    switches.save_beside(&file, &mut was).unwrap();
+    assert!(!app.other_switches());
+    switches.set_source(crumpet_fetch::model::SourceKind::Gog, false);
+    switches.save_beside(&file, &mut was).unwrap();
     assert!(app.other_switches() && app.look_at_family(""));
     some_time();
     assert!(app.over.load(std::sync::atomic::Ordering::SeqCst), "another begins, without that store");
+    assert!(store.get_game_open() && store.get_game().id == "steam:9000015", "on the same page");
 }
 
 /// Offline for a while: what is still given away stays in the banner.

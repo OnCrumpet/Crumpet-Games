@@ -147,7 +147,6 @@
  "Could not sign in to GOG: {}": "GOG にサインインできませんでした：{}",
  "Could not sign in to Steam: {}": "Steam にサインインできませんでした：{}",
  "Could not sign out: {}": "サインアウトできませんでした：{}",
- "Could not start signing in to Steam: {}": "Steam へのサインインを開始できませんでした：{}",
  "Couldn't open it. {}": "開けませんでした。{}",
  "Couldn't open it: {}": "開けませんでした：{}",
  "Crumpet Browser": "Crumpet Browser",

@@ -208,8 +208,9 @@ export component Scrolled inherits Rectangle {
     changed top => { root.content-y = 0px; }
     // (What was opened begins on the page at least, where it is higher than that.)
     property <int> unfolded: Store.unfolded;
+    // (Not after somebody went on elsewhere: what a store answers later makes it higher too.)
     changed unfolded => {
-        if (!root.leaving) {
+        if (!root.leaving && Store.unfolded-y > root.absolute-position.y - 40px && Store.unfolded-y < root.absolute-position.y + root.height) {
             root.show(Store.unfolded-y - root.absolute-position.y, Store.unfolded-y - root.absolute-position.y + min(Store.unfolded-height, root.height * 0.9));
         }
     }

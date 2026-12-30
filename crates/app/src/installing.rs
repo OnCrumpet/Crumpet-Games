@@ -349,7 +349,9 @@ impl App {
     /// for it.
     pub(crate) fn install(self: &Arc<Self>, id: &str) {
         let Some(ui) = self.ui.upgrade() else { return };
-        self.look_at_family("");
+        if self.look_at_family("") {
+            return; // (All begins anew, by what was chosen in another app.)
+        }
         match self.asks_before_installs() {
             true => self.ask_to_install(&ui, id, &self.name_of(id)),
             false => self.install_now(id),
@@ -447,7 +449,9 @@ impl App {
 
     pub(crate) fn bring_retroarch(self: &Arc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
-        self.look_at_family("");
+        if self.look_at_family("") {
+            return; // (All begins anew, by what was chosen in another app.)
+        }
         let any = RETROARCH.iter().filter_map(|id| AppId::parse(id)).collect();
         self.bring(&ui, First { name: "RetroArch".to_string(), any, ..First::default() });
     }
@@ -854,7 +858,9 @@ impl App {
     /// Take this copy of a game off the device, once the PIN is given where that is asked.
     pub(crate) fn uninstall(self: &Arc<Self>, id: &str) {
         let Some(ui) = self.ui.upgrade() else { return };
-        self.look_at_family("");
+        if self.look_at_family("") {
+            return; // (All begins anew, by what was chosen in another app.)
+        }
         match self.asks_before_installs() {
             true => self.ask_to_uninstall(&ui, id),
             false => self.uninstall_now(id),

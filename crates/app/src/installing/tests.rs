@@ -363,9 +363,16 @@ fn a_new_source_of_apps_waits_for_the_pin_and_is_there_afterwards() {
     assert!(told.lock().unwrap().is_empty() && app.installs.sourcing.lock().unwrap().is_empty());
     app.allowed_to(&ui, with_flatpak("One"), Vec::new());
     "0420".chars().for_each(|digit| app.gate_digit(&digit.to_string()));
+    // Something else is asked just then: that stays, and so does what waits for the answer.
+    let licence = [Agreement { key: "Other".into(), name: "Other".into(), url: "https://example.org/terms".into() }];
+    app.ask_to_accept(&ui, Waiting::of(TIN.0, TIN.1), &licence);
+    some_time();
+    assert!(store.get_gate() == GateStep::Agree && !app.over.load(SeqCst));
+    app.gate_answer(false);
     let ids: Vec<String> = told.lock().unwrap().iter().map(|one| one.split(": ").next().unwrap().to_string()).collect();
     assert_eq!(ids, ["apt:flatpak", "gog:8000016"]);
-    crate::tests::some_time();
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_secs(1));
+    some_time();
     assert!(app.over.load(SeqCst), "what this device has is read anew");
     assert!(store.get_game_open() && store.get_game().id == "steam:9000015", "and the page stays");
     // Without one there is nothing to ask.

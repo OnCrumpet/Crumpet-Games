@@ -25,7 +25,7 @@ fn shown(cell: Cell) -> CompareCell {
         }
     };
     CompareCell {
-        text: said(&cell.text),
+        text: if cell.name { cell.text.as_str().into() } else { said(&cell.text) },
         note: said(&cell.note),
         was: cell.was.as_str().into(),
         off: cell.off.as_str().into(),
@@ -161,6 +161,10 @@ mod tests {
         let notes: Vec<String> = price.cells.iter().map(|cell| cell.note.into()).collect();
         assert_eq!(notes, ["It did not answer.", ""]);
         assert!(store.get_compare_silent());
+        // Not one of them did, and no price is known: that is said all the same.
+        app.show_compared(&ui, &[(copy("steam:9000027"), Some(None)), (copy("gog:8000027"), Some(None))]);
+        let price = store.get_compare_rows().iter().find(|row| row.price).expect("the row it is said in");
+        assert!(price.cells.iter().all(|cell| cell.note == "It did not answer."));
         app.show_compared(&ui, &[(copy("steam:9000027"), None), (copy("gog:8000027"), None)]);
         assert!(!store.get_compare_silent());
     }

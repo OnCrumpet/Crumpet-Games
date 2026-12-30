@@ -13,6 +13,20 @@ use slint::ComponentHandle;
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Arc;
 
+/// What stays as it was when all begins anew.
+#[derive(Default)]
+struct Kept {
+    /// The page that is open, and what is being looked for.
+    open: bool,
+    /// This went in just now, and what waits for it goes on. (The PIN that was given holds.)
+    brought: Option<String>,
+}
+
+fn busy(ui: &AppWindow) -> bool {
+    let store = ui.global::<Store>();
+    store.get_gate() != crate::GateStep::None || store.get_choosing() || store.get_typing()
+}
+
 impl App {
     /// Is family mode chosen here? (The page that asks can be seen elsewhere, to try it.)
     fn has_own_family(&self) -> bool {
@@ -61,7 +75,7 @@ impl App {
         // (A yes that could not be kept is no yes: it goes on asking.)
         if self.keep_family(&ui, on, age) {
             self.change(&ui, |settings| settings.family_asked = true);
-            self.begin_again(true, String::new(), None);
+            self.begin_again(true, String::new(), Kept::default());
         }
     }
 
@@ -69,7 +83,7 @@ impl App {
     pub(crate) fn set_family(self: &Arc<Self>, on: bool, age: i32) {
         let Some(ui) = self.ui.upgrade() else { return };
         if self.keep_family(&ui, on, age) {
-            self.begin_again(false, String::new(), None);
+            self.begin_again(false, String::new(), Kept::default());
         }
         self.show_family(&ui);
     }
@@ -89,7 +103,9 @@ impl App {
             self.lock_again();
         }
         if switched || was.policy() != now.policy() {
-            self.begin_again(false, page.to_string(), None);
+            // (A switch says nothing against the page that is open.)
+            let open = was.policy() == now.policy() && page.is_empty();
+            self.begin_again(false, page.to_string(), Kept { open, ..Kept::default() });
             return true;
         }
         if let Some(ui) = self.ui.upgrade() {
@@ -107,14 +123,21 @@ impl App {
 
     /// What the stores list was decided as it started, and much of it is on screen or being
     /// asked for: all of it begins anew, so that nothing from before is left or still comes.
-    /// `brought` went in just now, and what waits for it goes on once all is there again.
-    fn begin_again(self: &Arc<Self>, asked: bool, page: String, brought: Option<String>) {
+    fn begin_again(self: &Arc<Self>, asked: bool, page: String, kept: Kept) {
         let app = self.clone();
         // (Not at once: a callback cannot be put in the place of the one that is running.)
         slint::Timer::single_shot(std::time::Duration::ZERO, move || {
-            let Some(ui) = app.ui.upgrade().filter(|_| !app.over.swap(true, SeqCst)) else { return };
+            let Some(ui) = app.ui.upgrade() else { return };
+            // (Something was asked since.)
+            if let Some(brought) = kept.brought.clone().filter(|_| busy(&ui)) {
+                return app.latest().look_anew(brought);
+            }
+            if app.over.swap(true, SeqCst) {
+                return;
+            }
             let store = ui.global::<Store>();
-            let open = brought.as_ref().filter(|_| store.get_game_open()).map(|_| store.get_game().id);
+            let open = (kept.open && store.get_game_open()).then(|| store.get_game().id);
+            let sought = Some(store.get_query()).filter(|sought| kept.open && !sought.is_empty());
             store.set_query(Default::default());
             store.set_kind(0);
             store.set_searching(false);
@@ -137,6 +160,9 @@ impl App {
             }
             app.installs.nobody_answers();
             let next = crate::begin(&ui, &app.options, Some(&app));
+            if kept.brought.is_some() {
+                next.unlocked_as(&app);
+            }
             next.show_installs(&ui);
             next.look();
             match asked {
@@ -145,10 +171,13 @@ impl App {
                 // (The page that is open is filled again, by the one there is now.)
                 false => next.turn_to(store.get_page()),
             }
+            if let Some(sought) = sought.filter(|_| store.get_page() == crate::Page::Store) {
+                next.go_to(&format!("store:{sought}")); // (not shown)
+            }
             if let Some(open) = open {
                 next.open(&open);
             }
-            if let Some(brought) = brought {
+            if let Some(brought) = kept.brought {
                 next.go_on_after(&ui, &brought);
             }
         });
@@ -157,6 +186,12 @@ impl App {
     /// A new source of apps went in with `brought`: there are other games to be had now, and
     /// they are installed another way.
     pub(crate) fn look_anew(self: &Arc<Self>, brought: String) {
-        self.begin_again(false, String::new(), Some(brought));
+        // Not while the person is being asked something, or is writing: that would be gone.
+        if self.ui.upgrade().is_some_and(|ui| busy(&ui)) {
+            let app = self.clone();
+            let wait = std::time::Duration::from_secs(1);
+            return slint::Timer::single_shot(wait, move || app.latest().look_anew(brought));
+        }
+        self.begin_again(false, String::new(), Kept { open: true, brought: Some(brought) });
     }
 }

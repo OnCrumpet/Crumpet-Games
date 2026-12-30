@@ -59,6 +59,12 @@ impl App {
         self.gates.shown.load(SeqCst)
     }
 
+    /// The PIN given in this sitting holds in the app that takes over from `before`.
+    pub(crate) fn unlocked_as(&self, before: &App) {
+        self.gates.unlocked.store(before.gates.unlocked.load(SeqCst), SeqCst);
+        self.gates.shown.store(before.gates.shown.load(SeqCst), SeqCst);
+    }
+
     /// What stands before something for adults. The person's own games ask nobody's age:
     /// whoever bought them said so then.
     fn gate_for(&self, theirs: bool) -> Gate {
