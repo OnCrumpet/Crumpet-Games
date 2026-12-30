@@ -102,7 +102,7 @@ pub(crate) struct Installs {
     pub(crate) replacing: Mutex<VecDeque<(Waiting, String)>>,
     /// One that waits for the folder of its game to be chosen.
     pub(crate) finding: Mutex<Option<Waiting>>,
-    /// Waits for the PIN, though it is no game (see [`App::bring`]), and for which page.
+    /// Waits for the PIN, though it is no game (see [`App::bring_for`]), and for which page.
     bringing: Mutex<VecDeque<(First, String)>>,
     /// What is brought for a page that is not its own, by the ids of both. That page shows how
     /// far it is, and what was pressed there goes on once it is in.
