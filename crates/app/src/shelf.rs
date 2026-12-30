@@ -422,6 +422,13 @@ impl App {
         if let Some(game) = all.iter().find(|game| shown && has(game, &open.id)) {
             self.show_game(ui, game);
         }
+        // (It became the person's while its page was open, or is that no more: a free game was
+        // installed or taken off. The whole page goes by it: what starts it, its marks, where
+        // it is had.)
+        if store.get_game_open() && store.get_game_mine() != all.iter().any(|game| has(game, &open.id)) {
+            self.tell_again(ui);
+            self.show_installs(ui);
+        }
         self.peek_first(ui);
     }
 

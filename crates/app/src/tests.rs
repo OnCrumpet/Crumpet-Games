@@ -617,6 +617,29 @@ fn what_changed_while_another_window_was_in_front_is_found() {
     assert_eq!(looks(), looked + 1, "nothing changed: nothing is made anew");
 }
 
+/// Seen for real with a game from Flathub: its page said "Uninstall", and had no "Play" until
+/// it was opened again.
+#[test]
+fn a_free_game_installed_from_its_page_can_be_played_there() {
+    const GAME: &str = "flathub:org.example.Game19";
+    let (ui, app) = with_family(&format!("game:{GAME}"), &Family::default());
+    let store = ui.global::<Store>();
+    let before = app.games.lock().unwrap().clone();
+    let offers = store.get_game_offers().row_count();
+    assert!(!store.get_game_mine() && offers > 0);
+    let mut here = before.iter().find(|game| game.installed()).unwrap().clone();
+    here.copies.truncate(1);
+    here.copies[0].id = crumpet_fetch::model::AppId::parse(GAME).unwrap();
+    here.copies[0].installed = true;
+    app.have(&ui, before.iter().cloned().chain([here]).collect());
+    assert!(store.get_game_mine() && store.get_game().installed, "which is when it has its Play");
+    assert_eq!(store.get_game_offers().row_count(), 0, "nor is it for sale any more");
+    // Taken off, it is the store's again.
+    app.have(&ui, before);
+    assert!(!store.get_game_mine() && !store.get_game().installed);
+    assert_eq!(store.get_game_offers().row_count(), offers);
+}
+
 #[test]
 fn only_steams_own_word_says_that_a_key_is_gone() {
     assert!(accounts::is_gone(Some("{\"state\":\"revoked\"}\n")));
