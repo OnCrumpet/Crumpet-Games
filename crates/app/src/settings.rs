@@ -26,7 +26,8 @@ pub(crate) struct Settings {
     pub sounds: Option<bool>,
     /// The first-run notice was read.
     pub welcomed: bool,
-    /// Where the person keeps games for older consoles.
+    /// Where the person keeps games for older consoles, as an earlier version kept it: it is in
+    /// the file all Crumpet apps share now (`retro.rs`).
     pub retro_folders: Vec<std::path::PathBuf>,
     /// What they say of their games.
     pub said: crate::marks::Said,
@@ -34,6 +35,8 @@ pub(crate) struct Settings {
     /// Crumpet app installed (all of Android's, for one), which are not in the library
     /// Crumpet's apps share.
     pub started: std::collections::BTreeMap<String, u64>,
+    /// How many seconds they were played, likewise.
+    pub timed: std::collections::BTreeMap<String, u64>,
     /// The person was asked about family mode, and answered.
     pub family_asked: bool,
 }
@@ -144,5 +147,6 @@ impl App {
         self.show_found_again(&ui);
         self.tell_again(&ui);
         self.show_alike_again(&ui);
+        self.show_add_ons_again(&ui);
     }
 }

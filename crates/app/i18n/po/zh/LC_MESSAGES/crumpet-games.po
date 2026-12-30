@@ -4,6 +4,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgctxt "StoreCard"
+msgid "A phone cannot reach this TV: no home network was found. Sign in on this TV instead."
+msgstr "手机无法连接到这台电视：没有找到家庭网络。请改为在这台电视上登录。"
+
+msgctxt "StoreCard"
+msgid "A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead."
+msgstr "手机无法连接到这台掌机：没有找到家庭网络。请改为在这台掌机上登录。"
+
 msgctxt "SafetyRows"
 msgid "A protection"
 msgstr "一项保护"
@@ -23,6 +31,14 @@ msgstr "添加文件夹"
 msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "添加复古游戏文件夹"
+
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "同意并显示视频"
+
+msgctxt "AddOnOf"
+msgid "An add-on for {}. It needs that game to be of any use."
+msgstr "{} 的附加内容。需要先有该游戏才能使用。"
 
 msgctxt "PickButtons"
 msgid "Another one"
@@ -68,13 +84,21 @@ msgctxt "GatePage"
 msgid "Cancel"
 msgstr "取消"
 
+msgctxt "InstallNow"
+msgid "Cancel"
+msgstr "取消"
+
 msgctxt "GatePage"
 msgid "Cancel the PIN"
 msgstr "取消输入 PIN"
 
+msgctxt "InstallNow"
+msgid "Cancel the download"
+msgstr "取消下载"
+
 msgctxt "RetroCard"
-msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
-msgstr "选择你存放老式主机和电脑游戏的文件夹，它们就会显示在你的游戏库里。游戏由 RetroArch 运行。Crumpet Games 只读取这些文件夹，不会查找或下载这类游戏。"
+msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. Crumpet Games looks for what plays them on this device, and installs what is missing when you say so. It only reads these folders: it does not find or download such games."
+msgstr "选择你存放老式主机和电脑游戏的文件夹，它们就会显示在你的游戏库里。Crumpet Games 会在这台设备上寻找能运行它们的程序，并在你同意后安装缺少的程序。它只读取这些文件夹，不会查找或下载这类游戏。"
 
 msgctxt "Folders"
 msgid "Choose this folder"
@@ -88,9 +112,13 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "清除搜索"
 
-msgctxt "AmazonCard"
-msgid "Confirm signing out of Amazon"
-msgstr "确认退出 Amazon"
+msgctxt "CompareStores"
+msgid "Close the comparison"
+msgstr "关闭比较"
+
+msgctxt "CompareStores"
+msgid "Compare the stores"
+msgstr "比较各商店"
 
 msgctxt "EpicCard"
 msgid "Confirm signing out of Epic"
@@ -127,6 +155,36 @@ msgstr "下载检查"
 msgctxt "Marks"
 msgid "Dropped"
 msgstr "已弃坑"
+
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "每个视频都在 YouTube 上打开。"
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "每个视频都在 YouTube 上打开。"
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "每个直播都在其直播平台上打开。Crumpet 不会挑选或审查它们。"
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "每个直播都在其直播平台上打开。Crumpet 不会挑选或审查它们。"
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "还剩 {n} 天"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "还剩 {n} 小时"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "一小时内结束"
 
 msgctxt "AppWindow"
 msgid "Everything shown works here"
@@ -172,13 +230,41 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "已通关"
 
+msgctxt "PlayedIn"
+msgid "For every {} game"
+msgstr "用于所有 {} 游戏"
+
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "根据游戏自己的介绍找到，有些可能差别很大。"
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "免费"
+
+msgctxt "Said"
+msgid "Free"
+msgstr "免费"
+
 msgctxt "PcCard"
 msgid "Free and open source, for a PC with the free program Sunshine."
 msgstr "免费开源，用于装有免费程序 Sunshine 的电脑。"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "限时免费"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "限时免费"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "来自频道 {}。每个视频都在 YouTube 上打开。"
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "来自频道 {}。每个视频都在 YouTube 上打开。"
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -209,12 +295,12 @@ msgid "Games on your PC"
 msgstr "您电脑上的游戏"
 
 msgctxt "PlayPage"
-msgid "Games you install from Steam, GOG, Epic, Amazon or Flathub show here."
-msgstr "从 Steam、GOG、Epic、Amazon 或 Flathub 安装的游戏会显示在这里。"
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "从 Steam、GOG、Epic 或 Flathub 安装的游戏会显示在这里。"
 
 msgctxt "TvPlay"
-msgid "Games you install from Steam, GOG, Epic, Amazon or Flathub show here."
-msgstr "从 Steam、GOG、Epic、Amazon 或 Flathub 安装的游戏会显示在这里。"
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "从 Steam、GOG、Epic 或 Flathub 安装的游戏会显示在这里。"
 
 msgctxt "LibraryPage"
 msgid "Games you install on this device show here."
@@ -260,17 +346,37 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "最小的孩子几岁？"
 
-msgctxt "SteamCard"
+msgctxt "GatePage"
+msgid "I have read and accept them"
+msgstr "我已阅读并接受"
+
+msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "如果你的 Steam 应用就在这部手机上，请在其中批准登录。"
 
-msgctxt "GamePage"
+msgctxt "InstallWith"
+msgid "Install"
+msgstr "安装"
+
+msgctxt "InstallWith"
+msgid "Install from {}"
+msgstr "从 {} 安装"
+
+msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "用 Steam 安装"
 
+msgctxt "GamePage"
+msgid "Install {}"
+msgstr "安装 {}"
+
+msgctxt "RetroCard"
+msgid "Install {}"
+msgstr "安装 {}"
+
 msgctxt "Start"
-msgid "Install with Steam"
-msgstr "用 Steam 安装"
+msgid "Install {}"
+msgstr "安装 {}"
 
 msgctxt "LibraryPage"
 msgid "Installed"
@@ -336,6 +442,22 @@ msgctxt "SettingsPage"
 msgid "Light"
 msgstr "浅色"
 
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "正在 {} 上直播"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "正在 {} 上直播"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "正在 {} 和 {} 上直播"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "正在 {} 和 {} 上直播"
+
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "更多信息"
@@ -393,12 +515,12 @@ msgid "None of your games fit"
 msgstr "没有符合条件的游戏"
 
 msgctxt "GamePage"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "未安装。可以用 Crumpet Market 安装。"
+msgid "Not installed"
+msgstr "未安装"
 
 msgctxt "Start"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "未安装。可以用 Crumpet Market 安装。"
+msgid "Not installed"
+msgstr "未安装"
 
 msgctxt "RetroCard"
 msgid "Not there now. Is its drive plugged in?"
@@ -415,6 +537,14 @@ msgstr "还没有安装任何游戏"
 msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "暂时没有可显示的内容"
+
+msgctxt "RetroCard"
+msgid "On this device to play them: {}"
+msgstr "这台设备上可用来运行它们的程序：{}"
+
+msgctxt "SignInPanel"
+msgid "One moment…"
+msgstr "请稍候…"
 
 msgctxt "PlayPage"
 msgid "One of your games, picked for you. Finished and dropped ones are left out."
@@ -456,6 +586,14 @@ msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "打开 Steam Link"
 
+msgctxt "GamePage"
+msgid "Open in {}"
+msgstr "在 {} 中打开"
+
+msgctxt "Start"
+msgid "Open in {}"
+msgstr "在 {} 中打开"
+
 msgctxt "LibraryPage"
 msgid "Open settings"
 msgstr "打开设置"
@@ -464,7 +602,7 @@ msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "打开设置"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Open the Steam app"
 msgstr "打开 Steam 应用"
 
@@ -479,6 +617,10 @@ msgstr "打开游戏库"
 msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "打开游戏库"
+
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "打开{}"
 
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
@@ -568,21 +710,13 @@ msgctxt "Marks"
 msgid "Playing"
 msgstr "在玩"
 
-msgctxt "AmazonCard"
+msgctxt "StoreCard"
 msgid "Press again to sign out"
 msgstr "再按一次以退出登录"
 
-msgctxt "EpicCard"
-msgid "Press again to sign out"
-msgstr "再按一次以退出登录"
-
-msgctxt "GogCard"
-msgid "Press again to sign out"
-msgstr "再按一次以退出登录"
-
-msgctxt "SteamCard"
-msgid "Press again to sign out"
-msgstr "再按一次以退出登录"
+msgctxt "TakeOff"
+msgid "Press again to uninstall"
+msgstr "再按一次以卸载"
 
 msgctxt "Picks"
 msgid "Previous pick"
@@ -604,9 +738,25 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "发布者"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "QR code to scan with the Steam app"
 msgstr "供 Steam 应用扫描的二维码"
+
+msgctxt "SignInCode"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
+
+msgctxt "SignInPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
+
+msgctxt "StoreCard"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
+
+msgctxt "InstallNow"
+msgid "Queued"
+msgstr "已排队"
 
 msgctxt "SummaryLines"
 msgid "Read more"
@@ -636,13 +786,13 @@ msgctxt "RetroCard"
 msgid "Remove"
 msgstr "移除"
 
+msgctxt "GatePage"
+msgid "Replace it"
+msgstr "替换"
+
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "复古游戏"
-
-msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
-msgstr "未安装 RetroArch，而这些游戏需要它。可以用 Crumpet Market 安装。"
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -660,17 +810,33 @@ msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "同屏"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
 msgstr "用手机上的 Steam 应用扫描二维码，无需输入。Steam 会给 Crumpet Games 一个你账户的密钥，Crumpet Games 只用它读取一次你拥有的游戏和游玩时长，然后丢弃。要更新时长，请重新登录。"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "用手机上的 Steam 应用扫描此码，并在应用中批准登录。"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
+msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
+msgstr "用手机上的 Steam 应用扫描，或打开 {} 并输入此代码："
+
+msgctxt "SignInPanel"
+msgid "Scan this with your phone, or open {} and enter this code:"
+msgstr "用手机扫描此码，或打开 {} 并输入此代码："
+
+msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "已扫描。请在 Steam 应用中批准。"
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "向左滚动"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "向右滚动"
 
 msgctxt "Keys"
 msgid "Search"
@@ -708,6 +874,10 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "搜索你的游戏"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "查看全部 {} 个"
+
 msgctxt "Shelves"
 msgid "See all {}"
 msgstr "查看全部 {} 个"
@@ -732,6 +902,10 @@ msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "查看 {} 的页面"
 
+msgctxt "CanRun"
+msgid "Select to compare it with this computer"
+msgstr "选择以与这台电脑比较"
+
 msgctxt "AppWindow"
 msgid "Settings"
 msgstr "设置"
@@ -752,13 +926,9 @@ msgctxt "SettingsPage"
 msgid "Show them, with the PIN"
 msgstr "输入 PIN 码后显示"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Sign in in a browser"
 msgstr "在浏览器中登录"
-
-msgctxt "AmazonCard"
-msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
-msgstr "在打开的窗口中的 Amazon 页面上登录。关闭窗口即可停止。"
 
 msgctxt "EpicCard"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
@@ -772,9 +942,13 @@ msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Steam 页面上登录。关闭窗口即可停止。"
 
-msgctxt "AmazonCard"
-msgid "Sign in to Amazon"
-msgstr "登录 Amazon"
+msgctxt "SignInPanel"
+msgid "Sign in on this TV"
+msgstr "在这台电视上登录"
+
+msgctxt "SignInPanel"
+msgid "Sign in on this handheld"
+msgstr "在这台掌机上登录"
 
 msgctxt "EpicCard"
 msgid "Sign in to Epic"
@@ -789,60 +963,56 @@ msgid "Sign in to GitHub"
 msgstr "登录 GitHub"
 
 msgctxt "SteamCard"
+msgid "Sign in to Steam"
+msgstr "登录 Steam"
+
+msgctxt "StoreCard"
 msgid "Sign in to Steam in a browser"
 msgstr "在浏览器中登录 Steam"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Sign in to Steam with a QR code"
 msgstr "用二维码登录 Steam"
 
 msgctxt "LibraryPage"
-msgid "Sign in to Steam, GOG, Epic or Amazon, or choose folders of retro games, and your games show here too."
-msgstr "登录 Steam、GOG、Epic 或 Amazon，或选择复古游戏文件夹，你的游戏也会显示在这里。"
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "登录 Steam、GOG 或 Epic，或选择复古游戏文件夹，你的游戏也会显示在这里。"
 
 msgctxt "TvLibrary"
-msgid "Sign in to Steam, GOG, Epic or Amazon, or choose folders of retro games, and your games show here too."
-msgstr "登录 Steam、GOG、Epic 或 Amazon，或选择复古游戏文件夹，你的游戏也会显示在这里。"
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "登录 Steam、GOG 或 Epic，或选择复古游戏文件夹，你的游戏也会显示在这里。"
 
-msgctxt "AmazonCard"
-msgid "Sign in to see the games you got from Amazon, with Prime for instance. Amazon's own sign-in page opens in a small window. Amazon has no official way for other apps to do this, so Crumpet Games uses Nile, a separate free program it downloads from GitHub. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as the others and used for the games only; signing out ends it."
-msgstr "登录后即可查看你从 Amazon 获得的游戏，例如随 Prime 获得的游戏。Amazon 自己的登录页面会在一个小窗口中打开。Amazon 没有为其他应用提供官方方式，因此 Crumpet Games 使用 Nile，这是一个从 GitHub 下载的独立免费程序。之后，此设备会以 \"Amazon Games\" 的名称出现在你 Amazon 账户的设备列表中。Amazon 给出的密钥适用于你的整个账户，而不只是游戏：它与你的其他登录信息保存在同一位置，并且只用于游戏；退出登录后即失效。"
+msgctxt "EpicCard"
+msgid "Sign in to see which Epic games you already own. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it."
+msgstr "登录以查看您已拥有哪些 Epic 游戏。Epic 没有为其他应用提供官方方式，因此 Crumpet Games 使用 Legendary，这是一个从 GitHub 下载的独立免费程序。您的登录信息与其他登录信息保存在同一处；退出登录会将其删除。"
 
 msgctxt "EpicCard"
 msgid "Sign in to see which Epic games you already own. Epic's own sign-in page opens in a small window. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it."
 msgstr "登录以查看您已拥有哪些 Epic 游戏。Epic 自己的登录页面会在一个小窗口中打开。Epic 没有为其他应用提供官方方式，因此 Crumpet Games 使用 Legendary，这是一个从 GitHub 下载的独立免费程序。您的登录信息与其他登录信息保存在同一处；退出登录会将其删除。"
 
 msgctxt "GogCard"
+msgid "Sign in to see which GOG games you already own. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
+msgstr "登录以查看您已拥有哪些 GOG 游戏。Crumpet Games 会把 GOG 给它的密钥与您的其他登录信息保存在同一处，以便获取您的游戏；退出登录会将其删除。"
+
+msgctxt "GogCard"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "登录以查看您已拥有哪些 GOG 游戏。GOG 自己的登录页面会在一个小窗口中打开。Crumpet Games 会把 GOG 给它的密钥与您的其他登录信息保存在同一处，以便获取您的游戏；退出登录会将其删除。"
+
+msgctxt "SteamCard"
+msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device."
+msgstr "登录以查看你已拥有哪些 Steam 游戏以及各玩了多久。Crumpet Games 将该列表保存在此设备上。"
 
 msgctxt "SteamCard"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device. Choose how:"
 msgstr "登录以查看你已拥有哪些 Steam 游戏以及各玩了多久。Crumpet Games 将该列表保存在此设备上。选择方式："
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Sign in with a QR code"
 msgstr "用二维码登录"
 
-msgctxt "AmazonCard"
+msgctxt "StoreCard"
 msgid "Sign out"
 msgstr "退出登录"
-
-msgctxt "EpicCard"
-msgid "Sign out"
-msgstr "退出登录"
-
-msgctxt "GogCard"
-msgid "Sign out"
-msgstr "退出登录"
-
-msgctxt "SteamCard"
-msgid "Sign out"
-msgstr "退出登录"
-
-msgctxt "AmazonCard"
-msgid "Sign out of Amazon"
-msgstr "退出 Amazon"
 
 msgctxt "EpicCard"
 msgid "Sign out of Epic"
@@ -856,9 +1026,9 @@ msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "退出 Steam 账户"
 
-msgctxt "AmazonCard"
-msgid "Signed in. Crumpet Games knows {} in your Amazon library."
-msgstr "已登录。Crumpet Games 已知你的 Amazon 库中有 {}。"
+msgctxt "Beside"
+msgid "Sign-in code {}"
+msgstr "登录代码 {}"
 
 msgctxt "EpicCard"
 msgid "Signed in. Crumpet Games knows {} in your Epic library."
@@ -892,7 +1062,11 @@ msgctxt "SettingsPage"
 msgid "Sounds: a quiet tick or pop as you move about and press things."
 msgstr "声音：移动和按键时发出轻微的滴答声或啪嗒声。"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
+msgid "Steam gives Crumpet Games a key to your account. Crumpet Games uses it once to read what you own, then throws it away."
+msgstr "Steam 会给 Crumpet Games 一把访问你账户的密钥。Crumpet Games 只用它读取一次你拥有的内容，随后丢弃。"
+
+msgctxt "StoreCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam 自己的登录页面会在一个小窗口中打开。该窗口自己向 Steam 询问你拥有的游戏和时长：Crumpet Games 从不会拿到你的 Steam 登录。"
 
@@ -900,25 +1074,13 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "不再显示 {} 中的游戏"
 
-msgctxt "AmazonCard"
+msgctxt "SignInPanel"
 msgid "Stop waiting"
 msgstr "停止等待"
 
-msgctxt "EpicCard"
+msgctxt "StoreCard"
 msgid "Stop waiting"
 msgstr "停止等待"
-
-msgctxt "GogCard"
-msgid "Stop waiting"
-msgstr "停止等待"
-
-msgctxt "SteamCard"
-msgid "Stop waiting"
-msgstr "停止等待"
-
-msgctxt "AmazonCard"
-msgid "Stop waiting for Amazon"
-msgstr "停止等待 Amazon"
 
 msgctxt "EpicCard"
 msgid "Stop waiting for Epic"
@@ -956,7 +1118,7 @@ msgctxt "SettingsPage"
 msgid "TV"
 msgstr "电视"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "The code refreshes by itself."
 msgstr "二维码会自动刷新。"
 
@@ -972,9 +1134,25 @@ msgctxt "Lists"
 msgid "The new list’s name"
 msgstr "新列表的名称"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "这里可以显示制作者的最新视频。Crumpet 的服务器向 YouTube 查询，图片来自 YouTube，因此 YouTube 会得知此设备的网络地址。继续即表示你同意 YouTube 的服务条款。你可以在视频下方撤回同意。"
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "这里可以显示制作者的最新视频。Crumpet 的服务器向 YouTube 查询，图片来自 YouTube，因此 YouTube 会得知此设备的网络地址。继续即表示你同意 YouTube 的服务条款。你可以在视频下方撤回同意。"
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "下一个推荐"
+
+msgctxt "CompareStores"
+msgid "The same at each store: {}"
+msgstr "各商店相同：{}"
+
+msgctxt "StoreCard"
+msgid "The sign-in page is opening in Crumpet Browser."
+msgstr "登录页面正在 Crumpet Browser 中打开。"
 
 msgctxt "Found"
 msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
@@ -1008,6 +1186,18 @@ msgctxt "Found"
 msgid "Try again"
 msgstr "重试"
 
+msgctxt "TakeOff"
+msgid "Uninstall"
+msgstr "卸载"
+
+msgctxt "TakeOff"
+msgid "Uninstall {}"
+msgstr "卸载 {}"
+
+msgctxt "InstallNow"
+msgid "Uninstalling…"
+msgstr "正在卸载…"
+
 msgctxt "Folders"
 msgid "Up"
 msgstr "向上"
@@ -1024,7 +1214,23 @@ msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "更新"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "平时需付费，领取后归你所有"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "平时需付费，领取后归你所有"
+
 msgctxt "Cost"
+msgid "Usually {}"
+msgstr "原价 {}"
+
+msgctxt "Said"
+msgid "Usually {}"
+msgstr "原价 {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "原价 {}"
 
@@ -1032,13 +1238,37 @@ msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Valve 自家的应用，用于正在运行 Steam 的电脑。"
 
-msgctxt "SteamCard"
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 上的视频"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube 上的视频"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 上的视频"
+
+msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
 msgstr "正在等待 Steam 应用…"
+
+msgctxt "SignInPanel"
+msgid "Waiting for you. This page updates by itself."
+msgstr "正在等待你。此页面会自动更新。"
 
 msgctxt "Marks"
 msgid "Want to play"
 msgstr "想玩"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "在 {1} 上观看 {0}"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "在 {1} 上观看 {0}"
 
 msgctxt "Notice"
 msgid "Welcome to Crumpet Games"
@@ -1052,13 +1282,33 @@ msgctxt "Reviews"
 msgid "What players say at {}"
 msgstr "{} 上的玩家怎么说"
 
+msgctxt "PlayedIn"
+msgid "What plays it"
+msgstr "用什么运行"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "玩什么好？"
 
+msgctxt "PlayedIn"
+msgid "What starts it"
+msgstr "用什么启动"
+
+msgctxt "SignInPanel"
+msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
+msgstr "手机发送的内容会用由此代码生成的密钥加密，只有这台电视拥有该密钥：请不要在其他地方输入。两者必须在同一家庭网络中。"
+
+msgctxt "SignInPanel"
+msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
+msgstr "手机发送的内容会用由此代码生成的密钥加密，只有这台掌机拥有该密钥：请不要在其他地方输入。两者必须在同一家庭网络中。"
+
 msgctxt "Folders"
 msgid "Where are they?"
 msgstr "它们在哪里？"
+
+msgctxt "Folders"
+msgid "Where is the game?"
+msgstr "游戏在哪里？"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
@@ -1123,6 +1373,10 @@ msgstr "上次游玩"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "游戏时长"
+
+msgctxt "RetroCard"
+msgid "{0} is not on this device yet. It plays your games for: {1}"
+msgstr "这台设备上还没有 {0}。它能运行你的这些游戏：{1}"
 
 msgctxt "Shots"
 msgid "{0} of {1}"

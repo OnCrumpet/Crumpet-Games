@@ -1,16 +1,26 @@
 // What the Rust side and the pages share. Pages read the global `Store` and call its
 // callbacks; they decide nothing.
 
+import { Giveaway } from "@CrumpetKit";
+
 export enum Page { play, library, store, settings }
 
 export enum Layout { desk, tv }
+
+// How a sign-in stands: not under way; on the store's page in the window beside this one;
+// waiting for another device; or on the store's page in Crumpet Browser, on this device.
+export enum SigningIn { no, window, elsewhere, browser }
+
+// The person's account at a store: whether they are signed in, what is known of there
+// ("798 games"), and how a sign-in stands.
+export struct StoreAccount { inside: bool, has: string, state: SigningIn }
 
 // What is shown the first time, before anything else (see welcome.slint).
 export enum WelcomeStep { none, notice, family }
 
 // A question that stands before what was pressed (see gate.slint): whether the person is an
 // adult, or the PIN.
-export enum GateStep { none, adult, pin }
+export enum GateStep { none, adult, pin, agree, replace }
 
 // A key of the on-screen keyboard, as wide as `span` halves of a letter's; one row of them.
 export struct KeyCap {
@@ -68,6 +78,8 @@ export struct StoreRow {
     why: string,
     picture: image,
     has-picture: bool,
+    // Its store has no picture of it.
+    bare: bool,
     stores: [StoreMark],
 }
 
@@ -88,6 +100,21 @@ export struct DayPick {
     // How long the lower price lasts.
     ends: string,
 }
+
+// What is said of a game under a name: "Sound", and what of it.
+export struct Note { name: string, said: string }
+
+// What one store says in a row of the comparison; and such a row, a cell for each store.
+export struct CompareCell {
+    text: string,
+    note: string,
+    was: string,
+    off: string,
+    tone: Tone,
+    // The store has not answered yet.
+    asking: bool,
+}
+export struct CompareRow { name: string, price: bool, cells: [CompareCell] }
 
 // A row of the store page; all of it is shown where it is open, its beginning otherwise.
 export struct StoreShelf {
@@ -117,6 +144,9 @@ export struct Words {
     who: string,
 }
 
+// A copy of a game that can be installed or taken off, and its store's name.
+export struct InstallWay { id: string, store: string }
+
 // A store that has the game, and what it costs there.
 export struct Offer {
     id: string,
@@ -140,6 +170,14 @@ export struct Choice {
 export struct RetroFolder {
     path: string,
     missing: bool,
+}
+
+// A program that is not here, and which systems' games of the person's need it.
+export struct RetroNeed {
+    id: string,
+    name: string,
+    systems: string,
+    coming: bool,
 }
 
 export global Store {
@@ -227,7 +265,35 @@ export global Store {
     in property <string> game-who;
     in property <string> game-played;
     in property <string> game-last;
-    in property <bool> can-install;
+    // The stores its copies that are not here can be installed from, and those of the
+    // copies that are, to take off again.
+    in property <[InstallWay]> installs;
+    in property <[InstallWay]> removals;
+    // It is being installed, waits its turn, or is being taken off.
+    in property <bool> installing;
+    in property <bool> queued;
+    in property <bool> leaving;
+    // What is being installed, or went wrong: this game or another. "" where nothing is.
+    in property <string> install-id;
+    in property <string> install-name;
+    in property <string> install-status;
+    in property <float> install-share;
+    in property <bool> install-failed;
+    // It cannot be stopped half way.
+    in property <bool> install-locked;
+    // It is the game whose page is open.
+    in property <bool> install-here;
+    // How far the one on the open page is, which may still be looked up while another is
+    // being installed.
+    in property <string> page-status;
+    in property <float> page-share;
+    // Whether the open page has anything to say of installing it, and whether the corner has.
+    out property <bool> install-told: root.installing || root.queued || root.leaving || (root.install-here && root.install-failed);
+    out property <bool> in-corner: root.install-id != "" && !(root.game-open && root.install-here);
+    callback uninstall(string);
+    callback stop-install();
+    // The corner that says so was pressed.
+    callback corner();
     // It is the person's at Steam, and this is a phone or an Android TV: it is played on
     // their PC and shown here.
     in property <bool> on-pc;
@@ -241,6 +307,12 @@ export global Store {
     in property <int> game-mark;
     in property <bool> game-hidden;
     // Games like it, and whether that is a guess from what they say of themselves.
+    // What its makers have to add to it, and what other players made for it; what is said
+    // below those; and of an add-on itself, the game it is for.
+    in property <StoreShelf> makers-add-ons;
+    in property <StoreShelf> made-add-ons;
+    in property <string> add-ons-note;
+    in property <string> add-on-of;
     in property <StoreShelf> alike;
     in property <bool> alike-guessed;
     // Turned each time a game's page is opened from another's, for that to begin anew.
@@ -269,11 +341,51 @@ export global Store {
     in property <[Words]> game-more;
     in-out property <bool> game-more-open;
     in property <[Offer]> game-offers;
+    // Whether this computer is strong enough for it, why, whether that is good, and each
+    // part compared; "" where nothing is known of it.
+    in property <string> run-title;
+    in property <string> run-note;
+    in property <Tone> run-tone;
+    in property <[string]> run-lines;
+    // What its store ticks off, and what it is made with.
+    in property <[Note]> game-notes;
+    // The stores that have it, side by side.
+    in-out property <bool> compare-open;
+    // A store did not answer: they are asked again as it is opened the next time.
+    in-out property <bool> compare-silent;
+    // Something on the page was opened with the keyboard: where it is now, for the page to
+    // come to all of it; and counted up.
+    in-out property <length> unfolded-y;
+    in-out property <length> unfolded-height;
+    in-out property <int> unfolded;
+    in property <[string]> compare-stores;
+    in property <[CompareRow]> compare-rows;
+    in property <string> compare-same;
+    callback compare();
     // It is one of the person's own files, for an older console; and what is in the way of
     // starting it, with what to do about that.
     in property <bool> game-retro;
     in property <string> game-trouble;
+    // Whether Play starts it, or puts right what is in the way; else what is to be installed,
+    // or whether RetroArch's own menu is what is left.
+    in property <bool> game-ready: true;
+    in property <string> game-get;
+    in property <string> game-get-id;
+    in property <bool> game-get-coming;
+    in property <bool> game-in-retroarch;
     callback open-retroarch();
+    callback bring-player(string);
+    // The programs here that play it, and whether what is chosen counts for every game of its
+    // system; and the programs in its folder, where one has to be chosen.
+    in property <string> game-system;
+    in property <[Choice]> game-players;
+    in property <bool> game-players-all;
+    callback play-in(int);
+    callback play-all-in(bool);
+    in property <[Choice]> game-files;
+    callback start-with(int);
+    // The launcher that opens the game's page and does not start it; "" for any other.
+    in property <string> game-opens-in;
     callback open(string);
     // Show what is known of a game without opening its page.
     callback peek(string);
@@ -290,11 +402,18 @@ export global Store {
     // Counted up to go back to its top.
     in-out property <int> store-top;
     in-out property <int> store-at: -1;
+    // Of what is given away, the one it was opened from (`store-at` is -3 then).
+    in-out property <string> gift-at;
     in property <[StoreRow]> results;
     in property <bool> searching;
     in property <bool> searched;
     // Nothing was searched for: today's picks and the rows are shown, not the results.
     in property <bool> front: true;
+    // What the stores give away just now, as a banner, and as a row of all of it once that
+    // is asked for.
+    in property <[Giveaway]> gifts;
+    in property <StoreShelf> gift-row;
+    in-out property <bool> gifts-open;
     in property <[DayPick]> day-picks;
     in-out property <int> day-at;
     in property <[StoreShelf]> shelves;
@@ -307,23 +426,25 @@ export global Store {
     callback search(string);
     callback open-in-store(string);
 
-    // Settings. For each store: whether the person is signed in, what is known of there
-    // ("798 games"), and how a sign-in stands: 0 none, 1 in the window beside this one,
-    // 2 by the code below.
-    in property <bool> steam-in;
-    in property <string> steam-has;
-    in property <int> steam-state;
-    in property <image> steam-code;
-    in property <bool> steam-scanned;
-    in property <bool> gog-in;
-    in property <string> gog-has;
-    in property <int> gog-state;
-    in property <bool> epic-in;
-    in property <string> epic-has;
-    in property <int> epic-state;
-    in property <bool> amazon-in;
-    in property <string> amazon-has;
-    in property <int> amazon-state;
+    // Settings. The accounts at Steam, GOG and Epic, which are counted from 0 in what
+    // is asked of them too.
+    in property <[StoreAccount]> accounts;
+    // One of them is being signed in to.
+    in property <bool> signing;
+    // For a sign-in on another device: the code to scan, the page to open instead and what to
+    // type there. The Steam app has scanned it; the other device has answered; or none can
+    // reach this one.
+    in property <image> signin-code;
+    in property <string> signin-page;
+    in property <string> signin-letters;
+    // The same on two lines, as it is shown.
+    in property <string> signin-lines;
+    // The store whose sign-in was begun from its button, which has the keyboard again after it.
+    in-out property <int> signin-from: -1;
+    in property <bool> signin-scanned;
+    in property <bool> signin-answered;
+    in property <bool> signin-alone;
+    in property <bool> handheld;
     // Where sign-ins are kept: 0 the keyring, 1 a file, 2 a keyring that does not answer.
     in property <int> keys-place;
     // 0 as the system, 1 light, 2 dark.
@@ -354,21 +475,11 @@ export global Store {
     in property <string> device-name;
     // On a phone, a tablet or a TV of Android's, which has other stores.
     in property <bool> android;
-    // With a code to scan, or else in a window.
-    callback steam-sign-in(bool);
+    callback sign-in(int, SigningIn);
+    callback sign-in-stop();
+    callback sign-out(int);
     // The sign-in for the Steam app on this same phone.
     callback steam-here();
-    callback steam-stop();
-    callback steam-sign-out();
-    callback gog-sign-in();
-    callback gog-stop();
-    callback gog-sign-out();
-    callback epic-sign-in();
-    callback epic-stop();
-    callback epic-sign-out();
-    callback amazon-sign-in();
-    callback amazon-stop();
-    callback amazon-sign-out();
     callback set-look(int);
     callback speak(int);
 
@@ -378,10 +489,15 @@ export global Store {
     in property <int> retro-games;
     in property <int> retro-unknown;
     in property <bool> retro-too-many;
-    in property <bool> retroarch;
-    callback drop-folder(int);
+    in property <[RetroNeed]> retro-needs;
+    // What is here to play them, by name.
+    in property <string> retro-players;
+    in property <bool> retro-off;
+    callback drop-folder(string);
     // Choosing another: where it has come to ("" at the start), and the folders there.
     in property <bool> choosing;
+    // Not where retro games are, but where the game is whose add-on's page is open.
+    in property <bool> finding-game;
     in property <string> choosing-at;
     in property <[string]> choosing-from;
     callback choose-folder();

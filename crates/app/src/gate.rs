@@ -7,6 +7,7 @@ use crumpet_fetch::games::Game;
 use crumpet_fetch::model::AppSummary;
 use crumpet_fetch::parental::{Family, Gate, Misses};
 use slint::ComponentHandle;
+use std::collections::VecDeque;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::{Arc, Mutex};
@@ -18,6 +19,16 @@ pub(crate) enum Guarded {
     Open(String),
     Play(String),
     Install(String),
+    Uninstall(String),
+    /// What plays this game, one of the person's own, goes in, and then it starts.
+    Core(String),
+    /// Something a game needs, which waits in `installing.rs`; and the licences of an install.
+    Bring,
+    Accept,
+    /// A new source of apps goes in with something.
+    Source,
+    /// Something is where an add-on goes, and is moved away for it (`add_ons.rs`).
+    Replace,
     /// Show the person's own games for adults in family mode.
     ShowAdults,
 }
@@ -25,6 +36,8 @@ pub(crate) enum Guarded {
 #[derive(Default)]
 pub(crate) struct Gates {
     waiting: Mutex<Option<Guarded>>,
+    /// Questions that came while another was on screen: each is asked once that is answered.
+    later: Mutex<VecDeque<(GateStep, String, String, Guarded)>>,
     /// The digits entered so far.
     entry: Mutex<String>,
     misses: Mutex<Misses>,
@@ -46,6 +59,12 @@ impl App {
     /// The person's own games for adults are shown in family mode, for the PIN was given.
     pub(crate) fn adults_shown(&self) -> bool {
         self.gates.shown.load(SeqCst)
+    }
+
+    /// The PIN given in this sitting holds in the app that takes over from `before`.
+    pub(crate) fn unlocked_as(&self, before: &App) {
+        self.gates.unlocked.store(before.gates.unlocked.load(SeqCst), SeqCst);
+        self.gates.shown.store(before.gates.shown.load(SeqCst), SeqCst);
     }
 
     /// What stands before something for adults. The person's own games ask nobody's age:
@@ -102,16 +121,44 @@ impl App {
     }
 
     pub(crate) fn ask_to_install(self: &Arc<Self>, ui: &AppWindow, id: &str, name: &str) {
-        self.ask(
-            ui,
-            GateStep::Pin,
-            &i18n::tr(&format!("Enter the PIN to install {name}")),
-            &i18n::tr("Installing and removing apps on this device needs the PIN."),
-            Guarded::Install(id.to_string()),
-        );
+        self.ask_pin(ui, &format!("Enter the PIN to install {name}"), Guarded::Install(id.to_string()));
+    }
+
+    /// The PIN for putting something on this device or taking it off.
+    pub(crate) fn ask_pin(self: &Arc<Self>, ui: &AppWindow, title: &str, waiting: Guarded) {
+        let why = i18n::tr("Installing and removing apps on this device needs the PIN.");
+        self.ask(ui, GateStep::Pin, &i18n::tr(title), &why, waiting);
+    }
+
+    /// The PIN for a new source of apps, where an install brings one.
+    pub(crate) fn ask_for_source(self: &Arc<Self>, ui: &AppWindow, name: &str) {
+        let title = i18n::tr(&format!("Enter the PIN to install {name}"));
+        let why = i18n::tr(&format!("{name} brings a new source of apps, which the PIN guards."));
+        self.ask(ui, GateStep::Pin, &title, &why, Guarded::Source);
+    }
+
+    /// Licences an install accepts for the person, by name and address, to be read first.
+    pub(crate) fn ask_to_agree(self: &Arc<Self>, ui: &AppWindow, licences: &str) {
+        let title = i18n::tr("Licences installing it accepts for you");
+        self.ask(ui, GateStep::Agree, &title, licences, Guarded::Accept);
+    }
+
+    /// An add-on would take the place of something that no Crumpet app put there.
+    pub(crate) fn ask_to_replace(self: &Arc<Self>, ui: &AppWindow, there: &str, why: &str) {
+        self.ask(ui, GateStep::Replace, &i18n::tr(&format!("Replace {there}?")), why, Guarded::Replace);
     }
 
     fn ask(&self, ui: &AppWindow, step: GateStep, title: &str, text: &str, waiting: Guarded) {
+        if self.gates.waiting.lock().unwrap().is_some() {
+            // (Play was pressed twice: it is one question.)
+            let same = |one: &Guarded| matches!(one, Guarded::Core(_)) && *one == waiting;
+            let asked = self.gates.waiting.lock().unwrap().as_ref().is_some_and(same);
+            if asked || self.gates.later.lock().unwrap().iter().any(|(.., one)| same(one)) {
+                return;
+            }
+            let later = (step, title.to_string(), text.to_string(), waiting);
+            return self.gates.later.lock().unwrap().push_back(later);
+        }
         *self.gates.waiting.lock().unwrap() = Some(waiting);
         self.gates.entry.lock().unwrap().clear();
         let store = ui.global::<Store>();
@@ -131,10 +178,26 @@ impl App {
         self.gates.waiting.lock().unwrap().take()
     }
 
+    /// A question that waited until there was none on screen.
+    fn ask_next(&self, ui: &AppWindow) {
+        let none = self.gates.waiting.lock().unwrap().is_none();
+        let next = if none { self.gates.later.lock().unwrap().pop_front() } else { None };
+        if let Some((step, title, text, waiting)) = next {
+            self.ask(ui, step, &title, &text, waiting);
+        }
+    }
+
     /// The person stepped back from the question: nothing happens.
-    pub(crate) fn gate_cancel(&self) {
+    pub(crate) fn gate_cancel(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
-            self.close_gate(&ui);
+            match self.close_gate(&ui) {
+                Some(Guarded::Accept) => self.not_accepted(&ui),
+                Some(Guarded::Bring) => self.not_brought(),
+                Some(Guarded::Source) => self.source_answered(&ui, false),
+                Some(Guarded::Replace) => self.not_replaced(),
+                _ => {}
+            }
+            self.ask_next(&ui);
         }
     }
 
@@ -142,8 +205,22 @@ impl App {
     pub(crate) fn gate_answer(self: &Arc<Self>, yes: bool) {
         let Some(ui) = self.ui.upgrade() else { return };
         let waiting = self.close_gate(&ui);
+        if waiting == Some(Guarded::Accept) {
+            match yes {
+                true => self.accepted(&ui),
+                false => self.not_accepted(&ui),
+            }
+            return self.ask_next(&ui);
+        }
+        if waiting == Some(Guarded::Replace) {
+            match yes {
+                true => self.replace(&ui),
+                false => self.not_replaced(),
+            }
+            return self.ask_next(&ui);
+        }
         if !yes {
-            return;
+            return self.ask_next(&ui);
         }
         let kept = {
             let mut family = self.family.lock().unwrap();
@@ -206,6 +283,12 @@ impl App {
             Some(Guarded::Open(id)) => self.open(&id),
             Some(Guarded::Play(id)) => self.play(&id),
             Some(Guarded::Install(id)) => self.install_now(&id),
+            Some(Guarded::Uninstall(id)) => self.uninstall_now(&id),
+            Some(Guarded::Core(id)) => self.play_with_core(ui, &id),
+            Some(Guarded::Bring) => self.bring_now(ui),
+            Some(Guarded::Accept) => self.accepted(ui),
+            Some(Guarded::Source) => self.source_answered(ui, true),
+            Some(Guarded::Replace) => self.replace(ui),
             Some(Guarded::ShowAdults) => {
                 self.gates.shown.store(true, SeqCst);
                 self.show_family(ui);
@@ -213,6 +296,7 @@ impl App {
             }
             None => {}
         }
+        self.ask_next(ui);
     }
 
     /// In family mode: show the person's own games for adults, once the PIN was given, or

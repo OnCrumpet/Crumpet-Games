@@ -12,7 +12,9 @@ use crumpet_fetch::library::{Files, Library, Opened};
 use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::parental::Family;
 use crumpet_fetch::platform::{Os, Platform};
+use crumpet_fetch::switches::Switches;
 use crumpet_fetch_accounts::secrets::Keeper;
+use crumpet_fetch_install::sign_in::Shop;
 use settings::Settings;
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
@@ -21,18 +23,22 @@ use std::sync::{Arc, Mutex};
 slint::include_modules!();
 
 mod accounts;
+mod add_ons;
 mod adults;
 mod alike;
 #[cfg(target_os = "android")]
 mod android;
 mod choose;
+mod compare;
 mod demo;
 mod family;
 mod find;
 mod fonts;
 mod front;
 mod gate;
+mod gifts;
 mod i18n;
+mod installing;
 mod marks;
 mod pc;
 mod pictures;
@@ -42,26 +48,30 @@ mod settings;
 mod shelf;
 mod sofa;
 mod sounds;
+mod strength;
 mod welcome;
 
 /// The stores games are looked for in: those with games for this device.
 pub(crate) const fn stores(os: Os) -> &'static [SourceKind] {
     match os {
-        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::XboxCloud],
+        Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid],
         _ => &[
             SourceKind::Steam,
             SourceKind::Gog,
             SourceKind::Epic,
-            SourceKind::Amazon,
             SourceKind::Launchers,
-            SourceKind::XboxCloud,
             SourceKind::Flathub,
+            SourceKind::FreeToGame,
         ],
     }
 }
 
-/// What the library is made of: those, and the person's own files. (On Android,
-/// also the games that came from neither store, and those the person has at Steam.)
+/// Where what other players made for a game is from. Neither is looked for games in.
+const ADD_ONS: [SourceKind; 2] = [SourceKind::AddOns, SourceKind::GitHub];
+
+/// What the library is made of: those, the person's own files, and what other programs or
+/// stores put on the device. (On Android, also the games that came from neither store, and
+/// those the person has at Steam.)
 pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
     match os {
         Os::Android => &[SourceKind::GooglePlay, SourceKind::FDroid, SourceKind::Own, SourceKind::Steam],
@@ -69,16 +79,24 @@ pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
             SourceKind::Steam,
             SourceKind::Gog,
             SourceKind::Epic,
-            SourceKind::Amazon,
             SourceKind::Flathub,
+            SourceKind::Itch,
+            SourceKind::Amazon,
+            SourceKind::Elsewhere,
             SourceKind::Retro,
         ],
     }
 }
 
+/// Is this one offered as a choice only while there is a game of it?
+pub(crate) fn only_with_games(os: Os, shelf: SourceKind) -> bool {
+    use SourceKind::{Amazon, Elsewhere, Itch, Retro, Steam};
+    matches!(shelf, Retro | Elsewhere | Amazon | Itch) || (os == Os::Android && shelf == Steam)
+}
+
 /// Is all this store has free, though it names no price?
 pub(crate) fn always_free(store: SourceKind) -> bool {
-    matches!(store, SourceKind::Flathub | SourceKind::FDroid)
+    matches!(store, SourceKind::Flathub | SourceKind::FDroid | SourceKind::FreeToGame | SourceKind::AddOns)
 }
 
 /// How it was started.
@@ -140,6 +158,8 @@ pub(crate) struct App {
     options: Options,
     over: std::sync::atomic::AtomicBool,
     demo: bool,
+    /// What was switched off as this one started.
+    switches: Switches,
     inline: bool,
     catalog: Catalog,
     dirs: Dirs,
@@ -166,8 +186,14 @@ pub(crate) struct App {
     key_going: std::sync::atomic::AtomicBool,
     /// The games of Epic's that are being started.
     epic_opening: Mutex<std::collections::HashSet<String>>,
-    /// Counts sign-ins to Steam, so that one stopped is let go.
+    /// Counts sign-ins to a store, so that one stopped is let go; and those to Steam, which
+    /// end the taking away of a key.
+    asked_in: std::sync::atomic::AtomicUsize,
     steam_asked: std::sync::atomic::AtomicUsize,
+    /// The sign-in that is under way, and how the person is doing it.
+    signing: Mutex<Option<(Shop, SigningIn)>>,
+    /// When Epic was last asked what the person owns there.
+    owned_asked: Mutex<Option<std::time::Instant>>,
     /// What the code on screen says, for the Steam app on this same device.
     steam_address: Mutex<String>,
     asked_layout: Option<String>,
@@ -177,13 +203,15 @@ pub(crate) struct App {
     /// Counts games gone past in the TV layout, so that only one rested on is shown whole.
     peeks: std::sync::atomic::AtomicUsize,
     typing: Mutex<sofa::Typing>,
-    keeper: Keeper,
+    keeper: Arc<Keeper>,
     gog_play: crumpet_fetch_install::gog_play::GogPlay,
     /// Every game the person has, by name.
     games: Mutex<Vec<Game>>,
     wanted: Mutex<(Wanted, Order)>,
     /// Which of the library's chips for marks and lists is on.
     marked: Mutex<Option<marks::Chip>>,
+    /// The stores its games can be narrowed to.
+    shelves: Mutex<Vec<SourceKind>>,
     /// What a game to play is picked by.
     picking: Mutex<marks::Picking>,
     retro: Mutex<retro::Retro>,
@@ -192,6 +220,8 @@ pub(crate) struct App {
     found: Mutex<Vec<crumpet_fetch::model::AppSummary>>,
     /// Games like the one whose page is open, and the pages it was opened from.
     alike: Mutex<alike::Alike>,
+    /// What there is to add to it.
+    add_ons: Mutex<add_ons::AddOns>,
     trail: Mutex<Vec<alike::Page>>,
     /// The words it was found with.
     looked_for: Mutex<String>,
@@ -199,15 +229,19 @@ pub(crate) struct App {
     front: Mutex<front::Front>,
     /// What was learnt of the games on it, one by one.
     extras: Mutex<std::collections::HashMap<crumpet_fetch::model::AppId, front::Extra>>,
+    /// What the stores give away just now, and which time it was asked.
+    gifts: Mutex<Vec<crumpet_fetch::giveaways::Giveaway>>,
+    gift_turn: std::sync::atomic::AtomicUsize,
+    /// Whether nothing at all came the last time: it is asked again sooner.
+    gifts_missed: std::sync::atomic::AtomicBool,
+    /// What was found out of the game whose page is open, beside what its store says.
+    looked: Mutex<strength::Looked>,
     /// What is known of the game whose page is open.
     told: Mutex<choose::Told>,
     /// Keys pressed while an arrow is being followed.
     waiting: Mutex<std::collections::VecDeque<slint::SharedString>>,
     /// Counts games asked about, so that an answer about an earlier one is let go.
     asked: std::sync::atomic::AtomicUsize,
-    /// Count sign-ins to Epic and to Amazon, so that what comes of one that was stopped is let go.
-    epic_asked: std::sync::atomic::AtomicUsize,
-    amazon_asked: std::sync::atomic::AtomicUsize,
     /// Counts looks at what games there are, so that an answer to an older one is let go.
     looks: std::sync::atomic::AtomicUsize,
     /// It is being looked whether anything changed while another window was in front.
@@ -216,6 +250,10 @@ pub(crate) struct App {
     minding: std::sync::atomic::AtomicBool,
     /// Counts searches, so that an answer to an older one is let go.
     search: std::sync::atomic::AtomicUsize,
+    /// What is being installed or taken off.
+    installs: Arc<installing::Installs>,
+    /// The one that took this one's place when family mode changed (see `family.rs`).
+    next: Mutex<Option<Arc<App>>>,
     /// Counts notices, so that a line goes away only if it is still the one shown.
     notices: std::sync::atomic::AtomicUsize,
 }
@@ -252,6 +290,16 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
                 }
             });
         }
+        // Closing the window ends the program, and that must not cut off what is being
+        // installed: the system's package manager, stopped half way, can leave it broken.
+        let weak = ui.as_weak();
+        ui.window().on_close_requested(move || {
+            let running = RUNNING.lock().unwrap().upgrade();
+            match weak.upgrade().zip(running).is_some_and(|(ui, app)| app.stays_open(&ui)) {
+                true => slint::CloseRequestResponse::KeepWindowShown,
+                false => slint::CloseRequestResponse::HideWindow,
+            }
+        });
         // Something may have been installed, or signed in to, in another window.
         use slint::winit_030::{winit::event::WindowEvent, EventResult, WinitWindowAccessor};
         ui.window().on_winit_window_event(|_, event| {
@@ -267,13 +315,10 @@ pub fn run(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     crumpet_kit::gamepad::listen(&ui, |ui: &AppWindow| ui.global::<Store>().get_gamepad().then_some(true));
     let timer = options.screenshot.clone().map(|path| take_picture(&ui, path));
     let ran = ui.run();
-    // (Nobody could tell Amazon later. Opened again meanwhile, it is a new start.)
     #[cfg(not(target_os = "android"))]
-    crumpet_fetch_install::nile::closing(|| {
-        if let Some(note) = note {
-            let _ = std::fs::remove_file(note);
-        }
-    });
+    if let Some(note) = note {
+        let _ = std::fs::remove_file(note);
+    }
     ran?;
     drop(timer);
     Ok(())
@@ -369,6 +414,8 @@ fn start(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error:
     }
     let app = begin(&ui, options, None);
     app.finish_signing_out(&ui);
+    app.forget_amazon();
+    app.ask_what_is_owned();
     // (Where that is still to be asked, looking begins with the answer.)
     if !app.asks_about_family() {
         app.look();
@@ -390,9 +437,12 @@ fn begin(ui: &AppWindow, options: &Options, before: Option<&App>) -> Arc<App> {
     let language = options.language.clone().unwrap_or_else(|| i18n::chosen(&settings.language));
     i18n::set_language(&language);
     let _ = slint::select_bundled_translation(i18n::language());
-    let app = App::new(ui, options, dirs, files, (settings, opened));
+    // (What is being installed goes on, whatever begins anew.)
+    let installs = before.map(|before| before.installs.clone()).unwrap_or_default();
+    let app = App::new(ui, options, dirs, files, (settings, opened), installs);
     if let Some(before) = before {
         *app.own_scale.lock().unwrap() = *before.own_scale.lock().unwrap();
+        *before.next.lock().unwrap() = Some(app.clone());
     }
     // (Tests, which do all at once, run side by side.)
     if !options.inline {
@@ -402,6 +452,7 @@ fn begin(ui: &AppWindow, options: &Options, before: Option<&App>) -> Arc<App> {
     ui.global::<Theme>().set_jam(true);
     ui.global::<Store>().set_device_name(i18n::tr(app.platform.friendly()).into());
     ui.global::<Store>().set_android(app.platform.os == Os::Android);
+    ui.global::<Store>().set_handheld(app.platform.friendly() == "This handheld"); // (not shown)
     app.show_kinds(ui);
     app.show_settings(ui);
     app.show_welcome(ui);
@@ -430,13 +481,21 @@ impl App {
         dirs
     }
 
-    fn new(ui: &AppWindow, options: &Options, dirs: Dirs, files: Files, settings: (Settings, Opened)) -> Arc<App> {
+    fn new(
+        ui: &AppWindow,
+        options: &Options,
+        dirs: Dirs,
+        files: Files,
+        settings: (Settings, Opened),
+        installs: Arc<installing::Installs>,
+    ) -> Arc<App> {
         use crumpet_fetch_accounts::secrets;
         let platform = Platform::detect();
         let (library, opened) = accounts::open_library(&files.library, options.demo);
         // Family mode is chosen once, for every Crumpet app.
         let family = Family::open_told(&files.library);
-        let damaged = accounts::told_of(&settings.1, &opened, &family);
+        let (retro, own) = retro::Retro::open(&files.library, &settings.0.retro_folders);
+        let damaged = accounts::told_of(&settings.1, &opened, &own, &family);
         let family = family.0;
         let unreadable = match opened {
             Opened::Unreadable(why) => Some(why),
@@ -449,7 +508,7 @@ impl App {
         } else {
             secrets::open(&dirs.config, &library.sign_ins.keys_id)
         };
-        let keeper = Keeper::new(vault);
+        let keeper = Arc::new(Keeper::new(vault));
         // Into a copy, which is let go: what the keyring holds must never reach the library
         // file, and all that is wanted of it here is GOG's key, asked for when a game starts.
         keeper.fill(&mut library.sign_ins.clone(), secrets::AT_START);
@@ -460,8 +519,13 @@ impl App {
                 Catalog::live_for(platform.clone(), None, &dirs, &country)
             }
         };
-        catalog.disabled =
-            catalog.available_sources().into_iter().filter(|kind| !stores(platform.os).contains(kind)).collect();
+        // (What the person switched off, in whichever Crumpet app, is off here too.)
+        let switches = Switches::look(&files.library);
+        let off = if options.demo { Vec::new() } else { switches.disabled() };
+        catalog.ask_protondb(options.demo || switches.asks(crumpet_fetch::switches::PROTONDB));
+        let not_here = |kind: &SourceKind| !stores(platform.os).contains(kind) && !ADD_ONS.contains(kind);
+        catalog.only_add_ons = ADD_ONS.to_vec();
+        catalog.disabled = catalog.available_sources().into_iter().filter(not_here).chain(off).collect();
         catalog.set_parental(family.policy());
         catalog.set_language(i18n::language());
         catalog.use_flatpak(dirs.flatpak_roots.clone(), i18n::language());
@@ -471,6 +535,7 @@ impl App {
             options: options.clone(),
             over: Default::default(),
             demo: options.demo,
+            switches,
             inline: options.inline,
             gog_play: crumpet_fetch_install::gog_play::GogPlay::new(&dirs),
             library: Mutex::new((library, on_disk)),
@@ -485,7 +550,10 @@ impl App {
             window: Default::default(),
             key_going: Default::default(),
             epic_opening: Default::default(),
+            asked_in: Default::default(),
             steam_asked: Default::default(),
+            signing: Default::default(),
+            owned_asked: Default::default(),
             steam_address: Default::default(),
             asked_layout: options.layout.clone(),
             asked_light: options.light,
@@ -500,26 +568,57 @@ impl App {
             games: Mutex::default(),
             wanted: Mutex::default(),
             marked: Mutex::default(),
+            shelves: Mutex::default(),
             picking: Mutex::default(),
-            retro: Mutex::default(),
+            retro: Mutex::new(retro),
             pictures: Default::default(),
             found: Mutex::default(),
             alike: Mutex::default(),
+            add_ons: Mutex::default(),
             trail: Mutex::default(),
             looked_for: Mutex::default(),
             front: Mutex::default(),
             extras: Mutex::default(),
+            gifts: Mutex::default(),
+            gift_turn: Default::default(),
+            gifts_missed: Default::default(),
+            looked: Mutex::default(),
             told: Mutex::default(),
             waiting: Mutex::default(),
             asked: Default::default(),
-            epic_asked: Default::default(),
-            amazon_asked: Default::default(),
             looks: Default::default(),
             looking_again: Default::default(),
             minding: Default::default(),
             search: Default::default(),
+            installs,
+            next: Mutex::default(),
             notices: Default::default(),
         })
+    }
+
+    /// Crumpet's apps have nothing to do with Amazon's games any more: a sign-in made in an
+    /// earlier Crumpet Market is taken back, once.
+    fn forget_amazon(&self) {
+        #[cfg(not(target_os = "android"))]
+        if !self.demo && self.unreadable.is_none() {
+            let library = self.library.lock().unwrap().0.clone();
+            crumpet_fetch_install::nile::forget_amazon(&self.dirs, &self.files.library, &library, &self.keeper, |_| ());
+        }
+    }
+
+    /// May this place be asked about games? (What the person said in any Crumpet app counts,
+    /// also while this one is open.)
+    pub(crate) fn asks(&self, place: &str) -> bool {
+        self.demo || Switches::look(&self.files.library).asks(place)
+    }
+
+    /// Was a store, or a place that is asked, switched on or off since, in another Crumpet app?
+    pub(crate) fn other_switches(&self) -> bool {
+        let now = Switches::look(&self.files.library);
+        // (Those this app has a use for. The others it asks about are read as they are asked.)
+        let used = stores(self.platform.os).iter().chain(&ADD_ONS);
+        used.into_iter().any(|kind| now.source_on(*kind) != self.switches.source_on(*kind))
+            || now.asks(crumpet_fetch::switches::PROTONDB) != self.switches.asks(crumpet_fetch::switches::PROTONDB)
     }
 
     /// What another Crumpet app wrote to the library since it was last read: a game
@@ -559,6 +658,50 @@ impl App {
         let app = self.clone();
         let _ = slint::invoke_from_event_loop(move || {
             if let Some(ui) = app.ui.upgrade().filter(|_| !app.over.load(SeqCst)) {
+                change(&app, &ui);
+                app.mind_keyboard();
+            }
+        });
+    }
+
+    /// The one that is in the window now: this one, or what took its place.
+    pub(crate) fn latest(self: &Arc<Self>) -> Arc<App> {
+        let mut app = self.clone();
+        loop {
+            let next = app.next.lock().unwrap().clone();
+            match next {
+                Some(next) => app = next,
+                None => return app,
+            }
+        }
+    }
+
+    /// As [`App::job`] and [`App::show`], for an install: it goes on when all begins anew, and
+    /// is told of by whatever is in the window then.
+    pub(crate) fn lasting_job<T: Send + 'static>(
+        self: &Arc<Self>,
+        work: impl FnOnce(&Arc<App>) -> T + Send + 'static,
+        then: impl FnOnce(&Arc<App>, &AppWindow, T) + Send + 'static,
+    ) {
+        let app = self.clone();
+        if self.inline {
+            let answer = work(&app);
+            return self.show_latest(move |app, ui| then(app, ui, answer));
+        }
+        std::thread::spawn(move || {
+            let answer = work(&app);
+            app.show_latest(move |app, ui| then(app, ui, answer));
+        });
+    }
+
+    pub(crate) fn show_latest(self: &Arc<Self>, change: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static) {
+        if self.inline {
+            return self.latest().show(change);
+        }
+        let app = self.clone();
+        let _ = slint::invoke_from_event_loop(move || {
+            let app = app.latest();
+            if let Some(ui) = app.ui.upgrade() {
                 change(&app, &ui);
                 app.mind_keyboard();
             }
@@ -665,11 +808,19 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_show_mark, |app, at| app.show_mark(at));
     on!(on_play, |app, id| app.play(&id));
     on!(on_install, |app, id| app.install(&id));
+    on!(on_uninstall, |app, id| app.uninstall(&id));
+    on!(on_stop_install, |app| app.stop_install());
+    on!(on_corner, |app| app.corner());
+    on!(on_bring_player, |app, program| app.bring_player(&program));
+    on!(on_play_in, |app, at| app.play_in(at));
+    on!(on_play_all_in, |app, all| app.play_all_in(all));
+    on!(on_start_with, |app, at| app.start_with(at));
     on!(on_open, |app, id| app.open(&id));
     on!(on_close, |app| app.close());
     on!(on_search, |app, words| app.find(&words));
     on!(on_set_kind, |app, kind| app.set_kind(kind));
     on!(on_open_shelf, |app, at| app.open_shelf(at));
+    on!(on_compare, |app| app.compare());
     on!(on_set_sounds, |app, on| app.set_sounds(on));
     on!(on_welcome_done, |app| app.welcome_done());
     ui.global::<Sounds>().on_play({
@@ -678,20 +829,19 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     });
     on!(on_set_still, |app, still| app.set_still(still));
     on!(on_open_in_store, |app, id| app.see_page(&id));
-    on!(on_steam_sign_in, |app, by_code| if by_code { app.steam_code() } else { app.steam_window() });
+    on!(on_sign_in, |app, shop, how| {
+        if let Some(shop) = Shop::ALL.get(shop as usize) {
+            app.sign_in(*shop, how);
+        }
+    });
+    on!(on_sign_in_stop, |app| app.sign_in_stop());
+    on!(on_sign_out, |app, shop| {
+        if let Some(shop) = Shop::ALL.get(shop as usize) {
+            app.sign_out(*shop);
+        }
+    });
     on!(on_steam_here, |app| app.steam_here());
     on!(on_play_on_pc, |app| app.play_on_pc());
-    on!(on_steam_stop, |app| app.steam_stop());
-    on!(on_steam_sign_out, |app| app.steam_sign_out());
-    on!(on_gog_sign_in, |app| app.gog_window());
-    on!(on_gog_stop, |app| app.gog_stop());
-    on!(on_gog_sign_out, |app| app.gog_sign_out());
-    on!(on_epic_sign_in, |app| app.epic_window());
-    on!(on_epic_stop, |app| app.epic_stop());
-    on!(on_epic_sign_out, |app| app.epic_sign_out());
-    on!(on_amazon_sign_in, |app| app.amazon_window());
-    on!(on_amazon_stop, |app| app.amazon_stop());
-    on!(on_amazon_sign_out, |app| app.amazon_sign_out());
     on!(on_set_look, |app, look| app.set_look(look));
     on!(on_speak, |app, at| app.speak(at));
     on!(on_narrow, |app, words| app.narrow(|wanted, _| wanted.words = words.to_string()));
@@ -699,13 +849,13 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_set_who, |app, who| app.narrow(|wanted, _| wanted.players = shelf::who(who)));
     on!(on_set_order, |app, order| app.narrow(|_, now| *now = shelf::order(order)));
     on!(on_set_store, |app, at| app
-        .narrow(|wanted, _| wanted.source = shelves(app.platform.os).get(at as usize).copied()));
+        .narrow(|wanted, _| wanted.source = app.shelves.lock().unwrap().get(at as usize).copied()));
     on!(on_choose_folder, |app| app.choose_folder());
     on!(on_choose_into, |app, row| app.choose_into(row));
     on!(on_choose_up, |app| app.choose_up());
     on!(on_choose_this, |app| app.choose_this());
     on!(on_stop_choosing, |app| app.stop_choosing());
-    on!(on_drop_folder, |app, at| app.drop_folder(at));
+    on!(on_drop_folder, |app, at| app.drop_folder(&at));
     on!(on_answer_family, |app, on, age| app.answer_family(on, age));
     on!(on_set_family, |app, on, age| app.set_family(on, age));
     on!(on_show_adults, |app, show| app.show_adults(show));

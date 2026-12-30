@@ -72,6 +72,12 @@ fn can_be_asked(id: &AppId) -> bool {
     )
 }
 
+/// Where there is nobody to ask (a game that another launcher was given by hand, a file of the
+/// person's own), its name is all there is to go by.
+fn says_so(copy: &Copy) -> bool {
+    !can_be_asked(&copy.id) && crumpet_fetch::parental::speaks_of_adult_things([copy.name.as_str()])
+}
+
 /// What is known of the person's games.
 #[derive(Default)]
 pub(crate) struct Adults {
@@ -91,7 +97,7 @@ impl Adults {
             let id = copy.id.to_string();
             match self.known.get(&id) {
                 Some(adult) => *adult,
-                None => !sure && can_be_asked(&copy.id) && !self.unanswered.contains(&id),
+                None => says_so(copy) || (!sure && can_be_asked(&copy.id) && !self.unanswered.contains(&id)),
             }
         })
     }
@@ -179,7 +185,7 @@ impl App {
     }
 
     /// Does it matter which are for adults?
-    fn minds_adults(&self) -> bool {
+    pub(crate) fn minds_adults(&self) -> bool {
         let family = self.family();
         family.family_mode || family.has_pin()
     }
@@ -193,12 +199,14 @@ impl App {
         // (What a Crumpet app installed was marked then.)
         let library = self.library.lock().unwrap().0.library.clone();
         let marked = library.into_iter().filter(|app| app.adult).map(|app| (app.id, true));
+        // (Of a console's game no store is asked: Crumpet Fetch knows some.)
+        let own: Vec<_> = self.retro.lock().unwrap().adults().iter().map(|id| (id.to_string(), true)).collect();
         let known = {
             let mut adults = self.adults.lock().unwrap();
             if adults.known.is_empty() && !self.demo {
                 adults.known = kept(&self.adults_file());
             }
-            adults.known.extend(marked);
+            adults.known.extend(marked.chain(own));
             adults.known.clone()
         };
         if self.demo || !going() {
@@ -278,7 +286,7 @@ impl App {
     /// One of the person's own that is known to be for adults.
     pub(crate) fn is_for_adults(&self, game: &Game) -> bool {
         let adults = self.adults.lock().unwrap();
-        game.copies.iter().any(|copy| adults.known.get(&copy.id.to_string()) == Some(&true))
+        game.copies.iter().any(|copy| adults.known.get(&copy.id.to_string()) == Some(&true) || says_so(copy))
     }
 }
 
@@ -309,6 +317,13 @@ mod tests {
         assert!(adults.leaves_out(&twice, true));
         assert!(!adults.leaves_out(&game(&[(SourceKind::Steam, "8")]), false));
         assert!(!adults.leaves_out(&game(&[(SourceKind::Retro, "/games/moss.nes")]), false), "their own file");
+        // Nobody can be asked about another launcher's game: what it is called decides.
+        let elsewhere = |name: &str| {
+            let mut one = game(&[(SourceKind::Elsewhere, "lutris/7")]);
+            one.copies[0].name = name.into();
+            one
+        };
+        assert!(adults.leaves_out(&elsewhere("Hentai Puzzle"), true) && !adults.leaves_out(&elsewhere("Moss"), false));
         // Not asked about yet: held back until it was, and from then on shown if nobody
         // answered.
         let new = game(&[(SourceKind::Steam, "10")]);

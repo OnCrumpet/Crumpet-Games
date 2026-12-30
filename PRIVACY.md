@@ -51,12 +51,15 @@ own privacy policy applies. No sign-in is sent unless it is said here.
 | You sign in to Steam or GOG | That store | That this device signed in, and that the list of what you own was read. With Steam's square code, the key Steam gives is used once to read the list and is not kept |
 | You start a GOG game, signed in to GOG, on Linux | GOG; GitHub, where the makers of Comet publish it | As with Crumpet Market: your saves are brought from GOG's cloud and sent there, GOG is told how long you played, and Comet, an open program that stands in for GOG Galaxy, is fetched and records what the game reports. What you switched off about this in Crumpet Market stays off here |
 | You sign in to Epic | Epic; GitHub, where the makers of Legendary publish it; and Legendary's own server (`api.legendary.gl`) | Epic learns that this device signed in, as its own launcher would. GitHub learns that this device fetched Legendary, the open program that speaks to Epic. Legendary asks its own server, at most once a day, for the numbers Epic's launcher goes by; nothing of your account is in that |
-| You sign in to Amazon | Amazon; and GitHub, where the makers of Nile publish it | Amazon learns that this device signed in, and lists it among your account's devices, since Nile, the open program that speaks to Amazon, does so as Amazon's own app. Signing out takes it off that list. GitHub learns that this device fetched Nile |
+| You sign in to GOG or Epic on a TV with another device | GitHub Pages, and your home network | The other device opens a page of Crumpet's there (`oncrumpet.github.io/Crumpet-Market/signin`), which sees that somebody opened it. What it hands your TV, over your home network, is sealed with a key made from the code on the TV's screen |
+| You are signed in to Epic | Epic, and Legendary's own server as above | About every six hours while Crumpet Games is open, Epic is asked what you own, so that a game you got there since is shown |
 | You search | Microsoft, for the games in Xbox Cloud Gaming; and, not on Android, GitHub, for the list of games of Battle.net, Ubisoft Connect, the EA app and Rockstar's launcher | That someone fetched those lists, and the country Microsoft's is asked for. What you searched for is not sent there |
+| You install a game | The store it is from: GOG, Epic or Flathub; and where it needs something first (Proton for a Windows game on Linux, RetroArch for your own files), whoever publishes that: GitHub, Flathub or your system's own package servers | That this device downloads it; for GOG and Epic, that your account does |
+| You start a game for an older console, and RetroArch has nothing yet that plays that console's | RetroArch's makers (`buildbot.libretro.com`) | Which console it is, from what is fetched; not which game |
 | You start an Epic game, signed in to Epic | Epic; Legendary's own server (`api.legendary.gl`) | That you start a game there: it gives a one-time code, with which the game knows who plays. Legendary asks for it, and may ask its own server as it does when you sign in |
 
-Installing a Steam game, and starting one, is handed to the Steam app. Your own files for older
-consoles are read on your device, and nobody is asked about them.
+Installing a Steam game, uninstalling it and starting one is handed to the Steam app. Your own files for older
+consoles are read on your device, and nobody is told which they are.
 
 ## Questions
 

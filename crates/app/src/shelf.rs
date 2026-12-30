@@ -3,14 +3,12 @@
 use crate::gate::Guarded;
 use crate::marks::{renewed, Mark};
 use crate::pictures::Order as PictureOrder;
-use crate::retro::is_retro;
 use crate::{i18n, App, AppWindow, GameCard, Layout, Page, Store, StoreMark};
 use crumpet_fetch::games::{self, Game, Order, Wanted, Who};
 use crumpet_fetch::icons::app_key;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::Os;
-use crumpet_fetch::source::steam;
 use crumpet_fetch::steam_titles::Players;
 use crumpet_fetch_accounts::my_games;
 use slint::{ComponentHandle, Model, ModelNotify, ModelRc, ModelTracker, VecModel};
@@ -31,7 +29,7 @@ pub(crate) fn order(number: i32) -> Order {
 }
 
 /// A store's place in the theme's list of colours (`source-hues` in Crumpet Kit).
-fn hue(store: SourceKind) -> i32 {
+pub(crate) fn hue(store: SourceKind) -> i32 {
     match store {
         SourceKind::Flathub => 2,
         SourceKind::Steam => 15,
@@ -43,7 +41,10 @@ fn hue(store: SourceKind) -> i32 {
         SourceKind::Retro => 5,
         SourceKind::FDroid => 9,
         SourceKind::GooglePlay => 12,
-        SourceKind::Own => 1,
+        SourceKind::Own | SourceKind::Elsewhere => 1,
+        SourceKind::Itch => 21,
+        SourceKind::AddOns => 22,
+        SourceKind::FreeToGame => 20,
         _ => 0,
     }
 }
@@ -66,10 +67,36 @@ pub(crate) fn marks(stores: impl IntoIterator<Item = SourceKind>) -> ModelRc<Sto
     ModelRc::new(VecModel::from(marks))
 }
 
-/// When each was last started, where only Crumpet Games wrote it down.
-pub(crate) fn recall(copies: &mut [games::Copy], started: &BTreeMap<String, u64>) {
+/// The folders of the person's own console games, as their games are looked for.
+#[derive(Clone, Copy, PartialEq)]
+enum Folders {
+    /// Left for later.
+    Left,
+    Read,
+    /// Read a moment ago, and not again: they may be on a slow drive.
+    JustRead,
+}
+
+/// The stores a game is from, and the other programs that have it, by name.
+fn marks_of(game: &Game) -> ModelRc<StoreMark> {
+    let known = game.copies.iter().map(|copy| copy.id.source).filter(|store| *store != SourceKind::Elsewhere);
+    let mut all: Vec<StoreMark> = marks(known).iter().collect();
+    for through in game.copies.iter().filter_map(|copy| copy.through.as_ref()) {
+        let name: slint::SharedString = through.launcher.name().into();
+        if all.iter().all(|mark| mark.name != name) {
+            all.push(StoreMark { name, hue: hue(SourceKind::Elsewhere) });
+        }
+    }
+    ModelRc::new(VecModel::from(all))
+}
+
+/// When each was last started and how long it was played, where only Crumpet Games wrote it
+/// down.
+pub(crate) fn recall(copies: &mut [games::Copy], started: &BTreeMap<String, u64>, timed: &BTreeMap<String, u64>) {
     for copy in copies {
-        copy.last = copy.last.max(started.get(&copy.id.to_string()).copied().unwrap_or(0));
+        let id = copy.id.to_string();
+        copy.last = copy.last.max(started.get(&id).copied().unwrap_or(0));
+        copy.played += timed.get(&id).copied().unwrap_or(0);
     }
 }
 
@@ -174,7 +201,7 @@ impl App {
             tall: pixels.as_ref().is_some_and(|picture| picture.height() > picture.width()),
             picture: pixels.map(slint::Image::from_rgba8).unwrap_or_default(),
             stores: match game.first().system {
-                "" => marks(game.copies.iter().map(|copy| copy.id.source)),
+                "" => marks_of(game),
                 // (Of the person's own files, what each is for says more.)
                 system => {
                     let mark = StoreMark { name: system.into(), hue: hue(SourceKind::Retro) };
@@ -204,12 +231,13 @@ impl App {
                         app.looked(ui, this, known);
                     });
                 };
-                meanwhile(app.known_games());
-                if app.read_retro() {
-                    meanwhile(app.known_games());
+                // (The first time without the person's own folders, which may be on a slow drive.)
+                if app.games.lock().unwrap().is_empty() && !app.retro.lock().unwrap().kept().folders.is_empty() {
+                    meanwhile(app.for_whom(app.all_copies(&|| false, Folders::Left), &|| false, &|_| ()));
                 }
+                meanwhile(app.for_whom(app.all_copies(&|| false, Folders::Read), &|| false, &|_| ()));
                 let going = || app.goes_on(this);
-                app.for_whom(app.all_copies(&going), &going, &meanwhile)
+                app.for_whom(app.all_copies(&going, Folders::JustRead), &going, &meanwhile)
             },
             move |app, ui, all| {
                 if app.looked(ui, this, all) {
@@ -235,38 +263,40 @@ impl App {
         self.looks.load(SeqCst) == look && !self.over.load(SeqCst)
     }
 
-    /// The games as far as they are known without asking anybody.
-    fn known_games(&self) -> Vec<Game> {
-        self.for_whom(self.all_copies(&|| false), &|| false, &|_| ())
-    }
-
-    fn all_copies(&self, going: &dyn Fn() -> bool) -> Vec<games::Copy> {
+    /// Every copy of every game the person has. With a `going` that says no at once nobody is
+    /// asked.
+    fn all_copies(&self, going: &dyn Fn() -> bool, folders: Folders) -> Vec<games::Copy> {
+        let own = folders != Folders::Left;
+        let (kept, here) = if own { self.own_games_go_by() } else { Default::default() };
+        let held = if folders == Folders::JustRead { self.held(&kept) } else { None };
         if self.demo {
+            self.have_own_games(crate::demo::shelf(), here, &kept);
             return crate::demo::copies(now_unix());
         }
         self.catch_up();
         let library = self.library.lock().unwrap().0.clone();
         // What the accounts own there has pages here, sold to anyone else or not.
         self.catalog.set_epic_owned(library.epic.as_ref().map(|a| a.owned.clone()).unwrap_or_default());
-        let amazons = library.amazon.as_ref().map(|a| a.owned.clone()).unwrap_or_default();
-        self.catalog.set_amazon_owned(amazons, &library.library);
-        let os = self.platform.os;
-        let places = my_games::Places {
-            steam: library.steam.as_ref(),
-            gog: library.gog.as_ref(),
-            epic: library.epic.as_ref(),
-            amazon: library.amazon.as_ref(),
-            library: &library.library,
-            flatpak_roots: &self.dirs.flatpak_roots,
-            steam_roots: &steam::roots(os),
-            steam_libraries: &steam::default_libraries(os),
-            steam_played: &self.played_file(),
-            cache: &self.dirs.cache,
-        };
-        let bought = my_games::copies(&places, self.catalog.http().as_ref(), going);
-        let mut copies: Vec<_> = bought.into_iter().chain(self.retro_copies()).chain(self.on_android()).collect();
-        recall(&mut copies, &self.settings.lock().unwrap().started);
+        // (A game that no store here gives a page to has it from the library.)
+        self.catalog.set_theirs(&library.library, &library.favourites);
+        // (By what is switched on in any Crumpet app. What is for adults is this app's to find out
+        // and to cover: it asks the stores, and shows them once the PIN is given.)
+        let found = my_games::found_here(&self.catalog, &self.dirs, &library, (&kept, held), &here, going);
+        if own {
+            self.have_own_games(found.own, here, &kept);
+        }
+        let mut copies: Vec<_> = found.copies.into_iter().chain(self.on_android()).collect();
+        let settings = self.settings.lock().unwrap();
+        recall(&mut copies, &settings.started, &settings.timed);
         copies
+    }
+
+    /// Where other programs on this device have games (see Crumpet Fetch's `elsewhere`).
+    pub(crate) fn other_programs(&self, library: &crumpet_fetch::library::Library) -> crumpet_fetch::elsewhere::Places {
+        let mut places = crumpet_fetch::elsewhere::Places::here(&self.dirs);
+        places.steamid = library.steam.as_ref().map(|account| account.steamid.clone());
+        places.own = vec![self.dirs.applications.clone()];
+        places
     }
 
     /// These games, without those for adults in family mode. While the stores are asked which
@@ -313,8 +343,7 @@ impl App {
         }
         self.job(
             |app| {
-                app.read_retro();
-                let copies = app.all_copies(&|| false);
+                let copies = app.all_copies(&|| false, Folders::Read);
                 let now = app.for_whom(copies.clone(), &|| false, &|_| ());
                 let changed = *app.games.lock().unwrap() != now;
                 changed || app.adults_owed(&copies)
@@ -322,6 +351,7 @@ impl App {
             |app, ui, changed| {
                 app.looking_again.store(false, SeqCst);
                 app.show_accounts(ui);
+                app.show_retro(ui);
                 // (One that is under way will say.)
                 if changed && !ui.global::<Store>().get_looking() {
                     app.look();
@@ -335,22 +365,20 @@ impl App {
     pub(crate) fn come_back(self: &Arc<Self>) {
         if !self.demo && !self.look_at_family("") {
             self.look_again();
+            self.ask_what_is_owned();
         }
     }
 
     pub(crate) fn have(self: &Arc<Self>, ui: &AppWindow, all: Vec<Game>) {
-        let retro = all.iter().any(|game| is_retro(&game.first().id));
-        let shelves =
-            crate::shelves(self.platform.os).iter().copied().filter(|shelf| retro || *shelf != SourceKind::Retro);
-        // (On Android Steam's are shown once the person has signed in there.)
-        let steam = self.platform.os != Os::Android || has_steam(&all);
-        let shelves = shelves.filter(|shelf| steam || *shelf != SourceKind::Steam);
+        let any = |shelf: SourceKind| all.iter().flat_map(|game| &game.copies).any(|copy| copy.id.source == shelf);
+        let stays = |shelf: SourceKind| !crate::only_with_games(self.platform.os, shelf) || any(shelf);
         let store = ui.global::<Store>();
+        *self.shelves.lock().unwrap() =
+            crate::shelves(self.platform.os).iter().copied().filter(|shelf| stays(*shelf)).collect();
+        let shelves = self.shelves.lock().unwrap().clone();
         store.set_stores(renewed(store.get_stores(), marks(shelves).iter().collect()));
-        if !retro {
-            // (The last of them may have gone while only they were shown.)
-            self.wanted.lock().unwrap().0.source.take_if(|source| *source == SourceKind::Retro);
-        }
+        // (The last of them may have gone while only they were shown.)
+        self.wanted.lock().unwrap().0.source.take_if(|source| !stays(*source));
         let before = std::mem::replace(&mut *self.games.lock().unwrap(), all);
         self.show_retro(ui);
         self.show_games(ui);
@@ -397,6 +425,13 @@ impl App {
         if let Some(game) = all.iter().find(|game| shown && has(game, &open.id)) {
             self.show_game(ui, game);
         }
+        // (It became the person's while its page was open, or is that no more: a free game was
+        // installed or taken off. The whole page goes by it: what starts it, its marks, where
+        // it is had.)
+        if store.get_game_open() && store.get_game_mine() != all.iter().any(|game| has(game, &open.id)) {
+            self.tell_again(ui);
+            self.show_installs(ui);
+        }
         self.peek_first(ui);
     }
 
@@ -409,7 +444,7 @@ impl App {
         shown.retain(|game| said.fits(game, chip.as_ref()));
         store.set_games(self.cards(shown, false));
         store.set_only_installed(wanted.installed);
-        let shelves = crate::shelves(self.platform.os);
+        let shelves = self.shelves.lock().unwrap().clone();
         store.set_store(wanted.source.and_then(|of| shelves.iter().position(|s| *s == of)).map_or(-1, |at| at as i32));
         store.set_who(match wanted.players {
             None => 0,
@@ -498,6 +533,7 @@ impl App {
         if let Some(ui) = self.ui.upgrade() {
             // (Changed in another Crumpet app, it is gone by here as well.)
             let _ = self.look_at_family("");
+            self.no_folder_for_it(&ui);
             ui.global::<Store>().set_game_open(false);
             self.trail.lock().unwrap().clear();
             self.let_empty_lists_go(&ui);
@@ -556,6 +592,7 @@ impl App {
             Some(game) => ids(game),
             None => std::iter::once(at.clone()).chain(self.also_at(&at)).collect(),
         };
+        self.no_folder_for_it(&ui);
         // (Shown already in the TV layout, where the page was opened from.)
         store.set_game_has_wide(store.get_game().id == id && store.get_game_has_wide());
         match (&mine, &listed) {
@@ -589,6 +626,13 @@ impl App {
         });
     }
 
+    /// The page that asked where an add-on's game is has been left.
+    fn no_folder_for_it(&self, ui: &AppWindow) {
+        if ui.global::<Store>().get_finding_game() {
+            self.stop_choosing();
+        }
+    }
+
     /// A game that is not the person's.
     fn show_other(self: &Arc<Self>, ui: &AppWindow, card: GameCard) {
         let store = ui.global::<Store>();
@@ -596,14 +640,18 @@ impl App {
         store.set_game_who(Default::default());
         store.set_game_played(Default::default());
         store.set_game_last(Default::default());
-        store.set_can_install(false);
         store.set_on_pc(false);
+        store.set_game_opens_in(Default::default());
+        self.show_installs(ui);
     }
 
     pub(crate) fn show_game(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
         let store = ui.global::<Store>();
         store.set_game(self.card(game, true));
         let said = self.said();
+        // (A launcher that opens only the page of its game does not play it.)
+        let opens = game.first().through.as_ref().filter(|through| through.only_page);
+        store.set_game_opens_in(opens.map(|through| through.launcher.name()).unwrap_or_default().into());
         store.set_game_mark(Mark::number(said.mark(game)));
         store.set_game_hidden(said.hides(game));
         self.show_lists(ui, game, &said);
@@ -612,23 +660,24 @@ impl App {
         store.set_game_last(ago(game.last(), now_unix()).into());
         let steams = game.copies.iter().any(|copy| copy.id.source == SourceKind::Steam);
         let on_pc = self.platform.os == Os::Android;
-        store.set_can_install(steams && !on_pc);
         store.set_on_pc(steams && on_pc && !game.installed());
+        self.show_retro_game(ui);
+        self.show_installs(ui);
     }
 
     pub(crate) fn close(self: &Arc<Self>) {
         if let Some(ui) = self.ui.upgrade() {
+            if ui.global::<Store>().get_install_here() {
+                self.let_failed_go(&ui);
+            }
             self.let_empty_lists_go(&ui);
+            self.no_folder_for_it(&ui);
             match self.page_before() {
                 Some((id, known)) => self.open_known(&id, known),
                 None => ui.global::<Store>().set_game_open(false),
             }
         }
     }
-}
-
-fn has_steam(games: &[Game]) -> bool {
-    games.iter().any(|game| game.copies.iter().any(|copy| copy.id.source == SourceKind::Steam))
 }
 
 /// Every copy of it, by its id.

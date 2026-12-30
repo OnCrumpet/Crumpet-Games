@@ -4,6 +4,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgctxt "StoreCard"
+msgid "A phone cannot reach this TV: no home network was found. Sign in on this TV instead."
+msgstr "휴대폰이 이 TV에 연결할 수 없습니다. 가정 내 네트워크를 찾지 못했습니다. 대신 이 TV에서 로그인하세요."
+
+msgctxt "StoreCard"
+msgid "A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead."
+msgstr "휴대폰이 이 휴대용 게임기에 연결할 수 없습니다. 가정 내 네트워크를 찾지 못했습니다. 대신 이 휴대용 게임기에서 로그인하세요."
+
 msgctxt "SafetyRows"
 msgid "A protection"
 msgstr "보호"
@@ -23,6 +31,14 @@ msgstr "폴더 추가"
 msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "레트로 게임 폴더 추가"
+
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "동의하고 동영상 보기"
+
+msgctxt "AddOnOf"
+msgid "An add-on for {}. It needs that game to be of any use."
+msgstr "{}의 추가 콘텐츠입니다. 해당 게임이 있어야 쓸 수 있습니다."
 
 msgctxt "PickButtons"
 msgid "Another one"
@@ -68,13 +84,21 @@ msgctxt "GatePage"
 msgid "Cancel"
 msgstr "취소"
 
+msgctxt "InstallNow"
+msgid "Cancel"
+msgstr "취소"
+
 msgctxt "GatePage"
 msgid "Cancel the PIN"
 msgstr "PIN 입력 취소"
 
+msgctxt "InstallNow"
+msgid "Cancel the download"
+msgstr "다운로드 취소"
+
 msgctxt "RetroCard"
-msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
-msgstr "옛 게임기와 컴퓨터용 게임을 보관하는 폴더를 선택하면 라이브러리에 표시됩니다. 게임은 RetroArch가 실행합니다. Crumpet Games는 이 폴더를 읽기만 하며, 이런 게임을 찾거나 다운로드하지 않습니다."
+msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. Crumpet Games looks for what plays them on this device, and installs what is missing when you say so. It only reads these folders: it does not find or download such games."
+msgstr "옛 게임기와 컴퓨터용 게임을 보관하는 폴더를 선택하면 라이브러리에 표시됩니다. Crumpet Games는 이 기기에서 게임을 실행할 프로그램을 찾고, 없는 것은 원할 때 설치합니다. 이 폴더를 읽기만 하며, 이런 게임을 찾거나 다운로드하지 않습니다."
 
 msgctxt "Folders"
 msgid "Choose this folder"
@@ -88,9 +112,13 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "검색어 지우기"
 
-msgctxt "AmazonCard"
-msgid "Confirm signing out of Amazon"
-msgstr "Amazon 로그아웃 확인"
+msgctxt "CompareStores"
+msgid "Close the comparison"
+msgstr "비교 닫기"
+
+msgctxt "CompareStores"
+msgid "Compare the stores"
+msgstr "스토어 비교"
 
 msgctxt "EpicCard"
 msgid "Confirm signing out of Epic"
@@ -127,6 +155,36 @@ msgstr "다운로드 확인"
 msgctxt "Marks"
 msgid "Dropped"
 msgstr "그만둠"
+
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "각 동영상은 YouTube에서 열립니다."
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "각 동영상은 YouTube에서 열립니다."
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "각 방송은 방송 중인 곳에서 열립니다. Crumpet에서 고르거나 확인한 것이 아닙니다."
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "각 방송은 방송 중인 곳에서 열립니다. Crumpet에서 고르거나 확인한 것이 아닙니다."
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "{n}일 남음"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "{n}시간 남음"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "한 시간 안에 종료"
 
 msgctxt "AppWindow"
 msgid "Everything shown works here"
@@ -172,13 +230,41 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "완료"
 
+msgctxt "PlayedIn"
+msgid "For every {} game"
+msgstr "모든 {} 게임에 사용"
+
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "게임의 자체 설명을 바탕으로 찾았으므로 꽤 다른 게임도 있을 수 있습니다."
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "무료"
+
+msgctxt "Said"
+msgid "Free"
+msgstr "무료"
+
 msgctxt "PcCard"
 msgid "Free and open source, for a PC with the free program Sunshine."
 msgstr "무료 오픈 소스 앱입니다. 무료 프로그램 Sunshine이 있는 PC에서 사용할 수 있습니다."
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "기간 한정 무료"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "기간 한정 무료"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "채널: {}. 각 동영상은 YouTube에서 열립니다."
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "채널: {}. 각 동영상은 YouTube에서 열립니다."
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -209,12 +295,12 @@ msgid "Games on your PC"
 msgstr "PC에 있는 게임"
 
 msgctxt "PlayPage"
-msgid "Games you install from Steam, GOG, Epic, Amazon or Flathub show here."
-msgstr "Steam, GOG, Epic, Amazon, Flathub에서 설치한 게임이 여기에 표시됩니다."
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "Steam, GOG, Epic, Flathub에서 설치한 게임이 여기에 표시됩니다."
 
 msgctxt "TvPlay"
-msgid "Games you install from Steam, GOG, Epic, Amazon or Flathub show here."
-msgstr "Steam, GOG, Epic, Amazon, Flathub에서 설치한 게임이 여기에 표시됩니다."
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "Steam, GOG, Epic, Flathub에서 설치한 게임이 여기에 표시됩니다."
 
 msgctxt "LibraryPage"
 msgid "Games you install on this device show here."
@@ -260,17 +346,37 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "가장 어린 아이는 몇 살인가요?"
 
-msgctxt "SteamCard"
+msgctxt "GatePage"
+msgid "I have read and accept them"
+msgstr "읽었으며 동의합니다"
+
+msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "이 휴대전화에 Steam 앱이 있다면 그 앱에서 로그인을 승인하세요."
 
-msgctxt "GamePage"
+msgctxt "InstallWith"
+msgid "Install"
+msgstr "설치"
+
+msgctxt "InstallWith"
+msgid "Install from {}"
+msgstr "{}에서 설치"
+
+msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "Steam으로 설치"
 
+msgctxt "GamePage"
+msgid "Install {}"
+msgstr "{} 설치"
+
+msgctxt "RetroCard"
+msgid "Install {}"
+msgstr "{} 설치"
+
 msgctxt "Start"
-msgid "Install with Steam"
-msgstr "Steam으로 설치"
+msgid "Install {}"
+msgstr "{} 설치"
 
 msgctxt "LibraryPage"
 msgid "Installed"
@@ -336,6 +442,22 @@ msgctxt "SettingsPage"
 msgid "Light"
 msgstr "밝게"
 
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "지금 {}에서 방송 중"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "지금 {}에서 방송 중"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "지금 {} 및 {}에서 방송 중"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "지금 {} 및 {}에서 방송 중"
+
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "자세히"
@@ -393,12 +515,12 @@ msgid "None of your games fit"
 msgstr "조건에 맞는 게임이 없습니다"
 
 msgctxt "GamePage"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "설치되지 않았습니다. Crumpet Market에서 설치할 수 있습니다."
+msgid "Not installed"
+msgstr "설치되지 않음"
 
 msgctxt "Start"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "설치되지 않았습니다. Crumpet Market에서 설치할 수 있습니다."
+msgid "Not installed"
+msgstr "설치되지 않음"
 
 msgctxt "RetroCard"
 msgid "Not there now. Is its drive plugged in?"
@@ -415,6 +537,14 @@ msgstr "아직 설치된 것이 없습니다"
 msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "지금은 표시할 항목이 없습니다"
+
+msgctxt "RetroCard"
+msgid "On this device to play them: {}"
+msgstr "이 기기에서 게임을 실행할 프로그램: {}"
+
+msgctxt "SignInPanel"
+msgid "One moment…"
+msgstr "잠시만요…"
 
 msgctxt "PlayPage"
 msgid "One of your games, picked for you. Finished and dropped ones are left out."
@@ -456,6 +586,14 @@ msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "Steam Link 열기"
 
+msgctxt "GamePage"
+msgid "Open in {}"
+msgstr "{}에서 열기"
+
+msgctxt "Start"
+msgid "Open in {}"
+msgstr "{}에서 열기"
+
 msgctxt "LibraryPage"
 msgid "Open settings"
 msgstr "설정 열기"
@@ -464,7 +602,7 @@ msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "설정 열기"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Open the Steam app"
 msgstr "Steam 앱 열기"
 
@@ -479,6 +617,10 @@ msgstr "라이브러리 열기"
 msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "라이브러리 열기"
+
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "{} 열기"
 
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
@@ -568,21 +710,13 @@ msgctxt "Marks"
 msgid "Playing"
 msgstr "하는 중"
 
-msgctxt "AmazonCard"
+msgctxt "StoreCard"
 msgid "Press again to sign out"
 msgstr "한 번 더 누르면 로그아웃합니다"
 
-msgctxt "EpicCard"
-msgid "Press again to sign out"
-msgstr "한 번 더 누르면 로그아웃합니다"
-
-msgctxt "GogCard"
-msgid "Press again to sign out"
-msgstr "한 번 더 누르면 로그아웃합니다"
-
-msgctxt "SteamCard"
-msgid "Press again to sign out"
-msgstr "한 번 더 누르면 로그아웃합니다"
+msgctxt "TakeOff"
+msgid "Press again to uninstall"
+msgstr "한 번 더 누르면 설치를 제거합니다"
 
 msgctxt "Picks"
 msgid "Previous pick"
@@ -604,9 +738,25 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "게시자"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam 앱으로 스캔할 QR 코드"
+
+msgctxt "SignInCode"
+msgid "QR code to scan with your phone's camera"
+msgstr "휴대폰 카메라로 스캔할 QR 코드"
+
+msgctxt "SignInPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "휴대폰 카메라로 스캔할 QR 코드"
+
+msgctxt "StoreCard"
+msgid "QR code to scan with your phone's camera"
+msgstr "휴대폰 카메라로 스캔할 QR 코드"
+
+msgctxt "InstallNow"
+msgid "Queued"
+msgstr "대기 중"
 
 msgctxt "SummaryLines"
 msgid "Read more"
@@ -636,13 +786,13 @@ msgctxt "RetroCard"
 msgid "Remove"
 msgstr "제거"
 
+msgctxt "GatePage"
+msgid "Replace it"
+msgstr "바꾸기"
+
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "레트로 게임"
-
-msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
-msgstr "RetroArch가 설치되지 않았습니다. 이 게임들에 필요합니다. Crumpet Market에서 설치할 수 있습니다."
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -660,17 +810,33 @@ msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "같은 화면"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
 msgstr "휴대폰의 Steam 앱으로 코드를 스캔하세요. 입력할 것은 없습니다. Steam이 Crumpet Games에 계정 키를 주며, Crumpet Games는 보유 게임과 플레이 시간을 한 번 읽는 데 쓰고 버립니다. 시간을 업데이트하려면 다시 로그인하세요."
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "휴대폰의 Steam 앱으로 이 코드를 스캔하고 앱에서 로그인을 승인하세요."
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
+msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
+msgstr "휴대폰의 Steam 앱으로 스캔하거나, {}을(를) 열고 이 코드를 입력하세요:"
+
+msgctxt "SignInPanel"
+msgid "Scan this with your phone, or open {} and enter this code:"
+msgstr "휴대전화로 스캔하거나 {}을(를) 열고 이 코드를 입력하세요:"
+
+msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "스캔했습니다. Steam 앱에서 승인하세요."
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "왼쪽으로 스크롤"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "오른쪽으로 스크롤"
 
 msgctxt "Keys"
 msgid "Search"
@@ -708,6 +874,10 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "내 게임 검색"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "{}개 모두 보기"
+
 msgctxt "Shelves"
 msgid "See all {}"
 msgstr "{}개 모두 보기"
@@ -732,6 +902,10 @@ msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "{} 페이지 보기"
 
+msgctxt "CanRun"
+msgid "Select to compare it with this computer"
+msgstr "선택하면 이 컴퓨터와 비교합니다"
+
 msgctxt "AppWindow"
 msgid "Settings"
 msgstr "설정"
@@ -752,13 +926,9 @@ msgctxt "SettingsPage"
 msgid "Show them, with the PIN"
 msgstr "PIN을 입력하고 표시하기"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Sign in in a browser"
 msgstr "브라우저에서 로그인"
-
-msgctxt "AmazonCard"
-msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
-msgstr "열린 창의 Amazon 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
 
 msgctxt "EpicCard"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
@@ -772,9 +942,13 @@ msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "열린 창의 Steam 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
 
-msgctxt "AmazonCard"
-msgid "Sign in to Amazon"
-msgstr "Amazon에 로그인"
+msgctxt "SignInPanel"
+msgid "Sign in on this TV"
+msgstr "이 TV에서 로그인"
+
+msgctxt "SignInPanel"
+msgid "Sign in on this handheld"
+msgstr "이 휴대용 게임기에서 로그인"
 
 msgctxt "EpicCard"
 msgid "Sign in to Epic"
@@ -789,60 +963,56 @@ msgid "Sign in to GitHub"
 msgstr "GitHub에 로그인"
 
 msgctxt "SteamCard"
+msgid "Sign in to Steam"
+msgstr "Steam에 로그인"
+
+msgctxt "StoreCard"
 msgid "Sign in to Steam in a browser"
 msgstr "브라우저에서 Steam에 로그인"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Sign in to Steam with a QR code"
 msgstr "QR 코드로 Steam에 로그인"
 
 msgctxt "LibraryPage"
-msgid "Sign in to Steam, GOG, Epic or Amazon, or choose folders of retro games, and your games show here too."
-msgstr "Steam, GOG, Epic 또는 Amazon에 로그인하거나 레트로 게임 폴더를 선택하면 내 게임도 여기에 표시됩니다."
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "Steam, GOG 또는 Epic에 로그인하거나 레트로 게임 폴더를 선택하면 내 게임도 여기에 표시됩니다."
 
 msgctxt "TvLibrary"
-msgid "Sign in to Steam, GOG, Epic or Amazon, or choose folders of retro games, and your games show here too."
-msgstr "Steam, GOG, Epic 또는 Amazon에 로그인하거나 레트로 게임 폴더를 선택하면 내 게임도 여기에 표시됩니다."
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "Steam, GOG 또는 Epic에 로그인하거나 레트로 게임 폴더를 선택하면 내 게임도 여기에 표시됩니다."
 
-msgctxt "AmazonCard"
-msgid "Sign in to see the games you got from Amazon, with Prime for instance. Amazon's own sign-in page opens in a small window. Amazon has no official way for other apps to do this, so Crumpet Games uses Nile, a separate free program it downloads from GitHub. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as the others and used for the games only; signing out ends it."
-msgstr "로그인하면 Prime 등으로 Amazon에서 받은 게임을 볼 수 있습니다. Amazon 자체 로그인 페이지가 작은 창에서 열립니다. Amazon은 다른 앱을 위한 공식 방법을 제공하지 않으므로 Crumpet Games는 GitHub에서 다운로드하는 별도의 무료 프로그램인 Nile을 사용합니다. 이 기기는 이후 Amazon 계정의 기기 목록에 \"Amazon Games\"로 표시됩니다. Amazon이 주는 키는 게임만이 아니라 계정 전체에 대한 것입니다. 다른 로그인 정보와 같은 곳에 보관하고 게임에만 사용하며, 로그아웃하면 효력이 끝납니다."
+msgctxt "EpicCard"
+msgid "Sign in to see which Epic games you already own. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it."
+msgstr "로그인하면 이미 보유한 Epic 게임을 확인할 수 있습니다. Epic은 다른 앱을 위한 공식 방법을 제공하지 않으므로 Crumpet Games는 GitHub에서 다운로드하는 별도의 무료 프로그램인 Legendary를 사용합니다. 로그인 정보는 다른 로그인 정보와 같은 곳에 보관되며, 로그아웃하면 삭제됩니다."
 
 msgctxt "EpicCard"
 msgid "Sign in to see which Epic games you already own. Epic's own sign-in page opens in a small window. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it."
 msgstr "로그인하면 이미 보유한 Epic 게임을 확인할 수 있습니다. Epic 자체 로그인 페이지가 작은 창에서 열립니다. Epic은 다른 앱을 위한 공식 방법을 제공하지 않으므로 Crumpet Games는 GitHub에서 다운로드하는 별도의 무료 프로그램인 Legendary를 사용합니다. 로그인 정보는 다른 로그인 정보와 같은 곳에 보관되며, 로그아웃하면 삭제됩니다."
 
 msgctxt "GogCard"
+msgid "Sign in to see which GOG games you already own. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
+msgstr "로그인하면 이미 보유한 GOG 게임을 확인할 수 있습니다. Crumpet Games는 GOG가 준 키를 다른 로그인 정보와 같은 곳에 보관해 게임을 가져올 수 있게 하며, 로그아웃하면 삭제됩니다."
+
+msgctxt "GogCard"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "로그인하면 이미 보유한 GOG 게임을 확인할 수 있습니다. GOG 자체 로그인 페이지가 작은 창에서 열립니다. Crumpet Games는 GOG가 준 키를 다른 로그인 정보와 같은 곳에 보관해 게임을 가져올 수 있게 하며, 로그아웃하면 삭제됩니다."
+
+msgctxt "SteamCard"
+msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device."
+msgstr "로그인하면 이미 보유한 Steam 게임과 각각 플레이한 시간을 볼 수 있습니다. Crumpet Games는 그 목록을 이 기기에 보관합니다."
 
 msgctxt "SteamCard"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device. Choose how:"
 msgstr "로그인하면 이미 보유한 Steam 게임과 각각 플레이한 시간을 볼 수 있습니다. Crumpet Games는 그 목록을 이 기기에 보관합니다. 방법을 선택하세요:"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Sign in with a QR code"
 msgstr "QR 코드로 로그인"
 
-msgctxt "AmazonCard"
+msgctxt "StoreCard"
 msgid "Sign out"
 msgstr "로그아웃"
-
-msgctxt "EpicCard"
-msgid "Sign out"
-msgstr "로그아웃"
-
-msgctxt "GogCard"
-msgid "Sign out"
-msgstr "로그아웃"
-
-msgctxt "SteamCard"
-msgid "Sign out"
-msgstr "로그아웃"
-
-msgctxt "AmazonCard"
-msgid "Sign out of Amazon"
-msgstr "Amazon에서 로그아웃"
 
 msgctxt "EpicCard"
 msgid "Sign out of Epic"
@@ -856,9 +1026,9 @@ msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "Steam에서 로그아웃"
 
-msgctxt "AmazonCard"
-msgid "Signed in. Crumpet Games knows {} in your Amazon library."
-msgstr "로그인했습니다. Crumpet Games가 Amazon 라이브러리의 {}을(를) 확인했습니다."
+msgctxt "Beside"
+msgid "Sign-in code {}"
+msgstr "로그인 코드 {}"
 
 msgctxt "EpicCard"
 msgid "Signed in. Crumpet Games knows {} in your Epic library."
@@ -892,7 +1062,11 @@ msgctxt "SettingsPage"
 msgid "Sounds: a quiet tick or pop as you move about and press things."
 msgstr "소리: 이동하거나 누를 때 조용한 틱 또는 팝 소리가 납니다."
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
+msgid "Steam gives Crumpet Games a key to your account. Crumpet Games uses it once to read what you own, then throws it away."
+msgstr "Steam이 Crumpet Games에 계정 키를 줍니다. Crumpet Games는 보유 목록을 읽는 데 한 번만 쓰고 버립니다."
+
+msgctxt "StoreCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam의 자체 로그인 페이지가 작은 창에서 열립니다. 창이 직접 Steam에 보유 게임과 플레이 시간을 묻습니다. Crumpet Games는 Steam 로그인을 절대 받지 않습니다."
 
@@ -900,25 +1074,13 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "{}의 게임을 더 이상 표시하지 않기"
 
-msgctxt "AmazonCard"
+msgctxt "SignInPanel"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
 
-msgctxt "EpicCard"
+msgctxt "StoreCard"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
-
-msgctxt "GogCard"
-msgid "Stop waiting"
-msgstr "기다리지 않기"
-
-msgctxt "SteamCard"
-msgid "Stop waiting"
-msgstr "기다리지 않기"
-
-msgctxt "AmazonCard"
-msgid "Stop waiting for Amazon"
-msgstr "Amazon 기다리지 않기"
 
 msgctxt "EpicCard"
 msgid "Stop waiting for Epic"
@@ -956,7 +1118,7 @@ msgctxt "SettingsPage"
 msgid "TV"
 msgstr "TV"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "The code refreshes by itself."
 msgstr "코드는 자동으로 새로 고쳐집니다."
 
@@ -972,9 +1134,25 @@ msgctxt "Lists"
 msgid "The new list’s name"
 msgstr "새 목록의 이름"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "제작자의 최신 동영상을 여기에 표시할 수 있습니다. Crumpet 서버가 YouTube에 요청하고, 이미지는 YouTube에서 가져오므로 YouTube가 이 기기의 네트워크 주소를 알게 됩니다. 계속하면 YouTube 서비스 약관에 동의하게 됩니다. 동의는 동영상 아래에서 철회할 수 있습니다."
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "제작자의 최신 동영상을 여기에 표시할 수 있습니다. Crumpet 서버가 YouTube에 요청하고, 이미지는 YouTube에서 가져오므로 YouTube가 이 기기의 네트워크 주소를 알게 됩니다. 계속하면 YouTube 서비스 약관에 동의하게 됩니다. 동의는 동영상 아래에서 철회할 수 있습니다."
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "다음 추천"
+
+msgctxt "CompareStores"
+msgid "The same at each store: {}"
+msgstr "모든 스토어에서 동일: {}"
+
+msgctxt "StoreCard"
+msgid "The sign-in page is opening in Crumpet Browser."
+msgstr "로그인 페이지를 Crumpet Browser에서 여는 중입니다."
 
 msgctxt "Found"
 msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
@@ -1008,6 +1186,18 @@ msgctxt "Found"
 msgid "Try again"
 msgstr "다시 시도"
 
+msgctxt "TakeOff"
+msgid "Uninstall"
+msgstr "설치 제거"
+
+msgctxt "TakeOff"
+msgid "Uninstall {}"
+msgstr "{} 설치 제거"
+
+msgctxt "InstallNow"
+msgid "Uninstalling…"
+msgstr "제거하는 중…"
+
 msgctxt "Folders"
 msgid "Up"
 msgstr "위로"
@@ -1024,7 +1214,23 @@ msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "업데이트"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "평소에는 유료이며, 받아 두면 내 것"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "평소에는 유료이며, 받아 두면 내 것"
+
 msgctxt "Cost"
+msgid "Usually {}"
+msgstr "정가 {}"
+
+msgctxt "Said"
+msgid "Usually {}"
+msgstr "정가 {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "정가 {}"
 
@@ -1032,13 +1238,37 @@ msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "Valve의 자체 앱입니다. Steam이 실행 중인 PC에서 사용할 수 있습니다."
 
-msgctxt "SteamCard"
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
+
+msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
 msgstr "Steam 앱을 기다리는 중…"
+
+msgctxt "SignInPanel"
+msgid "Waiting for you. This page updates by itself."
+msgstr "기다리고 있습니다. 이 페이지는 자동으로 업데이트됩니다."
 
 msgctxt "Marks"
 msgid "Want to play"
 msgstr "하고 싶음"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "{1}에서 {0} 보기"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "{1}에서 {0} 보기"
 
 msgctxt "Notice"
 msgid "Welcome to Crumpet Games"
@@ -1052,13 +1282,33 @@ msgctxt "Reviews"
 msgid "What players say at {}"
 msgstr "{} 플레이어들의 이야기"
 
+msgctxt "PlayedIn"
+msgid "What plays it"
+msgstr "실행 프로그램"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "뭘 플레이할까?"
 
+msgctxt "PlayedIn"
+msgid "What starts it"
+msgstr "시작 파일"
+
+msgctxt "SignInPanel"
+msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
+msgstr "휴대폰이 보내는 내용은 이 코드로 만든 키로 봉인되며, 그 키는 이 TV에만 있습니다. 다른 곳에는 입력하지 마세요. 둘 다 같은 가정 내 네트워크에 있어야 합니다."
+
+msgctxt "SignInPanel"
+msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
+msgstr "휴대폰이 보내는 내용은 이 코드로 만든 키로 봉인되며, 그 키는 이 휴대용 게임기에만 있습니다. 다른 곳에는 입력하지 마세요. 둘 다 같은 가정 내 네트워크에 있어야 합니다."
+
 msgctxt "Folders"
 msgid "Where are they?"
 msgstr "어디에 있나요?"
+
+msgctxt "Folders"
+msgid "Where is the game?"
+msgstr "게임이 어디에 있나요?"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
@@ -1123,6 +1373,10 @@ msgstr "마지막 플레이"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "플레이 시간"
+
+msgctxt "RetroCard"
+msgid "{0} is not on this device yet. It plays your games for: {1}"
+msgstr "{0}이(가) 아직 이 기기에 없습니다. 실행할 수 있는 게임: {1}"
 
 msgctxt "Shots"
 msgid "{0} of {1}"

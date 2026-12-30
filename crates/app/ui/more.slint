@@ -1,0 +1,162 @@
+// What a game's page says for someone who wants to know more, in every layout.
+
+import { Theme, Button, Press, ChoiceChip } from "@CrumpetKit";
+import { Store, CompareCell, Tone } from "types.slint";
+import { Cost } from "pieces.slint";
+
+// Whether this computer is strong enough for it; pressed, each part compared.
+export component CanRun inherits Rectangle {
+    property <bool> open;
+    property <color> side: Store.run-tone == Tone.good ? Theme.ok : Store.run-tone == Tone.poor ? Theme.warn : Theme.text;
+    border-radius: Theme.corner-large;
+    background: press.has-hover ? Theme.surface-2 : Theme.surface;
+    accessible-role: button;
+    accessible-label: Store.run-title;
+    accessible-description: Store.run-note;
+    accessible-expandable: true;
+    accessible-expanded: root.open;
+    accessible-action-default => { press.clicked(); }
+    accessible-action-expand => { press.clicked(); }
+    changed height => {
+        if (root.open && press.has-focus) {
+            Store.unfolded-y = self.absolute-position.y;
+            Store.unfolded-height = self.height;
+            Store.unfolded += 1;
+        }
+    }
+    press := Press { ring-radius: Theme.corner-large; clicked => { root.open = !root.open; } }
+    VerticalLayout {
+        padding: 16px;
+        spacing: 6px;
+        alignment: start;
+        Text { text: Store.run-title; color: root.side; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; accessible-role: none; }
+        if Store.run-note != "" : Text { text: Store.run-note; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; accessible-role: none; }
+        if !root.open : Text { text: @tr("Select to compare it with this computer"); color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; accessible-role: none; }
+        if root.open : VerticalLayout {
+            padding-top: 6px;
+            spacing: 6px;
+            for line in Store.run-lines : Text { text: line; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+        }
+    }
+}
+
+// Of an add-on: the game it is for.
+export component AddOnOf inherits Text {
+    text: @tr("An add-on for {}. It needs that game to be of any use.", Store.add-on-of);
+    color: Theme.text-dim;
+    font-size: Theme.text-label;
+    wrap: word-wrap;
+}
+
+component Ask inherits Text {
+    color: Theme.text-dim;
+    font-size: Theme.text-body;
+    vertical-alignment: center;
+    height: 32px;
+}
+
+// Of one of the person's own files: which of the programs in its folder starts it, and what
+// plays it where several here would do.
+export component PlayedIn inherits VerticalLayout {
+    spacing: 10px;
+    if Store.game-files.length > 0 : FlexboxLayout {
+        spacing: 8px;
+        Ask { text: @tr("What starts it"); }
+        for file in Store.game-files : ChoiceChip { text: file.name; selected: file.on; clicked => { Store.start-with(file.at); } }
+    }
+    if Store.game-players.length > 1 : FlexboxLayout {
+        spacing: 8px;
+        Ask { text: @tr("What plays it"); }
+        for player in Store.game-players : ChoiceChip { text: player.name; selected: player.on; clicked => { Store.play-in(player.at); } }
+        ChoiceChip { text: @tr("For every {} game", Store.game-system); selected: Store.game-players-all; clicked => { Store.play-all-in(!Store.game-players-all); } }
+    }
+}
+
+// What its store ticks off, and what it is made with: "Sound" and beside it what of it.
+export component Notes inherits VerticalLayout {
+    in property <bool> compact;
+    spacing: 10px;
+    for note in Store.game-notes : VerticalLayout {
+        accessible-role: text;
+        accessible-label: note.name + ": " + note.said;
+        if root.compact : VerticalLayout {
+            spacing: 2px;
+            Text { text: note.name; color: Theme.text-dim; font-size: Theme.text-body; accessible-role: none; }
+            Text { text: note.said; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
+        }
+        if !root.compact : HorizontalLayout {
+            spacing: 16px;
+            Text { width: 200px; text: note.name; color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
+            Text { horizontal-stretch: 1; text: note.said; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
+        }
+    }
+}
+
+component Compared inherits VerticalLayout {
+    in property <CompareCell> cell;
+    in property <bool> price;
+    spacing: 2px;
+    alignment: start;
+    if root.price && root.cell.text != "" : Cost { price: root.cell.text; was: root.cell.was; off: root.cell.off; font-size: Theme.text-label; }
+    if !root.price || root.cell.text == "" : Text { text: root.cell.asking ? "…" : root.cell.text == "" ? "–" : root.cell.text; color: root.cell.text == "" ? Theme.text-dim : root.cell.tone == Tone.good ? Theme.ok : root.cell.tone == Tone.poor ? Theme.warn : Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+    if root.cell.note != "" : Text { text: root.cell.note; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+}
+
+// The stores that have it, side by side: the stores are asked once this is opened.
+export component CompareStores inherits VerticalLayout {
+    in property <bool> compact;
+    property <length> names: min(180px, root.width * 0.24);
+    changed height => {
+        if (Store.compare-open && opener.has-focus) {
+            Store.unfolded-y = self.absolute-position.y;
+            Store.unfolded-height = self.height;
+            Store.unfolded += 1;
+        }
+    }
+    property <length> wide: max(0px, root.width - root.names - 32px) / max(1, Store.compare-stores.length) - 12px;
+    spacing: 12px;
+    HorizontalLayout {
+        alignment: start;
+        opener := Button { text: Store.compare-open ? @tr("Close the comparison") : @tr("Compare the stores"); clicked => { Store.compare(); } }
+    }
+    if Store.compare-open && !root.compact : Rectangle {
+        border-radius: Theme.corner-large;
+        background: Theme.surface;
+        VerticalLayout {
+            padding: 16px;
+            spacing: 12px;
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Rectangle { width: root.names; }
+                for name in Store.compare-stores : Text { width: root.wide; text: name; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; }
+            }
+            for row in Store.compare-rows : HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Text { width: root.names; text: row.name; color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
+                for cell in row.cells : Compared { width: root.wide; cell: cell; price: row.price; }
+            }
+        }
+    }
+    // (A phone has no room beside: each thing, and under it what each store says.)
+    if Store.compare-open && root.compact : Rectangle {
+        border-radius: Theme.corner-large;
+        background: Theme.surface;
+        VerticalLayout {
+            padding: 14px;
+            spacing: 16px;
+            for row in Store.compare-rows : VerticalLayout {
+                spacing: 6px;
+                Text { text: row.name; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                for cell[n] in row.cells : HorizontalLayout {
+                    spacing: 12px;
+                    alignment: start;
+                    Text { width: root.width * 0.3; text: Store.compare-stores[n]; color: Theme.text; font-size: Theme.text-label; font-weight: 700; wrap: word-wrap; }
+                    Compared { width: root.width * 0.7 - 40px; cell: cell; price: row.price; }
+                }
+            }
+        }
+    }
+    if Store.compare-open && Store.compare-same != "" : Text { text: @tr("The same at each store: {}", Store.compare-same); color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+}

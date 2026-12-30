@@ -1,5 +1,6 @@
 use super::*;
 use crumpet_fetch::games;
+use slint::Model;
 
 #[test]
 fn it_is_started_as_it_was_asked_to_be() {
@@ -67,14 +68,13 @@ fn a_games_facts_say_what_is_known_and_colour_what_speaks_for_or_against_it() {
     game.id = crumpet_fetch::model::AppId::new(SourceKind::GooglePlay, "org.example.moss");
     (game.downloads, game.min_age) = (Some(500_000_000), Some(12));
     let mut phone = choose::Told { game: Some(game), ..Default::default() };
-    phone.standing.inside = crumpet_fetch::standing::Inside { ads: true, purchases: false };
+    phone.standing.inside = crumpet_fetch::standing::Inside { purchases: true };
     let facts = said(&phone, false);
     assert!(
         facts.contains(&fact("500M+", "installs", Tone::Plain))
             && facts.contains(&fact("12+", "age rating", Tone::Plain))
     );
-    assert!(facts.contains(&fact("Ads", "shown in the game", Tone::Plain)));
-    assert!(!facts.iter().any(|(value, ..)| value == "Purchases"));
+    assert!(facts.contains(&fact("Purchases", "offered in the game", Tone::Plain)));
     phone.game.as_mut().unwrap().min_age = Some(6);
     assert!(!said(&phone, false).iter().any(|(_, about, _)| about == "age rating"), "for everyone");
 }
@@ -94,9 +94,14 @@ fn the_made_up_library_has_a_game_of_every_kind_once() {
     }
 }
 
+/// What each of the four cards shows: whether somebody is signed in, and what is known there.
+fn cards(store: &Store) -> Vec<(bool, String)> {
+    store.get_accounts().iter().map(|account| (account.inside, account.has.to_string())).collect()
+}
+
 #[test]
-fn signing_in_and_out_changes_the_shared_library_and_leaves_the_rest_of_it_alone() {
-    use crumpet_fetch::account::{AmazonAccount, AmazonGame, EpicAccount, EpicGame, GogAccount, SteamAccount};
+fn what_is_shown_of_the_accounts_is_what_the_shared_library_holds() {
+    use crumpet_fetch::account::{EpicAccount, EpicGame, GogAccount, SteamAccount};
     use crumpet_fetch::library::Library;
     use crumpet_fetch_accounts::secrets;
     i_slint_backend_testing::init_no_event_loop();
@@ -104,157 +109,88 @@ fn signing_in_and_out_changes_the_shared_library_and_leaves_the_rest_of_it_alone
     let (ui, app) = start(&options).unwrap();
     let store = ui.global::<Store>();
     let kept = || Library::open(&app.files.library).0;
-    // Another Crumpet app writes something of its own meanwhile.
-    let theirs = |change: &dyn Fn(&mut Library)| {
-        let mut library = kept();
-        change(&mut library);
-        library.save(&app.files.library).unwrap();
+    let everybody = |library: &mut Library| {
+        library.steam =
+            Some(SteamAccount { steamid: "1".into(), owned: vec![9_000_000, 9_000_009], ..Default::default() });
+        library.gog = Some(GogAccount { user: "1".into(), owned: vec![8_000_001] });
+        library.epic = Some(EpicAccount { name: "Ada".into(), owned: vec![EpicGame::default(); 3] });
+        library.sign_ins.github_token = "theirs".into();
     };
-    theirs(&|library| library.sign_ins.github_token = "theirs".into());
+    app.save(everybody).unwrap();
+    app.show_accounts(&ui);
+    let shown = [(true, "2 games and tools"), (true, "1 game"), (true, "3 games")];
+    assert_eq!(cards(&store), shown.map(|(inside, has)| (inside, has.to_string())));
 
-    let steam = SteamAccount {
-        steamid: "76561197960287930".into(),
-        owned: vec![9_000_000, 9_000_009],
-        played: vec![(9_000_000, 60, 1_000)],
-        ..Default::default()
-    };
-    app.steam_answered(&ui, Ok(Some(steam)));
-    assert!(store.get_steam_in() && !store.get_gog_in());
-    assert_eq!(store.get_steam_has(), "2 games and tools");
-    assert!(app.played_file().exists());
-    app.gog_answered(&ui, Ok(Some((GogAccount { user: "1".into(), owned: vec![8_000_001] }, "a key".into()))));
-    assert_eq!(store.get_gog_has(), "1 game");
-    assert_eq!(app.keeper.take(secrets::GOG).as_deref(), Some("a key"));
-    let library = kept();
-    assert_eq!((library.steam.unwrap().owned.len(), library.gog.unwrap().owned.len()), (2, 1));
-    assert_eq!(library.sign_ins.github_token, "theirs");
-    let text = std::fs::read_to_string(&app.files.library).unwrap();
-    assert!(!text.contains("a key"), "GOG's key is not for the library's file");
-
-    let tide =
-        EpicGame { app: "Tide".into(), namespace: "0a1b".into(), title: "Tidewater".into(), ..Default::default() };
-    let ada = EpicAccount { name: "Ada".into(), owned: vec![tide] };
-    assert!(app.epic_answered(&ui, Ok(Some(("a session".into(), ada.clone())))));
-    assert_eq!(app.keeper.take(secrets::EPIC).as_deref(), Some("a session"));
-    assert_eq!((store.get_epic_in(), store.get_epic_has().as_str()), (true, "1 game"));
-    assert_eq!(kept().epic.unwrap().owned.len(), 1);
-    assert!(!std::fs::read_to_string(&app.files.library).unwrap().contains("a session"));
-
-    let moss = AmazonGame { key: "0c1d".into(), title: "Mossgate".into(), ..Default::default() };
-    let account = AmazonAccount { name: "Ada".into(), owned: vec![moss] };
-    assert!(app.amazon_answered(&ui, Ok(Some(("amazon's own key".into(), account.clone())))));
-    assert_eq!((store.get_amazon_in(), store.get_amazon_has().as_str()), (true, "1 game"));
-    assert_eq!(app.keeper.take(secrets::AMAZON).as_deref(), Some("amazon's own key"));
-    assert_eq!(kept().amazon.unwrap().owned.len(), 1);
-    assert!(!std::fs::read_to_string(&app.files.library).unwrap().contains("amazon's own key"));
-
-    // Closed, or refused: as it was.
-    app.steam_answered(&ui, Ok(None));
-    app.gog_answered(&ui, Err(crumpet_fetch::Error::NotFound("x".into())));
-    assert!(store.get_steam_in() && store.get_gog_in() && store.get_notice_bad());
-
-    app.steam_sign_out();
-    app.gog_sign_out();
-    app.epic_answered(&ui, Err(crumpet_fetch::Error::NotFound("x".into())));
-    assert!(store.get_epic_in() && app.keeper.take(secrets::EPIC).is_some(), "a refusal signs nobody out");
-    app.epic_sign_out();
-    assert!(!store.get_epic_in() && kept().epic.is_none());
-    assert_eq!(app.keeper.take(secrets::EPIC), None);
-    app.amazon_answered(&ui, Err(crumpet_fetch::Error::NotFound("x".into())));
-    assert!(store.get_amazon_in(), "a refusal signs nobody out");
     // One that cannot be written down did not happen: a second try still has the key.
+    app.keeper.put(secrets::GOG, "a key").unwrap();
     let (file, aside) = (&app.files.library, app.files.library.with_extension("aside"));
     std::fs::rename(file, &aside).unwrap();
     std::fs::create_dir_all(file.join("in the way")).unwrap();
-    app.amazon_sign_out();
-    assert!(store.get_notice().starts_with("Could not sign out"), "{}", store.get_notice());
-    assert!(app.library.lock().unwrap().0.amazon.is_some());
-    assert_eq!(app.keeper.take(secrets::AMAZON).as_deref(), Some("amazon's own key"));
+    store.invoke_sign_out(1);
+    assert!(store.get_notice().starts_with("Could not sign out") && store.get_notice_bad());
+    assert!(cards(&store)[1].0 && app.keeper.take(secrets::GOG).is_some());
     std::fs::remove_dir_all(file).unwrap();
     std::fs::rename(&aside, file).unwrap();
-    app.amazon_sign_out();
-    assert!(!store.get_amazon_in() && kept().amazon.is_none());
-    assert_eq!(app.keeper.take(secrets::AMAZON), None);
-    // (There is no Nile here to tell Amazon with.) The same where the key is not to be had.
-    let not_told =
-        |why: &str| assert!(store.get_notice().contains("Amazon could not be told"), "{why}: {}", store.get_notice());
-    not_told("without Nile");
-    app.say(&ui, "", false);
-    app.amazon_sign_out();
-    assert_eq!(store.get_notice(), "", "nobody was signed in");
-    app.library.lock().unwrap().0.amazon = Some(account.clone());
-    app.amazon_sign_out();
-    not_told("without a key");
-    // One that came to nothing leaves nothing behind; but while another is under way, here
-    // or in another Crumpet app, what is there is that one's.
-    assert!(!app.epic_answered(&ui, Ok(None)));
-    let session = app.session("epic");
-    let half = || {
-        std::fs::create_dir_all(&session).unwrap();
-        std::fs::write(session.join("cookies"), "stand-in").unwrap();
-        app.settle_epic_sign_in(&ui);
-        session.join("cookies").exists()
-    };
-    store.set_epic_state(1);
-    assert!(half());
-    store.set_epic_state(0);
-    let another = crumpet_fetch_accounts::window::signing_in(&session);
-    assert!(another.is_some() && half());
-    drop(another);
-    // (On a Mac it takes the real window to clear it.)
-    assert!(!half() || cfg!(target_os = "macos"));
-    theirs(&|library| library.epic = Some(ada.clone()));
-    assert!(half(), "another Crumpet app is signed in");
-    theirs(&|library| library.epic = None);
-    let amazons = app.session("amazon");
-    std::fs::create_dir_all(&amazons).unwrap();
-    std::fs::write(amazons.join("cookies"), "stand-in").unwrap();
-    store.set_amazon_state(1);
-    app.settle_amazon_sign_in(&ui);
-    assert!(amazons.join("cookies").exists());
-    store.set_amazon_state(0);
-    app.settle_amazon_sign_in(&ui);
-    assert!(!amazons.join("cookies").exists() || cfg!(target_os = "macos"));
-    // One that cannot be written down is none: neither the key nor the list stays.
-    let (file, aside) = (&app.files.library, app.files.library.with_extension("aside"));
-    std::fs::rename(file, &aside).unwrap();
-    std::fs::create_dir_all(file.join("in the way")).unwrap();
-    assert!(!app.epic_answered(&ui, Ok(Some(("a session".into(), ada)))));
-    assert!(!store.get_epic_in() && store.get_notice_bad());
-    assert!(app.library.lock().unwrap().0.epic.is_none());
-    assert_eq!(app.keeper.take(secrets::EPIC), None);
-    assert!(!app.amazon_answered(&ui, Ok(Some(("amazon's own key".into(), account)))));
-    assert!(!store.get_amazon_in() && app.library.lock().unwrap().0.amazon.is_none());
-    assert_eq!(app.keeper.take(secrets::AMAZON), None);
-    std::fs::remove_dir_all(file).unwrap();
-    std::fs::rename(&aside, file).unwrap();
-    assert!(!store.get_steam_in() && !store.get_gog_in() && !app.played_file().exists());
+
+    // Each by its own button, and nothing else of the library goes with it.
+    let said = ["Signed out of Steam", "Signed out of GOG", "Signed out of Epic"];
+    for (shop, said) in said.into_iter().enumerate() {
+        store.invoke_sign_out(shop as i32);
+        assert!(store.get_notice().starts_with(said), "{}", store.get_notice());
+        let inside: Vec<bool> = cards(&store).into_iter().map(|(inside, _)| inside).collect();
+        assert_eq!(inside, (0..3).map(|other| other > shop).collect::<Vec<_>>());
+    }
     assert_eq!(app.keeper.take(secrets::GOG), None);
     let library = kept();
-    assert!(library.steam.is_none() && library.gog.is_none());
+    assert!(library.steam.is_none() && library.gog.is_none() && library.epic.is_none());
     assert_eq!(library.sign_ins.github_token, "theirs");
+    app.say(&ui, "", false);
+    store.invoke_sign_out(2);
+    assert_eq!(store.get_notice(), "", "nobody was signed in");
     let _ = std::fs::remove_dir_all(app.dirs.config.parent().unwrap());
 }
 
-#[cfg(target_os = "linux")]
 #[test]
-fn on_a_tv_a_stores_code_comes_back_from_crumpet_browser_and_is_not_left_lying_there() {
-    use crumpet_fetch_accounts::{epic_account::browser_args as args, gog_account::HandedBack};
-    use std::os::unix::fs::PermissionsExt;
+fn one_sign_in_is_under_way_at_a_time_and_each_store_s_card_says_how() {
     i_slint_backend_testing::init_no_event_loop();
     let options = Options { demo: true, inline: true, language: Some("en".into()), ..Options::default() };
-    let (_ui, app) = start(&options).unwrap();
-    assert!(app.ask_browser("epic.json", args, &|| true).unwrap_err().unwrap().contains("is not on this device"));
-    // A stand-in for it: says it was asked, and answers as Crumpet Browser does.
-    std::fs::create_dir_all(&app.dirs.applications).unwrap();
-    let program = app.dirs.applications.join("Crumpet-Browser-9.9.9.AppImage");
-    let script = "#!/bin/sh\nfor a; do case $a in --hand-back-to=*) f=${a#*=};; esac; done\n: > \"$f.asked\"\nprintf '{\"code\":\"0123456789abcdef0123456789abcdef\"}' > \"$f.new\" && mv \"$f.new\" \"$f\"\nsleep 5\n";
-    std::fs::write(&program, script).unwrap();
-    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
-    let answer = app.ask_browser("epic.json", args, &|| true).unwrap();
-    assert_eq!(answer, HandedBack::Code("0123456789abcdef0123456789abcdef".into()));
-    let left: Vec<_> = std::fs::read_dir(app.dirs.cache.join("hand-back")).unwrap().collect();
-    assert!(left.is_empty(), "{left:?}");
+    let (ui, app) = start(&options).unwrap();
+    let store = ui.global::<Store>();
+    let states = || store.get_accounts().iter().map(|account| account.state).collect::<Vec<_>>();
+    use SigningIn::{Browser, Elsewhere, No, Window};
+    app.sign_out(Shop::Gog);
+    store.invoke_sign_in(1, Elsewhere);
+    assert_eq!(states(), [No, Elsewhere, No]);
+    assert!(store.get_signin_code().size().width > 20 && store.get_signin_letters().contains('-'));
+    assert_eq!(store.get_signin_page(), "oncrumpet.github.io/Crumpet-Market/signin");
+    // The person goes on in another way, and then at another store.
+    store.invoke_sign_in(1, Browser);
+    assert_eq!(states(), [No, Browser, No]);
+    assert!(store.get_signin_letters().is_empty(), "the code from before is no use now");
+    let before = app.asked_in.load(std::sync::atomic::Ordering::SeqCst);
+    store.invoke_sign_in(2, Window);
+    assert_eq!(states(), [No, No, Window]);
+    assert!(app.asked_in.load(std::sync::atomic::Ordering::SeqCst) > before, "the one before is let go");
+    // Closed, or gone wrong: as it was, and what went wrong is said.
+    assert!(!app.signed_in(&ui, Shop::Epic, Ok(None)));
+    assert_eq!((states(), store.get_notice_bad()), (vec![No; 3], false));
+    store.invoke_sign_in(2, Window);
+    assert!(!app.signed_in(&ui, Shop::Epic, Err(crumpet_fetch::Error::NotFound("x".into()))));
+    assert!(store.get_notice().starts_with("Could not sign in to Epic") && store.get_notice_bad());
+    // What the last one left goes, but not while another one is under way.
+    let session = Shop::Epic.session(&app.dirs);
+    let left = || {
+        std::fs::create_dir_all(&session).unwrap();
+        std::fs::write(session.join("cookies"), "stand-in").unwrap();
+        app.came_to_nothing(Shop::Epic);
+        session.join("cookies").exists()
+    };
+    store.invoke_sign_in(2, Window);
+    assert!(left());
+    store.invoke_sign_in_stop();
+    assert_eq!(states(), [No; 3]);
+    // (On a Mac it takes the real window to clear it.)
+    assert!(!left() || cfg!(target_os = "macos"));
     let _ = std::fs::remove_dir_all(app.dirs.config.parent().unwrap());
 }
 
@@ -294,10 +230,10 @@ fn a_game_no_crumpet_app_installed_was_still_played_after_a_restart() {
     // As it is read when the app is next started.
     let kept = settings::Settings::open(&app.files.settings).0.started;
     let mut copies = [copy];
-    shelf::recall(&mut copies, &kept);
+    shelf::recall(&mut copies, &kept, &Default::default());
     assert!(copies[0].last > 0);
     let last = copies[0].last;
-    shelf::recall(&mut copies, &[(id, 5)].into());
+    shelf::recall(&mut copies, &[(id, 5)].into(), &Default::default());
     assert_eq!(copies[0].last, last, "what its store knows later stands");
 }
 
@@ -321,31 +257,31 @@ fn a_damaged_file_is_said_and_kept_and_one_mark_too_new_loses_no_others() {
     assert_eq!(std::fs::read_to_string(aside).unwrap(), "{\"look\":");
     i18n::set_language("en");
     let well = (Family::default(), Opened::Fresh);
-    let told = accounts::told_of(&opened, &Opened::Read, &well);
+    let told = accounts::told_of(&opened, &Opened::Read, &Opened::Fresh, &well);
     assert!(told.len() == 1 && told[0].contains(aside.file_name().unwrap().to_str().unwrap()), "{told:?}");
-    assert!(accounts::told_of(&Opened::Fresh, &Opened::Read, &well).is_empty());
+    assert!(accounts::told_of(&Opened::Fresh, &Opened::Read, &Opened::Read, &well).is_empty());
     // Family mode stands in where its file was damaged, and the person hears of it.
     let on = Family { family_mode: true, ..Family::default() };
     let damaged = || Opened::Unreadable("x".into());
-    assert_eq!(accounts::told_of(&damaged(), &damaged(), &(on.clone(), damaged())).len(), 3);
-    assert!(accounts::told_of(&Opened::Read, &Opened::Read, &(on, Opened::Read)).is_empty());
+    assert_eq!(accounts::told_of(&damaged(), &damaged(), &damaged(), &(on.clone(), damaged())).len(), 4);
+    assert!(accounts::told_of(&Opened::Read, &Opened::Read, &Opened::Read, &(on, Opened::Read)).is_empty());
     let _ = std::fs::remove_dir_all(folder);
 }
 
-fn some_time() {
+pub(crate) fn some_time() {
     for _ in 0..3 {
         i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(20));
     }
 }
 
-fn type_pin(store: &Store, pin: &str) {
+pub(crate) fn type_pin(store: &Store, pin: &str) {
     pin.chars().for_each(|digit| store.invoke_gate_digit(digit.to_string().into()));
     some_time();
 }
 
 /// The made-up games, with one of the person's own marked as being for adults, and family
 /// mode and the PIN as another Crumpet app wrote them down.
-fn with_family(page: &str, family: &Family) -> (AppWindow, Arc<App>) {
+pub(crate) fn with_family(page: &str, family: &Family) -> (AppWindow, Arc<App>) {
     use crumpet_fetch::library::{InstalledApp, Library};
     i_slint_backend_testing::init_no_event_loop();
     let options =
@@ -365,19 +301,18 @@ fn with_family(page: &str, family: &Family) -> (AppWindow, Arc<App>) {
     (ui, app)
 }
 
-fn choose_family(library: &std::path::Path, family: &Family) {
+pub(crate) fn choose_family(library: &std::path::Path, family: &Family) {
     let mut was = Family::open(library);
     family.clone().save_beside(&Family::file(library), &mut was).unwrap();
 }
 
-fn pin(family_mode: bool) -> Family {
+pub(crate) fn pin(family_mode: bool) -> Family {
     let mut family = Family { family_mode, ..Family::default() };
     family.set_pin("0420");
     family
 }
 
 fn row_of(ui: &AppWindow, name: &str) -> Option<GameCard> {
-    use slint::Model;
     ui.global::<Store>().get_games().iter().find(|game| game.name == name)
 }
 
@@ -446,12 +381,12 @@ fn what_a_store_said_of_the_persons_games_goes_with_the_sign_out() {
     let going = || app.goes_on(look);
     assert!(app.learnt(said("steam:5"), &going) && app.learnt(said("gog:6"), &going));
     assert!(kept().contains("steam:5") && kept().contains("gog:6"), "what one learnt is not lost to the other");
-    app.steam_sign_out();
+    app.sign_out(Shop::Steam);
     assert!(!kept().contains("steam:5") && kept().contains("gog:6"));
     // An answer that was on its way comes too late.
     assert!(!app.learnt(said("steam:5"), &going));
     assert!(!kept().contains("steam:5"));
-    app.gog_sign_out();
+    app.sign_out(Shop::Gog);
     assert!(!kept().contains("gog:6"));
 }
 
@@ -511,7 +446,7 @@ fn a_new_sign_in_has_nothing_of_the_account_whose_key_is_being_taken_away() {
     let (_ui, app) = with_family("settings", &Family::default());
     let session = app.dirs.config.join("steam-session");
     for by_code in [false, true] {
-        let sign_in = || if by_code { app.steam_code() } else { app.steam_window() };
+        let sign_in = || app.sign_in(Shop::Steam, if by_code { SigningIn::Elsewhere } else { SigningIn::Window });
         std::fs::create_dir_all(&session).unwrap();
         // Nothing is being taken away: the window's own storage stays.
         sign_in();
@@ -552,9 +487,98 @@ fn installing_asks_for_the_pin_where_that_was_chosen() {
 }
 
 #[test]
+fn games_are_installed_one_after_the_other_and_either_can_be_called_off() {
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    let ways = |ways: slint::ModelRc<InstallWay>| ways.iter().map(|way| way.store.to_string()).collect::<Vec<_>>();
+    // Each store the person has it at, and nothing to take off.
+    store.invoke_open("steam:9000008".into());
+    assert_eq!((ways(store.get_installs()), ways(store.get_removals())), (vec!["Steam".into(), "GOG".into()], vec![]));
+    store.invoke_open("gog:8000006".into());
+    assert_eq!(ways(store.get_installs()), ["GOG"]);
+    store.invoke_install("gog:8000006".into());
+    assert!(store.get_installing() && store.get_install_here() && !store.get_queued());
+    assert_eq!((store.get_install_status().as_str(), store.get_installs().row_count()), ("Downloading: 42%", 0));
+    // The next one waits, and its page says so; what is going is told on every page.
+    store.invoke_open("epic:game14".into());
+    assert!(!store.get_installing() && !store.get_install_here());
+    store.invoke_install("epic:game14".into());
+    assert!(store.get_queued() && !store.get_installing());
+    assert_eq!(store.get_notice(), "Tin Meridian is queued. It starts when Hollow Ferry has finished.");
+    assert_eq!(store.get_install_name(), "Hollow Ferry");
+    // Called off, it can be asked for again.
+    store.invoke_stop_install();
+    assert!(!store.get_queued() && store.get_install_name() == "Hollow Ferry");
+    assert_eq!(ways(store.get_installs()), ["Epic Games"]);
+    store.invoke_install("epic:game14".into());
+    // With the first called off, the next begins.
+    store.invoke_corner();
+    assert_eq!(store.get_game().name, "Hollow Ferry");
+    store.invoke_stop_install();
+    assert!(!store.get_installing() && store.get_install_name() == "Tin Meridian");
+    assert_eq!(ways(store.get_installs()), ["GOG"]);
+    drop(app);
+}
+
+#[test]
+fn what_went_wrong_stands_on_its_page_until_it_was_read() {
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    store.invoke_open("gog:8000006".into());
+    app.went_wrong(&ui, "gog:8000006", "Hollow Ferry", "No room.");
+    assert!(store.get_install_failed() && store.get_install_here() && store.get_install_status() == "No room.");
+    assert_eq!(store.get_installs().row_count(), 1, "it can be tried again");
+    store.invoke_close();
+    assert_eq!((store.get_install_id().as_str(), store.get_install_failed()), ("", false));
+}
+
+#[test]
+fn licences_are_read_before_anything_is_installed() {
+    use crate::installing::Waiting;
+    let (ui, app) = with_family("library", &Family::default());
+    let store = ui.global::<Store>();
+    store.invoke_open("gog:8000006".into());
+    let owed = [crumpet_fetch::agreements::Agreement {
+        key: "a".into(),
+        name: "A licence".into(),
+        url: "https://example.org/terms".into(),
+    }];
+    let ask = || app.ask_to_accept(&ui, Waiting::of("gog:8000006", "Hollow Ferry"), &owed);
+    ask();
+    assert_eq!(store.get_gate(), GateStep::Agree);
+    assert!(store.get_gate_text().contains("https://example.org/terms"), "{}", store.get_gate_text());
+    store.invoke_gate_cancel();
+    assert!(store.get_gate() == GateStep::None && !store.get_installing());
+    let accepted = || -> Vec<String> {
+        app.library.lock().unwrap().0.accepted.iter().map(|one| one.agreement.key.clone()).collect()
+    };
+    assert_eq!(accepted(), Vec::<String>::new());
+    ask();
+    store.invoke_gate_answer(true);
+    assert!(store.get_gate() == GateStep::None && store.get_installing());
+    assert_eq!(accepted(), ["a"], "for every Crumpet app, and not asked again");
+}
+
+#[test]
+fn taking_a_game_off_asks_for_the_pin_as_installing_does() {
+    let (ui, _app) = with_family("library", &Family { pin_for_installs: true, ..pin(false) });
+    let store = ui.global::<Store>();
+    store.invoke_open("flathub:org.example.Game3".into());
+    assert_eq!(store.get_removals().iter().map(|way| way.store.to_string()).collect::<Vec<_>>(), ["Flathub"]);
+    store.invoke_uninstall("flathub:org.example.Game3".into());
+    assert_eq!((store.get_gate(), store.get_notice().as_str()), (GateStep::Pin, ""));
+    type_pin(&store, "0420");
+    assert_eq!((store.get_gate(), store.get_notice().as_str()), (GateStep::None, "Moss & Lantern uninstalled"));
+    // And so does what a game needs, which is no game.
+    store.invoke_bring_player("glassbox".into());
+    assert_eq!((store.get_gate(), store.get_install_id().as_str()), (GateStep::Pin, ""));
+    type_pin(&store, "0420");
+    assert!(store.get_retro_needs().row_data(0).unwrap().coming && store.get_install_name() == "Glassbox");
+}
+
+#[test]
 fn a_game_for_adults_in_the_store_is_covered_until_the_person_says_they_are_one() {
     use crumpet_fetch::model::{AppId, AppSummary};
-    use slint::Model;
     let (ui, app) = with_family("store", &Family::default());
     let store = ui.global::<Store>();
     let mut game = AppSummary::new(AppId::parse("steam:9000015").unwrap(), "Lighthouse Relay");
@@ -591,6 +615,29 @@ fn what_changed_while_another_window_was_in_front_is_found() {
     assert_eq!(looks(), looked + 1);
     app.look_again();
     assert_eq!(looks(), looked + 1, "nothing changed: nothing is made anew");
+}
+
+/// Seen for real with a game from Flathub: its page said "Uninstall", and had no "Play" until
+/// it was opened again.
+#[test]
+fn a_free_game_installed_from_its_page_can_be_played_there() {
+    const GAME: &str = "flathub:org.example.Game19";
+    let (ui, app) = with_family(&format!("game:{GAME}"), &Family::default());
+    let store = ui.global::<Store>();
+    let before = app.games.lock().unwrap().clone();
+    let offers = store.get_game_offers().row_count();
+    assert!(!store.get_game_mine() && offers > 0);
+    let mut here = before.iter().find(|game| game.installed()).unwrap().clone();
+    here.copies.truncate(1);
+    here.copies[0].id = crumpet_fetch::model::AppId::parse(GAME).unwrap();
+    here.copies[0].installed = true;
+    app.have(&ui, before.iter().cloned().chain([here]).collect());
+    assert!(store.get_game_mine() && store.get_game().installed, "which is when it has its Play");
+    assert_eq!(store.get_game_offers().row_count(), 0, "nor is it for sale any more");
+    // Taken off, it is the store's again.
+    app.have(&ui, before);
+    assert!(!store.get_game_mine() && !store.get_game().installed);
+    assert_eq!(store.get_game_offers().row_count(), offers);
 }
 
 #[test]
@@ -634,4 +681,44 @@ fn androids_fonts_are_asked_for_the_scripts_they_are_for() {
     assert_eq!(chinese.len(), 1);
     assert_eq!(system.family_name(chinese[0]), Some("Noto Sans CJK SC"));
     assert!(arabic.is_empty(), "a font that is not there is not named");
+}
+
+/// Another Crumpet app switches a store off: this one asks it nothing more, and what came
+/// from it is gone.
+#[test]
+fn a_store_switched_off_in_another_app_is_off_here_too() {
+    let (ui, app) = with_family("store", &Family::default());
+    let store = ui.global::<Store>();
+    assert!(store.get_gifts().iter().count() > 0);
+    assert!(!app.other_switches() && !app.look_at_family(""));
+    store.invoke_open("steam:9000015".into());
+    let mut switches = crumpet_fetch::switches::Switches::look(&app.files.library);
+    let mut was = switches.clone();
+    let file = crumpet_fetch::switches::Switches::file(&app.files.library);
+    // (What this app has nothing from is nothing to it.)
+    switches.set_source(crumpet_fetch::model::SourceKind::Winget, false);
+    switches.save_beside(&file, &mut was).unwrap();
+    assert!(!app.other_switches());
+    switches.set_source(crumpet_fetch::model::SourceKind::Gog, false);
+    switches.save_beside(&file, &mut was).unwrap();
+    assert!(app.other_switches() && app.look_at_family(""));
+    some_time();
+    assert!(app.over.load(std::sync::atomic::Ordering::SeqCst), "another begins, without that store");
+    assert!(store.get_game_open() && store.get_game().id == "steam:9000015", "on the same page");
+}
+
+/// Offline for a while: what is still given away stays in the banner.
+#[test]
+fn a_banner_is_kept_where_nobody_answered_the_next_time() {
+    let (ui, app) = with_family("store", &Family::default());
+    let gifts = || ui.global::<Store>().get_gifts().iter().count();
+    let were = gifts();
+    app.given_are(&ui, Vec::new());
+    assert!(were > 0 && gifts() == were);
+    assert!(app.gifts_missed.load(std::sync::atomic::Ordering::SeqCst), "and it is asked again soon");
+    // One that has ended is not.
+    let mut left = app.gifts.lock().unwrap().clone();
+    left[0].until = Some(1);
+    app.given_are(&ui, left);
+    assert_eq!(gifts(), were - 1);
 }

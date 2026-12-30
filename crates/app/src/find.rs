@@ -19,7 +19,7 @@ pub(crate) fn liked(store: SourceKind, rating: &Rating) -> String {
 }
 
 /// The same with how many said so.
-fn rating(app: &AppSummary) -> String {
+pub(crate) fn rating(app: &AppSummary) -> String {
     let Some(rating) = app.rating.as_ref().filter(|rating| rating.count > 0) else { return String::new() };
     format!("{} · {}", liked(app.id.source, rating), crate::choose::counted(rating.count))
 }
@@ -42,17 +42,14 @@ pub(crate) fn off(discount: &Discount) -> String {
 }
 
 /// A game, rather than one of the tools and soundtracks a store also has. (Everything
-/// Steam, GOG, Epic, Amazon, the launchers' list and Xbox Cloud Gaming are searched for is a
+/// Steam, GOG, Epic, the launchers' list and FreeToGame are searched for is a
 /// game; Flathub has apps of every kind.)
 pub(crate) fn is_a_game(app: &AppSummary) -> bool {
     match app.id.source {
         // (Steam says which finds are a soundtrack, a demo or an add-on.)
-        SourceKind::Steam
-        | SourceKind::Gog
-        | SourceKind::Epic
-        | SourceKind::Amazon
-        | SourceKind::Launchers
-        | SourceKind::XboxCloud => app.beside.is_none(),
+        SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Launchers | SourceKind::FreeToGame => {
+            app.beside.is_none()
+        }
         _ => app.game_kind.is_some() || app.categories.contains(&"games"),
     }
 }
@@ -94,7 +91,7 @@ impl App {
         let app = page.as_ref().unwrap_or(app);
         let ids: Vec<AppId> = std::iter::once(app.id.clone()).chain(self.also_at(&app.id)).collect();
         let mine = ids.iter().find_map(|id| self.game(&id.to_string()));
-        let installed = mine.as_ref().is_some_and(|game| game.installed());
+        let installed = mine.as_ref().is_some_and(|game| game.installed()) || self.has_add_on(&app.id);
         // (Something for adults has no picture, and says only that it is, until it is chosen.)
         let covered = self.covers(app, mine.is_some());
         let pixels = if covered { None } else { self.shop_picture(app) };
@@ -107,7 +104,7 @@ impl App {
             told: self.told(app, owned, installed, &stores).into(),
             // (Play starts the copy that is here, whichever store's it is.)
             id: match (&mine, installed) {
-                (Some(game), true) => game.first().id.to_string().into(),
+                (Some(game), true) if game.installed() => game.first().id.to_string().into(),
                 _ => app.id.to_string().into(),
             },
             name: app.name.as_str().into(),
@@ -116,6 +113,7 @@ impl App {
                 false => app.summary.as_str().into(),
             },
             rating: rating(app).into(),
+            bare: app.icon_url.is_none(),
             price: price(app).into(),
             was: app.discount.as_ref().map(|discount| discount.was.as_str()).unwrap_or_default().into(),
             off: app.discount.as_ref().map(off).unwrap_or_default().into(),
@@ -247,13 +245,20 @@ impl App {
         self.front_picture_came(ui, address);
         self.told_picture_came(ui, address);
         self.alike_picture_came(ui, address);
+        self.gift_picture_came(ui, address);
+        self.add_on_picture_came(ui, address);
     }
 
     /// A game of the store page's, as its store lists it.
     pub(crate) fn listed(&self, id: &AppId) -> Option<AppSummary> {
         let found = self.found.lock().unwrap().iter().find(|game| game.id == *id).cloned();
         let alike = || self.alike.lock().unwrap().games.iter().find(|game| game.id == *id).cloned();
-        found.or_else(alike).or_else(|| {
+        let given = || self.gifts.lock().unwrap().iter().map(|one| &one.app).find(|game| game.id == *id).cloned();
+        let to_add = || {
+            let found = self.add_ons.lock().unwrap();
+            found.makers.iter().chain(&found.made).find(|one| one.id == *id).cloned()
+        };
+        found.or_else(alike).or_else(given).or_else(to_add).or_else(|| {
             let front = self.front.lock().unwrap();
             let mut there = front.picks.iter().chain(front.games());
             there.find(|game| game.id == *id).cloned()
@@ -266,8 +271,7 @@ impl App {
         if id.source == SourceKind::Launchers {
             return self.open_launcher(id);
         }
-        // (GOG's pages go by a name, which only the game's entry has. Xbox's have it in them
-        // for people.)
+        // (GOG's pages go by a name, which only the game's entry has.)
         let name = self.listed(&id).map(|game| game.name).unwrap_or_default();
         let page = crumpet_fetch::model::source_page(&id, &name).or_else(|| self.told_page(&id));
         let (Some(page), false, Some(ui)) = (page, self.demo, self.ui.upgrade()) else { return };
@@ -276,12 +280,13 @@ impl App {
         }
     }
 
-    /// The launcher installs the game and runs it. Where it is not on this device, that is
-    /// said: Crumpet Games installs no launchers.
-    fn open_launcher(self: &Arc<Self>, id: AppId) {
+    /// The launcher installs the game and runs it. Where it is not on this device, it is
+    /// installed first.
+    pub(crate) fn open_launcher(self: &Arc<Self>, id: AppId) {
         if self.demo {
             return;
         }
+        let page = id.to_string();
         self.job(
             move |app| {
                 let details = app.catalog.details(&id)?;
@@ -289,9 +294,15 @@ impl App {
                 let option = option.ok_or_else(|| crumpet_fetch::error::Error::NotFound(id.to_string()))?;
                 crumpet_fetch_install::install::launcher::carry_out(&app.dirs, &option.asset)
             },
-            |app, ui, answer| match answer {
+            move |app, ui, answer| match answer {
                 Ok(done) => app.say(ui, &done.message, false),
-                Err(e) => app.say(ui, &e.told("").summary, true),
+                Err(e) => {
+                    let sources = app.catalog.available_sources();
+                    match crumpet_fetch_install::first::missing_after_all(&e, &app.platform, &sources) {
+                        Some(first) if !first.any.is_empty() => app.bring_for(ui, first, &page),
+                        _ => app.say(ui, &e.told("").summary, true),
+                    }
+                }
             },
         );
     }

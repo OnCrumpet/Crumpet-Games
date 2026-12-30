@@ -7,7 +7,7 @@ use crumpet_fetch::error::{Error, Result};
 use crumpet_fetch::games::Game;
 use crumpet_fetch::http::Http;
 use crumpet_fetch::library::now_unix;
-use crumpet_fetch::model::SourceKind;
+use crumpet_fetch::model::{AppId, SourceKind};
 #[cfg(not(target_os = "android"))]
 use crumpet_fetch::source::steam;
 use crumpet_fetch_accounts::secrets::Keeper;
@@ -47,23 +47,27 @@ impl Player for App {
 /// Only the person knows which of the two is the one to go on with.
 const SAVES_DIFFER: &str = "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep on the game's page in Crumpet Market.";
 
-/// How often it is looked whether a game being installed is there, and for how long.
+/// How often it is looked whether Steam has a game there, or has taken it off.
 const EACH: Duration = Duration::from_secs(20);
-const LONGEST_INSTALL: Duration = Duration::from_secs(6 * 3600);
 
 impl App {
     /// Look now and then whether Steam has a game there, for its page to say so: this window
     /// may be in front all the while.
-    fn wait_for(self: &Arc<Self>, id: String, until: Instant) {
+    pub(crate) fn wait_for(self: &Arc<Self>, id: String, coming: bool, until: Instant) {
         if self.demo {
             return;
         }
         let app = Arc::downgrade(self);
         slint::Timer::single_shot(EACH, move || {
             let Some(app) = app.upgrade().filter(|app| !app.over.load(SeqCst)) else { return };
-            if Instant::now() < until && app.game(&id).is_some_and(|game| !game.installed()) {
+            // (This copy of it: the person may have the game from another store too.)
+            let copy = AppId::parse(&id);
+            let stands = app.game(&id).is_some_and(|game| {
+                game.copies.iter().any(|one| Some(&one.id) == copy.as_ref() && one.installed != coming)
+            });
+            if Instant::now() < until && stands {
                 app.look_again();
-                app.wait_for(id, until);
+                app.wait_for(id, coming, until);
             }
         });
     }
@@ -94,6 +98,9 @@ impl App {
         }
         self.catch_up();
         let copy = game.first().clone();
+        if let Some(through) = copy.through.clone() {
+            return self.play_through(&ui, &copy.id.to_string(), &name, through);
+        }
         if copy.id.source == SourceKind::Retro {
             return self.play_retro(&ui, &copy.id, &name);
         }
@@ -125,6 +132,33 @@ impl App {
             }
             Err(e) => self.say(&ui, &format!("Couldn't open it: {e}"), true),
         }
+    }
+
+    /// A game another program has: started as that program starts it.
+    fn play_through(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        id: &str,
+        name: &str,
+        through: crumpet_fetch::elsewhere::Through,
+    ) {
+        self.say(ui, &format!("Opening {name}…"), false);
+        let (id, name) = (id.to_string(), name.to_string());
+        self.job(
+            move |app| {
+                let library = app.library.lock().unwrap().0.clone();
+                let start = crumpet_fetch::elsewhere::start(&app.other_programs(&library), &through)?;
+                install::launch_through(&start)
+            },
+            move |app, ui, answer: Result<()>| match answer {
+                Ok(()) => app.played(ui, &id, 0),
+                Err(e) => {
+                    let told = e.told(&name);
+                    app.say(ui, &format!("{} {}", i18n::tr(&told.summary), i18n::tr(&told.detail)), true)
+                    // (not shown)
+                }
+            },
+        );
     }
 
     fn play_gog(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
@@ -204,7 +238,7 @@ impl App {
         self.job(
             move |app| {
                 let words = match of_epic {
-                    true => install::epic::words_for(&app.dirs, &app.keeper, &program),
+                    true => install::epic::words_for(&app.dirs, app.keeper.as_ref(), &program),
                     false => Vec::new(),
                 };
                 let (app, timed) = (app.clone(), id);
@@ -234,6 +268,9 @@ impl App {
             // (Only what a Crumpet app installed is in the library they share.)
             self.change(ui, |settings| {
                 settings.started.insert(id.to_string(), now_unix());
+                if seconds > 0 {
+                    *settings.timed.entry(id.to_string()).or_default() += seconds;
+                }
             });
         }
         if let Err(e) = written {
@@ -246,32 +283,5 @@ impl App {
             }
         }
         self.show_games(ui);
-    }
-
-    /// Have a game installed, once the PIN is given where each install asks for it.
-    pub(crate) fn install(self: &Arc<Self>, id: &str) {
-        let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else { return };
-        self.look_at_family("");
-        match self.asks_before_installs() {
-            true => self.ask_to_install(&ui, id, game.name()),
-            false => self.install_now(id),
-        }
-    }
-
-    /// Steam installs its own games: it is asked to.
-    pub(crate) fn install_now(self: &Arc<Self>, id: &str) {
-        let (Some(ui), Some(game)) = (self.ui.upgrade(), self.game(id)) else { return };
-        let Some(copy) = game.copies.iter().find(|copy| copy.id.source == SourceKind::Steam) else { return };
-        let asked = match self.demo {
-            true => Ok(()),
-            false => install::open_with_system(Path::new(&format!("steam://install/{}", copy.id.key))), // (not shown)
-        };
-        match asked {
-            Ok(()) => {
-                self.say(&ui, "Steam asks where to put it, and installs it.", false);
-                self.wait_for(id.to_string(), Instant::now() + LONGEST_INSTALL);
-            }
-            Err(e) => self.say(&ui, &format!("Couldn't open it: {e}"), true),
-        }
     }
 }

@@ -1,7 +1,7 @@
 // What more than one page draws.
 
-import { Theme, Reach, ChoiceChip, TextField } from "@CrumpetKit";
-import { Store, GameCard, StoreMark, Layout } from "types.slint";
+import { Theme, Reach, ChoiceChip, TextField, Button, ConfirmButton, ProgressBar } from "@CrumpetKit";
+import { Store, GameCard, StoreMark, InstallWay, Layout } from "types.slint";
 
 // The stores a game is from: a dot in each one's colour, and its name.
 export component StoreMarks inherits HorizontalLayout {
@@ -206,6 +206,14 @@ export component Scrolled inherits Rectangle {
     property <bool> leaving: root.of-game != Store.game-open;
     changed content-y => { if (!Store.going-round && !root.leaving) { root.kept = root.content-y; Store.scrolled = -root.content-y; } }
     changed top => { root.content-y = 0px; }
+    // (What was opened begins on the page at least, where it is higher than that.)
+    property <int> unfolded: Store.unfolded;
+    // (Not after somebody went on elsewhere: what a store answers later makes it higher too.)
+    changed unfolded => {
+        if (!root.leaving && Store.unfolded-y > root.absolute-position.y - 40px && Store.unfolded-y < root.absolute-position.y + root.height) {
+            root.show(Store.unfolded-y - root.absolute-position.y, Store.unfolded-y - root.absolute-position.y + min(Store.unfolded-height, root.height * 0.9));
+        }
+    }
     // (While an arrow goes round the page to see where everything is, Slint begins to scroll
     // to each control it passes. That is stopped where it began, and the page goes only to
     // the one the arrow came to.)
@@ -221,8 +229,9 @@ export component Scrolled inherits Rectangle {
                 root.been-round = false;
                 root.content-y = root.held;
             }
-            // (Not for what is beside the page.)
-            if (!root.leaving && Reach.x >= root.absolute-position.x && Reach.height < root.height) {
+            // (Not for what is beside the page. A card that is cut off at the left of a row
+            // that scrolls sideways begins there too, but ends in the page.)
+            if (!root.leaving && Reach.x + Reach.width > root.absolute-position.x + 2px && Reach.height < root.height) {
                 root.show(Reach.y - root.absolute-position.y, Reach.y - root.absolute-position.y + Reach.height);
             }
         }
@@ -375,4 +384,60 @@ export component PickBy inherits FlexboxLayout {
     spacing: 8px;
     for choice in Store.pick-by : ChoiceChip { text: choice.name; selected: choice.on; clicked => { Store.turn-pick-by(choice.at); } }
     Text { height: 32px; text: @tr("{n} game" | "{n} games" % Store.pick-from); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+}
+
+component InstallWith inherits Button {
+    in property <InstallWay> way;
+    in property <int> at;
+    in property <bool> first;
+    // (Steam does it itself, and asks where to. An add-on is at no store.)
+    text: root.way.store == "" ? @tr("Install") : root.way.store == "Steam" ? @tr("Install with Steam") : @tr("Install from {}", root.way.store);
+    primary: root.at == 0 && !Store.game.installed;
+    init => { if (root.first && root.at == 0 && !Store.game.installed) { self.focus(); } }
+    clicked => { Store.install(root.way.id); }
+}
+
+component TakeOff inherits ConfirmButton {
+    in property <InstallWay> way;
+    label: Store.removals.length > 1 ? @tr("Uninstall") + "  ·  " + root.way.store : @tr("Uninstall");
+    ask: @tr("Press again to uninstall");
+    name: Store.removals.length > 1 ? @tr("Uninstall {}", Store.game.name) + ", " + root.way.store : @tr("Uninstall {}", Store.game.name);
+    ask-name: @tr("Press again to uninstall");
+    confirmed => { Store.uninstall(root.way.id); }
+}
+
+// The buttons that install a game, one for each store the person has it at, and those that
+// take it off. `first` is that the remote goes to the first as the page opens.
+export component InstallWays inherits HorizontalLayout {
+    in property <bool> first;
+    in property <bool> remove: true;
+    alignment: start;
+    spacing: 12px;
+    for way[at] in Store.installs : InstallWith { way: way; at: at; first: root.first; }
+    for way in root.remove ? Store.removals : [] : TakeOff { way: way; }
+}
+
+// The same where a row is too narrow for them: what does not fit goes under the others.
+export component InstallWaysUnder inherits FlexboxLayout {
+    in property <bool> first;
+    spacing: 12px;
+    for way[at] in Store.installs : InstallWith { way: way; at: at; first: root.first; }
+    for way in Store.removals : TakeOff { way: way; }
+}
+
+// How far the install of the game whose page is open has got, and the way to stop it; or
+// why it went wrong.
+export component InstallNow inherits VerticalLayout {
+    in property <bool> first;
+    spacing: 10px;
+    alignment: start;
+    if Store.leaving : Text { text: @tr("Uninstalling…"); color: Theme.text; font-size: Theme.text-label; accessible-live-region: polite; }
+    if Store.queued : Text { text: @tr("Queued"); color: Theme.text; font-size: Theme.text-label; }
+    if Store.installing : Text { text: Store.page-status; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+    if Store.installing : HorizontalLayout { alignment: start; ProgressBar { width: 320px; height: 6px; value: Store.page-share; } }
+    if Store.queued || (Store.installing && !Store.install-locked) : HorizontalLayout {
+        alignment: start;
+        Button { text: @tr("Cancel"); accessible-label: @tr("Cancel the download"); init => { if (root.first) { self.focus(); } } clicked => { Store.stop-install(); } }
+    }
+    if Store.install-here && Store.install-failed : Text { text: Store.install-status; color: Theme.bad; font-size: Theme.text-label; wrap: word-wrap; accessible-live-region: polite; }
 }

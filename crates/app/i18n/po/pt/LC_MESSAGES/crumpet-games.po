@@ -4,6 +4,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+msgctxt "StoreCard"
+msgid "A phone cannot reach this TV: no home network was found. Sign in on this TV instead."
+msgstr "Um celular não consegue chegar a esta TV: nenhuma rede doméstica foi encontrada. Entre nesta TV mesmo."
+
+msgctxt "StoreCard"
+msgid "A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead."
+msgstr "Um celular não consegue chegar a este console portátil: nenhuma rede doméstica foi encontrada. Entre neste console mesmo."
+
 msgctxt "SafetyRows"
 msgid "A protection"
 msgstr "Uma proteção"
@@ -23,6 +31,14 @@ msgstr "Adicionar uma pasta"
 msgctxt "RetroCard"
 msgid "Add a folder of retro games"
 msgstr "Adicionar uma pasta de jogos retrô"
+
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "Concordar e mostrar vídeos"
+
+msgctxt "AddOnOf"
+msgid "An add-on for {}. It needs that game to be of any use."
+msgstr "Um complemento para {}. Precisa desse jogo para ter utilidade."
 
 msgctxt "PickButtons"
 msgid "Another one"
@@ -68,13 +84,21 @@ msgctxt "GatePage"
 msgid "Cancel"
 msgstr "Cancelar"
 
+msgctxt "InstallNow"
+msgid "Cancel"
+msgstr "Cancelar"
+
 msgctxt "GatePage"
 msgid "Cancel the PIN"
 msgstr "Cancelar o PIN"
 
+msgctxt "InstallNow"
+msgid "Cancel the download"
+msgstr "Cancelar o download"
+
 msgctxt "RetroCard"
-msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. RetroArch plays them. Crumpet Games only reads these folders: it does not find or download such games."
-msgstr "Escolha as pastas onde você guarda jogos de consoles e computadores antigos, e eles aparecem na sua biblioteca. O RetroArch os executa. O Crumpet Games só lê essas pastas: não procura nem baixa jogos desse tipo."
+msgid "Choose the folders where you keep games for older consoles and computers, and they show in your library. Crumpet Games looks for what plays them on this device, and installs what is missing when you say so. It only reads these folders: it does not find or download such games."
+msgstr "Escolha as pastas onde você guarda jogos de consoles e computadores antigos, e eles aparecem na sua biblioteca. O Crumpet Games procura o que os executa neste dispositivo e instala o que falta quando você pede. Ele só lê essas pastas: não procura nem baixa jogos desse tipo."
 
 msgctxt "Folders"
 msgid "Choose this folder"
@@ -88,9 +112,13 @@ msgctxt "SearchField"
 msgid "Clear search"
 msgstr "Limpar busca"
 
-msgctxt "AmazonCard"
-msgid "Confirm signing out of Amazon"
-msgstr "Confirmar a saída da Amazon"
+msgctxt "CompareStores"
+msgid "Close the comparison"
+msgstr "Fechar a comparação"
+
+msgctxt "CompareStores"
+msgid "Compare the stores"
+msgstr "Comparar as lojas"
 
 msgctxt "EpicCard"
 msgid "Confirm signing out of Epic"
@@ -127,6 +155,38 @@ msgstr "Verificação do download"
 msgctxt "Marks"
 msgid "Dropped"
 msgstr "Abandonado"
+
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "Cada um abre no YouTube."
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "Cada um abre no YouTube."
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "Cada uma abre onde é transmitida. Ninguém no Crumpet as escolhe nem as verifica."
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "Cada uma abre onde é transmitida. Ninguém no Crumpet as escolhe nem as verifica."
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "Termina em {n} dia"
+msgstr[1] "Termina em {n} dias"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "Termina em {n} hora"
+msgstr[1] "Termina em {n} horas"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "Menos de uma hora"
 
 msgctxt "AppWindow"
 msgid "Everything shown works here"
@@ -172,13 +232,41 @@ msgctxt "Marks"
 msgid "Finished"
 msgstr "Terminado"
 
+msgctxt "PlayedIn"
+msgid "For every {} game"
+msgstr "Para todos os jogos de {}"
+
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
 msgstr "Encontrados pelo que dizem de si mesmos, então alguns podem ser bem diferentes."
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "Grátis"
+
+msgctxt "Said"
+msgid "Free"
+msgstr "Grátis"
+
 msgctxt "PcCard"
 msgid "Free and open source, for a PC with the free program Sunshine."
 msgstr "Gratuito e de código aberto, para um PC com o programa gratuito Sunshine."
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "Grátis por tempo limitado"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "Grátis por tempo limitado"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "Do canal {}. Cada um abre no YouTube."
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "Do canal {}. Cada um abre no YouTube."
 
 msgctxt "SettingsPage"
 msgid "Game controller"
@@ -209,12 +297,12 @@ msgid "Games on your PC"
 msgstr "Jogos do seu PC"
 
 msgctxt "PlayPage"
-msgid "Games you install from Steam, GOG, Epic, Amazon or Flathub show here."
-msgstr "Os jogos que você instalar do Steam, GOG, Epic, Amazon ou Flathub aparecem aqui."
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "Os jogos que você instalar do Steam, GOG, Epic ou Flathub aparecem aqui."
 
 msgctxt "TvPlay"
-msgid "Games you install from Steam, GOG, Epic, Amazon or Flathub show here."
-msgstr "Os jogos que você instalar do Steam, GOG, Epic, Amazon ou Flathub aparecem aqui."
+msgid "Games you install from Steam, GOG, Epic or Flathub show here."
+msgstr "Os jogos que você instalar do Steam, GOG, Epic ou Flathub aparecem aqui."
 
 msgctxt "LibraryPage"
 msgid "Games you install on this device show here."
@@ -260,17 +348,37 @@ msgctxt "FamilyPage"
 msgid "How old is the youngest?"
 msgstr "Qual é a idade do mais novo?"
 
-msgctxt "SteamCard"
+msgctxt "GatePage"
+msgid "I have read and accept them"
+msgstr "Li e aceito"
+
+msgctxt "StoreCard"
 msgid "If this is the phone with your Steam app, approve the sign-in there."
 msgstr "Se este é o celular com o seu app da Steam, aprove o login nele."
 
-msgctxt "GamePage"
+msgctxt "InstallWith"
+msgid "Install"
+msgstr "Instalar"
+
+msgctxt "InstallWith"
+msgid "Install from {}"
+msgstr "Instalar de {}"
+
+msgctxt "InstallWith"
 msgid "Install with Steam"
 msgstr "Instalar com o Steam"
 
+msgctxt "GamePage"
+msgid "Install {}"
+msgstr "Instalar {}"
+
+msgctxt "RetroCard"
+msgid "Install {}"
+msgstr "Instalar {}"
+
 msgctxt "Start"
-msgid "Install with Steam"
-msgstr "Instalar com o Steam"
+msgid "Install {}"
+msgstr "Instalar {}"
 
 msgctxt "LibraryPage"
 msgid "Installed"
@@ -336,6 +444,22 @@ msgctxt "SettingsPage"
 msgid "Light"
 msgstr "Claro"
 
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "Ao vivo agora na {}"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "Ao vivo agora na {}"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "Ao vivo agora na {} e na {}"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "Ao vivo agora na {} e na {}"
+
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "Mais detalhes"
@@ -393,12 +517,12 @@ msgid "None of your games fit"
 msgstr "Nenhum dos seus jogos se encaixa"
 
 msgctxt "GamePage"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "Não instalado. O Crumpet Market pode instalá-lo."
+msgid "Not installed"
+msgstr "Não instalado"
 
 msgctxt "Start"
-msgid "Not installed. Crumpet Market can install it."
-msgstr "Não instalado. O Crumpet Market pode instalá-lo."
+msgid "Not installed"
+msgstr "Não instalado"
 
 msgctxt "RetroCard"
 msgid "Not there now. Is its drive plugged in?"
@@ -415,6 +539,14 @@ msgstr "Nada instalado ainda"
 msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "Nada para mostrar no momento"
+
+msgctxt "RetroCard"
+msgid "On this device to play them: {}"
+msgstr "Neste dispositivo para jogá-los: {}"
+
+msgctxt "SignInPanel"
+msgid "One moment…"
+msgstr "Um momento…"
 
 msgctxt "PlayPage"
 msgid "One of your games, picked for you. Finished and dropped ones are left out."
@@ -456,6 +588,14 @@ msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "Abrir o Steam Link"
 
+msgctxt "GamePage"
+msgid "Open in {}"
+msgstr "Abrir em {}"
+
+msgctxt "Start"
+msgid "Open in {}"
+msgstr "Abrir em {}"
+
 msgctxt "LibraryPage"
 msgid "Open settings"
 msgstr "Abrir configurações"
@@ -464,7 +604,7 @@ msgctxt "TvLibrary"
 msgid "Open settings"
 msgstr "Abrir configurações"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Open the Steam app"
 msgstr "Abrir o app da Steam"
 
@@ -479,6 +619,10 @@ msgstr "Abrir a biblioteca"
 msgctxt "TvPlay"
 msgid "Open the library"
 msgstr "Abrir a biblioteca"
+
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "Abrir {}"
 
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
@@ -568,21 +712,13 @@ msgctxt "Marks"
 msgid "Playing"
 msgstr "Jogando"
 
-msgctxt "AmazonCard"
+msgctxt "StoreCard"
 msgid "Press again to sign out"
 msgstr "Pressione de novo para sair"
 
-msgctxt "EpicCard"
-msgid "Press again to sign out"
-msgstr "Pressione de novo para sair"
-
-msgctxt "GogCard"
-msgid "Press again to sign out"
-msgstr "Pressione de novo para sair"
-
-msgctxt "SteamCard"
-msgid "Press again to sign out"
-msgstr "Pressione de novo para sair"
+msgctxt "TakeOff"
+msgid "Press again to uninstall"
+msgstr "Pressione de novo para desinstalar"
 
 msgctxt "Picks"
 msgid "Previous pick"
@@ -604,9 +740,25 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "Publicador"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "QR code to scan with the Steam app"
 msgstr "Código QR para escanear com o app Steam"
+
+msgctxt "SignInCode"
+msgid "QR code to scan with your phone's camera"
+msgstr "Código QR para escanear com a câmera do seu celular"
+
+msgctxt "SignInPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "Código QR para escanear com a câmera do seu celular"
+
+msgctxt "StoreCard"
+msgid "QR code to scan with your phone's camera"
+msgstr "Código QR para escanear com a câmera do seu celular"
+
+msgctxt "InstallNow"
+msgid "Queued"
+msgstr "Na fila"
 
 msgctxt "SummaryLines"
 msgid "Read more"
@@ -636,13 +788,13 @@ msgctxt "RetroCard"
 msgid "Remove"
 msgstr "Remover"
 
+msgctxt "GatePage"
+msgid "Replace it"
+msgstr "Substituir"
+
 msgctxt "RetroCard"
 msgid "Retro games"
 msgstr "Jogos retrô"
-
-msgctxt "RetroCard"
-msgid "RetroArch is not installed, and these games need it. Crumpet Market can install it."
-msgstr "O RetroArch não está instalado, e estes jogos precisam dele. O Crumpet Market pode instalá-lo."
 
 msgctxt "SafetyRows"
 msgid "Review process"
@@ -660,17 +812,33 @@ msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "Mesma tela"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
 msgstr "Escaneie um código com o app Steam no seu celular. Nada para digitar. O Steam dá ao Crumpet Games uma chave da sua conta, que o Crumpet Games usa uma vez para ler o que você tem e quanto tempo jogou, e depois descarta. Para atualizar suas horas, entre de novo."
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "Escaneie isto com o app Steam no celular e aprove o login por lá."
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
+msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
+msgstr "Escaneie isto com o app Steam no celular ou abra {} e digite este código:"
+
+msgctxt "SignInPanel"
+msgid "Scan this with your phone, or open {} and enter this code:"
+msgstr "Escaneie isto com o celular, ou abra {} e digite este código:"
+
+msgctxt "StoreCard"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "Escaneado. Aprove no app Steam."
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "Rolar para a esquerda"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "Rolar para a direita"
 
 msgctxt "Keys"
 msgid "Search"
@@ -708,6 +876,10 @@ msgctxt "LibraryPage"
 msgid "Search your games"
 msgstr "Buscar nos seus jogos"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "Ver todos os {}"
+
 msgctxt "Shelves"
 msgid "See all {}"
 msgstr "Ver todos os {}"
@@ -732,6 +904,10 @@ msgctxt "Picks"
 msgid "See the page of {}"
 msgstr "Ver a página de {}"
 
+msgctxt "CanRun"
+msgid "Select to compare it with this computer"
+msgstr "Selecione para comparar com este computador"
+
 msgctxt "AppWindow"
 msgid "Settings"
 msgstr "Configurações"
@@ -752,13 +928,9 @@ msgctxt "SettingsPage"
 msgid "Show them, with the PIN"
 msgstr "Mostrar, com o PIN"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Sign in in a browser"
 msgstr "Entrar pelo navegador"
-
-msgctxt "AmazonCard"
-msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
-msgstr "Entre na página da Amazon na janela que abriu. Feche-a para parar."
 
 msgctxt "EpicCard"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
@@ -772,9 +944,13 @@ msgctxt "SteamCard"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "Entre na página do Steam na janela que abriu. Feche-a para parar."
 
-msgctxt "AmazonCard"
-msgid "Sign in to Amazon"
-msgstr "Entrar na Amazon"
+msgctxt "SignInPanel"
+msgid "Sign in on this TV"
+msgstr "Entrar nesta TV"
+
+msgctxt "SignInPanel"
+msgid "Sign in on this handheld"
+msgstr "Entrar neste console portátil"
 
 msgctxt "EpicCard"
 msgid "Sign in to Epic"
@@ -789,60 +965,56 @@ msgid "Sign in to GitHub"
 msgstr "Entrar no GitHub"
 
 msgctxt "SteamCard"
+msgid "Sign in to Steam"
+msgstr "Entrar no Steam"
+
+msgctxt "StoreCard"
 msgid "Sign in to Steam in a browser"
 msgstr "Entrar no Steam pelo navegador"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Sign in to Steam with a QR code"
 msgstr "Entrar no Steam com um código QR"
 
 msgctxt "LibraryPage"
-msgid "Sign in to Steam, GOG, Epic or Amazon, or choose folders of retro games, and your games show here too."
-msgstr "Entre no Steam, no GOG, na Epic ou na Amazon, ou escolha pastas de jogos retrô, e seus jogos também aparecem aqui."
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "Entre no Steam, no GOG ou na Epic, ou escolha pastas de jogos retrô, e seus jogos também aparecem aqui."
 
 msgctxt "TvLibrary"
-msgid "Sign in to Steam, GOG, Epic or Amazon, or choose folders of retro games, and your games show here too."
-msgstr "Entre no Steam, no GOG, na Epic ou na Amazon, ou escolha pastas de jogos retrô, e seus jogos também aparecem aqui."
+msgid "Sign in to Steam, GOG or Epic, or choose folders of retro games, and your games show here too."
+msgstr "Entre no Steam, no GOG ou na Epic, ou escolha pastas de jogos retrô, e seus jogos também aparecem aqui."
 
-msgctxt "AmazonCard"
-msgid "Sign in to see the games you got from Amazon, with Prime for instance. Amazon's own sign-in page opens in a small window. Amazon has no official way for other apps to do this, so Crumpet Games uses Nile, a separate free program it downloads from GitHub. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as the others and used for the games only; signing out ends it."
-msgstr "Entre para ver os jogos que você ganhou na Amazon, com o Prime por exemplo. A página de login da própria Amazon abre em uma janela pequena. A Amazon não oferece um jeito oficial de outros apps fazerem isso, então o Crumpet Games usa o Nile, um programa gratuito separado que ele baixa do GitHub. Este dispositivo passa a aparecer como \"Amazon Games\" entre os dispositivos da sua conta da Amazon. A chave que a Amazon dá vale para a sua conta, não só para os jogos: fica guardada no mesmo lugar que seus outros logins e é usada só para os jogos; sair a encerra."
+msgctxt "EpicCard"
+msgid "Sign in to see which Epic games you already own. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it."
+msgstr "Faça login para ver quais jogos da Epic você já tem. A Epic não oferece um jeito oficial de outros apps fazerem isso, então o Crumpet Games usa o Legendary, um programa gratuito separado que ele baixa do GitHub. Seu login é guardado no mesmo lugar que os outros; sair o remove."
 
 msgctxt "EpicCard"
 msgid "Sign in to see which Epic games you already own. Epic's own sign-in page opens in a small window. Epic has no official way for other apps to do this, so Crumpet Games uses Legendary, a separate free program it downloads from GitHub. Your sign-in is kept in the same place as the others; signing out removes it."
 msgstr "Faça login para ver quais jogos da Epic você já tem. A página de login da própria Epic abre em uma janela pequena. A Epic não oferece um jeito oficial de outros apps fazerem isso, então o Crumpet Games usa o Legendary, um programa gratuito separado que ele baixa do GitHub. Seu login é guardado no mesmo lugar que os outros; sair o remove."
 
 msgctxt "GogCard"
+msgid "Sign in to see which GOG games you already own. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
+msgstr "Faça login para ver quais jogos da GOG você já tem. O Crumpet Games guarda a chave que a GOG lhe dá, no mesmo lugar que seus outros logins, para poder buscar seus jogos; sair a remove."
+
+msgctxt "GogCard"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Games keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "Faça login para ver quais jogos da GOG você já tem. A página de login da própria GOG abre em uma janela pequena. O Crumpet Games guarda a chave que a GOG lhe dá, no mesmo lugar que seus outros logins, para poder buscar seus jogos; sair a remove."
+
+msgctxt "SteamCard"
+msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device."
+msgstr "Entre para ver quais jogos Steam você já tem e quanto tempo jogou cada um. O Crumpet Games guarda essa lista neste dispositivo."
 
 msgctxt "SteamCard"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Games keeps that list on this device. Choose how:"
 msgstr "Entre para ver quais jogos Steam você já tem e quanto tempo jogou cada um. O Crumpet Games guarda essa lista neste dispositivo. Escolha como:"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "Sign in with a QR code"
 msgstr "Entrar com um código QR"
 
-msgctxt "AmazonCard"
+msgctxt "StoreCard"
 msgid "Sign out"
 msgstr "Sair"
-
-msgctxt "EpicCard"
-msgid "Sign out"
-msgstr "Sair"
-
-msgctxt "GogCard"
-msgid "Sign out"
-msgstr "Sair"
-
-msgctxt "SteamCard"
-msgid "Sign out"
-msgstr "Sair"
-
-msgctxt "AmazonCard"
-msgid "Sign out of Amazon"
-msgstr "Sair da Amazon"
 
 msgctxt "EpicCard"
 msgid "Sign out of Epic"
@@ -856,9 +1028,9 @@ msgctxt "SteamCard"
 msgid "Sign out of Steam"
 msgstr "Sair do Steam"
 
-msgctxt "AmazonCard"
-msgid "Signed in. Crumpet Games knows {} in your Amazon library."
-msgstr "Conectado. O Crumpet Games conhece {} na sua biblioteca da Amazon."
+msgctxt "Beside"
+msgid "Sign-in code {}"
+msgstr "Código de login {}"
 
 msgctxt "EpicCard"
 msgid "Signed in. Crumpet Games knows {} in your Epic library."
@@ -892,7 +1064,11 @@ msgctxt "SettingsPage"
 msgid "Sounds: a quiet tick or pop as you move about and press things."
 msgstr "Sons: um clique ou estalo suave ao navegar e pressionar as coisas."
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
+msgid "Steam gives Crumpet Games a key to your account. Crumpet Games uses it once to read what you own, then throws it away."
+msgstr "O Steam dá ao Crumpet Games uma chave da sua conta. O Crumpet Games a usa uma vez para ler o que você tem e depois a descarta."
+
+msgctxt "StoreCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "A página de login do próprio Steam abre em uma janela pequena. A própria janela pede ao Steam o que você tem e suas horas: o Crumpet Games nunca recebe seu login do Steam."
 
@@ -900,25 +1076,13 @@ msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "Parar de mostrar os jogos de {}"
 
-msgctxt "AmazonCard"
+msgctxt "SignInPanel"
 msgid "Stop waiting"
 msgstr "Parar de esperar"
 
-msgctxt "EpicCard"
+msgctxt "StoreCard"
 msgid "Stop waiting"
 msgstr "Parar de esperar"
-
-msgctxt "GogCard"
-msgid "Stop waiting"
-msgstr "Parar de esperar"
-
-msgctxt "SteamCard"
-msgid "Stop waiting"
-msgstr "Parar de esperar"
-
-msgctxt "AmazonCard"
-msgid "Stop waiting for Amazon"
-msgstr "Parar de esperar a Amazon"
 
 msgctxt "EpicCard"
 msgid "Stop waiting for Epic"
@@ -956,7 +1120,7 @@ msgctxt "SettingsPage"
 msgid "TV"
 msgstr "TV"
 
-msgctxt "SteamCard"
+msgctxt "StoreCard"
 msgid "The code refreshes by itself."
 msgstr "O código se renova sozinho."
 
@@ -972,9 +1136,25 @@ msgctxt "Lists"
 msgid "The new list’s name"
 msgstr "Nome da nova lista"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "Os vídeos mais recentes dos criadores podem ser mostrados aqui. O servidor do Crumpet os pede ao YouTube, e as imagens vêm do YouTube, que assim fica sabendo o endereço de rede deste dispositivo. Ao continuar, você concorda com os termos de serviço do YouTube. Você pode voltar atrás abaixo dos vídeos."
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "Os vídeos mais recentes dos criadores podem ser mostrados aqui. O servidor do Crumpet os pede ao YouTube, e as imagens vêm do YouTube, que assim fica sabendo o endereço de rede deste dispositivo. Ao continuar, você concorda com os termos de serviço do YouTube. Você pode voltar atrás abaixo dos vídeos."
+
 msgctxt "Picks"
 msgid "The next pick"
 msgstr "A próxima sugestão"
+
+msgctxt "CompareStores"
+msgid "The same at each store: {}"
+msgstr "Igual em todas as lojas: {}"
+
+msgctxt "StoreCard"
+msgid "The sign-in page is opening in Crumpet Browser."
+msgstr "A página de login está abrindo no Crumpet Browser."
 
 msgctxt "Found"
 msgid "The stores did not answer, or have nothing of this kind that runs here. Searching may still find it."
@@ -1008,6 +1188,18 @@ msgctxt "Found"
 msgid "Try again"
 msgstr "Tentar de novo"
 
+msgctxt "TakeOff"
+msgid "Uninstall"
+msgstr "Desinstalar"
+
+msgctxt "TakeOff"
+msgid "Uninstall {}"
+msgstr "Desinstalar {}"
+
+msgctxt "InstallNow"
+msgid "Uninstalling…"
+msgstr "Desinstalando…"
+
 msgctxt "Folders"
 msgid "Up"
 msgstr "Subir"
@@ -1024,7 +1216,23 @@ msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Atualizações"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "Normalmente pagos, e seus depois de pegar"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "Normalmente pagos, e seus depois de pegar"
+
 msgctxt "Cost"
+msgid "Usually {}"
+msgstr "Preço normal: {}"
+
+msgctxt "Said"
+msgid "Usually {}"
+msgstr "Preço normal: {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "Preço normal: {}"
 
@@ -1032,13 +1240,37 @@ msgctxt "PcCard"
 msgid "Valve's own app, for a PC with Steam running."
 msgstr "O aplicativo da própria Valve, para um PC com o Steam aberto."
 
-msgctxt "SteamCard"
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "Vídeos no YouTube"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "Vídeos no YouTube"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "Vídeos no YouTube"
+
+msgctxt "StoreCard"
 msgid "Waiting for the Steam app…"
 msgstr "Aguardando o app Steam…"
+
+msgctxt "SignInPanel"
+msgid "Waiting for you. This page updates by itself."
+msgstr "Esperando você. Esta página se atualiza sozinha."
 
 msgctxt "Marks"
 msgid "Want to play"
 msgstr "Quero jogar"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "Assistir a {} em {}"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "Assistir a {} em {}"
 
 msgctxt "Notice"
 msgid "Welcome to Crumpet Games"
@@ -1052,13 +1284,33 @@ msgctxt "Reviews"
 msgid "What players say at {}"
 msgstr "O que dizem os jogadores em {}"
 
+msgctxt "PlayedIn"
+msgid "What plays it"
+msgstr "O que o executa"
+
 msgctxt "PlayPage"
 msgid "What shall I play?"
 msgstr "O que vou jogar?"
 
+msgctxt "PlayedIn"
+msgid "What starts it"
+msgstr "O que o inicia"
+
+msgctxt "SignInPanel"
+msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
+msgstr "O que o celular envia é lacrado com uma chave feita a partir deste código, que só esta TV tem: não o digite em nenhum outro lugar. Os dois precisam estar na mesma rede doméstica."
+
+msgctxt "SignInPanel"
+msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
+msgstr "O que o celular envia é lacrado com uma chave feita a partir deste código, que só este console portátil tem: não o digite em nenhum outro lugar. Os dois precisam estar na mesma rede doméstica."
+
 msgctxt "Folders"
 msgid "Where are they?"
 msgstr "Onde eles estão?"
+
+msgctxt "Folders"
+msgid "Where is the game?"
+msgstr "Onde está o jogo?"
 
 msgctxt "SettingsPage"
 msgid "Where sign-ins are kept"
@@ -1123,6 +1375,10 @@ msgstr "última vez jogado"
 msgctxt "GamePage"
 msgid "time played"
 msgstr "tempo de jogo"
+
+msgctxt "RetroCard"
+msgid "{0} is not on this device yet. It plays your games for: {1}"
+msgstr "{0} ainda não está neste dispositivo. Executa seus jogos de: {1}"
 
 msgctxt "Shots"
 msgid "{0} of {1}"

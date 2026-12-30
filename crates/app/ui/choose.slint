@@ -158,13 +158,15 @@ export component Offers inherits VerticalLayout {
     // Whether the keyboard goes to the first as the page opens.
     in property <bool> first;
     spacing: 10px;
-    for offer[at] in Store.game-offers : HorizontalLayout {
-        alignment: start;
+    // (On a phone the price goes under a long name.)
+    for offer[at] in Store.game-offers : FlexboxLayout {
+        cross-axis-alignment: center;
         spacing: 12px;
         Button {
             text: @tr("See it at {}", offer.store);
-            primary: at == 0;
-            init => { if (root.first && at == 0) { self.focus(); } }
+            // (One that is free to have is installed: that button comes first.)
+            primary: at == 0 && Store.installs.length == 0;
+            init => { if (root.first && at == 0 && Store.installs.length == 0) { self.focus(); } }
             clicked => { Store.open-in-store(offer.id); }
         }
         // (What it was and until when are under the price, for a phone to have room.)
