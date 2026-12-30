@@ -340,3 +340,36 @@ fn an_add_on_waits_for_the_folder_of_its_game() {
     store.invoke_choose_folder();
     assert!(store.get_choosing() && !store.get_finding_game());
 }
+
+/// Flatpak goes in with something, on a device with a PIN: it is asked for, and once it is in
+/// this app reads anew what the device has, with the page still open.
+#[test]
+fn a_new_source_of_apps_waits_for_the_pin_and_is_there_afterwards() {
+    let (ui, app) = with_family("store", &pin(false));
+    let store = ui.global::<Store>();
+    let told = instead(&app, |_, _| Ok(()));
+    let with_flatpak = |name: &str| {
+        let mut one = lined_up(("gog:8000016", name));
+        one.all.insert(0, lined_up(("apt:flatpak", "Flatpak")).all.remove(0));
+        one
+    };
+    store.invoke_open("steam:9000015".into());
+    app.allowed_to(&ui, with_flatpak("One"), Vec::new());
+    assert_eq!(
+        (store.get_gate(), store.get_gate_title().as_str()),
+        (GateStep::Pin, "Enter the PIN to install Flatpak")
+    );
+    app.gate_cancel();
+    assert!(told.lock().unwrap().is_empty() && app.installs.sourcing.lock().unwrap().is_empty());
+    app.allowed_to(&ui, with_flatpak("One"), Vec::new());
+    "0420".chars().for_each(|digit| app.gate_digit(&digit.to_string()));
+    let ids: Vec<String> = told.lock().unwrap().iter().map(|one| one.split(": ").next().unwrap().to_string()).collect();
+    assert_eq!(ids, ["apt:flatpak", "gog:8000016"]);
+    crate::tests::some_time();
+    assert!(app.over.load(SeqCst), "what this device has is read anew");
+    assert!(store.get_game_open() && store.get_game().id == "steam:9000015", "and the page stays");
+    // Without one there is nothing to ask.
+    let app = app.latest();
+    app.allowed_to(&ui, lined_up(("gog:8000016", "One")), Vec::new());
+    assert_eq!(store.get_gate(), GateStep::None);
+}

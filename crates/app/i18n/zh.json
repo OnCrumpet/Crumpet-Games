@@ -1179,6 +1179,7 @@
  "{} answered with an error": "{} 返回了错误",
  "{} answered with error {}.": "{} 返回了错误 {}。",
  "{} are already in the game, and something else put them there.": "游戏中已有 {}，是由其他途径放入的。",
+ "{} brings a new source of apps, which the PIN guards.": "{} 会添加新的应用来源，该操作受 PIN 保护。",
  "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.": "{} 来自会为其应用签名的来源，Flatpak 不会用该来源未签名的文件替换它。",
  "{} could not be built.": "无法构建 {}。",
  "{} could not be built: its files are signed with a key this computer doesn't know.": "无法构建 {}：它的文件由这台电脑不认识的密钥签名。",

@@ -1179,6 +1179,7 @@
  "{} answered with an error": "{} がエラーを返しました",
  "{} answered with error {}.": "{} がエラー {} を返しました。",
  "{} are already in the game, and something else put them there.": "{} はすでにゲームに入っていますが、ほかの何かが入れたものです。",
+ "{} brings a new source of apps, which the PIN guards.": "{} は新しいアプリの入手元を追加します。これは PIN で保護されています。",
  "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.": "{} はアプリに署名する提供元のもので、Flatpak はその提供元が署名していないファイルでは置き換えません。",
  "{} could not be built.": "{} をビルドできませんでした。",
  "{} could not be built: its files are signed with a key this computer doesn't know.": "{} をビルドできませんでした。ファイルが、このコンピューターの知らない鍵で署名されています。",

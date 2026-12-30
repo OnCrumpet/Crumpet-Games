@@ -21,7 +21,7 @@ use crumpet_fetch_install::install::{self, Action, Dirs};
 use crumpet_fetch_install::os::{Host, RealHost};
 use crumpet_fetch_install::take_away::{self, By, Gone};
 use crumpet_fetch_install::turns::{Turn, Turns};
-use crumpet_fetch_install::{community, first, said};
+use crumpet_fetch_install::{community, first, needs, said};
 use slint::{ComponentHandle, ModelRc, VecModel};
 use std::collections::{HashSet, VecDeque};
 use std::path::Path;
@@ -53,7 +53,16 @@ pub(crate) struct Waiting {
     all: Vec<Wanted>,
 }
 
+/// The new source of apps among these, by its name: Flatpak, snapd.
+fn source_of(all: &[Wanted]) -> Option<&'static str> {
+    all.iter().find_map(|one| needs::brings_a_source(&one.app.id)).map(first::name_of)
+}
+
 impl Waiting {
+    fn source(&self) -> Option<&'static str> {
+        source_of(&self.all)
+    }
+
     #[cfg(test)]
     pub(crate) fn of(id: &str, name: &str) -> Waiting {
         Waiting { id: id.to_string(), name: name.to_string(), all: Vec::new() }
@@ -95,6 +104,8 @@ pub(crate) struct Installs {
     asked: Mutex<HashSet<String>>,
     /// Each waits for these licences to be accepted, in the order they are asked about.
     agreeing: Mutex<VecDeque<(Waiting, Vec<Agreement>)>>,
+    /// Each waits for the PIN, as a new source of apps comes with it.
+    sourcing: Mutex<VecDeque<(Waiting, Vec<Agreement>)>>,
     /// An add-on that waits for a yes to replace what is in its place, with what that is.
     pub(crate) replacing: Mutex<VecDeque<(Waiting, String)>>,
     /// One that waits for the folder of its game to be chosen.
@@ -119,6 +130,7 @@ impl Installs {
     pub(crate) fn nobody_answers(&self) {
         let mut gone: Vec<String> = Vec::new();
         gone.extend(self.agreeing.lock().unwrap().drain(..).map(|(waiting, _)| waiting.id));
+        gone.extend(self.sourcing.lock().unwrap().drain(..).map(|(waiting, _)| waiting.id));
         self.bringing.lock().unwrap().clear();
         self.replacing.lock().unwrap().clear();
         *self.finding.lock().unwrap() = None;
@@ -413,7 +425,7 @@ impl App {
     }
 
     /// What was brought is in: what was pressed on the page it was for goes on by itself.
-    fn go_on_after(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+    pub(crate) fn go_on_after(self: &Arc<Self>, ui: &AppWindow, id: &str) {
         for page in self.no_longer_brought(id) {
             match AppId::parse(&page) {
                 Some(launcher) if launcher.source == SourceKind::Launchers => self.open_launcher(launcher),
@@ -477,16 +489,39 @@ impl App {
                 return; // (Cancelled meanwhile.)
             }
             match answer {
-                Ok(LinedUp { all, owed }) => {
-                    let waiting = Waiting { id: asked, name, all };
-                    match owed.is_empty() {
-                        true => app.has_its_turn(ui, waiting),
-                        false => app.ask_to_accept(ui, waiting, &owed),
-                    }
-                }
+                Ok(LinedUp { all, owed }) => app.allowed_to(ui, Waiting { id: asked, name, all }, owed),
                 Err(why) => app.went_wrong(ui, &asked, &name, &why),
             }
         });
+    }
+
+    /// What goes in is known. Where that is a new source of apps too, the PIN guards it, as it
+    /// does in Crumpet Market, unless it was given for the install itself.
+    fn allowed_to(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting, owed: Vec<Agreement>) {
+        match waiting.source().filter(|_| self.family().has_pin() && !self.asks_before_installs()) {
+            Some(source) => {
+                self.installs.sourcing.lock().unwrap().push_back((waiting, owed));
+                self.ask_for_source(ui, source);
+            }
+            None => self.has_been_allowed(ui, waiting, owed),
+        }
+    }
+
+    fn has_been_allowed(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting, owed: Vec<Agreement>) {
+        match owed.is_empty() {
+            true => self.has_its_turn(ui, waiting),
+            false => self.ask_to_accept(ui, waiting, &owed),
+        }
+    }
+
+    /// The PIN was given for a new source of apps, or it was not.
+    pub(crate) fn source_answered(self: &Arc<Self>, ui: &AppWindow, yes: bool) {
+        let waiting = self.installs.sourcing.lock().unwrap().pop_front();
+        match waiting {
+            Some((waiting, owed)) if yes => self.has_been_allowed(ui, waiting, owed),
+            Some((waiting, _)) => self.let_go(ui, &waiting),
+            None => {}
+        }
     }
 
     /// Look the game up, and what has to go in before it.
@@ -520,7 +555,7 @@ impl App {
     }
 
     fn look_up(&self, first: &First) -> std::result::Result<first::Found, Box<crumpet_fetch::told::Told>> {
-        first::look_up(first, &self.catalog, &self.accepted_licences(), &|id, name, url| {
+        carry::look_up(first, &self.catalog, &self.accepted_licences(), &|id, name, url| {
             self.pieces_put_in(id, name, url)
         })
     }
@@ -559,12 +594,17 @@ impl App {
     pub(crate) fn not_accepted(self: &Arc<Self>, ui: &AppWindow) {
         let waiting = self.installs.agreeing.lock().unwrap().pop_front();
         if let Some((waiting, _)) = waiting {
-            self.no_longer_brought(&waiting.id);
-            if self.installs.turns.lock().unwrap().going().is_none() {
-                *self.installs.now.lock().unwrap() = None;
-            }
-            self.show_installs(ui);
+            self.let_go(ui, &waiting);
         }
+    }
+
+    /// It was said no to before it had its turn.
+    fn let_go(self: &Arc<Self>, ui: &AppWindow, waiting: &Waiting) {
+        self.no_longer_brought(&waiting.id);
+        if self.installs.turns.lock().unwrap().going().is_none() {
+            *self.installs.now.lock().unwrap() = None;
+        }
+        self.show_installs(ui);
     }
 
     /// Begun, or behind the one that is going.
@@ -585,6 +625,7 @@ impl App {
     fn begin(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting) {
         self.installs.stop.store(false, SeqCst);
         let again = waiting.clone();
+        let brings_a_source = waiting.source().is_some();
         let Waiting { id, name, all } = waiting;
         *self.installs.now.lock().unwrap() =
             Some(Now { id: id.clone(), name: name.clone(), status: percent(0), ..Now::default() });
@@ -604,6 +645,10 @@ impl App {
                         None => app.say(ui, &format!("{name} is installed"), false),
                     }
                     app.next_one(ui, None);
+                    if brings_a_source {
+                        // (What this device has was read as this app started.)
+                        return app.look_anew(id);
+                    }
                     app.go_on_after(ui, &id);
                     // (RetroArch is no game: what waits for it is told.)
                     app.look_at_retroarch();
@@ -677,11 +722,16 @@ impl App {
                     let found = first::missing_after_all(&e, &self.platform, &sources)
                         .filter(|first| had.insert(first.name.clone()))
                         .and_then(|first| self.look_up(&first).ok())
-                        // (Its licences are to be read first: from its own page then.)
-                        .filter(|found| found.owed.is_empty());
+                        .and_then(|found| {
+                            let one = Wanted::of(&found.details, &found.option, &found.version, &found.name);
+                            self.with_what_it_needs(one, found.owed).ok()
+                        })
+                        // (Its licences are to be read first, and a new source of apps is
+                        // asked about: from its own page then.)
+                        .filter(|found| found.owed.is_empty() && source_of(&found.all).is_none());
                     let Some(found) = found else { return Err(e) };
                     all.push_front(wanted);
-                    all.push_front(Wanted::of(&found.details, &found.option, &found.version, &found.name));
+                    found.all.into_iter().rev().for_each(|one| all.push_front(one));
                 }
             }
         }

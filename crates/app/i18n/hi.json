@@ -1193,6 +1193,7 @@
  "{} answered with an error": "{} ने एरर के साथ जवाब दिया",
  "{} answered with error {}.": "{} ने त्रुटि {} के साथ जवाब दिया।",
  "{} are already in the game, and something else put them there.": "{} गेम में पहले से हैं, और उन्हें किसी और चीज़ ने वहाँ रखा है।",
+ "{} brings a new source of apps, which the PIN guards.": "{} ऐप्स का एक नया स्रोत जोड़ता है, जिसकी सुरक्षा PIN करता है।",
  "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.": "{} ऐसे स्रोत से है जो अपने ऐप पर हस्ताक्षर करता है, और Flatpak उसे ऐसी फ़ाइल से नहीं बदलता जिस पर उस स्रोत के हस्ताक्षर न हों।",
  "{} could not be built.": "{} बिल्ड नहीं हो सका।",
  "{} could not be built: its files are signed with a key this computer doesn't know.": "{} बिल्ड नहीं हो सका: इसकी फ़ाइलें ऐसी कुंजी से हस्ताक्षरित हैं जिसे यह कंप्यूटर नहीं जानता।",

@@ -1179,6 +1179,7 @@
  "{} answered with an error": "{}에서 오류로 응답했습니다",
  "{} answered with error {}.": "{}이(가) 오류 {}(으)로 응답했습니다.",
  "{} are already in the game, and something else put them there.": "{}은(는) 이미 게임에 있으며, 다른 곳에서 넣은 것입니다.",
+ "{} brings a new source of apps, which the PIN guards.": "{}은(는) 새로운 앱 소스를 추가하며, 이는 PIN으로 보호됩니다.",
  "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.": "{}은(는) 앱에 서명하는 소스에서 온 것이며, Flatpak은 그 소스가 서명하지 않은 파일로 바꾸지 않습니다.",
  "{} could not be built.": "{}을(를) 빌드할 수 없습니다.",
  "{} could not be built: its files are signed with a key this computer doesn't know.": "{}을(를) 빌드할 수 없습니다. 파일이 이 컴퓨터가 모르는 키로 서명되어 있습니다.",

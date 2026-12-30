@@ -1249,6 +1249,7 @@
  "{} answered with an error": "ردّ {} بخطأ",
  "{} answered with error {}.": "ردّ {} بالخطأ {}.",
  "{} are already in the game, and something else put them there.": "{} موجودة في اللعبة بالفعل، وقد وضعها شيء آخر هناك.",
+ "{} brings a new source of apps, which the PIN guards.": "يضيف {} مصدرًا جديدًا للتطبيقات، ورمز PIN يحمي ذلك.",
  "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.": "يأتي {} من مصدر يوقّع تطبيقاته، ولا يستبدله Flatpak بملف لم يوقّعه ذلك المصدر.",
  "{} could not be built.": "تعذّر بناء {}.",
  "{} could not be built: its files are signed with a key this computer doesn't know.": "تعذّر بناء {}: ملفاته موقّعة بمفتاح لا يعرفه هذا الحاسوب.",

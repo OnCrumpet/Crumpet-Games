@@ -61,7 +61,7 @@ impl App {
         // (A yes that could not be kept is no yes: it goes on asking.)
         if self.keep_family(&ui, on, age) {
             self.change(&ui, |settings| settings.family_asked = true);
-            self.begin_again(true, String::new());
+            self.begin_again(true, String::new(), None);
         }
     }
 
@@ -69,7 +69,7 @@ impl App {
     pub(crate) fn set_family(self: &Arc<Self>, on: bool, age: i32) {
         let Some(ui) = self.ui.upgrade() else { return };
         if self.keep_family(&ui, on, age) {
-            self.begin_again(false, String::new());
+            self.begin_again(false, String::new(), None);
         }
         self.show_family(&ui);
     }
@@ -89,7 +89,7 @@ impl App {
             self.lock_again();
         }
         if switched || was.policy() != now.policy() {
-            self.begin_again(false, page.to_string());
+            self.begin_again(false, page.to_string(), None);
             return true;
         }
         if let Some(ui) = self.ui.upgrade() {
@@ -107,12 +107,14 @@ impl App {
 
     /// What the stores list was decided as it started, and much of it is on screen or being
     /// asked for: all of it begins anew, so that nothing from before is left or still comes.
-    fn begin_again(self: &Arc<Self>, asked: bool, page: String) {
+    /// `brought` went in just now, and what waits for it goes on once all is there again.
+    fn begin_again(self: &Arc<Self>, asked: bool, page: String, brought: Option<String>) {
         let app = self.clone();
         // (Not at once: a callback cannot be put in the place of the one that is running.)
         slint::Timer::single_shot(std::time::Duration::ZERO, move || {
             let Some(ui) = app.ui.upgrade().filter(|_| !app.over.swap(true, SeqCst)) else { return };
             let store = ui.global::<Store>();
+            let open = brought.as_ref().filter(|_| store.get_game_open()).map(|_| store.get_game().id);
             store.set_query(Default::default());
             store.set_kind(0);
             store.set_searching(false);
@@ -143,6 +145,18 @@ impl App {
                 // (The page that is open is filled again, by the one there is now.)
                 false => next.turn_to(store.get_page()),
             }
+            if let Some(open) = open {
+                next.open(&open);
+            }
+            if let Some(brought) = brought {
+                next.go_on_after(&ui, &brought);
+            }
         });
+    }
+
+    /// A new source of apps went in with `brought`: there are other games to be had now, and
+    /// they are installed another way.
+    pub(crate) fn look_anew(self: &Arc<Self>, brought: String) {
+        self.begin_again(false, String::new(), Some(brought));
     }
 }

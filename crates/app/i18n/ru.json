@@ -1207,6 +1207,7 @@
  "{} answered with an error": "{}: получена ошибка",
  "{} answered with error {}.": "{} ответил ошибкой {}.",
  "{} are already in the game, and something else put them there.": "Уже есть в игре: {}. Это поместила туда другая программа или кто-то ещё.",
+ "{} brings a new source of apps, which the PIN guards.": "{} добавляет новый источник приложений, который защищён PIN.",
  "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.": "{} — из источника, который подписывает свои приложения, и Flatpak не заменяет его файлом, который этот источник не подписал.",
  "{} could not be built.": "Не удалось собрать {}.",
  "{} could not be built: its files are signed with a key this computer doesn't know.": "Не удалось собрать {}: его файлы подписаны ключом, которого этот компьютер не знает.",

@@ -23,6 +23,8 @@ pub(crate) enum Guarded {
     /// Something a game needs, which waits in `installing.rs`; and the licences of an install.
     Bring,
     Accept,
+    /// A new source of apps goes in with something.
+    Source,
     /// Something is where an add-on goes, and is moved away for it (`add_ons.rs`).
     Replace,
     /// Show the person's own games for adults in family mode.
@@ -120,6 +122,13 @@ impl App {
         self.ask(ui, GateStep::Pin, &i18n::tr(title), &why, waiting);
     }
 
+    /// The PIN for a new source of apps, where an install brings one.
+    pub(crate) fn ask_for_source(self: &Arc<Self>, ui: &AppWindow, name: &str) {
+        let title = i18n::tr(&format!("Enter the PIN to install {name}"));
+        let why = i18n::tr(&format!("{name} brings a new source of apps, which the PIN guards."));
+        self.ask(ui, GateStep::Pin, &title, &why, Guarded::Source);
+    }
+
     /// Licences an install accepts for the person, by name and address, to be read first.
     pub(crate) fn ask_to_agree(self: &Arc<Self>, ui: &AppWindow, licences: &str) {
         let title = i18n::tr("Licences installing it accepts for you");
@@ -170,6 +179,7 @@ impl App {
             match self.close_gate(&ui) {
                 Some(Guarded::Accept) => self.not_accepted(&ui),
                 Some(Guarded::Bring) => self.not_brought(),
+                Some(Guarded::Source) => self.source_answered(&ui, false),
                 Some(Guarded::Replace) => self.not_replaced(),
                 _ => {}
             }
@@ -262,6 +272,7 @@ impl App {
             Some(Guarded::Uninstall(id)) => self.uninstall_now(&id),
             Some(Guarded::Bring) => self.bring_now(ui),
             Some(Guarded::Accept) => self.accepted(ui),
+            Some(Guarded::Source) => self.source_answered(ui, true),
             Some(Guarded::Replace) => self.replace(ui),
             Some(Guarded::ShowAdults) => {
                 self.gates.shown.store(true, SeqCst);

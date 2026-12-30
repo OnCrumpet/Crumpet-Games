@@ -1193,6 +1193,7 @@
  "{} answered with an error": "{} respondió con un error",
  "{} answered with error {}.": "{} respondió con el error {}.",
  "{} are already in the game, and something else put them there.": "{} ya están en el juego, y los puso otra cosa.",
+ "{} brings a new source of apps, which the PIN guards.": "{} añade una nueva fuente de aplicaciones, protegida por el PIN.",
  "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.": "{} viene de una fuente que firma sus aplicaciones, y Flatpak no lo reemplaza por un archivo que esa fuente no firmó.",
  "{} could not be built.": "No se pudo compilar {}.",
  "{} could not be built: its files are signed with a key this computer doesn't know.": "No se pudo compilar {}: sus archivos están firmados con una clave que este ordenador no conoce.",

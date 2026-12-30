@@ -1224,6 +1224,7 @@
   "{} answered with an error",
   "{} answered with error {}.",
   "{} are already in the game, and something else put them there.",
+  "{} brings a new source of apps, which the PIN guards.",
   "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.",
   "{} could not be built.",
   "{} could not be built: its files are signed with a key this computer doesn't know.",
