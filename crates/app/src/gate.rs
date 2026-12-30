@@ -150,6 +150,12 @@ impl App {
 
     fn ask(&self, ui: &AppWindow, step: GateStep, title: &str, text: &str, waiting: Guarded) {
         if self.gates.waiting.lock().unwrap().is_some() {
+            // (Play was pressed twice: it is one question.)
+            let same = |one: &Guarded| matches!(one, Guarded::Core(_)) && *one == waiting;
+            let asked = self.gates.waiting.lock().unwrap().as_ref().is_some_and(same);
+            if asked || self.gates.later.lock().unwrap().iter().any(|(.., one)| same(one)) {
+                return;
+            }
             let later = (step, title.to_string(), text.to_string(), waiting);
             return self.gates.later.lock().unwrap().push_back(later);
         }
