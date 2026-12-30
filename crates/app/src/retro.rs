@@ -2,12 +2,13 @@
 //! Settings, and starting one in RetroArch. What is in the folders, and which core plays
 //! what, is Crumpet Fetch's (`crumpet_fetch::retro`).
 
+use crate::gate::Guarded;
 use crate::marks::renewed;
 use crate::{i18n, App, AppWindow, Layout, RetroFolder, Store};
 use crumpet_fetch::games::Copy;
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::retro::{self, retroarch, Found, Shelf};
-use crumpet_fetch_install::install;
+use crumpet_fetch_install::{cores, install};
 use slint::{ComponentHandle, SharedString};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -18,6 +19,8 @@ use std::sync::Arc;
 pub(crate) struct Retro {
     shelf: Shelf,
     program: Option<retroarch::RetroArch>,
+    /// A core is on its way.
+    fetching: bool,
     /// Empty at the start, where there is a choice of places.
     at: PathBuf,
 }
@@ -34,12 +37,13 @@ fn home() -> PathBuf {
 }
 
 /// Why a game does not start as things are, and what to do about it; "" where nothing is
-/// known to be in the way.
+/// known to be in the way, or Play puts it right.
 fn trouble(program: Option<&retroarch::RetroArch>, game: &Found) -> String {
     let Some(program) = program else {
         return i18n::tr("RetroArch plays this game, and it is not installed.");
     };
     match program.start(game, false) {
+        Err(why) if why.fetch.is_some() => String::new(),
         Err(why) if why.in_retroarch => i18n::tr(&format!(
             "RetroArch has no core for {} games yet. A core is what plays the games of one console. In RetroArch, choose Load Core, then Download a Core, then “{}”.",
             why.system.name, why.get
@@ -55,6 +59,13 @@ fn trouble(program: Option<&retroarch::RetroArch>, game: &Found) -> String {
         )),
         Ok(_) => String::new(),
     }
+}
+
+/// What came of pressing Play.
+enum Answer {
+    Started,
+    /// A core has to go in first, and what goes in here needs the PIN. What it is called.
+    Ask(String),
 }
 
 impl App {
@@ -126,8 +137,23 @@ impl App {
         }
     }
 
+    /// Start one. Where RetroArch has no core for it yet, that is fetched first.
     pub(crate) fn play_retro(self: &Arc<Self>, ui: &AppWindow, id: &AppId, name: &str) {
+        self.play_retro_with(ui, id, name, !self.asks_before_installs());
+    }
+
+    /// The PIN was given for the core this game needs.
+    pub(crate) fn play_with_core(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        let (Some(id), Some(game)) = (AppId::parse(id), self.game(id)) else { return };
+        self.play_retro_with(ui, &id, game.name(), true);
+    }
+
+    fn play_retro_with(self: &Arc<Self>, ui: &AppWindow, id: &AppId, name: &str, may_fetch: bool) {
         let Some(game) = self.retro_game(id) else { return };
+        // (Pressed again while its core is on its way.)
+        if self.retro.lock().unwrap().fetching {
+            return;
+        }
         let whole = ui.global::<Store>().get_layout() == Layout::Tv;
         self.say(ui, &format!("Opening {name}…"), false);
         let of = id.to_string();
@@ -136,7 +162,15 @@ impl App {
                 if !game.path.is_file() {
                     return Err(i18n::tr("The file of this game is not there any more."));
                 }
-                let program = app.find_retroarch();
+                let mut program = app.find_retroarch();
+                let missing = program.as_ref().and_then(|program| program.start(&game, whole).err());
+                if let Some(core) = missing.as_ref().and_then(|why| why.fetch.as_deref()) {
+                    if !may_fetch {
+                        return Ok(Answer::Ask(missing.as_ref().map(|why| why.get.clone()).unwrap_or_default()));
+                    }
+                    app.fetch_core(core, game.system.name)?;
+                    program = app.find_retroarch();
+                }
                 app.retro.lock().unwrap().program = program.clone();
                 let start = program.as_ref().and_then(|program| program.start(&game, whole).ok());
                 let Some(start) = start else { return Err(trouble(program.as_ref(), &game)) };
@@ -148,13 +182,16 @@ impl App {
                     }
                 };
                 let started = install::launch_timed_with(&start.program, &start.args, Box::new(ended));
-                started.map(|_| ()).map_err(|e| i18n::tr(&format!("Couldn't open it. {e}")))
+                started.map(|_| Answer::Started).map_err(|e| i18n::tr(&format!("Couldn't open it. {e}")))
             },
             move |app, ui, answer| match answer {
-                Ok(()) => {
+                Ok(Answer::Started) => {
                     app.played(ui, &of, 0);
                     // (What was in the way before is not any more.)
                     app.show_retro_game(ui);
+                }
+                Ok(Answer::Ask(core)) => {
+                    app.ask_pin(ui, &format!("Enter the PIN to install {core}"), Guarded::Core(of));
                 }
                 Err(why) => {
                     app.show_retro_game(ui);
@@ -162,6 +199,17 @@ impl App {
                 }
             },
         );
+    }
+
+    /// Put in what plays the games of a console, away from the window.
+    fn fetch_core(self: &Arc<Self>, core: &retroarch::CoreToFetch, system: &'static str) -> Result<(), String> {
+        if std::mem::replace(&mut self.retro.lock().unwrap().fetching, true) {
+            return Err(i18n::tr(&format!("Getting what plays {system} games…")));
+        }
+        self.show(move |app, ui| app.say(ui, &format!("Getting what plays {system} games…"), false));
+        let done = cores::fetch(self.catalog.http(), core, &mut |_, _| true);
+        self.retro.lock().unwrap().fetching = false;
+        done.map_err(|e| crate::installing::why(&e, "RetroArch"))
     }
 
     /// RetroArch itself, to get a core in.

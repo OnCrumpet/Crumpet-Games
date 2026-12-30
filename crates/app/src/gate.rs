@@ -20,6 +20,8 @@ pub(crate) enum Guarded {
     Play(String),
     Install(String),
     Uninstall(String),
+    /// What plays this game, one of the person's own, goes in, and then it starts.
+    Core(String),
     /// Something a game needs, which waits in `installing.rs`; and the licences of an install.
     Bring,
     Accept,
@@ -276,6 +278,7 @@ impl App {
             Some(Guarded::Play(id)) => self.play(&id),
             Some(Guarded::Install(id)) => self.install_now(&id),
             Some(Guarded::Uninstall(id)) => self.uninstall_now(&id),
+            Some(Guarded::Core(id)) => self.play_with_core(ui, &id),
             Some(Guarded::Bring) => self.bring_now(ui),
             Some(Guarded::Accept) => self.accepted(ui),
             Some(Guarded::Source) => self.source_answered(ui, true),
