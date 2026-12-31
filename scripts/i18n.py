@@ -75,18 +75,22 @@ FETCH = {
     ],
 }
 
-# Of the installing crate everything but these: torrents, the updates of the system itself
-# and Android's apps on a computer, which are Crumpet Market's; and tests.
-NOT_HERE = ("tests.rs", "test_program.rs", "qbittorrent.rs", "torrent_client.rs", "teacake.rs", "image_steps.rs", "crumpet_os.rs")
+# Of the installing crate everything but these: torrents, the updates of the system itself and of
+# a Mac's apps, Android's apps on a computer, AI models, fonts, Scoop and apps for a home server,
+# which are Crumpet Market's; and tests.
+NOT_HERE = {
+    "tests", "tests.rs", "test_program.rs", "qbittorrent.rs", "torrent_client.rs", "teacake.rs", "image_steps.rs", "crumpet_os.rs",
+    "sparkle.rs", "ai_models", "ai_models.rs", "fonts.rs", "scoop.rs", "servers",
+}
 # What it takes for words there and nobody is shown: what programs print, which it looks for,
 # and updates, which are Crumpet Market's.
-NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "{} updates were left half-installed."}
+NOT_FOR_PEOPLE = {"files {}", "Kept from the version before: {}", ":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "{} updates were left half-installed."}
 
 
 def of_installing():
     inside = os.path.join(folder("crumpet-fetch-install"), "src")
     found = sorted(glob.glob(os.path.join(inside, "**", "*.rs"), recursive=True))
-    return [path for path in found if os.sep + "tests" + os.sep not in path and os.path.basename(path) not in NOT_HERE]
+    return [path for path in found if not NOT_HERE & set(os.path.relpath(path, inside).split(os.sep))]
 
 
 if __name__ == "__main__":

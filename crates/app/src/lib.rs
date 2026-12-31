@@ -30,6 +30,7 @@ mod alike;
 mod android;
 mod choose;
 mod compare;
+mod cores;
 mod demo;
 mod family;
 mod find;
@@ -216,6 +217,8 @@ pub(crate) struct App {
     picking: Mutex<marks::Picking>,
     retro: Mutex<retro::Retro>,
     pictures: pictures::Pictures,
+    /// What there is a newer version of, to play those with.
+    newer_cores: Mutex<cores::NewerCores>,
     /// What was found on the store page.
     found: Mutex<Vec<crumpet_fetch::model::AppSummary>>,
     /// Games like the one whose page is open, and the pages it was opened from.
@@ -572,6 +575,7 @@ impl App {
             picking: Mutex::default(),
             retro: Mutex::new(retro),
             pictures: Default::default(),
+            newer_cores: Mutex::default(),
             found: Mutex::default(),
             alike: Mutex::default(),
             add_ons: Mutex::default(),
@@ -865,6 +869,7 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_gate_cancel, |app| app.gate_cancel());
     on!(on_open_pc_app, |app, at| app.open_pc_app(at));
     on!(on_open_retroarch, |app| app.open_retroarch());
+    on!(on_update_cores, |app| app.update_cores());
 }
 
 /// Once nothing has been out for a moment, a picture of the window, and the end.

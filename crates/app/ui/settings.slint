@@ -1,6 +1,6 @@
 import { Theme, Button, ConfirmButton, ChoiceChip, ChipRow, ToggleRow, Press, SignInPanel } from "@CrumpetKit";
 import { Store, Layout, SigningIn, StoreAccount } from "types.slint";
-import { Scrolled } from "pieces.slint";
+import { Scrolled, NewerCores } from "pieces.slint";
 import { Ages } from "family.slint";
 
 component Card inherits Rectangle {
@@ -244,6 +244,7 @@ component RetroCard inherits Card {
             Button { text: @tr("Install {}", need.name); primary: true; enabled: !need.coming; clicked => { Store.bring-player(need.id); } }
         }
     }
+    if Store.newer-cores != "" : NewerCores { }
     if !Store.choosing || Store.finding-game : HorizontalLayout {
         alignment: start;
         Button { text: @tr("Add a folder"); accessible-label: @tr("Add a folder of retro games"); clicked => { Store.choose-folder(); } }

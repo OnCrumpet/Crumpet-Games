@@ -243,6 +243,7 @@ impl App {
                 if app.looked(ui, this, all) {
                     ui.global::<Store>().set_looked(true);
                     ui.global::<Store>().set_looking(false);
+                    app.look_for_newer_cores();
                 }
             },
         );
@@ -353,8 +354,9 @@ impl App {
                 app.show_accounts(ui);
                 app.show_retro(ui);
                 // (One that is under way will say.)
-                if changed && !ui.global::<Store>().get_looking() {
-                    app.look();
+                match changed && !ui.global::<Store>().get_looking() {
+                    true => app.look(),
+                    false => app.look_for_newer_cores(),
                 }
             },
         );

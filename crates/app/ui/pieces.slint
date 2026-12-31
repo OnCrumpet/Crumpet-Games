@@ -339,6 +339,32 @@ export component PcApps inherits HorizontalLayout {
     if Store.android && Store.moonlight : ChoiceChip { text: "Moonlight"; choice: false; accessible-label: @tr("Open Moonlight"); clicked => { Store.open-pc-app(1); } }
 }
 
+// What plays the person's own games has a newer version. On a TV the button is on the left and
+// what there is to know on the right; on a phone one is under the other.
+export component NewerCores inherits Rectangle {
+    property <bool> tv: Store.layout == Layout.tv;
+    property <bool> under: !root.tv && root.width < 500px;
+    height: root.under ? words.height + 12px + button.height : max(words.height, button.height);
+    button := Button {
+        x: root.tv || root.under ? 0px : parent.width - self.width;
+        y: root.under ? parent.height - self.height : (parent.height - self.height) / 2;
+        width: self.preferred-width;
+        text: Store.cores-coming ? @tr("Updating…") : @tr("Update");
+        accessible-label: Store.cores-coming ? self.text : @tr("Update what plays your games for: {}", Store.newer-cores);
+        enabled: !Store.cores-coming;
+        clicked => { Store.update-cores(); }
+    }
+    words := VerticalLayout {
+        x: root.tv ? button.width + 14px : 0px;
+        y: root.under ? 0px : (parent.height - self.height) / 2;
+        width: parent.width - (root.under ? 0px : button.width + 14px);
+        height: self.preferred-height;
+        spacing: 3px;
+        Text { text: @tr("There is a newer version of what plays your games for: {}", Store.newer-cores); color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+        Text { text: @tr("Save inside your games first: those saves stay. A save state, which RetroArch makes in the middle of a game, may not open in the newer version."); color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
+    }
+}
+
 // What the person says of the game that is shown, and whether the library shows it.
 export component Marks inherits FlexboxLayout {
     spacing: 8px;

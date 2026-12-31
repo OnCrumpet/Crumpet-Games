@@ -68,6 +68,14 @@ msgctxt "TvGame"
 msgid "Back"
 msgstr "戻る"
 
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "{} 秒戻る"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "{} 秒戻る"
+
 msgctxt "LibraryPage"
 msgid "By name"
 msgstr "名前順"
@@ -131,6 +139,14 @@ msgstr "GOG からのサインアウトを確認"
 msgctxt "SteamCard"
 msgid "Confirm signing out of Steam"
 msgstr "Steam からのサインアウトを確認"
+
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "接続中…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "接続中…"
 
 msgctxt "SettingsPage"
 msgid "Dark"
@@ -206,6 +222,10 @@ msgctxt "SettingsPage"
 msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
 msgstr "ファミリーモード：成人向けとされたゲームが除かれ、年齢を選ぶと、より年上の子ども向けとされたゲームも除かれます。F-Droid のゲームにはこうしたレーティングがないため、それらは引き続き表示されます。ここにはまだ PIN がなく、このデバイスを使う人は誰でもオフにできます。"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "ボタンを減らす"
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "レビューを減らす"
@@ -233,6 +253,14 @@ msgstr "クリア済み"
 msgctxt "PlayedIn"
 msgid "For every {} game"
 msgstr "{} のゲームすべてに使う"
+
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "{} 秒進む"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "{} 秒進む"
 
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
@@ -330,6 +358,14 @@ msgctxt "Notice"
 msgid "Got it"
 msgstr "OK"
 
+msgctxt "SoundRow"
+msgid "Heard"
+msgstr "再生済み"
+
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "再生済み：違う場合は押してください"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "非表示"
@@ -337,6 +373,10 @@ msgstr "非表示"
 msgctxt "Marks"
 msgid "Hide"
 msgstr "隠す"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "再生位置"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -458,6 +498,14 @@ msgctxt "TvStreamsHead"
 msgid "Live now on {} and {}"
 msgstr "{} と {} で配信中"
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "再生済みにする"
+
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "ボタンを増やす"
+
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "詳細を表示"
@@ -538,6 +586,22 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "今は表示できるものがありません"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "再生中：{}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "再生中：{}"
+
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "放送中"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "放送中"
+
 msgctxt "RetroCard"
 msgid "On this device to play them: {}"
 msgstr "このデバイスで動かせるもの: {}"
@@ -586,6 +650,14 @@ msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "Steam Link を開く"
 
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "別のプレーヤーで開く"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "別のプレーヤーで開く"
+
 msgctxt "GamePage"
 msgid "Open in {}"
 msgstr "{} で開く"
@@ -622,6 +694,14 @@ msgctxt "ArtCard"
 msgid "Open {}"
 msgstr "{}を開く"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "一時停止"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "一時停止"
+
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "要求している権限"
@@ -657,6 +737,14 @@ msgstr "プレイ"
 msgctxt "PickButtons"
 msgid "Play"
 msgstr "プレイ"
+
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "再生"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "再生"
 
 msgctxt "Start"
 msgid "Play"
@@ -709,6 +797,14 @@ msgstr "プレイ時間順"
 msgctxt "Marks"
 msgid "Playing"
 msgstr "プレイ中"
+
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "再生中"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "再生中"
 
 msgctxt "StoreCard"
 msgid "Press again to sign out"
@@ -809,6 +905,30 @@ msgstr "同じ画面"
 msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "同じ画面"
+
+msgctxt "NewerCores"
+msgid "Save inside your games first: those saves stay. A save state, which RetroArch makes in the middle of a game, may not open in the newer version."
+msgstr "先にゲームの中でセーブしてください。そのセーブは残ります。RetroArch がゲームの途中で作るステートセーブは、新しいバージョンで開けないことがあります。"
+
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "保存する"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "保存する"
+
+msgctxt "SoundTile"
+msgid "Saved"
+msgstr "保存しました"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "保存済み：押すと外します"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "保存済み：押すと外します"
 
 msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
@@ -947,6 +1067,10 @@ msgid "Sign in on this TV"
 msgstr "このテレビでサインイン"
 
 msgctxt "SignInPanel"
+msgid "Sign in on this device"
+msgstr "このデバイスでサインイン"
+
+msgctxt "SignInPanel"
 msgid "Sign in on this handheld"
 msgstr "この携帯ゲーム機でサインイン"
 
@@ -1070,6 +1194,14 @@ msgctxt "StoreCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam 自身のサインインページが小さなウィンドウで開きます。ウィンドウ自身が所有ゲームとプレイ時間を Steam に尋ねます。Crumpet Games が Steam のサインインを受け取ることはありません。"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "停止"
+
 msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "{} のゲームを表示しない"
@@ -1162,6 +1294,10 @@ msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "この中にフォルダーはありません。"
 
+msgctxt "NewerCores"
+msgid "There is a newer version of what plays your games for: {}"
+msgstr "次の機種のゲームを動かすものに新しいバージョンがあります: {}"
+
 msgctxt "Notice"
 msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
 msgstr "テレメトリはありません。Crumpet Games が、あなたやプレイ内容について私たちに何かを伝えることはありません。"
@@ -1210,9 +1346,21 @@ msgctxt "Ages"
 msgid "Up to {}"
 msgstr "{} 歳まで"
 
+msgctxt "NewerCores"
+msgid "Update"
+msgstr "アップデート"
+
+msgctxt "NewerCores"
+msgid "Update what plays your games for: {}"
+msgstr "次の機種のゲームを動かすものをアップデート: {}"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "アップデート"
+
+msgctxt "NewerCores"
+msgid "Updating…"
+msgstr "アップデート中…"
 
 msgctxt "GiveawayBanner"
 msgid "Usually paid, and yours to keep once you have them"
@@ -1297,6 +1445,10 @@ msgstr "起動するもの"
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "スマートフォンが送る内容は、このコードから作られ、このテレビだけが持つ鍵で封をされます。ほかの場所には入力しないでください。両方が同じ家庭内ネットワークにある必要があります。"
+
+msgctxt "SignInPanel"
+msgid "What your phone sends is sealed with a key made from this code, which only this device has: enter it nowhere else. Both must be on the same home network."
+msgstr "スマートフォンが送る内容は、このコードから作られ、このデバイスだけが持つ鍵で封をされます。ほかの場所には入力しないでください。両方が同じ家庭内ネットワークにある必要があります。"
 
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."

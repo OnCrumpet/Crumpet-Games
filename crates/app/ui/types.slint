@@ -493,6 +493,11 @@ export global Store {
     // What is here to play them, by name.
     in property <string> retro-players;
     in property <bool> retro-off;
+    // The consoles whose games are played by something there is a newer version of, by name;
+    // and whether that is coming just now.
+    in property <string> newer-cores;
+    in property <bool> cores-coming;
+    callback update-cores();
     callback drop-folder(string);
     // Choosing another: where it has come to ("" at the start), and the folders there.
     in property <bool> choosing;

@@ -137,12 +137,15 @@ fn a_remote_is_enough_on_a_tv() {
     assert_eq!(store.get_game().name, "Saltwick Station");
     key(&ui, Key::Return);
     assert_eq!(store.get_notice(), "Opening Saltwick Station…");
-    // Down among the others, each is shown large as the remote comes to it, and Play above
-    // them is for that one.
+    // Down among the others, past what can be updated, each is shown large as the remote comes
+    // to it, and Play above them is for that one.
+    assert_ne!(store.get_newer_cores(), "");
+    key(&ui, Key::DownArrow);
     key(&ui, Key::DownArrow);
     key(&ui, Key::RightArrow);
     let second = store.get_game().name;
     assert_ne!(second, "Saltwick Station");
+    key(&ui, Key::UpArrow);
     key(&ui, Key::UpArrow);
     key(&ui, Key::LeftArrow);
     key(&ui, Key::Return);

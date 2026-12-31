@@ -101,6 +101,7 @@ impl App {
         self.show_family(ui);
         self.show_accounts(ui);
         self.show_retro(ui);
+        self.show_newer_cores(ui);
     }
 
     pub(crate) fn set_still(self: &Arc<Self>, still: bool) {

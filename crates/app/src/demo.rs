@@ -6,8 +6,10 @@ use crumpet_fetch::games::Copy;
 use crumpet_fetch::index::Section;
 use crumpet_fetch::model::{AppId, AppSummary, Discount, Rating, SourceKind};
 use crumpet_fetch::ratings::Review;
+use crumpet_fetch::retro::retroarch::{CoreHere, CoreToFetch};
 use crumpet_fetch::retro::{self, Found, Shelf};
 use crumpet_fetch::steam_titles::Players;
+use crumpet_fetch_install::cores::Newer;
 use slint::Rgba8Pixel;
 
 const DAY: u64 = 86_400;
@@ -75,6 +77,12 @@ pub(crate) fn shelf() -> Shelf {
         Some(Found { path: copy.id.key.into(), system: retro::system(key)?, name: copy.name })
     });
     Shelf { games: found.collect(), ..Shelf::default() }
+}
+
+/// What plays them has a newer version, one of them at least.
+pub(crate) fn newer_cores() -> Vec<Newer> {
+    let core = CoreToFetch { from: String::new(), file: "bsnes_libretro.so".into(), into: "/home/you/cores".into() };
+    vec![Newer { here: CoreHere { core, systems: vec![CONSOLES[0].1] }, sum: 0 }]
 }
 
 pub(crate) fn copies(now: u64) -> Vec<Copy> {

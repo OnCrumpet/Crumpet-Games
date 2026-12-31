@@ -528,7 +528,7 @@ impl App {
             return Err(i18n::tr(&format!("Getting what plays {system} games…")));
         }
         self.show_latest(move |app, ui| app.say(ui, &format!("Getting what plays {system} games…"), false));
-        let done = cores::fetch(self.catalog.http(), core, &mut |_, _| true);
+        let done = cores::fetch(self.catalog.http(), &self.files.library, core, &mut |_, _| true);
         self.installs.fetching_core.store(false, SeqCst);
         let latest = self.latest();
         let by_hand = &mut latest.retro.lock().unwrap().by_hand;
@@ -536,7 +536,15 @@ impl App {
         if done.is_err() {
             by_hand.push(title.to_string());
         }
-        done.map_err(|e| crate::installing::why(&e, "RetroArch"))
+        done.map(|_| ()).map_err(|e| crate::installing::why(&e, "RetroArch"))
+    }
+
+    /// The cores here that play these games. Reads folders: not on the thread that draws.
+    pub(crate) fn cores_here(&self) -> Vec<retroarch::CoreHere> {
+        let now = self.retro.lock().unwrap();
+        let (retroarch, games) = (now.here.retroarch.clone(), now.shelf.games.clone());
+        drop(now);
+        retroarch.map(|retroarch| retroarch.cores_of(&games)).unwrap_or_default()
     }
 
     /// RetroArch itself, to get a core in.
