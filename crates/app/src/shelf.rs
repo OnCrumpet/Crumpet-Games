@@ -272,7 +272,8 @@ impl App {
         let held = if folders == Folders::JustRead { self.held(&kept) } else { None };
         if self.demo {
             self.have_own_games(crate::demo::shelf(), here, &kept);
-            return crate::demo::copies(now_unix());
+            // (None on Android but what a test puts there.)
+            return crate::demo::copies(now_unix()).into_iter().chain(self.on_android()).collect();
         }
         self.catch_up();
         let library = self.library.lock().unwrap().0.clone();
@@ -333,7 +334,7 @@ impl App {
     }
     /// The Android games Crumpet Market put on this Linux, which its library knows.
     #[cfg(not(target_os = "android"))]
-    pub(crate) fn on_android(&self) -> Vec<games::Copy> {
+    fn on_android(&self) -> Vec<games::Copy> {
         let library = self.library.lock().unwrap().0.library.clone();
         crumpet_fetch_install::teacake::games_here(&self.dirs, &library)
     }

@@ -675,25 +675,23 @@ esac
     }
     app.save(|library| library.library.extend(here)).unwrap();
 
-    let copies = app.on_android();
-    assert_eq!(copies.iter().map(|copy| copy.id.to_string()).collect::<Vec<_>>(), [GAME], "and no app that is no game");
     let store = ui.global::<Store>();
     let chips = || store.get_stores().iter().filter(|store| store.name == "Google Play").count();
     assert_eq!(chips(), 0, "nothing to choose where there is no such game");
-    let mut all = app.games.lock().unwrap().clone();
-    let mines = games::joined(copies).remove(0);
-    all.push(mines.clone());
-    app.have(&ui, all);
+    app.look();
+    assert!(app.game(GAME).is_some_and(|game| game.installed()));
+    assert!(app.game("play:com.example.notes").is_none(), "its makers don't call it a game");
     assert_eq!(chips(), 1);
 
-    app.play_android(&ui, &mines);
+    store.invoke_play(GAME.into());
     assert_eq!(store.get_notice(), "Opening Mines…");
     assert!(app.library.lock().unwrap().0.installed(GAME).is_some_and(|entry| entry.last_played > 0));
     std::fs::write(format!("{runner}.gone"), "").unwrap();
-    app.play_android(&ui, &mines);
+    store.invoke_play(GAME.into());
     assert_eq!(store.get_notice(), "Mines isn't in Android any more. Install it again to use it.");
     assert!(app.library.lock().unwrap().0.installed(GAME).is_none());
-    assert!(app.on_android().is_empty());
+    assert!(app.game(GAME).is_none());
+    assert_eq!(chips(), 0);
 }
 
 #[test]

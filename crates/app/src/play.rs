@@ -93,10 +93,17 @@ impl App {
         if self.covers_own(&game) && !self.lets_through(&ui, true, Guarded::Play(id.to_string())) {
             return;
         }
+        self.catch_up();
+        #[cfg(not(target_os = "android"))]
+        if crumpet_fetch_install::teacake::here(&self.dirs, &self.library.lock().unwrap().0)
+            .iter()
+            .any(|app| !app.package.is_empty() && crumpet_fetch::model::same_app(&app.id, &game.first().id.to_string()))
+        {
+            return self.play_android(&ui, &game);
+        }
         if self.demo {
             return self.say(&ui, &format!("Opening {name}…"), false);
         }
-        self.catch_up();
         let copy = game.first().clone();
         if let Some(through) = copy.through.clone() {
             return self.play_through(&ui, &copy.id.to_string(), &name, through);
@@ -109,13 +116,6 @@ impl App {
         }
         if matches!(copy.id.source, SourceKind::Epic | SourceKind::Amazon) {
             return self.play_here(&ui, &game);
-        }
-        #[cfg(not(target_os = "android"))]
-        if crumpet_fetch_install::teacake::here(&self.dirs, &self.library.lock().unwrap().0)
-            .iter()
-            .any(|app| !app.package.is_empty() && crumpet_fetch::model::same_app(&app.id, &copy.id.to_string()))
-        {
-            return self.play_android(&ui, &game);
         }
         #[cfg(target_os = "android")]
         let started = crate::android::launch(&copy.id.key);
@@ -229,7 +229,7 @@ impl App {
     /// A game of Epic's or Amazon's. Epic is asked for a one-time code first, with which the
     /// game knows who plays. Where Epic cannot be reached, or nobody is signed in, it starts
     /// all the same. (What a game of Amazon's looks for is set where it starts from.)
-    /// [Not tried with a real game, only with a stand-in for Teacake.]
+    /// [Not tried with a real game.]
     fn play_here(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
         let id = game.first().id.to_string();
         let Some(program) = self.program_of(&id) else {
@@ -270,9 +270,9 @@ impl App {
     /// An Android game on this Linux, which Teacake starts. Where that means starting Android
     /// first it takes up to a minute, and a second press would ask twice. (How long it is
     /// played is not known: what starts it is done once it has.)
-    /// [Not tried with a real game.]
+    /// [Tried with a stand-in for Teacake, not with a real game.]
     #[cfg(not(target_os = "android"))]
-    pub(crate) fn play_android(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
+    fn play_android(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
         use crumpet_fetch_install::teacake;
         let (id, name) = (game.first().id.to_string(), game.name().to_string());
         let Some(program) = self.program_of(&id) else {
