@@ -1,5 +1,7 @@
 # Crumpet Games
 
+**Every game. Every screen.**
+
 Every game you have in one library, whichever store it came from, and help choosing what
 to play next: at a desk, on the sofa, or on a phone.
 
