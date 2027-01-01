@@ -110,6 +110,13 @@ impl App {
         if matches!(copy.id.source, SourceKind::Epic | SourceKind::Amazon) {
             return self.play_here(&ui, &game);
         }
+        #[cfg(not(target_os = "android"))]
+        if crumpet_fetch_install::teacake::here(&self.dirs, &self.library.lock().unwrap().0)
+            .iter()
+            .any(|app| !app.package.is_empty() && crumpet_fetch::model::same_app(&app.id, &copy.id.to_string()))
+        {
+            return self.play_android(&ui, &game);
+        }
         #[cfg(target_os = "android")]
         let started = crate::android::launch(&copy.id.key);
         #[cfg(not(target_os = "android"))]
@@ -222,14 +229,14 @@ impl App {
     /// A game of Epic's or Amazon's. Epic is asked for a one-time code first, with which the
     /// game knows who plays. Where Epic cannot be reached, or nobody is signed in, it starts
     /// all the same. (What a game of Amazon's looks for is set where it starts from.)
-    /// [Not tried with a real game.]
+    /// [Not tried with a real game, only with a stand-in for Teacake.]
     fn play_here(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
         let id = game.first().id.to_string();
         let Some(program) = self.program_of(&id) else {
             return self.say(ui, "This game is not where it was installed any more.", true);
         };
         // (That can take Epic a moment, and a second press would start the game twice.)
-        if !self.epic_opening.lock().unwrap().insert(id.clone()) {
+        if !self.opening.lock().unwrap().insert(id.clone()) {
             return;
         }
         self.say(ui, &format!("Opening {}…", game.name()), false);
@@ -251,9 +258,47 @@ impl App {
                 install::launch_timed_with(&program, &words, Box::new(played)).map(|_| ())
             },
             move |app, ui, answer| {
-                app.epic_opening.lock().unwrap().remove(&started);
+                app.opening.lock().unwrap().remove(&started);
                 match answer {
                     Ok(()) => app.played(ui, &started, 0),
+                    Err(e) => app.say(ui, &format!("Couldn't open it. {e}"), true),
+                }
+            },
+        );
+    }
+
+    /// An Android game on this Linux, which Teacake starts. Where that means starting Android
+    /// first it takes up to a minute, and a second press would ask twice. (How long it is
+    /// played is not known: what starts it is done once it has.)
+    /// [Not tried with a real game.]
+    #[cfg(not(target_os = "android"))]
+    pub(crate) fn play_android(self: &Arc<Self>, ui: &AppWindow, game: &Game) {
+        use crumpet_fetch_install::teacake;
+        let (id, name) = (game.first().id.to_string(), game.name().to_string());
+        let Some(program) = self.program_of(&id) else {
+            return self.say(ui, "This game is not where it was installed any more.", true);
+        };
+        if !self.opening.lock().unwrap().insert(id.clone()) {
+            return;
+        }
+        self.say(ui, &format!("Opening {name}…"), false);
+        self.job(
+            move |app| match teacake::start_in_droidloom(&app.dirs, &program) {
+                Some(started) => started,
+                None => install::launch(&program).map(|_| true),
+            },
+            move |app, ui, answer| {
+                app.opening.lock().unwrap().remove(&id);
+                match answer {
+                    Ok(true) => app.played(ui, &id, 0),
+                    // The person removed it inside Android: the library follows.
+                    Ok(false) => {
+                        if let Err(e) = app.save(|library| drop(library.remove(&id))) {
+                            eprintln!("crumpet-games: a game that is gone could not be taken out of the library: {e}");
+                        }
+                        app.say(ui, &format!("{name} isn't in Android any more. Install it again to use it."), true);
+                        app.look();
+                    }
                     Err(e) => app.say(ui, &format!("Couldn't open it. {e}"), true),
                 }
             },

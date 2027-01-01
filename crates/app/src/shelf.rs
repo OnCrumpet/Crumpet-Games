@@ -331,9 +331,11 @@ impl App {
         });
         copies.collect()
     }
+    /// The Android games Crumpet Market put on this Linux, which its library knows.
     #[cfg(not(target_os = "android"))]
-    fn on_android(&self) -> Vec<games::Copy> {
-        Vec::new()
+    pub(crate) fn on_android(&self) -> Vec<games::Copy> {
+        let library = self.library.lock().unwrap().0.library.clone();
+        crumpet_fetch_install::teacake::games_here(&self.dirs, &library)
     }
 
     /// See whether anything was installed, removed or signed in to meanwhile, and only then
