@@ -370,6 +370,7 @@
  "It can read all your files.": "它可以读取你的所有文件。",
  "It can read and change all your files.": "它可以读取并更改你的所有文件。",
  "It can run programs outside its sandbox, which can do whatever you can.": "它可以在沙盒之外运行程序，这些程序能做你能做的一切。",
+ "It closed soon after it started, with an error.": "启动后不久就因出错而关闭。",
  "It closed straight away without saying why.": "它一启动就关闭了，没有说明原因。",
  "It closed straight away. It said: {}": "它一启动就关闭了。它的输出：{}",
  "It closed straight away: its built-in browser could not start its sandbox on this system. This is a known limit of some Linux setups for apps built this way; its developer's page usually says how to allow it.": "它立即关闭了：其内置浏览器无法在此系统上启动沙盒。这是某些 Linux 系统对此类应用的已知限制；其开发者的页面通常会说明如何允许。",

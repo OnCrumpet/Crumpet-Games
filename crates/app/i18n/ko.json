@@ -370,6 +370,7 @@
  "It can read all your files.": "모든 파일을 읽을 수 있습니다.",
  "It can read and change all your files.": "모든 파일을 읽고 변경할 수 있습니다.",
  "It can run programs outside its sandbox, which can do whatever you can.": "샌드박스 밖에서 프로그램을 실행할 수 있으며, 그 프로그램은 사용자가 할 수 있는 모든 일을 할 수 있습니다.",
+ "It closed soon after it started, with an error.": "시작 직후 오류로 종료되었습니다.",
  "It closed straight away without saying why.": "이유를 알리지 않고 바로 닫혔습니다.",
  "It closed straight away. It said: {}": "바로 닫혔습니다. 출력 내용: {}",
  "It closed straight away: its built-in browser could not start its sandbox on this system. This is a known limit of some Linux setups for apps built this way; its developer's page usually says how to allow it.": "바로 종료되었습니다. 내장 브라우저가 이 시스템에서 샌드박스를 시작하지 못했습니다. 이런 방식으로 만든 앱에서 일부 Linux 환경에 나타나는 알려진 제한이며, 허용하는 방법은 보통 개발자 페이지에 있습니다.",

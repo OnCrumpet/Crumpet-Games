@@ -370,6 +370,7 @@
  "It can read all your files.": "Elle peut lire tous vos fichiers.",
  "It can read and change all your files.": "Elle peut lire et modifier tous vos fichiers.",
  "It can run programs outside its sandbox, which can do whatever you can.": "Elle peut lancer des programmes hors de son bac à sable, qui peuvent faire tout ce que vous pouvez faire.",
+ "It closed soon after it started, with an error.": "Fermeture peu après le démarrage, avec une erreur.",
  "It closed straight away without saying why.": "L’application s’est fermée aussitôt sans dire pourquoi.",
  "It closed straight away. It said: {}": "L’application s’est fermée aussitôt. Son message : {}",
  "It closed straight away: its built-in browser could not start its sandbox on this system. This is a known limit of some Linux setups for apps built this way; its developer's page usually says how to allow it.": "Elle s’est fermée aussitôt : son navigateur intégré n’a pas pu démarrer son bac à sable sur ce système. C’est une limite connue de certains systèmes Linux pour les applications conçues ainsi ; la page de son développeur explique en général comment l’autoriser.",

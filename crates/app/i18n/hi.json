@@ -370,6 +370,7 @@
  "It can read all your files.": "यह आपकी सभी फ़ाइलें पढ़ सकता है।",
  "It can read and change all your files.": "यह आपकी सभी फ़ाइलें पढ़ और बदल सकता है।",
  "It can run programs outside its sandbox, which can do whatever you can.": "यह अपने सैंडबॉक्स के बाहर प्रोग्राम चला सकता है, जो वह सब कर सकते हैं जो आप कर सकते हैं।",
+ "It closed soon after it started, with an error.": "यह शुरू होने के कुछ ही देर बाद त्रुटि के साथ बंद हो गया।",
  "It closed straight away without saying why.": "यह बिना कारण बताए तुरंत बंद हो गया।",
  "It closed straight away. It said: {}": "यह तुरंत बंद हो गया। इसने कहा: {}",
  "It closed straight away: its built-in browser could not start its sandbox on this system. This is a known limit of some Linux setups for apps built this way; its developer's page usually says how to allow it.": "यह तुरंत बंद हो गया: इसका अंतर्निहित ब्राउज़र इस सिस्टम पर अपना सैंडबॉक्स शुरू नहीं कर सका। इस तरह बने ऐप के लिए कुछ Linux सिस्टम की यह ज्ञात सीमा है; इसे अनुमति कैसे दें, यह आम तौर पर डेवलपर के पेज पर लिखा होता है।",

@@ -1261,8 +1261,8 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "crumpet-fetch"
-version = "0.15.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=6a8ce7bf47ab621daf058ec22750a8d60a1d90e2#6a8ce7bf47ab621daf058ec22750a8d60a1d90e2"
+version = "0.15.1"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a901903b67a5e335989e827a7b3b4e58db65abc6#a901903b67a5e335989e827a7b3b4e58db65abc6"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1283,12 +1283,12 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-accounts"
-version = "0.15.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=6a8ce7bf47ab621daf058ec22750a8d60a1d90e2#6a8ce7bf47ab621daf058ec22750a8d60a1d90e2"
+version = "0.15.1"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a901903b67a5e335989e827a7b3b4e58db65abc6#a901903b67a5e335989e827a7b3b4e58db65abc6"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "keyring",
  "md-5",
  "pbkdf2",
@@ -1300,14 +1300,14 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-install"
-version = "0.15.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=6a8ce7bf47ab621daf058ec22750a8d60a1d90e2#6a8ce7bf47ab621daf058ec22750a8d60a1d90e2"
+version = "0.15.1"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a901903b67a5e335989e827a7b3b4e58db65abc6#a901903b67a5e335989e827a7b3b4e58db65abc6"
 dependencies = [
  "bzip2",
  "crumpet-fetch",
  "crumpet-fetch-accounts",
  "flate2",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "libc",
  "lzma-rust2",
  "md-5",
@@ -1322,8 +1322,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-signin"
-version = "0.15.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=6a8ce7bf47ab621daf058ec22750a8d60a1d90e2#6a8ce7bf47ab621daf058ec22750a8d60a1d90e2"
+version = "0.15.1"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a901903b67a5e335989e827a7b3b4e58db65abc6#a901903b67a5e335989e827a7b3b4e58db65abc6"
 dependencies = [
  "serde_json",
  "tao",
