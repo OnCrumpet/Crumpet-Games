@@ -26,7 +26,7 @@ serde_json = "1"
 sys-locale = "0.3"
 # Making a cover as small as it is drawn, with the processor's own instructions for it:
 # the image crate's way was most of the work of scrolling a library.
-fast_image_resize = "5"
+fast_image_resize = "6"
 # Covers are PNGs or JPEGs; and the pictures `--screenshot` takes are PNGs.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 
