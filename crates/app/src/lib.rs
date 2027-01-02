@@ -30,6 +30,7 @@ mod alike;
 mod android;
 mod choose;
 mod compare;
+mod cores;
 mod demo;
 mod family;
 mod find;
@@ -83,6 +84,8 @@ pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
             SourceKind::Itch,
             SourceKind::Amazon,
             SourceKind::Elsewhere,
+            SourceKind::GooglePlay,
+            SourceKind::FDroid,
             SourceKind::Retro,
         ],
     }
@@ -90,8 +93,10 @@ pub(crate) const fn shelves(os: Os) -> &'static [SourceKind] {
 
 /// Is this one offered as a choice only while there is a game of it?
 pub(crate) fn only_with_games(os: Os, shelf: SourceKind) -> bool {
-    use SourceKind::{Amazon, Elsewhere, Itch, Retro, Steam};
+    use SourceKind::{Amazon, Elsewhere, FDroid, GooglePlay, Itch, Retro, Steam};
     matches!(shelf, Retro | Elsewhere | Amazon | Itch) || (os == Os::Android && shelf == Steam)
+        // (Android games are on a computer only where the person had Market put some there.)
+        || (os != Os::Android && matches!(shelf, GooglePlay | FDroid))
 }
 
 /// Is all this store has free, though it names no price?
@@ -184,8 +189,8 @@ pub(crate) struct App {
     window: crumpet_fetch_accounts::window::SignInWindow,
     /// Steam is being asked to take away the key of an account that was signed out of here.
     key_going: std::sync::atomic::AtomicBool,
-    /// The games of Epic's that are being started.
-    epic_opening: Mutex<std::collections::HashSet<String>>,
+    /// The games that are being started, where that takes a moment.
+    opening: Mutex<std::collections::HashSet<String>>,
     /// Counts sign-ins to a store, so that one stopped is let go; and those to Steam, which
     /// end the taking away of a key.
     asked_in: std::sync::atomic::AtomicUsize,
@@ -216,6 +221,8 @@ pub(crate) struct App {
     picking: Mutex<marks::Picking>,
     retro: Mutex<retro::Retro>,
     pictures: pictures::Pictures,
+    /// What there is a newer version of, to play those with.
+    newer_cores: Mutex<cores::NewerCores>,
     /// What was found on the store page.
     found: Mutex<Vec<crumpet_fetch::model::AppSummary>>,
     /// Games like the one whose page is open, and the pages it was opened from.
@@ -549,7 +556,7 @@ impl App {
             sounds: sounds::Sounds::new(options.inline || options.screenshot.is_some()),
             window: Default::default(),
             key_going: Default::default(),
-            epic_opening: Default::default(),
+            opening: Default::default(),
             asked_in: Default::default(),
             steam_asked: Default::default(),
             signing: Default::default(),
@@ -572,6 +579,7 @@ impl App {
             picking: Mutex::default(),
             retro: Mutex::new(retro),
             pictures: Default::default(),
+            newer_cores: Mutex::default(),
             found: Mutex::default(),
             alike: Mutex::default(),
             add_ons: Mutex::default(),
@@ -865,6 +873,7 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_gate_cancel, |app| app.gate_cancel());
     on!(on_open_pc_app, |app, at| app.open_pc_app(at));
     on!(on_open_retroarch, |app| app.open_retroarch());
+    on!(on_update_cores, |app| app.update_cores());
 }
 
 /// Once nothing has been out for a moment, a picture of the window, and the end.

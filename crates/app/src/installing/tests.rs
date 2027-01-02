@@ -34,6 +34,7 @@ fn lined_up((id, name): (&str, &str)) -> Waiting {
         name: name.into(),
         offered: None,
         accepted: Vec::new(),
+        replacing: Vec::new(),
         without_fuse: WithoutFuse::Fine,
         seen: None,
     };

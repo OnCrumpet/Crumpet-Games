@@ -68,6 +68,14 @@ msgctxt "TvGame"
 msgid "Back"
 msgstr "वापस"
 
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "{} सेकंड पीछे"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "{} सेकंड पीछे"
+
 msgctxt "LibraryPage"
 msgid "By name"
 msgstr "नाम से"
@@ -131,6 +139,14 @@ msgstr "GOG से साइन आउट करने की पुष्टि
 msgctxt "SteamCard"
 msgid "Confirm signing out of Steam"
 msgstr "Steam से साइन आउट करने की पुष्टि करें"
+
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "कनेक्ट हो रहा है…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "कनेक्ट हो रहा है…"
 
 msgctxt "SettingsPage"
 msgid "Dark"
@@ -208,6 +224,10 @@ msgctxt "SettingsPage"
 msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
 msgstr "फ़ैमिली मोड: जिन गेम पर केवल वयस्कों के लिए होने का निशान है वे नहीं दिखाए जाते और उम्र चुनने पर वे भी नहीं जिनकी रेटिंग बड़े बच्चों के लिए है। F-Droid अपने गेम को ऐसी रेटिंग नहीं देता, इसलिए वे अब भी दिखते हैं। यहाँ अभी कोई PIN नहीं है: इस डिवाइस का इस्तेमाल करने वाला कोई भी इसे बंद कर सकता है।"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "कम बटन"
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "कम समीक्षाएँ"
@@ -235,6 +255,14 @@ msgstr "पूरा किया"
 msgctxt "PlayedIn"
 msgid "For every {} game"
 msgstr "हर {} गेम के लिए"
+
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "{} सेकंड आगे"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "{} सेकंड आगे"
 
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
@@ -332,6 +360,14 @@ msgctxt "Notice"
 msgid "Got it"
 msgstr "ठीक है"
 
+msgctxt "SoundRow"
+msgid "Heard"
+msgstr "सुना हुआ"
+
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "सुना हुआ: अगर नहीं सुना तो दबाएँ"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "छिपे हुए"
@@ -339,6 +375,10 @@ msgstr "छिपे हुए"
 msgctxt "Marks"
 msgid "Hide"
 msgstr "छिपाएँ"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "कहाँ तक पहुँचा"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -460,6 +500,14 @@ msgctxt "TvStreamsHead"
 msgid "Live now on {} and {}"
 msgstr "अभी {} और {} पर लाइव"
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "सुना हुआ चिह्नित करें"
+
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "और बटन"
+
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "और जानकारी"
@@ -540,6 +588,22 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "अभी दिखाने के लिए कुछ नहीं है"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "अभी चल रहा है: {}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "अभी चल रहा है: {}"
+
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "ऑन एयर"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "ऑन एयर"
+
 msgctxt "RetroCard"
 msgid "On this device to play them: {}"
 msgstr "इन्हें चलाने के लिए इस डिवाइस पर: {}"
@@ -588,6 +652,14 @@ msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "Steam Link खोलें"
 
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "दूसरे प्लेयर में खोलें"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "दूसरे प्लेयर में खोलें"
+
 msgctxt "GamePage"
 msgid "Open in {}"
 msgstr "{} में खोलें"
@@ -624,6 +696,14 @@ msgctxt "ArtCard"
 msgid "Open {}"
 msgstr "{} खोलें"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "रोकें"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "रोकें"
+
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "यह जो अनुमतियाँ माँगता है"
@@ -659,6 +739,14 @@ msgstr "खेलें"
 msgctxt "PickButtons"
 msgid "Play"
 msgstr "खेलें"
+
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "चलाएँ"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "चलाएँ"
 
 msgctxt "Start"
 msgid "Play"
@@ -711,6 +799,14 @@ msgstr "सबसे ज़्यादा खेले गए"
 msgctxt "Marks"
 msgid "Playing"
 msgstr "खेल रहे हैं"
+
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "अभी चल रहा है"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "अभी चल रहा है"
 
 msgctxt "StoreCard"
 msgid "Press again to sign out"
@@ -811,6 +907,30 @@ msgstr "एक ही स्क्रीन"
 msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "एक ही स्क्रीन"
+
+msgctxt "NewerCores"
+msgid "Save inside your games first: those saves stay. A save state, which RetroArch makes in the middle of a game, may not open in the newer version."
+msgstr "पहले अपने गेम के अंदर सेव करें: वे सेव बने रहते हैं। RetroArch गेम के बीच में जो सेव स्टेट बनाता है, वह नए वर्ज़न में शायद न खुले।"
+
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "सहेजें"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "सहेजें"
+
+msgctxt "SoundTile"
+msgid "Saved"
+msgstr "सेव हुआ"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "सहेजा हुआ: हटाने के लिए दबाएँ"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "सहेजा हुआ: हटाने के लिए दबाएँ"
 
 msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
@@ -949,6 +1069,10 @@ msgid "Sign in on this TV"
 msgstr "इस टीवी पर साइन इन करें"
 
 msgctxt "SignInPanel"
+msgid "Sign in on this device"
+msgstr "इस डिवाइस पर साइन इन करें"
+
+msgctxt "SignInPanel"
 msgid "Sign in on this handheld"
 msgstr "इस हैंडहेल्ड पर साइन इन करें"
 
@@ -1072,6 +1196,14 @@ msgctxt "StoreCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam का अपना साइन-इन पेज एक छोटी विंडो में खुलता है। विंडो खुद Steam से पूछती है कि आपके पास क्या है और आपके घंटे कितने हैं: Crumpet Games को आपका Steam साइन-इन कभी नहीं मिलता।"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "बंद करें"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "बंद करें"
+
 msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "{} के गेम दिखाना बंद करें"
@@ -1164,6 +1296,10 @@ msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "इसके अंदर कोई फ़ोल्डर नहीं है।"
 
+msgctxt "NewerCores"
+msgid "There is a newer version of what plays your games for: {}"
+msgstr "इन कंसोल के आपके गेम चलाने वाले का नया वर्ज़न है: {}"
+
 msgctxt "Notice"
 msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
 msgstr "कोई टेलीमेट्री नहीं है: Crumpet Games हमें आपके बारे में या आप क्या खेलते हैं, इसके बारे में कुछ नहीं बताता।"
@@ -1212,9 +1348,21 @@ msgctxt "Ages"
 msgid "Up to {}"
 msgstr "{} तक"
 
+msgctxt "NewerCores"
+msgid "Update"
+msgstr "अपडेट करें"
+
+msgctxt "NewerCores"
+msgid "Update what plays your games for: {}"
+msgstr "इन कंसोल के आपके गेम चलाने वाले को अपडेट करें: {}"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "अपडेट"
+
+msgctxt "NewerCores"
+msgid "Updating…"
+msgstr "अपडेट हो रहा है…"
 
 msgctxt "GiveawayBanner"
 msgid "Usually paid, and yours to keep once you have them"
@@ -1299,6 +1447,10 @@ msgstr "इसे क्या शुरू करता है"
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "आपका फ़ोन जो भेजता है वह इस कोड से बनी कुंजी से सील होता है, जो केवल इस टीवी के पास है: इसे कहीं और न डालें। दोनों एक ही घरेलू नेटवर्क पर होने चाहिए।"
+
+msgctxt "SignInPanel"
+msgid "What your phone sends is sealed with a key made from this code, which only this device has: enter it nowhere else. Both must be on the same home network."
+msgstr "आपका फ़ोन जो भेजता है वह इस कोड से बनी कुंजी से सील होता है, जो केवल इस डिवाइस के पास है: इसे कहीं और न डालें। दोनों एक ही घरेलू नेटवर्क पर होने चाहिए।"
 
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."

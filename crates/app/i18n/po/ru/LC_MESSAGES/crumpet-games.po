@@ -68,6 +68,14 @@ msgctxt "TvGame"
 msgid "Back"
 msgstr "Назад"
 
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "Назад на {} секунд"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "Назад на {} секунд"
+
 msgctxt "LibraryPage"
 msgid "By name"
 msgstr "По названию"
@@ -131,6 +139,14 @@ msgstr "Подтвердить выход из GOG"
 msgctxt "SteamCard"
 msgid "Confirm signing out of Steam"
 msgstr "Подтвердить выход из Steam"
+
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "Подключение…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "Подключение…"
 
 msgctxt "SettingsPage"
 msgid "Dark"
@@ -210,6 +226,10 @@ msgctxt "SettingsPage"
 msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
 msgstr "Семейный режим: игры с пометкой «только для взрослых» не показываются, а если указан возраст — и игры с рейтингом для детей постарше. F-Droid не указывает для своих игр такого рейтинга, поэтому они по-прежнему показываются. PIN-кода здесь пока нет: режим может выключить любой, кто пользуется устройством."
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "Меньше кнопок"
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "Меньше отзывов"
@@ -237,6 +257,14 @@ msgstr "Пройдено"
 msgctxt "PlayedIn"
 msgid "For every {} game"
 msgstr "Для всех игр {}"
+
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "Вперёд на {} секунд"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "Вперёд на {} секунд"
 
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
@@ -334,6 +362,14 @@ msgctxt "Notice"
 msgid "Got it"
 msgstr "Понятно"
 
+msgctxt "SoundRow"
+msgid "Heard"
+msgstr "Прослушано"
+
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "Прослушано: нажмите, если это не так"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "Скрытые"
@@ -341,6 +377,10 @@ msgstr "Скрытые"
 msgctxt "Marks"
 msgid "Hide"
 msgstr "Скрыть"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "Сколько прослушано"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -462,6 +502,14 @@ msgctxt "TvStreamsHead"
 msgid "Live now on {} and {}"
 msgstr "Сейчас в эфире: {} и {}"
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "Отметить как прослушанное"
+
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "Больше кнопок"
+
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "Подробнее"
@@ -542,6 +590,22 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "Сейчас показать нечего"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "Сейчас играет: {}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "Сейчас играет: {}"
+
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "В эфире"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "В эфире"
+
 msgctxt "RetroCard"
 msgid "On this device to play them: {}"
 msgstr "На этом устройстве для них есть: {}"
@@ -590,6 +654,14 @@ msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "Открыть Steam Link"
 
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "Открыть в другом плеере"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "Открыть в другом плеере"
+
 msgctxt "GamePage"
 msgid "Open in {}"
 msgstr "Открыть в {}"
@@ -626,6 +698,14 @@ msgctxt "ArtCard"
 msgid "Open {}"
 msgstr "Открыть {}"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "Пауза"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "Пауза"
+
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "Запрашиваемые разрешения"
@@ -661,6 +741,14 @@ msgstr "Играть"
 msgctxt "PickButtons"
 msgid "Play"
 msgstr "Играть"
+
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "Воспроизвести"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "Воспроизвести"
 
 msgctxt "Start"
 msgid "Play"
@@ -713,6 +801,14 @@ msgstr "Больше всего времени"
 msgctxt "Marks"
 msgid "Playing"
 msgstr "Играю"
+
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "Сейчас играет"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "Сейчас играет"
 
 msgctxt "StoreCard"
 msgid "Press again to sign out"
@@ -813,6 +909,30 @@ msgstr "На одном экране"
 msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "На одном экране"
+
+msgctxt "NewerCores"
+msgid "Save inside your games first: those saves stay. A save state, which RetroArch makes in the middle of a game, may not open in the newer version."
+msgstr "Сначала сохранитесь в самих играх: эти сохранения останутся. Быстрое сохранение, которое RetroArch делает посреди игры, может не открыться в новой версии."
+
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "Сохранить"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "Сохранить"
+
+msgctxt "SoundTile"
+msgid "Saved"
+msgstr "Сохранено"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "Сохранено: нажмите, чтобы убрать"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "Сохранено: нажмите, чтобы убрать"
 
 msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
@@ -951,6 +1071,10 @@ msgid "Sign in on this TV"
 msgstr "Войти на этом телевизоре"
 
 msgctxt "SignInPanel"
+msgid "Sign in on this device"
+msgstr "Войти на этом устройстве"
+
+msgctxt "SignInPanel"
 msgid "Sign in on this handheld"
 msgstr "Войти на этой портативной консоли"
 
@@ -1074,6 +1198,14 @@ msgctxt "StoreCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Страница входа Steam открывается в небольшом окне. Окно само запрашивает у Steam, что у вас есть и сколько вы играли: Crumpet Games никогда не получает ваш вход в Steam."
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "Остановить"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "Остановить"
+
 msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "Больше не показывать игры из {}"
@@ -1166,6 +1298,10 @@ msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "В этой папке нет других папок."
 
+msgctxt "NewerCores"
+msgid "There is a newer version of what plays your games for: {}"
+msgstr "Есть новая версия того, что запускает ваши игры для: {}"
+
 msgctxt "Notice"
 msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
 msgstr "Телеметрии нет: Crumpet Games ничего не сообщает нам о вас и о том, во что вы играете."
@@ -1214,9 +1350,21 @@ msgctxt "Ages"
 msgid "Up to {}"
 msgstr "До {}"
 
+msgctxt "NewerCores"
+msgid "Update"
+msgstr "Обновить"
+
+msgctxt "NewerCores"
+msgid "Update what plays your games for: {}"
+msgstr "Обновить то, что запускает ваши игры для: {}"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Обновления"
+
+msgctxt "NewerCores"
+msgid "Updating…"
+msgstr "Обновление…"
 
 msgctxt "GiveawayBanner"
 msgid "Usually paid, and yours to keep once you have them"
@@ -1301,6 +1449,10 @@ msgstr "Что её запускает"
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "То, что отправляет телефон, запечатано ключом, полученным из этого кода, и он есть только у этого телевизора: не вводите код больше нигде. Оба устройства должны быть в одной домашней сети."
+
+msgctxt "SignInPanel"
+msgid "What your phone sends is sealed with a key made from this code, which only this device has: enter it nowhere else. Both must be on the same home network."
+msgstr "То, что отправляет телефон, запечатано ключом, полученным из этого кода, и он есть только у этого устройства: не вводите код больше нигде. Оба устройства должны быть в одной домашней сети."
 
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."

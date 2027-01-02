@@ -68,6 +68,14 @@ msgctxt "TvGame"
 msgid "Back"
 msgstr "返回"
 
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "后退 {} 秒"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "后退 {} 秒"
+
 msgctxt "LibraryPage"
 msgid "By name"
 msgstr "按名称"
@@ -131,6 +139,14 @@ msgstr "确认退出 GOG"
 msgctxt "SteamCard"
 msgid "Confirm signing out of Steam"
 msgstr "确认退出 Steam 账户"
+
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "正在连接…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "正在连接…"
 
 msgctxt "SettingsPage"
 msgid "Dark"
@@ -206,6 +222,10 @@ msgctxt "SettingsPage"
 msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
 msgstr "家庭模式：略去标为仅限成人的游戏；选择年龄后，还会略去分级适合更大孩子的游戏。F-Droid 不为其游戏提供此类分级，因此这些游戏仍会显示。这里还没有 PIN：任何使用这台设备的人都可以将其关闭。"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "收起按钮"
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "收起评测"
@@ -233,6 +253,14 @@ msgstr "已通关"
 msgctxt "PlayedIn"
 msgid "For every {} game"
 msgstr "用于所有 {} 游戏"
+
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "前进 {} 秒"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "前进 {} 秒"
 
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
@@ -330,6 +358,14 @@ msgctxt "Notice"
 msgid "Got it"
 msgstr "知道了"
 
+msgctxt "SoundRow"
+msgid "Heard"
+msgstr "已听过"
+
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "已听过：如果没有请按此处"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "已隐藏"
@@ -337,6 +373,10 @@ msgstr "已隐藏"
 msgctxt "Marks"
 msgid "Hide"
 msgstr "隐藏"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "播放进度"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -458,6 +498,14 @@ msgctxt "TvStreamsHead"
 msgid "Live now on {} and {}"
 msgstr "正在 {} 和 {} 上直播"
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "标记为已听"
+
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "更多按钮"
+
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "更多信息"
@@ -538,6 +586,22 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "暂时没有可显示的内容"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "正在播放：{}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "正在播放：{}"
+
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "直播中"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "直播中"
+
 msgctxt "RetroCard"
 msgid "On this device to play them: {}"
 msgstr "这台设备上可用来运行它们的程序：{}"
@@ -586,6 +650,14 @@ msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "打开 Steam Link"
 
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "在其他播放器中打开"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "在其他播放器中打开"
+
 msgctxt "GamePage"
 msgid "Open in {}"
 msgstr "在 {} 中打开"
@@ -622,6 +694,14 @@ msgctxt "ArtCard"
 msgid "Open {}"
 msgstr "打开{}"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "暂停"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "暂停"
+
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "它申请的权限"
@@ -657,6 +737,14 @@ msgstr "开始游戏"
 msgctxt "PickButtons"
 msgid "Play"
 msgstr "开始游戏"
+
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "播放"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "播放"
 
 msgctxt "Start"
 msgid "Play"
@@ -709,6 +797,14 @@ msgstr "玩得最久"
 msgctxt "Marks"
 msgid "Playing"
 msgstr "在玩"
+
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "正在播放"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "正在播放"
 
 msgctxt "StoreCard"
 msgid "Press again to sign out"
@@ -809,6 +905,30 @@ msgstr "同屏"
 msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "同屏"
+
+msgctxt "NewerCores"
+msgid "Save inside your games first: those saves stay. A save state, which RetroArch makes in the middle of a game, may not open in the newer version."
+msgstr "请先在游戏内存档：这些存档会保留。RetroArch 在游戏中途生成的即时存档可能无法在新版本中打开。"
+
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "收藏"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "收藏"
+
+msgctxt "SoundTile"
+msgid "Saved"
+msgstr "已保存"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "已收藏：按下可取消"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "已收藏：按下可取消"
 
 msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
@@ -947,6 +1067,10 @@ msgid "Sign in on this TV"
 msgstr "在这台电视上登录"
 
 msgctxt "SignInPanel"
+msgid "Sign in on this device"
+msgstr "在这台设备上登录"
+
+msgctxt "SignInPanel"
 msgid "Sign in on this handheld"
 msgstr "在这台掌机上登录"
 
@@ -1070,6 +1194,14 @@ msgctxt "StoreCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam 自己的登录页面会在一个小窗口中打开。该窗口自己向 Steam 询问你拥有的游戏和时长：Crumpet Games 从不会拿到你的 Steam 登录。"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "停止"
+
 msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "不再显示 {} 中的游戏"
@@ -1162,6 +1294,10 @@ msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "这个文件夹里没有其他文件夹。"
 
+msgctxt "NewerCores"
+msgid "There is a newer version of what plays your games for: {}"
+msgstr "有新版本可用于运行这些主机的游戏：{}"
+
 msgctxt "Notice"
 msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
 msgstr "没有遥测：Crumpet Games 不会向我们透露任何关于您或您所玩游戏的信息。"
@@ -1210,9 +1346,21 @@ msgctxt "Ages"
 msgid "Up to {}"
 msgstr "{} 岁及以下"
 
+msgctxt "NewerCores"
+msgid "Update"
+msgstr "更新"
+
+msgctxt "NewerCores"
+msgid "Update what plays your games for: {}"
+msgstr "更新用于运行这些主机游戏的程序：{}"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "更新"
+
+msgctxt "NewerCores"
+msgid "Updating…"
+msgstr "正在更新…"
 
 msgctxt "GiveawayBanner"
 msgid "Usually paid, and yours to keep once you have them"
@@ -1297,6 +1445,10 @@ msgstr "用什么启动"
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "手机发送的内容会用由此代码生成的密钥加密，只有这台电视拥有该密钥：请不要在其他地方输入。两者必须在同一家庭网络中。"
+
+msgctxt "SignInPanel"
+msgid "What your phone sends is sealed with a key made from this code, which only this device has: enter it nowhere else. Both must be on the same home network."
+msgstr "手机发送的内容会用由此代码生成的密钥加密，只有这台设备拥有该密钥：请不要在其他地方输入。两者必须在同一家庭网络中。"
 
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."

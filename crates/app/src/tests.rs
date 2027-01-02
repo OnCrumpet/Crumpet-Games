@@ -640,6 +640,60 @@ fn a_free_game_installed_from_its_page_can_be_played_there() {
     assert_eq!(store.get_game_offers().row_count(), offers);
 }
 
+/// What Crumpet Market put on a Linux through Teacake, here with a stand-in for that.
+#[cfg(target_os = "linux")]
+#[test]
+fn android_games_on_a_linux_are_in_the_library_and_gone_ones_go() {
+    use std::os::unix::fs::PermissionsExt;
+    const GAME: &str = "play:com.example.mines";
+    let (ui, app) = with_family("library", &Family::default());
+    let root = app.dirs.applications.join("Android");
+    let _ = std::fs::remove_dir_all(&root);
+    let put = |path: std::path::PathBuf, what: &str| {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, what).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        path.display().to_string()
+    };
+    // It is here, and then it isn't: the person removed it inside Android.
+    let teacake = r#"#!/bin/sh
+case "$*" in
+*launch*) [ -f "$0.gone" ] && { echo '{"ok":false,"error":{"code":"not_installed","message":"It is not there."}}'; exit 1; }
+    echo '{"ok":true,"data":{}}';;
+*list*) echo '{"ok":true,"data":[{"package":"com.example.mines","engine":"droidloom","game":true,"icon":null},
+    {"package":"com.example.notes","engine":"droidloom","game":false,"icon":null}]}';;
+esac
+"#;
+    let runner = put(root.join(".runner/teacake"), teacake);
+    let mut here = Vec::new();
+    for (name, package) in [("Mines", "com.example.mines"), ("Notes", "com.example.notes")] {
+        let run = put(root.join(package).join("run"), "");
+        put(root.join(package).join("engine"), "droidloom");
+        let entry =
+            format!(r#"{{"id":"play:{package}","name":"{name}","version":"","path":"{run}","store_managed":true}}"#);
+        here.push(serde_json::from_str(&entry).unwrap());
+    }
+    app.save(|library| library.library.extend(here)).unwrap();
+
+    let store = ui.global::<Store>();
+    let chips = || store.get_stores().iter().filter(|store| store.name == "Google Play").count();
+    assert_eq!(chips(), 0, "nothing to choose where there is no such game");
+    app.look();
+    assert!(app.game(GAME).is_some_and(|game| game.installed()));
+    assert!(app.game("play:com.example.notes").is_none(), "its makers don't call it a game");
+    assert_eq!(chips(), 1);
+
+    store.invoke_play(GAME.into());
+    assert_eq!(store.get_notice(), "Opening Mines…");
+    assert!(app.library.lock().unwrap().0.installed(GAME).is_some_and(|entry| entry.last_played > 0));
+    std::fs::write(format!("{runner}.gone"), "").unwrap();
+    store.invoke_play(GAME.into());
+    assert_eq!(store.get_notice(), "Mines isn't in Android any more. Install it again to use it.");
+    assert!(app.library.lock().unwrap().0.installed(GAME).is_none());
+    assert!(app.game(GAME).is_none());
+    assert_eq!(chips(), 0);
+}
+
 #[test]
 fn only_steams_own_word_says_that_a_key_is_gone() {
     assert!(accounts::is_gone(Some("{\"state\":\"revoked\"}\n")));

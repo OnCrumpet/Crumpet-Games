@@ -68,6 +68,14 @@ msgctxt "TvGame"
 msgid "Back"
 msgstr "Zurück"
 
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "{} Sekunden zurück"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "{} Sekunden zurück"
+
 msgctxt "LibraryPage"
 msgid "By name"
 msgstr "Nach Name"
@@ -131,6 +139,14 @@ msgstr "Abmelden von GOG bestätigen"
 msgctxt "SteamCard"
 msgid "Confirm signing out of Steam"
 msgstr "Abmelden von Steam bestätigen"
+
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "Verbindung wird aufgebaut…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "Verbindung wird aufgebaut…"
 
 msgctxt "SettingsPage"
 msgid "Dark"
@@ -208,6 +224,10 @@ msgctxt "SettingsPage"
 msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
 msgstr "Familienmodus: Spiele, die als nur für Erwachsene gekennzeichnet sind, werden ausgelassen, und mit einem Alter auch Spiele, die für ältere Kinder eingestuft sind. F-Droid gibt seinen Spielen keine solche Einstufung, diese werden also weiterhin gezeigt. Eine PIN gibt es hier noch nicht: Wer dieses Gerät benutzt, kann das ausschalten."
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "Weniger Tasten"
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "Weniger Rezensionen"
@@ -235,6 +255,14 @@ msgstr "Durchgespielt"
 msgctxt "PlayedIn"
 msgid "For every {} game"
 msgstr "Für alle {}-Spiele"
+
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "{} Sekunden vor"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "{} Sekunden vor"
 
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
@@ -332,6 +360,14 @@ msgctxt "Notice"
 msgid "Got it"
 msgstr "Verstanden"
 
+msgctxt "SoundRow"
+msgid "Heard"
+msgstr "Gehört"
+
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "Gehört: drücken, falls nicht"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "Ausgeblendet"
@@ -339,6 +375,10 @@ msgstr "Ausgeblendet"
 msgctxt "Marks"
 msgid "Hide"
 msgstr "Ausblenden"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "Wie weit es ist"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -460,6 +500,14 @@ msgctxt "TvStreamsHead"
 msgid "Live now on {} and {}"
 msgstr "Jetzt live auf {} und {}"
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "Als gehört markieren"
+
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "Mehr Tasten"
+
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "Mehr Infos"
@@ -540,6 +588,22 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "Im Moment gibt es nichts zu zeigen"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "Läuft gerade: {}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "Läuft gerade: {}"
+
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "Auf Sendung"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "Auf Sendung"
+
 msgctxt "RetroCard"
 msgid "On this device to play them: {}"
 msgstr "Auf diesem Gerät zum Spielen da: {}"
@@ -588,6 +652,14 @@ msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "Steam Link öffnen"
 
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "In einem anderen Player öffnen"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "In einem anderen Player öffnen"
+
 msgctxt "GamePage"
 msgid "Open in {}"
 msgstr "In {} öffnen"
@@ -624,6 +696,14 @@ msgctxt "ArtCard"
 msgid "Open {}"
 msgstr "{} öffnen"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "Pause"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "Pause"
+
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "Angeforderte Berechtigungen"
@@ -659,6 +739,14 @@ msgstr "Spielen"
 msgctxt "PickButtons"
 msgid "Play"
 msgstr "Spielen"
+
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "Abspielen"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "Abspielen"
 
 msgctxt "Start"
 msgid "Play"
@@ -711,6 +799,14 @@ msgstr "Am längsten gespielt"
 msgctxt "Marks"
 msgid "Playing"
 msgstr "Spiele ich"
+
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "Läuft gerade"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "Läuft gerade"
 
 msgctxt "StoreCard"
 msgid "Press again to sign out"
@@ -811,6 +907,30 @@ msgstr "Am selben Bildschirm"
 msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "Am selben Bildschirm"
+
+msgctxt "NewerCores"
+msgid "Save inside your games first: those saves stay. A save state, which RetroArch makes in the middle of a game, may not open in the newer version."
+msgstr "Speichere zuerst in deinen Spielen: Diese Spielstände bleiben. Ein Savestate, den RetroArch mitten im Spiel anlegt, lässt sich in der neueren Version vielleicht nicht öffnen."
+
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "Merken"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "Merken"
+
+msgctxt "SoundTile"
+msgid "Saved"
+msgstr "Gespeichert"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "Gemerkt: drücken, um es zu entfernen"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "Gemerkt: drücken, um es zu entfernen"
 
 msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
@@ -949,6 +1069,10 @@ msgid "Sign in on this TV"
 msgstr "Auf diesem Fernseher anmelden"
 
 msgctxt "SignInPanel"
+msgid "Sign in on this device"
+msgstr "Auf diesem Gerät anmelden"
+
+msgctxt "SignInPanel"
 msgid "Sign in on this handheld"
 msgstr "Auf diesem Handheld anmelden"
 
@@ -1072,6 +1196,14 @@ msgctxt "StoreCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steams eigene Anmeldeseite öffnet sich in einem kleinen Fenster. Das Fenster fragt Steam selbst nach dem, was du besitzt, und deinen Stunden: Crumpet Games bekommt deine Steam-Anmeldung nie."
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "Stoppen"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "Stoppen"
+
 msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "Spiele aus {} nicht mehr anzeigen"
@@ -1164,6 +1296,10 @@ msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "In diesem Ordner sind keine weiteren Ordner."
 
+msgctxt "NewerCores"
+msgid "There is a newer version of what plays your games for: {}"
+msgstr "Es gibt eine neuere Version von dem, was deine Spiele abspielt für: {}"
+
 msgctxt "Notice"
 msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
 msgstr "Es gibt keine Telemetrie: Crumpet Games teilt uns nichts über dich oder deine Spiele mit."
@@ -1212,9 +1348,21 @@ msgctxt "Ages"
 msgid "Up to {}"
 msgstr "Bis {}"
 
+msgctxt "NewerCores"
+msgid "Update"
+msgstr "Aktualisieren"
+
+msgctxt "NewerCores"
+msgid "Update what plays your games for: {}"
+msgstr "Aktualisieren, was deine Spiele abspielt für: {}"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Updates"
+
+msgctxt "NewerCores"
+msgid "Updating…"
+msgstr "Aktualisiere…"
 
 msgctxt "GiveawayBanner"
 msgid "Usually paid, and yours to keep once you have them"
@@ -1299,6 +1447,10 @@ msgstr "Was es startet"
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "Was dein Handy sendet, ist mit einem Schlüssel aus diesem Code versiegelt, den nur dieser Fernseher hat: Gib ihn nirgendwo anders ein. Beide müssen im selben Heimnetz sein."
+
+msgctxt "SignInPanel"
+msgid "What your phone sends is sealed with a key made from this code, which only this device has: enter it nowhere else. Both must be on the same home network."
+msgstr "Was dein Handy sendet, ist mit einem Schlüssel aus diesem Code versiegelt, den nur dieses Gerät hat: Gib ihn nirgendwo anders ein. Beide müssen im selben Heimnetz sein."
 
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."

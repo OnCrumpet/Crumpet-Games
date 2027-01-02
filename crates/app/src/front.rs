@@ -8,7 +8,7 @@
 use crate::marks::renewed;
 use crate::{i18n, App, AppWindow, DayPick, Store, StoreRow, StoreShelf};
 use crumpet_fetch::catalog::Catalog;
-use crumpet_fetch::categories::{GameKind, GAME_KINDS};
+use crumpet_fetch::categories::{is_no_game, GameKind, GAME_KINDS};
 use crumpet_fetch::index::Section;
 use crumpet_fetch::library::now_unix;
 use crumpet_fetch::meta::plain_name;
@@ -176,9 +176,10 @@ const HELPERS: [&str; 7] = [
 
 /// Is this something games are run or fetched with, and no game itself? Flathub lists both
 /// together. A game says there what kind it is; a launcher says none, or that it installs
-/// things ("PackageManager", which Crumpet Fetch files under utilities as well).
+/// things ("PackageManager", which Crumpet Fetch files under utilities as well), and an
+/// emulator that it is one.
 fn helps_games_run(app: &AppSummary) -> bool {
-    let filed = app.game_kind.is_none_or(|kind| kind == "launchers") || app.categories.contains(&"utilities"); // (not shown)
+    let filed = app.game_kind.is_none() || is_no_game(app.game_kind) || app.categories.contains(&"utilities"); // (not shown)
     app.id.source == SourceKind::Flathub && (filed || HELPERS.contains(&app.id.key.as_str()))
 }
 
@@ -280,7 +281,7 @@ impl Model for Rows {
 impl App {
     /// The kinds of game there are to choose, "All" before them.
     pub(crate) fn show_kinds(&self, ui: &AppWindow) {
-        let kinds = GAME_KINDS.iter().filter(|kind| kind.key != "launchers").map(|kind| kind.title);
+        let kinds = GAME_KINDS.iter().filter(|kind| !is_no_game(Some(kind.key))).map(|kind| kind.title);
         let names: Vec<slint::SharedString> =
             std::iter::once("All").chain(kinds).map(|name| i18n::tr(name).into()).collect();
         let store = ui.global::<Store>();

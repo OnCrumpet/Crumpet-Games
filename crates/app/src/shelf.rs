@@ -243,6 +243,7 @@ impl App {
                 if app.looked(ui, this, all) {
                     ui.global::<Store>().set_looked(true);
                     ui.global::<Store>().set_looking(false);
+                    app.look_for_newer_cores();
                 }
             },
         );
@@ -271,7 +272,8 @@ impl App {
         let held = if folders == Folders::JustRead { self.held(&kept) } else { None };
         if self.demo {
             self.have_own_games(crate::demo::shelf(), here, &kept);
-            return crate::demo::copies(now_unix());
+            // (None on Android but what a test puts there.)
+            return crate::demo::copies(now_unix()).into_iter().chain(self.on_android()).collect();
         }
         self.catch_up();
         let library = self.library.lock().unwrap().0.clone();
@@ -330,9 +332,11 @@ impl App {
         });
         copies.collect()
     }
+    /// The Android games Crumpet Market put on this Linux, which its library knows.
     #[cfg(not(target_os = "android"))]
     fn on_android(&self) -> Vec<games::Copy> {
-        Vec::new()
+        let library = self.library.lock().unwrap().0.library.clone();
+        crumpet_fetch_install::teacake::games_here(&self.dirs, &library)
     }
 
     /// See whether anything was installed, removed or signed in to meanwhile, and only then
@@ -353,8 +357,9 @@ impl App {
                 app.show_accounts(ui);
                 app.show_retro(ui);
                 // (One that is under way will say.)
-                if changed && !ui.global::<Store>().get_looking() {
-                    app.look();
+                match changed && !ui.global::<Store>().get_looking() {
+                    true => app.look(),
+                    false => app.look_for_newer_cores(),
                 }
             },
         );

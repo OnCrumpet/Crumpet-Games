@@ -68,6 +68,14 @@ msgctxt "TvGame"
 msgid "Back"
 msgstr "뒤로"
 
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "{}초 뒤로"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "{}초 뒤로"
+
 msgctxt "LibraryPage"
 msgid "By name"
 msgstr "이름순"
@@ -131,6 +139,14 @@ msgstr "GOG 로그아웃 확인"
 msgctxt "SteamCard"
 msgid "Confirm signing out of Steam"
 msgstr "Steam 로그아웃 확인"
+
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "연결 중…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "연결 중…"
 
 msgctxt "SettingsPage"
 msgid "Dark"
@@ -206,6 +222,10 @@ msgctxt "SettingsPage"
 msgid "Family mode: games marked as being for adults are left out and, with an age, games rated for older children. F-Droid gives its games no such rating, so those are still shown. There is no PIN here yet: anyone using this device can switch this off."
 msgstr "가족 모드: 성인용으로 표시된 게임을 제외하고, 나이를 선택하면 더 큰 아이들을 위한 등급의 게임도 제외합니다. F-Droid는 게임에 이런 등급을 제공하지 않아 해당 게임은 계속 표시됩니다. 여기에는 아직 PIN이 없어 이 기기를 사용하는 누구나 끌 수 있습니다."
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "버튼 줄이기"
+
 msgctxt "Reviews"
 msgid "Fewer reviews"
 msgstr "리뷰 접기"
@@ -233,6 +253,14 @@ msgstr "완료"
 msgctxt "PlayedIn"
 msgid "For every {} game"
 msgstr "모든 {} 게임에 사용"
+
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "{}초 앞으로"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "{}초 앞으로"
 
 msgctxt "Alike"
 msgid "Found by what they say of themselves, so some may be quite different."
@@ -330,6 +358,14 @@ msgctxt "Notice"
 msgid "Got it"
 msgstr "확인"
 
+msgctxt "SoundRow"
+msgid "Heard"
+msgstr "들음"
+
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "들음: 아니라면 누르세요"
+
 msgctxt "Marks"
 msgid "Hidden"
 msgstr "숨김"
@@ -337,6 +373,10 @@ msgstr "숨김"
 msgctxt "Marks"
 msgid "Hide"
 msgstr "숨기기"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "재생 위치"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -458,6 +498,14 @@ msgctxt "TvStreamsHead"
 msgid "Live now on {} and {}"
 msgstr "지금 {} 및 {}에서 방송 중"
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "들은 것으로 표시"
+
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "버튼 더 보기"
+
 msgctxt "ProblemLine"
 msgid "More info"
 msgstr "자세히"
@@ -538,6 +586,22 @@ msgctxt "Found"
 msgid "Nothing to show just now"
 msgstr "지금은 표시할 항목이 없습니다"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "지금 재생 중: {}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "지금 재생 중: {}"
+
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "방송 중"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "방송 중"
+
 msgctxt "RetroCard"
 msgid "On this device to play them: {}"
 msgstr "이 기기에서 게임을 실행할 프로그램: {}"
@@ -586,6 +650,14 @@ msgctxt "PcCard"
 msgid "Open Steam Link"
 msgstr "Steam Link 열기"
 
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "다른 플레이어에서 열기"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "다른 플레이어에서 열기"
+
 msgctxt "GamePage"
 msgid "Open in {}"
 msgstr "{}에서 열기"
@@ -622,6 +694,14 @@ msgctxt "ArtCard"
 msgid "Open {}"
 msgstr "{} 열기"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "일시정지"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "일시정지"
+
 msgctxt "SafetyRows"
 msgid "Permissions it asks for"
 msgstr "요청하는 권한"
@@ -657,6 +737,14 @@ msgstr "플레이"
 msgctxt "PickButtons"
 msgid "Play"
 msgstr "플레이"
+
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "재생"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "재생"
 
 msgctxt "Start"
 msgid "Play"
@@ -709,6 +797,14 @@ msgstr "오래 플레이한 순"
 msgctxt "Marks"
 msgid "Playing"
 msgstr "하는 중"
+
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "지금 재생 중"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "지금 재생 중"
 
 msgctxt "StoreCard"
 msgid "Press again to sign out"
@@ -809,6 +905,30 @@ msgstr "같은 화면"
 msgctxt "TvLibrary"
 msgid "Same screen"
 msgstr "같은 화면"
+
+msgctxt "NewerCores"
+msgid "Save inside your games first: those saves stay. A save state, which RetroArch makes in the middle of a game, may not open in the newer version."
+msgstr "먼저 게임 안에서 저장하세요. 그 저장은 그대로 남습니다. RetroArch가 게임 도중에 만드는 상태 저장은 새 버전에서 열리지 않을 수 있습니다."
+
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "보관하기"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "보관하기"
+
+msgctxt "SoundTile"
+msgid "Saved"
+msgstr "저장됨"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "보관됨: 누르면 해제됩니다"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "보관됨: 누르면 해제됩니다"
 
 msgctxt "StoreCard"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Games a key to your account, which Crumpet Games uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
@@ -947,6 +1067,10 @@ msgid "Sign in on this TV"
 msgstr "이 TV에서 로그인"
 
 msgctxt "SignInPanel"
+msgid "Sign in on this device"
+msgstr "이 기기에서 로그인"
+
+msgctxt "SignInPanel"
 msgid "Sign in on this handheld"
 msgstr "이 휴대용 게임기에서 로그인"
 
@@ -1070,6 +1194,14 @@ msgctxt "StoreCard"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself: Crumpet Games never gets your Steam sign-in."
 msgstr "Steam의 자체 로그인 페이지가 작은 창에서 열립니다. 창이 직접 Steam에 보유 게임과 플레이 시간을 묻습니다. Crumpet Games는 Steam 로그인을 절대 받지 않습니다."
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "중지"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "중지"
+
 msgctxt "RetroCard"
 msgid "Stop showing games from {}"
 msgstr "{}의 게임을 더 이상 표시하지 않기"
@@ -1162,6 +1294,10 @@ msgctxt "Folders"
 msgid "There are no folders in this one."
 msgstr "이 안에는 폴더가 없습니다."
 
+msgctxt "NewerCores"
+msgid "There is a newer version of what plays your games for: {}"
+msgstr "다음 기기용 게임을 실행하는 프로그램의 새 버전이 있습니다: {}"
+
 msgctxt "Notice"
 msgid "There is no telemetry: Crumpet Games tells us nothing about you or what you play."
 msgstr "원격 측정은 없습니다. Crumpet Games는 사용자나 플레이하는 게임에 대해 저희에게 아무것도 알리지 않습니다."
@@ -1210,9 +1346,21 @@ msgctxt "Ages"
 msgid "Up to {}"
 msgstr "{}세까지"
 
+msgctxt "NewerCores"
+msgid "Update"
+msgstr "업데이트"
+
+msgctxt "NewerCores"
+msgid "Update what plays your games for: {}"
+msgstr "다음 기기용 게임을 실행하는 프로그램 업데이트: {}"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "업데이트"
+
+msgctxt "NewerCores"
+msgid "Updating…"
+msgstr "업데이트 중…"
 
 msgctxt "GiveawayBanner"
 msgid "Usually paid, and yours to keep once you have them"
@@ -1297,6 +1445,10 @@ msgstr "시작 파일"
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
 msgstr "휴대폰이 보내는 내용은 이 코드로 만든 키로 봉인되며, 그 키는 이 TV에만 있습니다. 다른 곳에는 입력하지 마세요. 둘 다 같은 가정 내 네트워크에 있어야 합니다."
+
+msgctxt "SignInPanel"
+msgid "What your phone sends is sealed with a key made from this code, which only this device has: enter it nowhere else. Both must be on the same home network."
+msgstr "휴대폰이 보내는 내용은 이 코드로 만든 키로 봉인되며, 그 키는 이 기기에만 있습니다. 다른 곳에는 입력하지 마세요. 둘 다 같은 가정 내 네트워크에 있어야 합니다."
 
 msgctxt "SignInPanel"
 msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
