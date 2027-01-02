@@ -35,6 +35,10 @@ allow = [
   "Unlicense",
   "CC0-1.0",
   "CDLA-Permissive-2.0",
+  # bzip2's own, for Crumpet Fetch's unpacking of `.tar.bz2` archives. Read: like BSD's, with
+  # "do not misrepresent the origin" and "mark altered versions", which the GPL's section 7
+  # (a, c and d) lets a part of a program ask for.
+  "bzip2-1.0.6",
 ]
 confidence-threshold = 0.9
 
