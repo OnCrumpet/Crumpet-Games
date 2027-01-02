@@ -444,6 +444,10 @@ msgctxt "TvPlay"
 msgid "Installed here"
 msgstr "यहाँ इंस्टॉल हैं"
 
+msgctxt "GamePage"
+msgid "It runs there and is shown here."
+msgstr "यह वहाँ चलता है और यहाँ दिखता है।"
+
 msgctxt "LastWords"
 msgid "Keep playing"
 msgstr "खेलना जारी रखें"
@@ -755,6 +759,14 @@ msgstr "खेलें"
 msgctxt "Tv"
 msgid "Play"
 msgstr "खेलें"
+
+msgctxt "GamePage"
+msgid "Play from {}"
+msgstr "{} से खेलें"
+
+msgctxt "TvGame"
+msgid "Play from {}"
+msgstr "{} से खेलें"
 
 msgctxt "GamePage"
 msgid "Play on your PC"

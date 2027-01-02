@@ -442,6 +442,10 @@ msgctxt "TvPlay"
 msgid "Installed here"
 msgstr "已安装在本机"
 
+msgctxt "GamePage"
+msgid "It runs there and is shown here."
+msgstr "它在那边运行，在这里显示。"
+
 msgctxt "LastWords"
 msgid "Keep playing"
 msgstr "继续玩"
@@ -753,6 +757,14 @@ msgstr "开始游戏"
 msgctxt "Tv"
 msgid "Play"
 msgstr "开始游戏"
+
+msgctxt "GamePage"
+msgid "Play from {}"
+msgstr "从 {} 游玩"
+
+msgctxt "TvGame"
+msgid "Play from {}"
+msgstr "从 {} 游玩"
 
 msgctxt "GamePage"
 msgid "Play on your PC"

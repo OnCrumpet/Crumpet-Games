@@ -305,6 +305,7 @@ component TvGame inherits Scrolled {
         // (With what it costs there, there is no room for Back: the remote has one.)
         if Store.game-offers.length == 0 : Start {
             if Store.game-in-retroarch : Button { text: @tr("Open RetroArch"); clicked => { Store.open-retroarch(); } }
+            for name[i] in Store.from-others : Button { text: @tr("Play from {}", name); clicked => { Store.play-from(i); } }
             Button {
                 text: @tr("Back");
                 init => { if (Store.by-keys && !Store.game.installed && Store.installs.length == 0 && !Store.on-pc) { self.focus(); } }

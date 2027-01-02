@@ -446,6 +446,10 @@ msgctxt "TvPlay"
 msgid "Installed here"
 msgstr "Установлены здесь"
 
+msgctxt "GamePage"
+msgid "It runs there and is shown here."
+msgstr "Работает там, а показывается здесь."
+
 msgctxt "LastWords"
 msgid "Keep playing"
 msgstr "Продолжить игру"
@@ -757,6 +761,14 @@ msgstr "Играть"
 msgctxt "Tv"
 msgid "Play"
 msgstr "Играть"
+
+msgctxt "GamePage"
+msgid "Play from {}"
+msgstr "Играть с {}"
+
+msgctxt "TvGame"
+msgid "Play from {}"
+msgstr "Играть с {}"
 
 msgctxt "GamePage"
 msgid "Play on your PC"

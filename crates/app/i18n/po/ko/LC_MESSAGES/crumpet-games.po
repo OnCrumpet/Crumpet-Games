@@ -442,6 +442,10 @@ msgctxt "TvPlay"
 msgid "Installed here"
 msgstr "이 기기에 설치됨"
 
+msgctxt "GamePage"
+msgid "It runs there and is shown here."
+msgstr "그곳에서 실행되고 여기에 표시됩니다."
+
 msgctxt "LastWords"
 msgid "Keep playing"
 msgstr "이어서 플레이"
@@ -753,6 +757,14 @@ msgstr "플레이"
 msgctxt "Tv"
 msgid "Play"
 msgstr "플레이"
+
+msgctxt "GamePage"
+msgid "Play from {}"
+msgstr "{}에서 플레이"
+
+msgctxt "TvGame"
+msgid "Play from {}"
+msgstr "{}에서 플레이"
 
 msgctxt "GamePage"
 msgid "Play on your PC"

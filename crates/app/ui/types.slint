@@ -298,6 +298,9 @@ export global Store {
     // their PC and shown here.
     in property <bool> on-pc;
     callback play-on-pc();
+    // The person's other computers that have it, by name: played there and shown here.
+    in property <[string]> from-others;
+    callback play-from(int);
     in property <image> game-wide;
     in property <bool> game-has-wide;
     // It is one the person has.
