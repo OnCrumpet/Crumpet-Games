@@ -10,10 +10,11 @@ fn window(page: &str) -> AppWindow {
 }
 
 fn laid_out(page: &str, layout: &str, size: (u32, u32)) -> AppWindow {
-    // (Once on each thread: a test may open several.)
-    thread_local!(static READY: () = i_slint_backend_testing::init_no_event_loop());
-    READY.with(|_| ());
-    let options = Options {
+    opened(laid(page, layout, size))
+}
+
+fn laid(page: &str, layout: &str, size: (u32, u32)) -> Options {
+    Options {
         demo: true,
         inline: true,
         page: page.into(),
@@ -21,7 +22,13 @@ fn laid_out(page: &str, layout: &str, size: (u32, u32)) -> AppWindow {
         size: Some(size),
         language: Some("en".into()),
         ..Options::default()
-    };
+    }
+}
+
+fn opened(options: Options) -> AppWindow {
+    // (Once on each thread: a test may open several.)
+    thread_local!(static READY: () = i_slint_backend_testing::init_no_event_loop());
+    READY.with(|_| ());
     let ui = open(&options).unwrap();
     settle();
     ui
@@ -1312,5 +1319,25 @@ fn what_can_be_added_to_a_game_is_on_its_page_and_goes_in_from_its_own() {
         settle();
         assert_eq!(store.get_game().id, "steam:9000015");
         assert_eq!(rows()[1].len(), 5);
+    }
+}
+
+/// A game that another of the person's computers has is played from there, also one that is
+/// not installed here; a game it hasn't says nothing of it.
+#[test]
+fn a_game_on_another_computer_is_played_from_there() {
+    use crumpet_fetch_install::servers::others::Pretend;
+    for (layout, size) in [("desk", (1280, 2400)), ("desk", (412, 2400)), ("tv", (1920, 1080))] {
+        let there = std::sync::Arc::new(Pretend::with_study_of(&["Brass Lion", "Writer"]));
+        let others = Some(crumpet_games::others::MadeUp(there.clone()));
+        let ui = opened(Options { others, ..laid("game:steam:9000009", layout, size) });
+        let store = ui.global::<Store>();
+        assert_eq!(store.get_from_others().iter().collect::<Vec<_>>(), ["Study PC"], "{}", store.get_game().name);
+        assert!(there.played().is_empty());
+        press(&ui, "Play from Study PC");
+        assert_eq!(store.get_notice(), "Opening Brass Lion from Study PC…");
+        assert_eq!(there.played(), ["Brass Lion from Study PC"], "{layout}");
+        store.invoke_open("steam:9000015".into());
+        assert_eq!(store.get_from_others().row_count(), 0);
     }
 }

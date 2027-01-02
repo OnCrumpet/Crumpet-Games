@@ -41,6 +41,7 @@ mod gifts;
 mod i18n;
 mod installing;
 mod marks;
+pub mod others;
 mod pc;
 mod pictures;
 mod play;
@@ -126,6 +127,8 @@ pub struct Options {
     pub inline: bool,
     /// The folders to keep things in, where they are not those of a user of a computer.
     pub dirs: Option<Dirs>,
+    /// In a demonstration, other computers than the usual made-up one.
+    pub others: Option<others::MadeUp>,
 }
 
 impl Options {
@@ -210,6 +213,9 @@ pub(crate) struct App {
     typing: Mutex<sofa::Typing>,
     keeper: Arc<Keeper>,
     gog_play: crumpet_fetch_install::gog_play::GogPlay,
+    /// The person's other computers, and what each has ready.
+    others: Option<Arc<dyn crumpet_fetch_install::servers::others::Others>>,
+    elsewhere: Mutex<others::Known>,
     /// Every game the person has, by name.
     games: Mutex<Vec<Game>>,
     wanted: Mutex<(Wanted, Order)>,
@@ -567,6 +573,8 @@ impl App {
             own_scale: Mutex::default(),
             peeks: Default::default(),
             typing: Mutex::default(),
+            others: others::of(&platform, &dirs, options),
+            elsewhere: Mutex::default(),
             keeper,
             catalog,
             dirs,
@@ -850,6 +858,7 @@ fn wire(ui: &AppWindow, app: &Arc<App>) {
     });
     on!(on_steam_here, |app| app.steam_here());
     on!(on_play_on_pc, |app| app.play_on_pc());
+    on!(on_play_from, |app, at| app.play_from(at));
     on!(on_set_look, |app, look| app.set_look(look));
     on!(on_speak, |app, at| app.speak(at));
     on!(on_narrow, |app, words| app.narrow(|wanted, _| wanted.words = words.to_string()));

@@ -613,6 +613,7 @@ impl App {
             store.set_other_page(!store.get_other_page());
         }
         store.set_game_open(true);
+        self.show_others(&ui);
         let shown = store.get_game().id;
         self.show_wide(&shown, copies.clone());
         self.ask_about(&ui, copies, listed);

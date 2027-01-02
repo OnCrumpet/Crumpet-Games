@@ -66,6 +66,12 @@ export component GamePage inherits Scrolled {
                     // (In a narrow window in rows of their own, for they are too wide beside.)
                     if Store.game-mine && root.compact && (Store.installs.length > 0 || Store.removals.length > 0) : InstallWaysUnder { first: Store.by-keys; }
                     if Store.game-mine && Store.install-told : InstallNow { }
+                    if Store.from-others.length > 0 : FlexboxLayout {
+                        spacing-horizontal: 12px;
+                        spacing-vertical: 8px;
+                        for name[i] in Store.from-others : Button { text: @tr("Play from {}", name); clicked => { Store.play-from(i); } }
+                        Text { text: @tr("It runs there and is shown here."); color: Theme.text-dim; font-size: Theme.text-label; vertical-alignment: center; }
+                    }
                     if Store.game-mine : Marks { }
                     if Store.game-mine : Lists { }
                     if Store.game-played != "" : FlexboxLayout {
