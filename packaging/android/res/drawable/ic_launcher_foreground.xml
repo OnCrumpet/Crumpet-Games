@@ -12,7 +12,7 @@
         <path android:fillColor="#a81f33"
             android:pathData="M17.3 33.8a17.1 17.1 0 1 0 34.2 0a17.1 17.1 0 1 0 -34.2 0z" />
         <group>
-            <clip-path android:pathData="M32 -8v80h40v-80zM12.2 32a19.8 19.8 0 1 0 39.6 0a19.8 19.8 0 1 0 -39.6 0z" />
+            <clip-path android:pathData="M32 -8v80h40v-80zM12 32a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z" />
             <group android:translateX="8.708" android:translateY="5.389" android:scaleX="0.7231" android:scaleY="0.7231">
                 <path android:fillColor="#ffffff"
                     android:pathData="M18 18h28c8 0 12 5 14 13l3.6 16.5c1.4 6.5-4.6 10.5-9.6 6.5l-7-7H17l-7 7c-5 4-11 0-9.6-6.5L4 31c2-8 6-13 14-13z" />
